@@ -6666,6 +6666,7 @@ func m2_test() -> void:
 		w += 1
 	r0.remove_meta("grav_cena")
 	check(r0.dmg > dmg0, "balançando, o contêiner varre e empurra quem está no caminho (%.0f%%)" % (r0.dmg - dmg0))
+	await frames(5)   # passa o hitstop da pancada (o contêiner congela ~0,05 s)
 	var a0: float = s["ang"]
 	await frames(2)
 	var v0: float = float(s["ang"]) - a0
@@ -7347,9 +7348,33 @@ func cargueiro_video(dir: String) -> void:
 						r.invuln = 9999.0
 				d["colunas"] = cols0
 				i["s"]["t"] = -9999.0
-			"gancho_balanca":
-				i["s"]["t"] = float(d["ciclo_s"]) - float(d["aviso_s"]) - 0.02
-				await grava.call(float(d["aviso_s"]) + float(d["balanco_s"]) + 0.6)
+			"gancho_balanca":   # um robô em cima (vai junto) e um no caminho, na passarela do lado (leva a pancada)
+				var rg: Rect2 = mc._gancho_rect(i)
+				var rbs := [main.robots[0], main.robots[1]]
+				rbs[0].position = Vector2(rg.get_center().x, rg.position.y - 2.0)
+				rbs[1].position = Vector2(rg.end.x + 60.0, rg.end.y + 30.0)   # pulando no caminho (preso no ar até levar a pancada)
+				for r in rbs:
+					r.invuln = 0.0
+					r.velocity = Vector2.ZERO
+					r.own_vx = 0.0
+				rbs[1].set_meta("grav_cena", 0.0)
+				var dm0: float = rbs[1].dmg
+				var p1: Vector2 = rbs[1].position
+				var nq := int((0.4 + float(d["aviso_s"]) + float(d["balanco_s"]) + 1.0) * 60.0 / passo)
+				for f in nq:
+					if f == int(0.4 * 60.0 / passo):
+						i["s"]["t"] = float(d["ciclo_s"]) - float(d["aviso_s"]) - 0.02
+					if rbs[1].has_meta("grav_cena"):
+						if rbs[1].dmg != dm0:
+							rbs[1].remove_meta("grav_cena")
+						else:
+							rbs[1].position = p1
+							rbs[1].velocity = Vector2.ZERO
+					await grava.call(passo / 60.0)
+				if rbs[1].has_meta("grav_cena"):
+					rbs[1].remove_meta("grav_cena")
+				for r in main.robots:
+					r.invuln = 9999.0
 				i["s"]["t"] = -9999.0
 			"onda_balsa":
 				for qual in ([1] if uma else [1, 0]):

@@ -12,6 +12,7 @@ const Kit := preload("res://ui/kit.gd")
 const INK := Color("#2a1a2e")
 const OndaFx := preload("res://modes/mec_onda.gd")
 const ConteinerFx := preload("res://modes/mec_conteiner.gd")
+const GanchoFx := preload("res://modes/mec_gancho.gd")
 var main: Node
 var frente: Node2D            # desenho por cima do palco (onda M3)
 var list: Array = []          # instâncias {tipo, etapa, d (dados do data), s (estado)}
@@ -583,11 +584,21 @@ func _gancho_rect(inst: Dictionary) -> Rect2:
 	var topo: Vector2 = g["pivo"] + Vector2(sin(th), cos(th)) * float(g["L"])
 	return Rect2(topo.x - float(g["w"]) / 2.0, topo.y, g["w"], g["h"])
 
+func _gancho_fx(inst: Dictionary):
+	var s: Dictionary = inst["s"]
+	if not s.has("fx"):
+		var fx0 = GanchoFx.new()
+		fx0.setup(self, inst["d"])
+		s["fx"] = fx0
+	return s["fx"]
+
 func _gancho(inst: Dictionary, dt: float) -> void:
 	var d: Dictionary = inst["d"]
 	var s: Dictionary = inst["s"]
+	var fx = _gancho_fx(inst)
 	if not s.has("plat"):
 		s["ang"] = 0.0
+		s["om"] = 0.0
 		s["fase"] = "parado"
 		s["dir"] = 1.0
 		s["r0"] = _gancho_rect(inst)
@@ -597,35 +608,35 @@ func _gancho(inst: Dictionary, dt: float) -> void:
 		s["fase"] = "aviso"
 		s["aviso"] = float(d["aviso_s"])
 		Audio.play("gancho", 0.5, -2.0)   # a grua range
-	elif fase == "aviso":
+	elif fase == "aviso":   # antecipação: a grua PUXA o contêiner para trás (mecanica e desenho em mec_gancho.gd)
 		s["aviso"] = float(s["aviso"]) - dt
-		s["ang"] = sin(t * 30.0) * 0.015
+		fx.puxa(s, 1.0 - clampf(float(s["aviso"]) / float(d["aviso_s"]), 0.0, 1.0), t)
 		if float(s["aviso"]) <= 0.0:
+			s["om"] = 0.0
 			_gancho_solta(inst)
 	elif fase == "balanca":
-		s["bt"] = float(s["bt"]) + dt
-		var bt := float(s["bt"])
-		var dur := float(d["balanco_s"])
-		var w := TAU / float(d["periodo_s"])
-		var amp := float(d["amplitude"]) * (1.0 - bt / dur)
-		var ang := float(s["dir"]) * amp * sin(w * bt + float(s.get("fi", 0.0)))
-		var vel := ang - float(s["ang"])
-		if signf(vel) != signf(float(s.get("vel", 0.0))):
+		var a0 := float(s["ang"])
+		var parou: bool = fx.balanca(s, dt)
+		var om := float(s["om"])
+		s["vel"] = float(s["ang"]) - a0
+		if signf(om) != signf(float(s.get("om_ant", 0.0))):
 			s["hit"] = {}   # nova passada: pode acertar de novo
-		s["vel"] = vel
-		s["ang"] = ang
+		s["om_ant"] = om
 		var r := _gancho_rect(inst)
 		for rb in _robots():
 			if s["hit"].has(rb.pid):
 				continue
 			var rr: Rect2 = rb.rect()
 			var em_cima: bool = rr.end.y <= r.position.y + 10.0
-			if rr.intersects(r.grow(4.0)) and not em_cima and absf(vel) > 0.004:
+			if rr.intersects(r.grow(4.0)) and not em_cima and absf(om) > 0.6:
 				s["hit"][rb.pid] = true
-				rb.take_hit(1 if vel > 0.0 else -1, "mec_gancho", -1)
-		if bt >= dur:
+				var dir := 1 if om > 0.0 else -1
+				if rb.take_hit(dir, "mec_gancho", -1):
+					fx.pancada(s, rb, Vector2(r.end.x if dir > 0 else r.position.x, rr.get_center().y), dir)
+		if parou:
 			s["fase"] = "parado"
 			s["ang"] = 0.0
+			s["om"] = 0.0
 			s["t"] = 0.0
 	var b = s["plat"]
 	if is_instance_valid(b):
@@ -635,9 +646,8 @@ func _gancho_solta(inst: Dictionary) -> void:
 	var s: Dictionary = inst["s"]
 	s["fase"] = "balanca"
 	s["bt"] = 0.0
-	s["fi"] = 0.0
 	s["hit"] = {}
-	s["vel"] = 0.0
+	s["om_ant"] = float(s.get("om", 0.0))
 	Audio.play("gancho", 0.8, 0.0)
 
 ## M3 Onda estoura na balsa (Fase 2, Alto-Mar): alterna entre as balsas; a água INCHA na borda de fora (aviso_s) → a onda
@@ -1315,43 +1325,7 @@ func _draw_gancho(inst: Dictionary) -> void:
 	var d: Dictionary = inst["d"]
 	if not s.has("plat"):
 		return
-	var g := _gancho_geo(inst)
-	var pv: Vector2 = g["pivo"]
-	var L: float = g["L"]
-	if String(s["fase"]) == "aviso":   # ARCO TRACEJADO: por onde o contêiner vai varrer
-		var amp := float(d["amplitude"])
-		var n := 18
-		for k in n:
-			if k % 2 == 1:
-				continue
-			var a0 := -amp + 2.0 * amp * k / n
-			var a1 := -amp + 2.0 * amp * (k + 1) / n
-			var rr := L + float(g["h"]) * 0.5
-			draw_circle(pv + Vector2(sin(a0), cos(a0)) * rr, 7.0, Color(0.83, 0.13, 0.21, 0.5 + 0.5 * float(k % 4 == 0)))
-	var r := _gancho_rect(inst)
-	var th := float(s.get("ang", 0.0))
-	var mt := Vector2(r.get_center().x, r.position.y) - Vector2(sin(th), cos(th)) * 96.0   # topo do moitão (lapidado)
-	_cabo_aco(pv, mt)
-	var mx: Texture2D = Data.tex("cargueiro/moitao")
-	if mx != null:   # moitão amarelo/preto + gancho (sprite 100×110, topo em (56,4)), gira com o cabo
-		draw_set_transform(mt, -th, Vector2(0.8, 0.8))
-		draw_texture_rect(mx, Rect2(Vector2(-56, -4), Vector2(100, 110)), false)
-		draw_set_transform(Vector2.ZERO)
-	var olho := mt + Vector2(sin(th), cos(th)) * 72.0
-	draw_line(olho, r.position + Vector2(8, 0), INK, 4.0)   # lingas do gancho às quinas
-	draw_line(olho, Vector2(r.end.x - 8.0, r.position.y), INK, 4.0)
-	if String(s["fase"]) == "aviso":   # a roldana range: estalos vermelhos no pivô
-		for k in 3:
-			var a := -0.6 + k * 0.6
-			draw_line(pv + Vector2.from_angle(a - PI / 2.0) * 14.0, pv + Vector2.from_angle(a - PI / 2.0) * 28.0, Color("#d42035"), 4.0, true)
-	var ctx: Texture2D = Data.tex("cargueiro/cont_%d" % int(d.get("cor", 4)))
-	if ctx != null:
-		draw_texture_rect(ctx, r, false)
-	if String(s["fase"]) == "balanca":   # rastro do movimento
-		var v := float(s.get("vel", 0.0))
-		for k in 3:
-			var x := r.position.x - signf(v) * (20.0 + k * 16.0) if v > 0.0 else r.end.x - signf(v) * (20.0 + k * 16.0)
-			draw_line(Vector2(x, r.position.y + 12.0 + k * 14.0), Vector2(x - signf(v) * 26.0, r.position.y + 12.0 + k * 14.0), Color(1, 1, 1, 0.7), 4.0)
+	_gancho_fx(inst).draw(self, s, _gancho_geo(inst), _gancho_rect(inst), Data.tex("cargueiro/cont_%d" % int(d.get("cor", 4))), t)
 
 const CONT_CORES := [Color("#d14b4b"), Color("#3f7fd0"), Color("#4fae5b"), Color("#f2a33a"), Color("#8a63d2")]
 
@@ -1439,12 +1413,10 @@ func hammer_hit(hit: Rect2, heavy: bool, by := -1) -> bool:
 				return true
 		if String(inst["tipo"]) == "gancho_balanca" and s.has("plat") and _gancho_rect(inst).intersects(hit):
 			var lado := 1.0 if hit.get_center().x < _gancho_rect(inst).get_center().x else -1.0   # empurra para longe de quem bateu
-			if String(s["fase"]) == "balanca":
-				s["dir"] = -float(s["dir"])   # inverte o sentido (mesmo ângulo, velocidade ao contrário)
-				s["fi"] = -2.0 * (TAU / float(d["periodo_s"])) * float(s["bt"]) - float(s.get("fi", 0.0))
-			else:
+			var gfx = _gancho_fx(inst)
+			gfx.marretada(s, lado)   # balançando: inverte; parado/aviso: empurra para longe de quem bateu
+			if String(s["fase"]) != "balanca":
 				_gancho_solta(inst)
-				s["dir"] = lado
 			main.spark(hit.get_center(), 5)
 			Audio.play("chave", 0.9, -2.0)
 			return true

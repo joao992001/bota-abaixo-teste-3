@@ -26,7 +26,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Passos:
   - [x] 1. ... (commit abc1234)
   - [ ] 2. ...
-- **Próximo passo exato:** passo 3 (M2 gancho): gravar o atual (`--video-so=gancho_balanca`), folha, diagnóstico; refazer em `game/modes/mec_gancho.gd` (5 batidas) → vídeo normal/lento → usuário.
+- **Próximo passo exato:** esperar o usuário aprovar o vídeo do gancho v2 (pêndulo físico com amortecimento, puxada para trás no aviso, cabo que verga, contêiner inclina atrasado, pancada com hitstop/faíscas). Aprovado → passo 4 (A57 nas cenas Destroços e Atlântida: prancha antes × depois).
 - Decisões pendentes do usuário: <ou "nenhuma">
 ```
 
@@ -55,11 +55,11 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
     navio no fundo (amarras estalam, balança, escorrega), cai girando e acelerando, achata e quica, poeira/lascas, robô
     esmagado/arremessado (hitstop + `vis.hurt`); vídeo `--video-so=conteiner_cai --video-passo=1` + folha de quadros → usuário.
   - [x] 2b. (commits 2fc6a28 + 8aa00be; **APROVADO** 2026-11-28; vídeo `out/videos/cargueiro_onda_v3(_lento).mp4`) **Onda (M3): melhorar a COMPOSIÇÃO** (usuário 2026-11-28: "a física está muito boa, mas a animação está meio estranha: ela sobe, aí para… vem de um lado, ou só pega nos cantos — vamos melhorar a composição"). Diagnóstico: nasce no canto, cresce PARADA (parede), tomba só no canto. Usuário escolheu **A58 "vem e varre"** → código em `mec_onda.gd` → vídeo.
-  - [ ] 3. M2 gancho no mesmo padrão (pêndulo com cabo que verga, antecipação puxando, pancada com hitstop) → vídeo → usuário.
+  - [~] 3. (código `game/modes/mec_gancho.gd` + vídeo `out/videos/cargueiro_gancho_v2(_lento).mp4`; `--so=m2` 0 falhas; AGUARDA aprovação) M2 gancho no mesmo padrão (pêndulo com cabo que verga, antecipação puxando, pancada com hitstop) → vídeo → usuário.
   - [ ] 4. Aplicar A57 nas cenas Destroços e Atlântida (prancha antes × depois, mais plataformas) → aprovação → jogo.
   - [ ] 5. Depois: perigos da cena 2 (M4 maré, M5 boia, M6 rede, M10 tubarão) e 3 (M7, M8, M9, M11) no padrão de animação.
 - **Próximo passo exato:** esperar o usuário aprovar o vídeo do M1 (`game/modes/mec_conteiner.gd`: sai do topo da pilha do navio no fundo, salta, cai girando, achata, quica; quem está embaixo é cuspido para o lado; coluna 14 tirada porque atravessava o gancho). Ajustar o que ele pedir; aprovado → passo 3 (M2 gancho, mesmo padrão: `mec_gancho.gd`).
-- Decisões pendentes do usuário: nenhuma (próxima: aprovar o vídeo do gancho).
+- Decisões pendentes do usuário: aprovar o vídeo do gancho v2.
 
 ## AGUARDANDO USUÁRIO
 
