@@ -90,7 +90,7 @@ def deck_mar():
 
 
 def pecas_e3_mar():
-    p = fj._pecas_e3()
+    p = fj._pecas_e3_base()
     L = fp.LANCA2 + 6
     p["p3_prancha_0"] = conves_quebrado_mar(-1, 9 * T + 10, 12 * T + 40)
     p["p3_prancha_1"] = conves_quebrado_mar(1, 17 * T + 12, 21 * T - 10)   # a ponta de dentro ENCOSTA no flanco da rocha
@@ -166,11 +166,11 @@ def arco_cupula():
 
 def e2_palco_mar():
     """Palco da Atlântida: a armação da cúpula (mundo) por trás dos pilares e da grua."""
-    return arco_cupula() + fj.e2_palco()
+    return arco_cupula() + fj._e2_palco_base()
 
 
 def pecas_e2_mar():
-    p = fj._pecas_e2()
+    p = fj._pecas_e2_base()
     c2, l2, al = fp.coluna2, fp.laje2, fp.alga
     # laje-ponte [5,9,8]: a coluna da esquerda DENTRO do pilar (antes passava 14 px da borda)
     p["p2_prancha_0"] = c2(6 * T - 44, 9 * T + 34, 12 * T - 14) + c2(12 * T, 9 * T + 34, 11 * T - 14, larg=40) + l2(5 * T + 10, 9 * T, 8 * T - 20) + al(7 * T, 9 * T + 34, 2, 110)
@@ -322,7 +322,7 @@ def cont_peca(x, y, w, cor, n=1):
 
 
 def pecas_e3_arvore():
-    p = fj._pecas_e3()
+    p = fj._pecas_e3_base()
     p["p3_prancha_0"] = conves_quebrado_mar(-1, 9 * T + 10, 12 * T + 40, False)   # sem mão-francesa: a RAIZ do mangue segura
     p["p3_prancha_1"] = conves_quebrado_mar(1, 17 * T + 12, 21 * T - 10, False)
     dk0, dk1, dky = 11 * T + 10, 19 * T - 10, 8 * T

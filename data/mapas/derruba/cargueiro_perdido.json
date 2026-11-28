@@ -279,68 +279,8 @@
     "3 pilares do templo (tiles)"
    ],
    "estruturas": {
-    "pranchas": [
-     [
-      5,
-      29,
-      8
-     ],
-     [
-      0,
-      26,
-      6
-     ],
-     [
-      12,
-      24,
-      6
-     ],
-     [
-      11,
-      27,
-      8
-     ],
-     [
-      23,
-      26,
-      7
-     ],
-     [
-      18,
-      23,
-      4
-     ],
-     [
-      21,
-      29,
-      3
-     ],
-     [
-      8,
-      24,
-      4
-     ]
-    ],
-    "conteineres": [
-     [
-      1,
-      30,
-      2,
-      2
-     ],
-     [
-      3,
-      30,
-      2,
-      2
-     ],
-     [
-      25,
-      31,
-      3,
-      1
-     ]
-    ],
+    "pranchas": [[5, 29, 8], [0, 26, 6], [12, 24, 6], [11, 27, 8], [23, 26, 7], [18, 23, 4], [21, 29, 3], [8, 24, 4], [2, 23, 3]],
+    "conteineres": [[2, 30, 2, 2], [4, 30, 2, 2], [25, 31, 3, 1]],
     "nota": "Igual à fotografia 2b (A55): laje-ponte, laje alta esq., laje do topo, laje entalhada, laje alta dir., prancha do navio, bloco na corrente, lustre; tambores, cabeça de estátua, contêiner do navio. Arte de cada peça: art/src/cenarios/f2_jogo.py (PECAS)."
    },
    "nota": "Ficha: cenas/atlantida.md. pranchas = lajes de mármore, laje-ponte, laje do topo, prancha do navio, bloco na corrente (posições absolutas do mundo).",
@@ -422,53 +362,7 @@
     "balsa (tiles)"
    ],
    "estruturas": {
-    "pranchas": [
-     [
-      43,
-      14,
-      3
-     ],
-     [
-      52,
-      14,
-      3
-     ],
-     [
-      45,
-      10,
-      8
-     ],
-     [
-      52,
-      11,
-      5
-     ],
-     [
-      55,
-      7,
-      8
-     ],
-     [
-      38,
-      7,
-      3
-     ],
-     [
-      46,
-      6,
-      3
-     ],
-     [
-      41,
-      16,
-      2
-     ],
-     [
-      43,
-      16,
-      3
-     ]
-    ],
+    "pranchas": [[43, 14, 3], [52, 14, 3], [45, 10, 8], [53, 11, 4], [57, 7, 6], [38, 7, 3], [46, 6, 3], [41, 16, 2], [43, 16, 3], [41, 9, 3], [50, 8, 3]],
     "conteineres": [
      [
       37,

@@ -34,6 +34,11 @@ def e1_longe():
 
 
 def e2_longe():
+    import f2_plataformas23 as f23   # sem a armação (foi para o palco)
+    return f23.e2_longe_mar()
+
+
+def _e2_longe_base():
     """Atlântida: água dourada, cidade e guardião ao fundo, cúpula furada pela proa (a água jorrando à direita)."""
     return fp.c3_agua() + fp.c3_cidade_fundo() + fp.c3_cupula()
 
@@ -71,6 +76,11 @@ def _e1_palco_obra():
 
 
 def e3_palco():
+    import f2_plataformas23 as f23   # A59: mangue gigante no lugar da grua (import aqui: f23 importa este arquivo)
+    return f23.e3_palco_arvore()
+
+
+def _e3_palco_grua():
     """Destroços: rochas (topo plano), convés quebrado encravado na rocha-arco, balsa e grua."""
     o = ""
     rx0, rx1, ry = fp.R2_ESQ
@@ -97,6 +107,11 @@ def e3_palco():
 
 
 def e2_palco():
+    import f2_plataformas23 as f23   # A57: armação da cúpula no palco (presa ao mundo)
+    return f23.e2_palco_mar()
+
+
+def _e2_palco_base():
     """Atlântida: os três pilares dourados (topo plano) e a grua submarina da equipe."""
     o = fp.pilar_ouro(1 * T, 6 * T, 12 * T) + fp.pilar_ouro(12 * T, 18 * T, 11 * T) + fp.pilar_ouro(24 * T, 29 * T, 12 * T) + fp.c3_grua()
     # (a concha-trampolim M9 virou mecanismo: sprites concha_aberta/concha_fechada, desenhados pelo mecanismos.gd)
@@ -141,6 +156,11 @@ def _conves_quebrado(lado, x0, x1):
 
 
 def _pecas_e3():
+    import f2_plataformas23 as f23
+    return f23.pecas_e3_arvore()
+
+
+def _pecas_e3_base():
     """Destroços (ordem das pranchas no manifesto)."""
     dk0, dk1, dky = 11 * TT + 10, 19 * TT - 10, 8 * TT
     deck = R(dk0 + 50, dky + 56, 20, 3 * TT - 56, "#4a2620", 2, 1.0) + R(dk1 - 70, dky + 56, 20, 3 * TT - 56, "#4a2620", 2, 1.0)
@@ -177,6 +197,11 @@ def _pecas_e3():
 
 
 def _pecas_e2():
+    import f2_plataformas23 as f23
+    return f23.pecas_e2_mar()
+
+
+def _pecas_e2_base():
     """Atlântida (ordem das pranchas e contêineres no manifesto)."""
     c2, l2, al = fp.coluna2, fp.laje2, fp.alga
     px = 22 * TT + 43   # ponta da proa
