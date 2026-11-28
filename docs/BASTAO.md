@@ -56,10 +56,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
     esmagado/arremessado (hitstop + `vis.hurt`); vídeo `--video-so=conteiner_cai --video-passo=1` + folha de quadros → usuário.
   - [x] 2b. (commits 2fc6a28 + 8aa00be; **APROVADO** 2026-11-28; vídeo `out/videos/cargueiro_onda_v3(_lento).mp4`) **Onda (M3): melhorar a COMPOSIÇÃO** (usuário 2026-11-28: "a física está muito boa, mas a animação está meio estranha: ela sobe, aí para… vem de um lado, ou só pega nos cantos — vamos melhorar a composição"). Diagnóstico: nasce no canto, cresce PARADA (parede), tomba só no canto. Usuário escolheu **A58 "vem e varre"** → código em `mec_onda.gd` → vídeo.
   - [x] 3. (commit 99a8b8e; vídeo `out/videos/cargueiro_gancho_v2(_lento).mp4`; **APROVADO** 2026-11-28: "prossiga") M2 gancho no mesmo padrão (pêndulo com cabo que verga, antecipação puxando, pancada com hitstop) → vídeo → usuário.
-  - [ ] 4. Aplicar A57 nas cenas Destroços e Atlântida (prancha antes × depois, mais plataformas) → aprovação → jogo.
+  - [~] 4. (prancha `art/out/fase2/plataformas_destrocos.png` + `plataformas_atlantida.png`, fonte `art/src/cenarios/f2_plataformas23.py`; AGUARDA aprovação) Aplicar A57 nas cenas Destroços e Atlântida (prancha antes × depois, mais plataformas) → aprovação → jogo.
   - [ ] 5. Depois: perigos da cena 2 (M4 maré, M5 boia, M6 rede, M10 tubarão) e 3 (M7, M8, M9, M11) no padrão de animação.
-- **Próximo passo exato:** passo 4: prancha antes × depois das cenas Destroços (cena 3 no código, `e3_palco`/`_pecas_e3`) e Atlântida (`e2_palco`/`_pecas_e2`) no vocabulário do mar com apoio visível e MAIS plataformas — gerador novo no modelo de `art/src/cenarios/f2_plataformas.py --prancha`, com a captura real do jogo (`--cargueiro=DIR`: `f2_2_atlantida.png`, `f2_3_destrocos.png`) como "antes" → enviar ao usuário.
-- Decisões pendentes do usuário: nenhuma (próxima: aprovar a prancha das cenas 2 e 3).
+- **Próximo passo exato:** esperar aprovação das pranchas das cenas 2/3. Aprovado → (a) `f2_jogo.py`: `_pecas_e3()`/`_pecas_e2()` devolvem `f2_plataformas23.pecas_e3_mar()`/`pecas_e2_mar()`; (b) manifesto: pranchas novas p3_prancha_9 [7,7,3] e p3_prancha_10 [16,6,3] (Destroços), p2_prancha_8 gaiola [2,3,3] (Atlântida) — conferir o formato das `pranchas` no manifesto e em `canteiro.gd`; (c) mover a armação dourada da cúpula de `c3_cupula` (e2_longe, paralaxe) para `e2_palco` (mundo); (d) gerar → copiar → `--import`; (e) `--so=cargueiro,mapa,m4,m5,m6,m10,m7,m8,m9,m11` (contagens das cenas sobem) + captura.
+- Decisões pendentes do usuário: aprovar as pranchas das cenas 2 e 3 (enviadas 2026-11-28).
 
 ## AGUARDANDO USUÁRIO
 
