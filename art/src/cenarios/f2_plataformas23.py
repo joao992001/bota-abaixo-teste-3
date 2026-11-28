@@ -57,7 +57,7 @@ def chumbador(x, y):
 
 
 # ---------------------------------------------------------------- DESTROÇOS (cena 3 no código)
-def conves_quebrado_mar(lado, x0, x1):
+def conves_quebrado_mar(lado, x0, x1, escora=True):
     """Pedaço do convés encravado na rocha, agora com mão-francesa de aço da rocha até a ponta de fora."""
     y = 12 * T
     o = R(x0, y, x1 - x0, 22, "#6b6f7a", 2, 1.4, dark="#4a4f5a") + R(x0, y + 22, x1 - x0, 22, "#9a4a38", 2, 1.2, dark="#7a3424")
@@ -71,7 +71,8 @@ def conves_quebrado_mar(lado, x0, x1):
     rx = 12 * T + 22 if lado < 0 else 17 * T + 14     # flanco da rocha-arco nessa altura (R2_MEIO + desenho da rocha)
     ry = y + 150
     px = ex + (lado * -40)
-    o += fpl.console(rx, ry, px, y + 44) + chumbador(rx, ry)
+    if escora:
+        o += fpl.console(rx, ry, px, y + 44) + chumbador(rx, ry)
     return o
 
 
@@ -194,11 +195,159 @@ def pecas_e2_mar():
 NOVAS2 = [(2 * T + 10, 3 * T, 3 * T - 20, 96)]
 
 
+# ---------------------------------------------------------------- DESTROÇOS v3 (A59): MANGUE GIGANTE no lugar da grua
+# Escolha do usuário (2026-11-28): "uma árvore segurando o que sobrou do navio… em vez das pilastras cinza, todos containers".
+# O mangue nasce da rocha do meio; raízes entram no mar e seguram os pedaços de convés; os galhos atravessam a cena e cada
+# contêiner fica APOIADO em cima de um galho (ou preso pelas cintas, pendurado); a rede de carga enroscou num galho alto.
+TRONCO, TRONCO_D, TRONCO_L = "#7a5a3c", "#5a3f28", "#9a7650"
+FOLHA, FOLHA_D, FOLHA_L = "#3f8a4f", "#2f6a3c", "#5faa62"
+
+
+def _cr(pts, seg=8):
+    """Catmull-Rom pelos pontos (curva suave)."""
+    out = []
+    n = len(pts)
+    for i in range(n - 1):
+        p0, p1, p2, p3 = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, n - 1)]
+        for j in range(seg):
+            t = j / seg
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3) for k in (0, 1)))
+    out.append(pts[-1])
+    return out
+
+
+def galho(pts, w0, w1, cor=TRONCO, dark=TRONCO_D, risco=True):
+    """Galho/raiz afinando de w0 até w1 ao longo da curva (recorte de papel + riscos de casca)."""
+    c = _cr(pts)
+    n = len(c)
+    esq, dir_ = [], []
+    for i, (x, y) in enumerate(c):
+        a = c[max(i - 1, 0)]
+        b = c[min(i + 1, n - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1.0
+        nx, ny = -dy / L, dx / L
+        w = (w0 + (w1 - w0) * i / (n - 1)) / 2
+        esq.append((x + nx * w, y + ny * w))
+        dir_.append((x - nx * w, y - ny * w))
+    o = fp.PL(esq + dir_[::-1], cor, 1.6, dark=dark)
+    if risco:
+        for i in range(2, n - 2, 4):
+            x, y = c[i]
+            o += f'<path d="M{x - 3},{y - 2} l6,3" stroke="{dark}" stroke-width="3" opacity="0.6"/>'
+    return o
+
+
+def copa(cx, cy, rx, ry, seed=3):
+    """Tufo de folhas (camadas de papel)."""
+    import random
+    rnd = random.Random(seed)
+    o = ""
+    for k in range(7):
+        x = cx + rnd.uniform(-rx, rx) * 0.8
+        y = cy + rnd.uniform(-ry, ry) * 0.6
+        o += E(x, y, rnd.uniform(0.45, 0.7) * rx, rnd.uniform(0.5, 0.8) * ry, FOLHA_D if k < 3 else FOLHA, 1.4)
+    for k in range(4):
+        o += E(cx + rnd.uniform(-rx, rx) * 0.6, cy - ry * 0.3 + rnd.uniform(-10, 10), rx * 0.22, ry * 0.25, FOLHA_L, 0.8)
+    return o
+
+
+MX = 15 * T            # eixo do tronco (centro da rocha-arco)
+
+
+def mangue():
+    """Tronco, galhos e raízes (FIXO, palco). As peças (contêineres) ficam em cima dos galhos."""
+    o = ""
+    # copa no alto (atrás de tudo)
+    for (cx, cy, rx, ry, sd) in [(220, 90, 200, 90, 1), (560, 60, 220, 90, 2), (960, 40, 260, 100, 3), (1380, 70, 240, 90, 4), (1760, 110, 200, 90, 5)]:
+        o += copa(cx, cy, rx, ry, sd)
+    # raízes-escora: do pé do tronco, por cima dos flancos, até o mar (as de fora passam POR BAIXO dos pedaços de convés)
+    raizes = [
+        ([(MX - 60, 11 * T), (MX - 170, 11 * T + 30), (9 * T + 60, 12 * T + 50), (9 * T, 15 * T + 10)], 36, 18),   # segura o convés esq.
+        ([(MX + 60, 11 * T), (MX + 170, 11 * T + 30), (21 * T - 60, 12 * T + 50), (21 * T, 15 * T + 10)], 36, 18),  # segura o convés dir.
+        ([(MX - 30, 11 * T), (MX - 120, 12 * T + 40), (13 * T - 10, 15 * T + 10)], 26, 14),
+        ([(MX + 30, 11 * T), (MX + 120, 12 * T + 40), (17 * T + 10, 15 * T + 10)], 26, 14),
+    ]
+    for pts, w0, w1 in raizes:
+        o += galho(pts, w0, w1)
+    # galhos (o centro de cada um passa logo ABAIXO do contêiner que segura)
+    G = [
+        ([(MX - 10, 3 * T), (12 * T, 2 * T + 30), (7 * T, 2 * T + 10), (2 * T, 2 * T + 30)], 46, 16),          # alto-esq.: rede e contêiner amarelo penduram
+        ([(MX - 20, 6 * T + 40), (13 * T, 7 * T + 20), (10 * T, 8 * T - 10), (6 * T + 30, 8 * T)], 40, 16),   # meio-esq.: contêiner [7,7]
+        ([(MX + 20, 6 * T + 10), (17 * T, 7 * T + 10), (19 * T + 20, 7 * T + 4)], 34, 16),                   # meio-dir.: contêiner [16,6]
+        ([(MX + 30, 9 * T + 40), (19 * T, 10 * T + 10), (23 * T + 30, 10 * T + 4)], 40, 18),                 # baixo-dir.: contêineres [19,9]
+        ([(MX + 10, 3 * T + 20), (19 * T, 4 * T + 40), (24 * T, 6 * T + 4), (29 * T + 20, 6 * T)], 46, 18),  # alto-dir.: contêineres [23,5]
+    ]
+    for pts, w0, w1 in G:
+        o += galho(pts, w0, w1)
+    # forquilha que segura o convés grande (dois braços até a barriga dele)
+    o += galho([(MX - 10, 10 * T), (MX - 70, 9 * T + 20), (12 * T + 40, 9 * T - 2)], 30, 18)
+    o += galho([(MX + 10, 10 * T), (MX + 70, 9 * T + 20), (18 * T - 40, 9 * T - 2)], 30, 18)
+    # tronco por cima dos pés dos galhos
+    o += galho([(MX, 11 * T + 10), (MX - 8, 8 * T), (MX + 6, 5 * T), (MX - 4, 2 * T)], 120, 60)
+    for (cx, cy, rx, ry, sd) in [(2 * T + 40, 2 * T, 120, 50, 6), (29 * T, 5 * T + 30, 90, 40, 7), (MX, 1 * T + 30, 160, 60, 8)]:
+        o += copa(cx, cy, rx, ry, sd)                                                     # tufos nas pontas e no topo
+    return o
+
+
+def e3_palco_arvore():
+    """Destroços: rochas, balsa da equipe (SEM a grua), coqueiro, caranguejo e o MANGUE (mesmas rochas de f2_jogo.e3_palco)."""
+    rx0, rx1, ry = fp.R2_ESQ
+    mx0, mx1, my = fp.R2_MEIO
+    bx, bw = fp.BALSA2
+    o = mangue()
+    o += fp.rocha2([(rx0 - 40, H), (rx0 - 20, ry + 50), (rx0 + 10, ry), (rx1 - 10, ry), (rx1 + 30, ry + 60), (rx1 + 10, H)], rx0 + 10, rx1 - 10, ry, 3)
+    o += fp.rocha2([(mx0 - 30, H), (mx0 - 10, my + 50), (mx0 + 20, my), (mx1 - 20, my), (mx1 + 20, my + 60), (mx1 + 10, H)], mx0 + 20, mx1 - 20, my, 7)
+    o += f'<path d="M{mx0 + 60},{H} q{(mx1 - mx0 - 120) / 2},-150 {mx1 - mx0 - 120},0" fill="#174a5a"/>'
+    o += fp.balsa(bx, bw)
+    o += f'<path d="M{rx0 + 24},{ry} q-26,-120 40,-230" stroke="#8a6b4f" stroke-width="16" fill="none"/>'   # coqueiro
+    for a in range(5):
+        ang = -2.7 + a * 0.5
+        o += f'<path d="M{rx0 + 64},{ry - 230} q{math.cos(ang) * 50},{math.sin(ang) * 26 - 26} {math.cos(ang) * 110},{math.sin(ang) * 56 + 20}" stroke="#4f9a52" stroke-width="14" fill="none" stroke-linecap="round"/>'
+    o += fp.caranguejo(mx0 + 120, my)
+    # o pé do tronco e as raízes por CIMA do topo da rocha (cresce dela)
+    o += galho([(MX - 40, my + 6), (MX - 90, my + 2)], 30, 10) + galho([(MX + 40, my + 6), (MX + 90, my + 2)], 30, 10)
+    o += galho([(MX, my + 8), (MX - 4, my - 120)], 124, 112, risco=False)
+    return o
+
+
+def cont_peca(x, y, w, cor, n=1):
+    """Peça (QUEBRA) = contêiner(es) do navio com o topo em y (é onde se pisa)."""
+    o = ""
+    cw = w / n
+    for k in range(n):
+        o += conteiner(x + k * cw + (2 if k else 0), y, cw - (2 if k else 0), T - 8, CONT[(cor + k * 3) % 7], 0, k == n - 1)
+    return o
+
+
+def pecas_e3_arvore():
+    p = fj._pecas_e3()
+    p["p3_prancha_0"] = conves_quebrado_mar(-1, 9 * T + 10, 12 * T + 40, False)   # sem mão-francesa: a RAIZ do mangue segura
+    p["p3_prancha_1"] = conves_quebrado_mar(1, 17 * T + 12, 21 * T - 10, False)
+    dk0, dk1, dky = 11 * T + 10, 19 * T - 10, 8 * T
+    dk = R(dk0, dky, dk1 - dk0, 26, "#6b6f7a", 2, 1.6, dark="#4a4f5a") + R(dk0, dky + 26, dk1 - dk0, 30, "#9a4a38", 2, 1.4, dark="#7a3424") + fp.zebra(dk0, dky - 6, dk1 - dk0, 8)
+    for x in range(int(dk0 + 10), int(dk1), 44):
+        dk += f'<path d="M{x},{dky - 6} v-30" stroke="#e9e2d2" stroke-width="4"/>'
+    p["p3_prancha_2"] = dk + f'<path d="M{dk0},{dky - 30} H{dk1}" stroke="#e9e2d2" stroke-width="4"/>'
+    p["p3_prancha_3"] = cont_peca(19 * T + 10, 9 * T, 4 * T - 20, 1)          # [19,9,4] em cima do galho baixo-dir.
+    p["p3_prancha_4"] = cont_peca(23 * T + 10, 5 * T, 6 * T - 20, 4, 2)       # [23,5,6] dois contêineres no galho alto-dir.
+    p["p3_prancha_9"] = cont_peca(7 * T + 10, 7 * T, 3 * T - 20, 6)           # [7,7,3] no galho meio-esq.
+    p["p3_prancha_10"] = cont_peca(16 * T + 10, 6 * T, 3 * T - 20, 2)         # [16,6,3] no galho meio-dir.
+    # contêiner amarelo [4,5,3] e rede [12,4,3]: penduram do galho alto-esq. (cintas/corda até o galho, ~2T+20)
+    yg = 2 * T + 22
+    ci = f'<path d="M{5.5 * T},{yg} V{5 * T - 70}" stroke="{INK}" stroke-width="4"/>' + fp.gancho(5.5 * T, 5 * T - 70)
+    ci += f'<path d="M{5.5 * T},{5 * T - 56} L{4 * T + 18},{5 * T} M{5.5 * T},{5 * T - 56} L{7 * T - 18},{5 * T}" stroke="{INK}" stroke-width="3"/>'
+    p["p3_prancha_5"] = ci + conteiner(4 * T + 10, 5 * T, 3 * T - 20, T - 8, CONT[5], 0, True)
+    p["p3_prancha_6"] = p["p3_prancha_6"].replace(f'M{(12 * T + 10 + 15 * T - 10) / 2},{fp.LANCA2 + 6}', f'M{(12 * T + 10 + 15 * T - 10) / 2},{2 * T + 30}')
+    return p
+
+
 # ---------------------------------------------------------------- montagem
 def cena_depois(n, marcar=False):
     defs = fp.fonte() + rough(seed=31, scale=0.8, freq=0.05) + fj.DEFS["e%d_longe" % n]
     if n == 3:
-        body = fj.e3_longe() + fj.e3_palco() + "".join(pecas_e3_mar().values())
+        body = fj.e3_longe() + e3_palco_arvore() + "".join(pecas_e3_arvore().values())
         for i, (cx, cy, cw, chh) in enumerate([[3, 10, 3, 1], [3, 11, 3, 1], [23, 11, 3, 1], [23, 12, 3, 1], [26, 12, 3, 1]]):   # contêineres (manifesto)
             body += conteiner(cx * T, cy * T, cw * T, chh * T, CONT[(i * 3 + 2) % 7])
         body += robot("marretao", "parado", el.COLORS[0], 8 * T + 30, 7 * T - 4, s=0.62)
@@ -234,9 +383,9 @@ def prancha():
     fb = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     f_t, f_s = ImageFont.truetype(fb, 38), ImageFont.truetype(fb, 22)
     notas = {
-        "destrocos": ["Convés quebrado dos lados ENCOSTA na rocha + mão-francesa chumbada no flanco · pernas do convés no topo plano",
-                      "Passarela do meio saiu de baixo do convés (o cabo atravessava) · a alta termina PRESA NA TORRE (entrava nela)",
-                      "Nenhum cabo atravessa outra peça · tábuas de obra → aço · NOVAS: 2 passarelas na lança"],
+        "destrocos": ["A59: MANGUE GIGANTE no lugar da grua — nasce da rocha do meio, raízes no mar seguram os pedaços de convés",
+                      "Passarelas cinza → CONTÊINERES, cada um apoiado em cima de um galho · o convés grande preso na forquilha do tronco",
+                      "Rede de carga e contêiner amarelo pendurados no galho alto · NOVOS: 2 contêineres nos galhos (marcados)"],
         "atlantida": ["Coluna da laje alta esq. vai até o PISO (flutuava) + 2ª coluna sobre a laje-ponte · tambores ao lado",
                       "Coluna da laje-ponte dentro do pilar (passava da borda) · lustre, laje e corrente presos na armação da cúpula",
                       "No jogo a armação vai para o palco (presa ao mundo) · tábua → mármore · NOVA: gaiola de mergulho na grua"],
