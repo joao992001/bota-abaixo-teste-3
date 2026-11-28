@@ -102,53 +102,85 @@ func chao_suave(u: float) -> float:
 	return lerpf(chao_s[i], chao_s[mini(i + 1, chao_s.size() - 1)], f - i)
 
 # ------------------------------------------------------------------ forma da parede
-## Pontos de controle (u, altura acima do mar) por pose; a animação interpola entre poses com suavização.
-func _pose(nome: String) -> Array:
+## A58 "vem e varre": a parede é UMA trajetória contínua no tempo (sem parar entre poses). Cada pose é uma chave
+## (tempo, 7 pontos de controle u/altura) e cada ponto passa pelas chaves com interpolação de Hermite (velocidade
+## contínua): a lombada entra pela borda da tela JÁ ANDANDO, cresce enquanto chega na frente do casco, a crista enrola
+## e o lábio quebra na quina sem parar de andar; a parede afunda andando enquanto a espuma corre pelo convés.
+## Pontos: [pé de trás, dorso, crista, ponta do lábio, barriga do lábio, face da frente, pé da frente].
+const U_LABIO := 0.66   # onde o lábio bate (fração da balsa a partir da borda de fora)
+
+func _chaves() -> Array:
 	var D := ys - yd                      # altura do casco (convés acima do mar)
-	var hl := ys - chao_u(0.62 * B)       # onde o lábio bate
-	match nome:
-		"liso":
-			return [[-0.3 * B, 0], [-0.1 * B, 3], [0.05 * B, 6], [0.12 * B, 5], [0.1 * B, 3], [0.2 * B, 2], [0.35 * B, 0]]
-		"incha":   # o mar estufa NA FRENTE do casco (contra o casco escuro: legível)
-			return [[-0.35 * B, 0], [-0.12 * B, 0.35 * D], [0.08 * B, 0.95 * D], [0.17 * B, 0.9 * D], [0.13 * B, 0.7 * D], [0.28 * B, 0.32 * D], [0.46 * B, 0]]
-		"suga":    # passa da altura do convés, a crista começa a virar
-			return [[-0.36 * B, 0], [-0.12 * B, 0.6 * D], [0.1 * B, D + 46], [0.24 * B, D + 34], [0.17 * B, D + 4], [0.32 * B, 0.5 * D], [0.5 * B, 0]]
-		"ergue":   # parede alta, lábio encurvado para dentro
-			return [[-0.4 * B, 0], [-0.16 * B, 0.55 * Ht], [0.12 * B, Ht], [0.4 * B, Ht - 34], [0.24 * B, Ht - 86], [0.3 * B, 0.48 * Ht], [0.56 * B, 0]]
-		"bate":    # o lábio desaba no convés
-			return [[-0.4 * B, 0], [-0.16 * B, 0.45 * Ht], [0.16 * B, 0.84 * Ht], [0.62 * B, hl], [0.44 * B, 0.62 * Ht], [0.42 * B, 0.36 * Ht], [0.62 * B, 0]]
-		"afunda":  # a parede volta para o mar
-			return [[-0.4 * B, 0], [-0.16 * B, 0.2 * Ht], [0.12 * B, 0.36 * Ht], [0.34 * B, D], [0.26 * B, D - 20], [0.36 * B, 0.4 * D], [0.56 * B, 0]]
-		"some":
-			return [[-0.3 * B, 0], [-0.1 * B, 3], [0.05 * B, 6], [0.12 * B, 5], [0.1 * B, 3], [0.2 * B, 2], [0.35 * B, 0]]
-	return []
+	var hl := ys - chao_u(U_LABIO * B)    # altura do piso onde o lábio bate
+	var ta := float(d["aviso_s"])
+	var tq := float(d.get("quebra_s", 0.35))
+	var tv := float(d["onda_s"])
+	return [
+		[0.0, [[-1.05 * B, 0], [-0.86 * B, 0.06 * D], [-0.7 * B, 0.14 * D], [-0.62 * B, 0.12 * D], [-0.66 * B, 0.08 * D], [-0.55 * B, 0.04 * D], [-0.4 * B, 0]]],   # lá fora (fora da tela)
+		[0.5 * ta, [[-0.72 * B, 0], [-0.5 * B, 0.3 * D], [-0.3 * B, 0.62 * D], [-0.2 * B, 0.58 * D], [-0.24 * B, 0.44 * D], [-0.1 * B, 0.22 * D], [0.1 * B, 0]]],   # entra, cresce
+		[ta, [[-0.45 * B, 0], [-0.22 * B, 0.5 * D], [0.02 * B, D + 30], [0.15 * B, D + 22], [0.1 * B, D - 6], [0.26 * B, 0.42 * D], [0.46 * B, 0]]],   # na quina, passa do convés
+		[ta + 0.5 * tq, [[-0.3 * B, 0], [-0.06 * B, 0.55 * Ht], [0.24 * B, Ht], [0.5 * B, Ht - 30], [0.35 * B, Ht - 84], [0.42 * B, 0.48 * Ht], [0.66 * B, 0]]],   # ergue andando
+		[ta + tq, [[-0.22 * B, 0], [0.02 * B, 0.45 * Ht], [0.32 * B, 0.8 * Ht], [U_LABIO * B, hl], [0.54 * B, 0.6 * Ht], [0.52 * B, 0.36 * Ht], [0.74 * B, 0]]],   # o lábio bate
+		[ta + tq + 0.32 * tv, [[0.12 * B, 0], [0.3 * B, 0.3 * Ht], [0.48 * B, 0.46 * Ht], [0.62 * B, 0.4 * Ht], [0.62 * B, 0.3 * Ht], [0.72 * B, 0.18 * Ht], [0.88 * B, 0]]],   # afunda SEGUINDO para dentro (não volta)
+		[ta + tq + 0.75 * tv, [[0.42 * B, 0], [0.6 * B, 3], [0.74 * B, 6], [0.84 * B, 5], [0.81 * B, 3], [0.92 * B, 2], [1.05 * B, 0]]],   # some rolando por baixo da balsa
+	]
 
-static func _ease(x: float) -> float:
-	return x * x * (3.0 - 2.0 * x)
-
-func _mix(pa: Array, pb: Array, w: float) -> Array:
-	var out: Array = []
-	for i in pa.size():
-		out.append(Vector2(lerpf(float(pa[i][0]), float(pb[i][0]), w), lerpf(float(pa[i][1]), float(pb[i][1]), w)))
-	return out
+## Tempo desde o início do aviso (as 3 primeiras fases formam uma linha só).
+func _tau() -> float:
+	var ta := float(d["aviso_s"])
+	var tq := float(d.get("quebra_s", 0.35))
+	match fase:
+		"aviso":
+			return k * ta
+		"quebra":
+			return ta + k * tq
+		"varre":
+			return ta + tq + k * float(d["onda_s"])
+	return -1.0
 
 ## Controle atual (u, h) da parede, ou [] quando não há parede.
 func _parede() -> Array:
-	match fase:
-		"aviso":
-			if k < 0.7:
-				return _mix(_pose("liso"), _pose("incha"), _ease(k / 0.7))
-			return _mix(_pose("incha"), _pose("suga"), _ease((k - 0.7) / 0.3))
-		"quebra":
-			if k < 0.5:
-				return _mix(_pose("suga"), _pose("ergue"), 1.0 - pow(1.0 - k / 0.5, 2.0))   # dispara (sai rápido)
-			return _mix(_pose("ergue"), _pose("bate"), pow((k - 0.5) / 0.5, 1.6))       # cai acelerando
-		"varre":
-			if k < 0.3:
-				return _mix(_pose("bate"), _pose("afunda"), _ease(k / 0.3))
-			if k < 0.75:
-				return _mix(_pose("afunda"), _pose("some"), _ease((k - 0.3) / 0.45))
-	return []
+	var tau := _tau()
+	var ch := _chaves()
+	if tau < 0.0 or tau >= float(ch[ch.size() - 1][0]):
+		return []
+	var i := 0
+	while i < ch.size() - 2 and tau >= float(ch[i + 1][0]):
+		i += 1
+	var t0 := float(ch[i][0])
+	var t1 := float(ch[i + 1][0])
+	var h := t1 - t0
+	var s := clampf((tau - t0) / h, 0.0, 1.0)
+	var s2 := s * s
+	var s3 := s2 * s
+	var h00 := 2.0 * s3 - 3.0 * s2 + 1.0
+	var h10 := s3 - 2.0 * s2 + s
+	var h01 := -2.0 * s3 + 3.0 * s2
+	var h11 := s3 - s2
+	var out: Array = []
+	for j in 7:
+		var p0 := _cv(ch, i, j)
+		var p1 := _cv(ch, i + 1, j)
+		var m0 := _tang(ch, i, j)
+		var m1 := _tang(ch, i + 1, j)
+		out.append(h00 * p0 + h10 * h * m0 + h01 * p1 + h11 * h * m1)
+	return out
+
+func _cv(ch: Array, i: int, j: int) -> Vector2:
+	var p: Array = ch[i][1][j]
+	return Vector2(float(p[0]), float(p[1]))
+
+## Tangente (velocidade) no tempo da chave i: diferença centrada; na última chave a parede para (assenta).
+func _tang(ch: Array, i: int, j: int) -> Vector2:
+	var n := ch.size()
+	if i == n - 1:
+		return Vector2.ZERO
+	if i == 0:
+		return (_cv(ch, 1, j) - _cv(ch, 0, j)) / (float(ch[1][0]) - float(ch[0][0]))   # já entra andando
+	return (_cv(ch, i + 1, j) - _cv(ch, i - 1, j)) / (float(ch[i + 1][0]) - float(ch[i - 1][0]))
+
+static func _ease(x: float) -> float:
+	return x * x * (3.0 - 2.0 * x)
 
 ## Catmull-Rom (aberta) por pontos de mundo.
 static func _spline(p: PackedVector2Array, seg: int) -> PackedVector2Array:
@@ -178,7 +210,7 @@ func _mundo(c: Array) -> PackedVector2Array:
 func _frente() -> float:
 	match fase:
 		"varre":
-			return lerpf(0.55 * B, B + 70.0, 1.0 - pow(1.0 - k, 2.2))
+			return lerpf((U_LABIO - 0.04) * B, B + 70.0, 1.0 - pow(1.0 - k, 1.8))   # nasce onde o lábio bateu, já correndo
 		"escoa":
 			return B + 70.0
 	return -1.0
@@ -269,7 +301,7 @@ func _gota(p: Vector2, v: Vector2, r: float) -> void:
 
 ## O lábio bate no convés: estouro (leque de gotas + névoa + tremor) e pancada em quem está na zona.
 func _estouro() -> void:
-	var u0 := 0.62 * B
+	var u0 := U_LABIO * B
 	var p := Vector2(wx(u0), chao_u(u0))
 	Audio.play("explosao", 1.5, -6.0)
 	Audio.play("agua", 0.8, 0.0)

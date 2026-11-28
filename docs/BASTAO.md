@@ -26,7 +26,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Passos:
   - [x] 1. ... (commit abc1234)
   - [ ] 2. ...
-- **Próximo passo exato:** passo 2b: reescrever as poses/tempo de `game/modes/mec_onda.gd` para A58 (frente da onda viaja: entra da borda → quebra na quina → espuma corre pelo convés até a ponta de dentro → escoa); regra de empurrão acompanha a frente; `--so=m3` + vídeo normal/lento.
+- **Próximo passo exato:** esperar o usuário aprovar o vídeo da onda v3 (A58: trajetória contínua por chaves com Hermite em `mec_onda.gd` `_chaves()`; entra da borda → quebra andando → afunda seguindo para dentro). Aprovado → passo 3 (M2 gancho, `mec_gancho.gd`).
 - Decisões pendentes do usuário: <ou "nenhuma">
 ```
 
@@ -54,12 +54,12 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 2. (commit c194334; **APROVADO** pelo usuário 2026-11-28: "ficou muito bom"; vídeo `out/videos/cargueiro_conteiner_v2(_lento).mp4`) M1 contêiner no padrão `animacao.md` (`game/modes/mec_conteiner.gd`, como `mec_onda.gd`): sai da PILHA de carga do
     navio no fundo (amarras estalam, balança, escorrega), cai girando e acelerando, achata e quica, poeira/lascas, robô
     esmagado/arremessado (hitstop + `vis.hurt`); vídeo `--video-so=conteiner_cai --video-passo=1` + folha de quadros → usuário.
-  - [ ] 2b. **Onda (M3): melhorar a COMPOSIÇÃO** (usuário 2026-11-28: "a física está muito boa, mas a animação está meio estranha: ela sobe, aí para… vem de um lado, ou só pega nos cantos — vamos melhorar a composição"). Diagnóstico: nasce no canto, cresce PARADA (parede), tomba só no canto. Usuário escolheu **A58 "vem e varre"** → código em `mec_onda.gd` → vídeo.
+  - [~] 2b. (código + vídeo `out/videos/cargueiro_onda_v3(_lento).mp4` feitos; `--so=m3,agua,cargueiro` 0 falhas; AGUARDA aprovação) **Onda (M3): melhorar a COMPOSIÇÃO** (usuário 2026-11-28: "a física está muito boa, mas a animação está meio estranha: ela sobe, aí para… vem de um lado, ou só pega nos cantos — vamos melhorar a composição"). Diagnóstico: nasce no canto, cresce PARADA (parede), tomba só no canto. Usuário escolheu **A58 "vem e varre"** → código em `mec_onda.gd` → vídeo.
   - [ ] 3. M2 gancho no mesmo padrão (pêndulo com cabo que verga, antecipação puxando, pancada com hitstop) → vídeo → usuário.
   - [ ] 4. Aplicar A57 nas cenas Destroços e Atlântida (prancha antes × depois, mais plataformas) → aprovação → jogo.
   - [ ] 5. Depois: perigos da cena 2 (M4 maré, M5 boia, M6 rede, M10 tubarão) e 3 (M7, M8, M9, M11) no padrão de animação.
 - **Próximo passo exato:** esperar o usuário aprovar o vídeo do M1 (`game/modes/mec_conteiner.gd`: sai do topo da pilha do navio no fundo, salta, cai girando, achata, quica; quem está embaixo é cuspido para o lado; coluna 14 tirada porque atravessava o gancho). Ajustar o que ele pedir; aprovado → passo 3 (M2 gancho, mesmo padrão: `mec_gancho.gd`).
-- Decisões pendentes do usuário: nenhuma (próxima: aprovar a proposta da onda).
+- Decisões pendentes do usuário: aprovar o vídeo da onda v3.
 
 ## AGUARDANDO USUÁRIO
 
