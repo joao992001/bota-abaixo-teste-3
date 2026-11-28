@@ -40,6 +40,17 @@ def passarela_pendurada(x0, x1, y, y_lanca, seed=1):
     return o
 
 
+TORRE_X = fp.BALSA2[0] + fp.BALSA2[1] - 34   # face esquerda da torre da grua dos Destroços
+
+
+def passarela_torre(x0, x1, y, y_lanca, seed=1):
+    """Passarela de aço com a ponta de fora num cabo da lança e a outra PRESA NA TORRE (cantoneira + mão-francesa)."""
+    o = cabo_lanca(x0 + 16, y_lanca, y) + fpl.passarela(x0, y, x1 - x0, seed)
+    o += R(x1 - 6, y - 8, 20, 44, ACO_L, 2, 0.8, dark=ACO) + f'<circle cx="{x1 + 4}" cy="{y + 4}" r="3" fill="{ACO_D}"/><circle cx="{x1 + 4}" cy="{y + 26}" r="3" fill="{ACO_D}"/>'
+    o += fpl.console(x1, y + 110, x1 - 90, y + 28)
+    return o
+
+
 def chumbador(x, y):
     """Placa de aço chumbada na rocha (base da mão-francesa)."""
     return R(x - 16, y - 10, 32, 20, ACO_D, 3, 0.6) + f'<circle cx="{x - 8}" cy="{y}" r="3" fill="#2f3843"/><circle cx="{x + 8}" cy="{y}" r="3" fill="#2f3843"/>'
@@ -60,13 +71,13 @@ def conves_quebrado_mar(lado, x0, x1):
     rx = 12 * T + 22 if lado < 0 else 17 * T + 14     # flanco da rocha-arco nessa altura (R2_MEIO + desenho da rocha)
     ry = y + 150
     px = ex + (lado * -40)
-    o += fpl.console(rx, ry, px, y + 44) + fpl.console(rx, ry, rx - lado * -6, y + 44) + chumbador(rx, ry)
+    o += fpl.console(rx, ry, px, y + 44) + chumbador(rx, ry)
     return o
 
 
 def deck_mar():
     dk0, dk1, dky = 11 * T + 10, 19 * T - 10, 8 * T
-    la, lb = 13 * T, 16 * T + 40      # pés no TOPO da rocha-arco (antes caíam fora dela e terminavam no ar)
+    la, lb = 13 * T + 16, 16 * T + 20   # pés no TOPO PLANO da rocha-arco (828..1068), longe das quinas chanfradas
     o = fpl.montante(la, dky + 56, 11 * T) + fpl.montante(lb, dky + 56, 11 * T)
     o += chumbador(la + 7, 11 * T) + chumbador(lb + 7, 11 * T)
     o += R(dk0, dky, dk1 - dk0, 26, "#6b6f7a", 2, 1.6, dark="#4a4f5a") + R(dk0, dky + 26, dk1 - dk0, 30, "#9a4a38", 2, 1.4, dark="#7a3424")
@@ -81,16 +92,16 @@ def pecas_e3_mar():
     p = fj._pecas_e3()
     L = fp.LANCA2 + 6
     p["p3_prancha_0"] = conves_quebrado_mar(-1, 9 * T + 10, 12 * T + 40)
-    p["p3_prancha_1"] = conves_quebrado_mar(1, 17 * T + 40, 21 * T - 10)
+    p["p3_prancha_1"] = conves_quebrado_mar(1, 17 * T + 12, 21 * T - 10)   # a ponta de dentro ENCOSTA no flanco da rocha
     p["p3_prancha_2"] = deck_mar()
-    p["p3_prancha_3"] = passarela_pendurada(18 * T + 10, 23 * T - 10, 9 * T - 4, L, 3)
-    p["p3_prancha_4"] = passarela_pendurada(21 * T + 10, 29 * T - 10, 5 * T - 4, L, 4)
-    p["p3_prancha_9"] = passarela_pendurada(7 * T - 6, 10 * T + 6, 7 * T - 4, L, 5)      # NOVA: alto-esquerda
-    p["p3_prancha_10"] = passarela_pendurada(16 * T - 6, 19 * T + 6, 6 * T - 4, L, 6)    # NOVA: meio, entre a rede e a passarela alta
+    p["p3_prancha_3"] = passarela_pendurada(19 * T + 10, 23 * T - 10, 9 * T - 4, L, 3)   # [19,9,4]: sai de baixo do convés
+    p["p3_prancha_4"] = passarela_torre(23 * T + 10, TORRE_X, 5 * T - 4, L, 4)              # [23,5,6]: cabo à esquerda, presa na torre
+    p["p3_prancha_9"] = passarela_pendurada(7 * T + 10, 10 * T - 10, 7 * T - 4, L, 5)     # NOVA [7,7,3]: alto-esquerda
+    p["p3_prancha_10"] = passarela_pendurada(16 * T + 10, 19 * T - 10, 6 * T - 4, L, 6)   # NOVA [16,6,3]: meio
     return p
 
 
-NOVAS3 = [(7 * T - 6, 7 * T - 4, 3 * T + 12, 40), (16 * T - 6, 6 * T - 4, 3 * T + 12, 40)]
+NOVAS3 = [(7 * T + 10, 7 * T - 4, 3 * T - 20, 40), (16 * T + 10, 6 * T - 4, 3 * T - 20, 40)]
 
 
 # ---------------------------------------------------------------- ATLÂNTIDA (cena 2 no código)
@@ -126,8 +137,46 @@ def gaiola(x0, x1, y, y_lanca):
     return o
 
 
+def cabeca_estatua(cx):
+    """Cabeça de estátua com coroa (QUEBRA), centrada em cx, sobre o piso 12T."""
+    y = 12 * T
+    o = E(cx, y - 48, 48, 48, "#cfc6b0", 1.6, dark="#a89c82") + E(cx + 18, y - 58, 9, 6, "#8a826e", 0.6)
+    o += fp.PL([(cx - 44, y - 82), (cx - 18, y - 118), (cx + 2, y - 92), (cx + 34, y - 122), (cx + 50, y - 82)], fp.OURO, 1.0)
+    return o
+
+
+def e2_longe_mar():
+    """Fundo da Atlântida SEM a armação dourada da cúpula (ela vai para o palco, presa ao mundo)."""
+    import re
+    c = fp.c3_cupula()
+    c = re.sub(r'<path d="M[^"]*A[^"]*" fill="none" stroke="#e8bc4a" stroke-width="10" opacity="0.8"/>', "", c)
+    c = re.sub(r'<path d="M[^"]*" stroke="#e8bc4a" stroke-width="4" opacity="0.35"/>', "", c)
+    return fp.c3_agua() + fp.c3_cidade_fundo() + c
+
+
+def arco_cupula():
+    cx, base, rx, ry = 15 * T, H + 60, 15 * T + 60, H + 30
+    o = f'<path d="M{cx - rx},{base} A{rx},{ry} 0 0 1 {cx + rx},{base}" fill="none" stroke="{fp.OURO}" stroke-width="10" opacity="0.8"/>'
+    for k in range(1, 8):
+        a = math.pi * k / 8
+        o += f'<path d="M{cx - math.cos(a) * rx},{base - math.sin(a) * ry} L{cx - math.cos(a) * rx * 0.96},{base}" stroke="{fp.OURO}" stroke-width="4" opacity="0.35"/>'
+    return o
+
+
+def e2_palco_mar():
+    """Palco da Atlântida: a armação da cúpula (mundo) por trás dos pilares e da grua."""
+    return arco_cupula() + fj.e2_palco()
+
+
 def pecas_e2_mar():
     p = fj._pecas_e2()
+    c2, l2, al = fp.coluna2, fp.laje2, fp.alga
+    # laje-ponte [5,9,8]: a coluna da esquerda DENTRO do pilar (antes passava 14 px da borda)
+    p["p2_prancha_0"] = c2(6 * T - 44, 9 * T + 34, 12 * T - 14) + c2(12 * T, 9 * T + 34, 11 * T - 14, larg=40) + l2(5 * T + 10, 9 * T, 8 * T - 20) + al(7 * T, 9 * T + 34, 2, 110)
+    # laje alta esq. [0,6,6]: coluna até o PISO (antes flutuava em cima dos tambores) + coluna sobre a laje-ponte (2º andar)
+    p["p2_prancha_1"] = c2(1 * T + 20, 6 * T + 34, 12 * T - 14) + c2(6 * T - 54, 6 * T + 34, 9 * T) + l2(10, 6 * T, 6 * T - 20) + al(2 * T, 6 * T + 34, 2, 90)
+    p["p2_conteiner_7"] = fp.tambores(2 * T + 6, 12 * T, 2)                       # [2,10,2,2]: ao lado da coluna, no piso
+    p["p2_conteiner_8"] = cabeca_estatua(4 * T + 36)                              # [4,10,2,2]
     a, b = 18 * T + 24, 22 * T - 24
     ya, yb = arco_y(a), arco_y(b)
     p["p2_prancha_5"] = (corrente(a, ya + 10, 3 * T) + corrente(b, yb + 10, 3 * T) + abracadeira(a, ya) + abracadeira(b, yb)
@@ -138,11 +187,11 @@ def pecas_e2_mar():
                          + f'<path d="M{px},{9 * T - 12} L{21 * T + 20},{9 * T} M{px},{9 * T - 12} L{24 * T - 20},{9 * T}" stroke="#5a5f6a" stroke-width="4"/>'
                          + R(21 * T + 10, 9 * T, 3 * T - 20, 40, fp.MARM, 4, 1.6, dark=fp.MARM_D) + R(21 * T + 10, 9 * T + 30, 3 * T - 20, 10, fp.OURO, 2, 0.6))
     p["p2_prancha_7"] = abracadeira(660, arco_y(660)) + p["p2_prancha_7"]
-    p["p2_prancha_8"] = gaiola(2 * T, 5 * T - 20, 3 * T, 1 * T + 44)   # NOVA: na lança da grua submarina
+    p["p2_prancha_8"] = gaiola(2 * T + 10, 5 * T - 10, 3 * T, 1 * T + 44)   # NOVA [2,3,3]: na lança da grua submarina
     return p
 
 
-NOVAS2 = [(2 * T, 3 * T, 3 * T - 20, 96)]
+NOVAS2 = [(2 * T + 10, 3 * T, 3 * T - 20, 96)]
 
 
 # ---------------------------------------------------------------- montagem
@@ -150,13 +199,15 @@ def cena_depois(n, marcar=False):
     defs = fp.fonte() + rough(seed=31, scale=0.8, freq=0.05) + fj.DEFS["e%d_longe" % n]
     if n == 3:
         body = fj.e3_longe() + fj.e3_palco() + "".join(pecas_e3_mar().values())
+        for i, (cx, cy, cw, chh) in enumerate([[3, 10, 3, 1], [3, 11, 3, 1], [23, 11, 3, 1], [23, 12, 3, 1], [26, 12, 3, 1]]):   # contêineres (manifesto)
+            body += conteiner(cx * T, cy * T, cw * T, chh * T, CONT[(i * 3 + 2) % 7])
         body += robot("marretao", "parado", el.COLORS[0], 8 * T + 30, 7 * T - 4, s=0.62)
         body += robot("chave", "parado", el.COLORS[2], 17 * T + 20, 6 * T - 4, s=0.62, flip=True)
         body += robot("picareta", "parado", el.COLORS[1], 14 * T, 11 * T, s=0.62)
         body += fp.ondas_frente(fp.MAR2, "#2f8fa8", "#bff0fa", 14, 3)
         novas = NOVAS3
     else:
-        body = fj.e2_longe() + fj.e2_palco() + "".join(pecas_e2_mar().values())
+        body = e2_longe_mar() + e2_palco_mar() + "".join(pecas_e2_mar().values())
         body += robot("marretao", "parado", el.COLORS[0], 3 * T + 20, 3 * T, s=0.62)
         body += robot("chave", "parado", el.COLORS[2], 15 * T, 4 * T, s=0.62, flip=True)
         novas = NOVAS2
@@ -183,12 +234,12 @@ def prancha():
     fb = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     f_t, f_s = ImageFont.truetype(fb, 38), ImageFont.truetype(fb, 22)
     notas = {
-        "destrocos": ["Convés quebrado dos lados: mão-francesa de aço chumbada na rocha (antes flutuava)",
-                      "Tábuas de obra → passarelas de aço do navio; pernas do convés → montantes de aço",
-                      "NOVAS: 2 passarelas penduradas na lança da grua (alto-esquerda e meio)"],
-        "atlantida": ["Laje pendurada, corrente do gancho e lustre presos na armação dourada da cúpula (abraçadeiras)",
-                      "No jogo a armação vai para a camada do palco (presa ao mundo): o cabo nunca mais 'termina no nada'",
-                      "Tábua de obra → laje de mármore · NOVA: gaiola de mergulho pendurada na grua da equipe"],
+        "destrocos": ["Convés quebrado dos lados ENCOSTA na rocha + mão-francesa chumbada no flanco · pernas do convés no topo plano",
+                      "Passarela do meio saiu de baixo do convés (o cabo atravessava) · a alta termina PRESA NA TORRE (entrava nela)",
+                      "Nenhum cabo atravessa outra peça · tábuas de obra → aço · NOVAS: 2 passarelas na lança"],
+        "atlantida": ["Coluna da laje alta esq. vai até o PISO (flutuava) + 2ª coluna sobre a laje-ponte · tambores ao lado",
+                      "Coluna da laje-ponte dentro do pilar (passava da borda) · lustre, laje e corrente presos na armação da cúpula",
+                      "No jogo a armação vai para o palco (presa ao mundo) · tábua → mármore · NOVA: gaiola de mergulho na grua"],
     }
     for nome, tit in (("destrocos", "DESTROÇOS"), ("atlantida", "ATLÂNTIDA")):
         antes = Image.open(os.path.join(OUT, f"uso/{nome}_jogo_antes.png")).convert("RGB")
