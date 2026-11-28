@@ -26,7 +26,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Passos:
   - [x] 1. ... (commit abc1234)
   - [ ] 2. ...
-- **Próximo passo exato:** esperar o usuário aprovar o vídeo da onda v3 (A58: trajetória contínua por chaves com Hermite em `mec_onda.gd` `_chaves()`; entra da borda → quebra andando → afunda seguindo para dentro). Aprovado → passo 3 (M2 gancho, `mec_gancho.gd`).
+- **Próximo passo exato:** usuário viu a onda v3 e relatou "o impacto está pegando na parte de cima do mapa" → CORRIGIDO (NaN em `_frente()` no último quadro da varredura deixava a checagem de altura passar; teste novo em `--so=m3` com robôs nas passarelas e no bote). Esperar aprovação da onda; aprovado → passo 3 (M2 gancho).
 - Decisões pendentes do usuário: <ou "nenhuma">
 ```
 

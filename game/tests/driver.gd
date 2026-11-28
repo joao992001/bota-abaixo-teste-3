@@ -6709,6 +6709,18 @@ func m3_test() -> void:
 	put(r0, Vector2(5 * 64.0 + 20.0, 12 * 64.0))   # em cima do contêiner baixo da balsa (a onda chega até ali)
 	r0.invuln = 0.0
 	r0.active = true   # sem comando (ninguém apertando nada): só a onda mexe nele
+	var altos := []   # quem está LÁ EM CIMA (passarelas acima da balsa) não pode sentir a onda
+	for ri in [1, 2, 3]:
+		if ri < main.robots.size():
+			var ra = main.robots[ri]
+			put(ra, [Vector2(6 * 64.0, 9 * 64.0), Vector2(6 * 64.0, 6 * 64.0), Vector2(4 * 64.0, 3 * 64.0)][ri - 1])
+			ra.invuln = 0.0
+			ra.active = true
+			main.players[ri]["bot"] = false   # parado (sem cérebro): só a onda poderia mexer nele
+			PlayerInput.virtual[main.players[ri]["dev"]] = {}
+			altos.append(ra)
+	await frames(2)
+	var y_altos := altos.map(func(ra): return ra.position)
 	var dmg0: float = r0.dmg
 	var x0: float = r0.position.x
 	var w := 0
@@ -6718,6 +6730,16 @@ func m3_test() -> void:
 	check(main.demo.agua.molhado.has(r0) and float(main.demo.agua.molhado[r0]) > 0.0, "a onda deixa molhado (lento)")
 	check(r0.position.x > x0 + 20.0, "a onda empurra para dentro da balsa (longe do mar: %.0f px)" % (r0.position.x - x0))
 	check(r0.dmg == dmg0, "a onda não dá dano (só empurra e molha)")
+	var longe := true
+	for ai in altos.size():
+		var ra = altos[ai]
+		if main.demo.agua.molhado.has(ra) or ra.position.distance_to(y_altos[ai]) > 6.0:
+			longe = false
+			print("   pegou lá em cima: P%d %s → %s" % [ra.pid + 1, y_altos[ai], ra.position])
+	check(longe, "a onda só pega onde a água chega (passarelas e bote lá em cima: nada)")
+	for ri in [1, 2, 3]:
+		if ri < main.players.size():
+			main.players[ri]["bot"] = true
 	main.go_menu()
 
 ## M4 Maré (Destroços): baixa → aviso (linha + setas) → sobe até a maré alta: quem está no convés da balsa fica alagado,

@@ -210,7 +210,7 @@ func _mundo(c: Array) -> PackedVector2Array:
 func _frente() -> float:
 	match fase:
 		"varre":
-			return lerpf((U_LABIO - 0.04) * B, B + 70.0, 1.0 - pow(1.0 - k, 1.8))   # nasce onde o lábio bateu, já correndo
+			return lerpf((U_LABIO - 0.04) * B, B + 70.0, 1.0 - pow(1.0 - clampf(k, 0.0, 1.0), 1.8))   # nasce onde o lábio bateu, já correndo (clamp: k passa de 1 no último quadro → NaN → a onda pegava lá em cima)
 		"escoa":
 			return B + 70.0
 	return -1.0
@@ -337,7 +337,7 @@ func _arrasta(dt: float) -> void:
 		if u < 0.0 or u > B + 10.0:
 			continue
 		var h := _espessura(u)
-		if h < 6.0:
+		if is_nan(h) or h < 6.0:
 			continue
 		var g := chao_u(u)
 		if r.position.y < g - h - 12.0 or r.position.y > g + 14.0:
