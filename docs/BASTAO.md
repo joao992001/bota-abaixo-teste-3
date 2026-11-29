@@ -32,11 +32,22 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
+### Fase 2 · engenhocas e eventos do tema (A63)
+- Quem: sessão 01HthQDxRkYCgN9XMLafZiZ5 · Desde: 2026-11-29 · Última atualização: 2026-11-29
+- Pedido do usuário: "precisamos pensar nas engenhocas e eventos específicos desse tema" → escolheu 5 eventos e 7 engenhocas (A63).
+- Arquivos reservados: `game/modes/eventos.gd` (G15–G19), `game/modes/spells.gd` (A09, A10, C06, C07, C08, D07, T08), `data/modos.json` (só os blocos novos), `art/src/cenarios/f2_elementos.py`.
+- Passos:
+  - [x] 1. Fichas (biblioteca do mapa `eventos.md` e `spells.md`) + A63.
+  - [ ] 2. Prancha de conceito dos 12 (ícone + 1 quadro de ação cada) → aprovação.
+  - [ ] 3. Implementar um por vez (prancha aprovada → código → teste → vídeo curto), na ordem que o usuário escolher.
+- **Próximo passo exato:** passo 2: `art/src/cenarios/f2_elementos.py` (base `f2_transicoes.py`/`f2_kraken.py`: quadros com a foto da cena) → `art/out/fase2/elementos_tema.png` → usuário.
+- Decisões pendentes do usuário: aprovar a prancha; ordem de implementação.
+
 ## AGUARDANDO USUÁRIO
-- **Cargueiro jogável + .exe (2026-11-29, sessão 01HthQDx…)**: o usuário vai TESTAR o mapa no .exe enviado (`out/Bota-Abaixo-windows.zip`, não versionado) e depois definir as **engenhocas e eventos NOVOS** do Cargueiro. Também avaliar o A62 (combate menos destrutivo) jogando.
+- **Cargueiro jogável + .exe (2026-11-29)**: o usuário vai TESTAR o mapa no .exe enviado e avaliar o A62 (combate menos destrutivo) jogando.
 
 ## FILA (pedido pelo usuário, ninguém pegou ainda)
-- **Fase 2 · engenhocas e eventos NOVOS do Cargueiro** (definir com o usuário depois que ele testar o mapa) · bloco D (o que resta de obra no palco).
+- Fase 2 · bloco D (o que resta de obra no palco).
 - Desempenho: cartões do HUD (~1,2 ms/quadro constante) — ver `docs/manuais/desempenho.md` §7.
 
 ## CONCLUÍDO (últimos; detalhes no "Retomar aqui" do ESTADO)
