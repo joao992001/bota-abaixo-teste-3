@@ -15,6 +15,7 @@ const ConteinerFx := preload("res://modes/mec_conteiner.gd")
 const GanchoFx := preload("res://modes/mec_gancho.gd")
 const TubaraoFx := preload("res://modes/mec_tubarao.gd")
 const MareFx := preload("res://modes/mec_mare.gd")
+const BoiaFx := preload("res://modes/mec_boia.gd")
 var main: Node
 var frente: Node2D            # desenho por cima do palco (onda M3)
 var list: Array = []          # instâncias {tipo, etapa, d (dados do data), s (estado)}
@@ -1019,9 +1020,23 @@ func _boia_rect(inst: Dictionary) -> Rect2:
 	topo += sin(t * 1.6) * 4.0 + float(s.get("afunda", 0.0))
 	return Rect2(o.x + float(d["x_t"]) * T, topo, float(d["largura_t"]) * T, T)
 
+func _boia_fx(inst: Dictionary):
+	var s: Dictionary = inst["s"]
+	if not s.has("fx"):
+		var fx0 = BoiaFx.new()
+		fx0.setup(self, inst["d"])
+		s["fx"] = fx0
+	return s["fx"]
+
+func _boia_mar(inst: Dictionary) -> float:
+	var mar: float = main.level.etapa_rect(inst["etapa"]).position.y + 960.0
+	var z = _mare_zona(inst) if main.demo.agua != null else null
+	return minf(mar, float(z["topo"])) if z != null else mar
+
 func _boia(inst: Dictionary, dt: float) -> void:
 	var d: Dictionary = inst["d"]
 	var s: Dictionary = inst["s"]
+	var fx = _boia_fx(inst)   # animação em mec_boia.gd (molas, inclina com o peso, vira de cabeça para baixo, desvira)
 	if not s.has("plat"):
 		s["fase"] = "boia"
 		s["pesa"] = 0.0
@@ -1037,6 +1052,11 @@ func _boia(inst: Dictionary, dt: float) -> void:
 				var rr: Rect2 = rb.rect()
 				if rb.is_on_floor() and absf(rr.end.y - r.position.y) < 12.0 and rr.end.x > r.position.x and rr.position.x < r.end.x:
 					em_cima.append(rb)
+			s["n"] = em_cima.size()
+			var sx := 0.0
+			for rb in em_cima:
+				sx += (rb.position.x - r.get_center().x) / (r.size.x * 0.5)
+			s["peso_dx"] = sx / maxf(em_cima.size(), 1)
 			s["pesa"] = float(s["pesa"]) + dt if em_cima.size() >= int(d["min_robos"]) else 0.0
 			if float(s["pesa"]) >= float(d["pesa_s"]):
 				var mx := 0.0
@@ -1059,8 +1079,7 @@ func _boia(inst: Dictionary, dt: float) -> void:
 				for rb in _robots():   # quem estava em cima vai para a água (empurrado para o lado que afundou)
 					var rr: Rect2 = rb.rect()
 					if absf(rr.end.y - r.position.y) < 40.0 and rr.end.x > r.position.x - 10.0 and rr.position.x < r.end.x + 10.0:
-						rb.velocity.y = 120.0
-						rb.own_vx = float(s["lado"]) * 160.0
+						fx.arremessa(rb, float(s["lado"]))   # ARREMESSADO para o lado que afundou
 						if ag != null and is_instance_valid(ag):
 							ag.molhar(rb)
 		"virado":
@@ -1073,6 +1092,7 @@ func _boia(inst: Dictionary, dt: float) -> void:
 				s["afunda"] = 0.0
 				s["pesa"] = 0.0
 				main.dust(r.get_center(), 1.0)
+	fx.update(s, dt, _boia_rect(inst), _boia_mar(inst))
 	var b = s["plat"]
 	if is_instance_valid(b):   # virado: sem plataforma (todos caem na água)
 		b.position = r.position - (s["r0"] as Rect2).position + (Vector2(0, 4000) if String(s["fase"]) == "virado" else Vector2.ZERO)
@@ -1081,20 +1101,7 @@ func _draw_boia(inst: Dictionary) -> void:
 	var s: Dictionary = inst["s"]
 	if not s.has("plat"):
 		return
-	var r := _boia_rect(inst)
-	var tx: Texture2D = Data.tex("cargueiro/cont_%d" % int(inst["d"].get("cor", 1)))
-	var piv := r.get_center()
-	draw_set_transform(piv, float(s.get("ang", 0.0)), Vector2.ONE)
-	var a := 0.55 if String(s.get("fase", "")) == "virado" else 1.0
-	if tx != null:
-		draw_texture_rect(tx, Rect2(-r.size / 2.0, r.size), false, Color(1, 1, 1, a))
-	draw_set_transform(Vector2.ZERO)
-	if String(s.get("fase", "")) == "range":   # rangendo: bolhas e respingos no lado que afunda
-		var lx := piv.x + float(s["lado"]) * r.size.x * 0.45
-		for k in 4:
-			draw_arc(Vector2(lx + sin(t * 9.0 + k) * 12.0, r.end.y + 10.0 - fmod(t * 80.0 + k * 20.0, 60.0)), 5.0, 0, TAU, 8, Color(1, 1, 1, 0.8), 2.0)
-	elif String(s.get("fase", "")) == "boia":   # linha d'água batendo no casco
-		draw_line(Vector2(r.position.x - 6.0, r.end.y - 14.0), Vector2(r.end.x + 6.0, r.end.y - 14.0), Color(1, 1, 1, 0.7), 3.0)
+	_boia_fx(inst).draw(self, s, _boia_rect(inst), _boia_mar(inst), Data.tex("cargueiro/cont_%d" % int(inst["d"].get("cor", 1))))
 
 ## M6 Rede de carga rasga (Fase 2, Destroços): a rede é uma peça do canteiro (prancha `peca` da cena). Marretada PESADA
 ## rasga na hora; quebrou de qualquer jeito → as caixas caem em quem está embaixo (mec_caixas) e se espatifam no chão.

@@ -7331,6 +7331,20 @@ func cargueiro_video(dir: String) -> void:
 		if so != "" and tp != so:
 			continue
 		match tp:
+			"conteiner_boia":   # um robô cai em cima (afunda e inclina), o segundo chega → range → vira e arremessa → desvira
+				var rbb: Rect2 = mc._boia_rect(i)
+				var rbx = [main.robots[0], main.robots[1]]
+				for r in rbx:
+					r.invuln = 0.0
+					r.velocity = Vector2.ZERO
+				rbx[0].position = Vector2(rbb.position.x + rbb.size.x * 0.7, rbb.position.y - 120.0)
+				rbx[1].position = Vector2(rbb.position.x - 300.0, rbb.position.y - 400.0)
+				await grava.call(1.0)
+				rbx[1].position = Vector2(rbb.position.x + rbb.size.x * 0.85, rbb.position.y - 140.0)
+				rbx[1].velocity = Vector2.ZERO
+				await grava.call(float(d["pesa_s"]) + float(d["range_s"]) + float(d["virado_s"]) + 1.6)
+				for r in rbx:
+					r.invuln = 9999.0
 			"mare":   # robô no convés da balsa (fica alagado) e outro no bote (boia): aviso → sobe → alta → desce
 				var cy := float(d["ciclo_s"])
 				var t_av := cy - float(d["aviso_s"]) - 2.0 * float(d["sobe_s"]) - float(d["alta_s"])

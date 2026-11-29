@@ -59,10 +59,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 4. (**APROVADO** "muito bom" 2026-11-28; Destroços = A59 mangue; no jogo: `--so=cargueiro,mapa,m4..m11,agua` 0 falhas; capturas `art/out/fase2/uso/f2_3_destrocos_a59.png`, `f2_2_atlantida_a57.png`; fonte `f2_plataformas23.py`) Aplicar A57 nas cenas Destroços e Atlântida (prancha antes × depois, mais plataformas) → aprovação → jogo.
   - [x] 5a. (commit e9025a9; **APROVADO** 2026-11-29; vídeo `out/videos/cargueiro_tubarao_v2(_lento).mp4`)
   - [x] 5b. (commit fee39a0; **APROVADO** "perfeito" 2026-11-29; vídeo `out/videos/cargueiro_mare_v2(_lento).mp4`)
-  - [ ] 5c. M5 contêiner boiando no padrão de animação → vídeo → usuário. M4 maré no padrão de animação (usuário: "pode seguir com a maré") → vídeo → usuário. M10 tubarão no padrão de animação (usuário 2026-11-28: "pode seguir com o tubarão") → vídeo → usuário.
+  - [~] 5c. (código `game/modes/mec_boia.gd` + vídeo `out/videos/cargueiro_boia_v2(_lento).mp4`; `--so=m4,m5` 0 falhas; AGUARDA aprovação) M5 contêiner boiando no padrão de animação → vídeo → usuário. M4 maré no padrão de animação (usuário: "pode seguir com a maré") → vídeo → usuário. M10 tubarão no padrão de animação (usuário 2026-11-28: "pode seguir com o tubarão") → vídeo → usuário.
   - [ ] 5. Depois: perigos da cena 2 (M4 maré, M5 boia, M6 rede, M10 tubarão) e 3 (M7, M8, M9, M11) no padrão de animação.
-- **Próximo passo exato:** 5c M5: caso `conteiner_boia` no vídeo do driver (2 robôs em cima), gravar atual, diagnóstico, refazer em `game/modes/mec_boia.gd` → vídeo → usuário.
-- Decisões pendentes do usuário: nenhuma.
+- **Próximo passo exato:** esperar aprovação do vídeo da boia v2. Aprovado → M6 rede de carga (Destroços): caso `rede_rasga` no vídeo do driver, gravar atual, diagnóstico, refazer em `game/modes/mec_rede.gd` → vídeo.
+- Decisões pendentes do usuário: aprovar o vídeo da boia v2.
 
 ## AGUARDANDO USUÁRIO
 
