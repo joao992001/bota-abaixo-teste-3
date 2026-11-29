@@ -7331,6 +7331,23 @@ func cargueiro_video(dir: String) -> void:
 		if so != "" and tp != so:
 			continue
 		match tp:
+			"tubarao":   # robô no bote: ronda → aviso (acelera, anel, mergulho) → salta e morde → cai de volta
+				var bote = null
+				for pc in main.demo.canteiro.parts:
+					if pc["kind"] == "prancha" and int(pc["etapa"]) == int(i["etapa"]) and int(pc["idx"]) == 7:
+						bote = pc
+				if bote != null:
+					var rb0 = main.robots[0]
+					rb0.position = Vector2((bote["rect"] as Rect2).get_center().x, (bote["rect"] as Rect2).position.y)
+					rb0.velocity = Vector2.ZERO
+					rb0.invuln = 0.0
+					i["s"]["fase"] = "ronda"
+					i["s"]["x"] = (bote["rect"] as Rect2).get_center().x + 520.0
+					i["s"]["vx"] = -float(d["vel"])
+					i["s"]["ronda"] = 1.6
+					await grava.call(1.6 + float(d["aviso_s"]) + float(d["salto_s"]) + 1.6)
+					rb0.invuln = 9999.0
+				i["s"]["ronda"] = 9999.0
 			"conteiner_cai":   # robô embaixo (leva o golpe) e um do lado (a pancada arremessa); 2ª queda no bote
 				var cols0: Array = d["colunas"]
 				for c in ([9] if uma else [9, 3]):

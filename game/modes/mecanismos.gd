@@ -13,6 +13,7 @@ const INK := Color("#2a1a2e")
 const OndaFx := preload("res://modes/mec_onda.gd")
 const ConteinerFx := preload("res://modes/mec_conteiner.gd")
 const GanchoFx := preload("res://modes/mec_gancho.gd")
+const TubaraoFx := preload("res://modes/mec_tubarao.gd")
 var main: Node
 var frente: Node2D            # desenho por cima do palco (onda M3)
 var list: Array = []          # instâncias {tipo, etapa, d (dados do data), s (estado)}
@@ -1161,11 +1162,21 @@ func _tub_rect(inst: Dictionary) -> Rect2:
 	var p: Vector2 = inst["s"].get("pos", Vector2.ZERO)
 	return Rect2(p - Vector2(110, 40), Vector2(220, 80))
 
+func _tub_fx(inst: Dictionary):
+	var s: Dictionary = inst["s"]
+	if not s.has("fx"):
+		var fx0 = TubaraoFx.new()
+		fx0.setup(self, inst["d"])
+		s["fx"] = fx0
+	return s["fx"]
+
 func _tubarao(inst: Dictionary, dt: float) -> void:
 	var d: Dictionary = inst["d"]
 	var s: Dictionary = inst["s"]
 	var a: Rect2 = main.level.etapa_rect(inst["etapa"])
 	var mar := _mar_y(inst)
+	var fx = _tub_fx(inst)   # animação em mec_tubarao.gd (esteira, mergulho, corpo que verga, mordida, espirros)
+	fx.update(s, dt, mar)
 	if not s.has("fase"):
 		s["fase"] = "ronda"
 		s["x"] = a.position.x + a.size.x * 0.5
@@ -1209,7 +1220,8 @@ func _tubarao(inst: Dictionary, dt: float) -> void:
 				s["pos"] = Vector2(float(s["x"]), mar + 40.0)
 				Audio.play("explosao", 1.6, -8.0)
 		"salta":
-			s["k"] = float(s["k"]) + dt / float(d["salto_s"])
+			if not fx.em_congela():   # a mordida congela o salto um instante (hitstop)
+				s["k"] = float(s["k"]) + dt / float(d["salto_s"])
 			var ar: Rect2 = s["alvo_r"]
 			var u := clampf(float(s["k"]), 0.0, 1.0)
 			var x0 := float(s["x0"])
@@ -1223,7 +1235,8 @@ func _tubarao(inst: Dictionary, dt: float) -> void:
 			for rb in _robots():
 				if not s["hit"].has(rb.pid) and rb.rect().intersects(tr):
 					s["hit"][rb.pid] = true
-					rb.take_hit(int(s["lado"]), "mec_tubarao", -1)
+					if rb.take_hit(int(s["lado"]), "mec_tubarao", -1):
+						fx.mordida(s, rb, int(s["lado"]))
 			var al: Array = s["alvo"]
 			if u > 0.45 and String(al[1]) == "boia" and String(al[2]["s"].get("fase", "")) == "boia":
 				al[2]["s"]["fase"] = "range"   # mordeu o contêiner boiando: ele vira
@@ -1255,50 +1268,14 @@ func _tub_volta(inst: Dictionary) -> void:
 	s["ronda"] = main.rng.randf_range(float(inst["d"]["ronda_s"][0]), float(inst["d"]["ronda_s"][1]))
 	main.dust(Vector2(float(s["x"]), _mar_y(inst)), 1.0)
 
-## Barbatana e anel vermelho na camada da frente (por cima da água alagada): leitura do perigo em 1 s.
+## Barbatana, esteira, anel, espirros (frente, por cima da água) e o corpo saltando: desenho em mec_tubarao.gd.
 func _draw_tub_frente(inst: Dictionary, ci: CanvasItem) -> void:
-	var s: Dictionary = inst["s"]
-	if not s.has("fase"):
-		return
-	var mar := _mar_y(inst)
-	var fase := String(s["fase"])
-	if (fase == "ronda" and not s.has("foge")) or fase == "aviso":   # barbatana cortando a água
-		var bt: Texture2D = Data.tex("cargueiro/barbatana")
-		var x := float(s["x"])
-		var dirx := signf(float(s.get("vx", 1.0))) if fase == "ronda" else float(s["lado"])
-		if bt != null:
-			ci.draw_texture_rect(bt, Rect2(x - 60.0 * dirx, mar - 62.0, 120.0 * dirx, 70.0), false)
-	if fase == "aviso":   # ANEL VERMELHO tracejado embaixo da plataforma-alvo
-		var ar: Rect2 = s["alvo_r"]
-		var c := Vector2(ar.get_center().x, mar + 4.0)
-		var rx := ar.size.x * 0.6 + 30.0
-		var a := 0.6 + 0.4 * sin(t * 16.0)
-		for k in 16:
-			if k % 2 == 1:
-				continue
-			var a0 := TAU * k / 16.0
-			var a1 := TAU * (k + 1) / 16.0
-			ci.draw_line(c + Vector2(cos(a0) * rx, sin(a0) * 18.0), c + Vector2(cos(a1) * rx, sin(a1) * 18.0), Color(0.83, 0.13, 0.21, a), 6.0)
+	if inst["s"].has("fase"):
+		_tub_fx(inst).draw_frente(ci, inst["s"], _mar_y(inst))
 
 func _draw_tubarao(inst: Dictionary) -> void:
-	var s: Dictionary = inst["s"]
-	if not s.has("fase"):
-		return
-	var mar := _mar_y(inst)
-	var fase := String(s["fase"])
-	if (fase == "salta" or fase == "tonto") and s.has("pos"):
-		var tx: Texture2D = Data.tex("cargueiro/tubarao_boca" if fase == "salta" else "cargueiro/tubarao")
-		var p: Vector2 = s["pos"]
-		var ang := float(s.get("ang", 0.0))
-		var flip := float(s["lado"]) < 0.0
-		draw_set_transform(p, ang if not flip else ang + PI, Vector2(1, -1) if flip else Vector2.ONE)
-		if tx != null:
-			draw_texture_rect(tx, Rect2(Vector2(-170, -90), Vector2(300, 160)), false)
-		draw_set_transform(Vector2.ZERO)
-		if fase == "tonto":
-			for k in 3:
-				var q := p + Vector2(cos(t * 6.0 + k * 2.1) * 50.0, -70.0 + sin(t * 6.0 + k * 2.1) * 12.0)
-				draw_circle(q, 7.0, Color("#f2c84b"))
+	if inst["s"].has("fase"):
+		_tub_fx(inst).draw(self, inst["s"])
 
 ## Primeiro chão (tile sólido ou peça do canteiro de pé) embaixo da faixa r, descendo até limite.
 func _chao_em(r: Rect2, limite: float) -> float:
