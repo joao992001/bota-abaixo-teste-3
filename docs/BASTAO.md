@@ -38,9 +38,9 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Arquivos reservados: `game/modes/eventos.gd` (G15–G19), `game/modes/spells.gd` (A09, A10, C06, C07, C08, D07, T08), `data/modos.json` (só os blocos novos), `art/src/cenarios/f2_elementos.py`.
 - Passos:
   - [x] 1. Fichas (biblioteca do mapa `eventos.md` e `spells.md`) + A63.
-  - [ ] 2. Prancha de conceito dos 12 (ícone + 1 quadro de ação cada) → aprovação.
+  - [~] 2. (prancha `art/out/fase2/elementos_tema.png`, fonte `art/src/cenarios/f2_elementos.py`; AGUARDA aprovação + ordem) Prancha de conceito dos 12 → aprovação.
   - [ ] 3. Implementar um por vez (prancha aprovada → código → teste → vídeo curto), na ordem que o usuário escolher.
-- **Próximo passo exato:** passo 2: `art/src/cenarios/f2_elementos.py` (base `f2_transicoes.py`/`f2_kraken.py`: quadros com a foto da cena) → `art/out/fase2/elementos_tema.png` → usuário.
+- **Próximo passo exato:** esperar aprovação da prancha e a ordem; começar pelo primeiro da ordem: ficha → código (eventos em `game/modes/eventos.gd` como G13/G14; engenhocas em `spells.gd` como as da mesma classe) → `data/modos.json` → manifesto (`eventos_permitidos`/`spells_permitidas`) → teste `--so=` → vídeo.
 - Decisões pendentes do usuário: aprovar a prancha; ordem de implementação.
 
 ## AGUARDANDO USUÁRIO
