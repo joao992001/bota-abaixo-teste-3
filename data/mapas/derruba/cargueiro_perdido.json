@@ -271,6 +271,17 @@
      "chao_px": 704,
      "lanca_tiles": 9.0,
      "fecha_s": 2.0
+    },
+    {
+     "tipo": "kraken",
+     "nota": "M12 (prancha APROVADA perigo_kraken.png, 2026-11-29): tentáculos rondam pelas bordas e pelo vão; a cada ~ciclo_s escolhe a laje com mais gente (sombra vermelha aviso_s) e dá uma CHICOTADA nela (golpe mec_kraken, joga para os lados, racha a laje); marretada no tentáculo: recua e some foge_s.",
+     "primeiro_s": 8.0,
+     "ciclo_s": 14.0,
+     "aviso_s": 1.5,
+     "foge_s": 12.0,
+     "dano_peca": 1,
+     "empurra_x": 460,
+     "empurra_y": 520
     }
    ],
    "rota_moderada": null,

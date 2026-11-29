@@ -532,6 +532,13 @@
         "ky": 520,
         "ky_por": 2.2
       },
+      "mec_kraken": {
+        "dano": 14,
+        "kx": 300,
+        "kx_por": 3.0,
+        "ky": 420,
+        "ky_por": 2.0
+      },
       "mec_conteiner": {
         "dano": 18,
         "kx": 240,

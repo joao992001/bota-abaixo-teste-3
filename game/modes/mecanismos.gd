@@ -18,6 +18,7 @@ const MareFx := preload("res://modes/mec_mare.gd")
 const BoiaFx := preload("res://modes/mec_boia.gd")
 const RedeFx := preload("res://modes/mec_rede.gd")
 const CupulaFx := preload("res://modes/mec_cupula.gd")
+const KrakenMec := preload("res://modes/mec_kraken.gd")
 var main: Node
 var frente: Node2D            # desenho por cima do palco (onda M3)
 var list: Array = []          # instâncias {tipo, etapa, d (dados do data), s (estado)}
@@ -120,6 +121,10 @@ func zonas_perigo() -> Array:
 				out.append(Rect2(float(d["x"][0]) - 80.0, float(d["chao"]) - 200.0, float(d["x"][1]) - float(d["x"][0]) + 160.0, 220.0))
 			"conteiner_boia":
 				out.append(_boia_rect(inst).grow(64.0))
+			"kraken":   # a laje marcada pela sombra vermelha
+				var kz: Rect2 = _kraken(inst).zona()
+				if kz.has_area():
+					out.append(kz.grow(32.0))
 			"tubarao":   # a plataforma-alvo no aviso/salto
 				if inst["s"].has("alvo_r"):
 					out.append((inst["s"]["alvo_r"] as Rect2).grow(96.0))
@@ -178,6 +183,7 @@ func update(dt: float) -> void:
 			"conteiner_boia": _boia(inst, dt)
 			"rede_rasga": _rede(inst, dt)
 			"tubarao": _tubarao(inst, dt)
+			"kraken": _kraken(inst).update(dt)
 			"cupula_racha": _cupula(inst, dt)
 			"geiser": _geiser(inst, dt)
 			"lustre_cai": _lustre(inst, dt)
@@ -1256,6 +1262,15 @@ func _tub_rect(inst: Dictionary) -> Rect2:
 	var p: Vector2 = inst["s"].get("pos", Vector2.ZERO)
 	return Rect2(p - Vector2(110, 40), Vector2(220, 80))
 
+## M12 Kraken (Atlântida): regra e desenho em mec_kraken.gd.
+func _kraken(inst: Dictionary):
+	var s: Dictionary = inst["s"]
+	if not s.has("mec"):
+		var m0 = KrakenMec.new()
+		m0.setup(self, inst)
+		s["mec"] = m0
+	return s["mec"]
+
 func _tub_fx(inst: Dictionary):
 	var s: Dictionary = inst["s"]
 	if not s.has("fx"):
@@ -1447,6 +1462,8 @@ func hammer_hit(hit: Rect2, heavy: bool, by := -1) -> bool:
 			continue
 		var d: Dictionary = inst["d"]
 		var s: Dictionary = inst["s"]
+		if String(inst["tipo"]) == "kraken" and _kraken(inst).marretada(hit):   # M12: marretada no tentáculo: recua
+			return true
 		if String(inst["tipo"]) == "tubarao" and String(s.get("fase", "")) == "salta" and _tub_rect(inst).intersects(hit):
 			s["fase"] = "tonto"   # M10: marretada no focinho: fica tonto e foge
 			s["k"] = 0.0
@@ -1561,6 +1578,8 @@ func _draw_perf() -> void:
 				_draw_boia(inst)
 			"rede_rasga":
 				_draw_rede(inst)
+			"kraken":
+				_kraken(inst).draw(self)
 			"tubarao":
 				_draw_tubarao(inst)
 			"cupula_racha":

@@ -588,6 +588,11 @@ func demolicao_test() -> void:
 	await m5_test()
 	await m6_test()
 	await m10_test()
+	await m7_test()
+	await m8_test()
+	await m9_test()
+	await m11_test()
+	await m12_test()
 	await skins_test()
 	await etapas_test()
 	await verificacao_test()
@@ -7214,6 +7219,69 @@ func m11_test() -> void:
 	check(is_equal_approx(r0.dmg, dano0), "o jato não dá dano")
 	main.go_menu()   # testes não dependem da ordem (sem isto o próximo começava com a cena suja)
 
+## M12 Kraken (Atlântida): escolhe a laje com gente, sombra vermelha, CHICOTADA (dano, joga para os lados, racha a laje);
+## marretada no tentáculo: recua e some por um tempo. --so=m12
+func m12_test() -> void:
+	print("== Fase 2 · M12 Kraken")
+	await _cargueiro_partida()
+	var et = main.demo.etapas
+	et.ativo = true
+	for r in main.robots:
+		r.active = false
+		r.invuln = 99.0
+	et.forcar("total")
+	var w := 0
+	while (et.etapa != 2 or et.state != "etapa") and w < 1500:
+		await frames(1)
+		w += 1
+	var mc = main.demo.mecs
+	var inst = null
+	for i in mc.list:
+		if i["tipo"] == "kraken":
+			inst = i
+	check(inst != null, "M12 está em Atlântida")
+	if inst == null:
+		return
+	await frames(3)
+	var kr = mc._kraken(inst)
+	var d: Dictionary = inst["d"]
+	var laje = null
+	for p in main.demo.canteiro.parts:   # a laje do topo do templo
+		if p["kind"] == "prancha" and int(p["etapa"]) == 2 and int(p["idx"]) == 2 and not p["fallen"]:
+			laje = p
+	check(laje != null, "a laje do topo existe")
+	var r0 = main.robots[0]
+	var lr: Rect2 = laje["rect"]
+	put(r0, Vector2(lr.get_center().x + 30.0, lr.position.y))
+	r0.invuln = 0.0
+	r0.active = true
+	await frames(6)
+	kr.espera = 0.01
+	await frames(3)
+	check(kr.fase == "aviso" and kr.peca == laje, "escolhe a laje com gente e marca com a sombra (aviso %.1f s)" % float(d["aviso_s"]))
+	check(mc.zonas_perigo().any(func(z): return z.intersects(lr)), "a sombra entra nas zonas de perigo")
+	var dmg0: float = r0.dmg
+	var hp0 := int(laje["hp"])
+	var x0: float = r0.position.x
+	var w2 := 0
+	while kr.fase != "deitado" and w2 < 200:
+		await frames(1)
+		w2 += 1
+	await frames(24)   # passa o hitstop e o voo
+	check(r0.dmg > dmg0, "chicotada: quem está na laje leva o golpe (%.0f%%)" % (r0.dmg - dmg0))
+	check(absf(r0.position.x - x0) > 30.0, "e é jogado para o lado (%.0f px)" % absf(r0.position.x - x0))
+	check(int(laje["hp"]) < hp0 or laje["fallen"], "a laje racha (HP %d → %d)" % [hp0, int(laje["hp"])])
+	kr.fase = "ronda"
+	kr.espera = 0.01
+	await frames(10)
+	var pts: PackedVector2Array = kr._pontos()
+	check(kr.fase == "aviso" and pts.size() > 2, "novo ataque: o tentáculo se ergue")
+	var alvo: Vector2 = pts[pts.size() / 2]
+	check(mc.hammer_hit(Rect2(alvo - Vector2(20, 20), Vector2(40, 40)), false, 1) and kr.fase == "recua", "marretada no tentáculo: RECUA")
+	await frames(40)
+	check(kr.fase == "ronda" and kr.foge > 0.0, "e some por um tempo (%.0f s)" % float(d["foge_s"]))
+	main.go_menu()
+
 ## M8 Lustre: marretada na corrente → estala com sombra → cai, acerta quem está embaixo e racha a plataforma.
 func m8_test() -> void:
 	print("== Fase 2 · M8 lustre")
@@ -7345,6 +7413,31 @@ func cargueiro_video(dir: String) -> void:
 		if so != "" and tp != so:
 			continue
 		match tp:
+			"kraken":   # ronda → chicotada na laje do topo (2 robôs nela) → 2º ataque: marretada no tentáculo, recua
+				var kr = mc._kraken(i)
+				var laje = null
+				for pc in main.demo.canteiro.parts:
+					if pc["kind"] == "prancha" and int(pc["etapa"]) == int(i["etapa"]) and int(pc["idx"]) == 2:
+						laje = pc
+				if laje != null:
+					var lr: Rect2 = laje["rect"]
+					for ri in 2:
+						var r = main.robots[ri]
+						r.position = Vector2(lr.get_center().x - 70.0 + ri * 140.0, lr.position.y)
+						r.velocity = Vector2.ZERO
+						r.invuln = 0.0
+					kr.foge = 0.0
+					kr.espera = 2.0
+					await grava.call(2.0 + float(d["aviso_s"]) + 1.6)
+					kr.fase = "ronda"
+					kr.espera = 0.01
+					await grava.call(float(d["aviso_s"]) * 0.7)
+					var pts: PackedVector2Array = kr._pontos()
+					if pts.size() > 2:
+						mc.hammer_hit(Rect2(pts[pts.size() / 2] - Vector2(20, 20), Vector2(40, 40)), true, 2)
+					await grava.call(1.6)
+					for r in main.robots:
+						r.invuln = 9999.0
 			"cupula_racha":   # 3 marretadas no vidro com intervalo (teia cresce, cacos, surto no jato, água sobe com tranco)
 				var ca: Rect2 = mc._cup_alvo(i)
 				var o2: Vector2 = main.level.etapa_rect(int(i["etapa"])).position
