@@ -365,9 +365,9 @@ func _physics_process_perf(dt: float) -> void:
 	var _qmover2 := Perf.t0()
 	move_and_slide()
 	Perf.add("sub_rob_mover", _qmover2)
-	if is_on_wall() and (stun_t > 0.0 or recover_t > 0.0) and absf(vx_pre) > 620.0 and crash_cd <= 0.0 and main.mode == "demolicao":
+	if is_on_wall() and (stun_t > 0.0 or recover_t > 0.0) and absf(vx_pre) > 950.0 and crash_cd <= 0.0 and main.mode == "demolicao":   # A62: só batida forte racha
 		crash_cd = 0.4   # A47: ARREMESSADO contra parede/bloco: racha
-		main.demo.luta_quebra(self, position + Vector2(signf(vx_pre) * 30.0, -36.0), 2 if absf(vx_pre) > 1000.0 else 1, "arremesso_parede")
+		main.demo.luta_quebra(self, position + Vector2(signf(vx_pre) * 30.0, -36.0), 2 if absf(vx_pre) > 1500.0 else 1, "arremesso_parede")
 	if is_on_wall():
 		var n := get_wall_normal()
 		if signf(own_vx) == -signf(n.x):
@@ -924,7 +924,7 @@ func _dodged() -> void:
 func _on_landed() -> void:
 	air_dodge = 1
 	var hard := clampf((land_v - 300.0) / 900.0, 0.0, 1.0)
-	if land_v > 1050.0 and (stun_t > 0.0 or recover_t > 0.0) and crash_cd <= 0.0 and main.mode == "demolicao":
+	if land_v > 1300.0 and (stun_t > 0.0 or recover_t > 0.0) and crash_cd <= 0.0 and main.mode == "demolicao":   # A62: só pouso bem forte racha
 		crash_cd = 0.4   # A47: POUSO forte de quem foi arremessado racha o chão
 		main.demo.luta_quebra(self, position + Vector2(0, 10), 1, "arremesso_pouso")
 	if hard > 0.5 and (stun_t > 0.0 or recover_t > 0.0):   # só quem foi ARREMESSADO e bate no chão; pouso comum é mudo

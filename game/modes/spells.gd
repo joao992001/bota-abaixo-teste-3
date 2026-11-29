@@ -1346,7 +1346,7 @@ func _update_fists(dt: float) -> void:
 				if ct != null and is_instance_valid(ct):
 					for p in ct.parts:
 						if not p["fallen"] and p["state"] >= 1 and p["rect"].grow(8).has_point(tip + f["dirv"] * 14.0):
-							ct.damage(p, 1, tip)   # rompe só peça já fragilizada
+							ct.damage(p, 1, tip, "engenhoca")   # rompe só peça já fragilizada
 	fists = fists.filter(func(f): return f["t"] < FIST_OUT + FIST_HOLD + FIST_BACK)
 	# voo do soco carregado: bateu em parede/bloco → quica de volta e racha a peça
 	var c1: Dictionary = sc("A01")
@@ -1372,7 +1372,7 @@ func _update_fists(dt: float) -> void:
 			if ct != null and is_instance_valid(ct):
 				for p in ct.parts:
 					if not p["fallen"] and ct.hit_rect(p).grow(14).has_point(fr):
-						ct.damage(p, int(c1["dano_bloco"]), fr)   # o bloco racha
+						ct.damage(p, int(c1["dano_bloco"]), fr, "engenhoca")   # o bloco racha
 						break
 	punch_fly = punch_fly.filter(func(pf): return pf["t"] < float(c1["quique_s"]))
 	for b in bonks:
@@ -2324,7 +2324,7 @@ func _update_beam(r, s: Dictionary, dt: float) -> void:
 			if fmod(b["t"], 0.05) < dt:
 				main.spark(cp, 2)
 			if b["cut"][k] >= float(c["corte_s"]):
-				ct.damage(p, 9999, cp)
+				ct.damage(p, 9999, cp, "engenhoca")
 				if p["crit_t"] > 0.0:
 					p["crit_t"] = 0.0
 					ct._collapse(p)
@@ -2416,7 +2416,7 @@ func _fire2(r, s: Dictionary) -> void:
 				for p in ct.parts:
 					if p["fallen"] or not ct.hit_rect(p).intersects(zr) or ct.hit_rect(p).grow(2).has_point(pe):
 						continue
-					ct.damage(p, 9999, ct.hit_rect(p).get_center())
+					ct.damage(p, 9999, ct.hit_rect(p).get_center(), "engenhoca")
 					if p["crit_t"] > 0.0:   # desaba NO golpe (sem o estado de aviso com fita zebrada)
 						p["crit_t"] = 0.0
 						ct._collapse(p)
@@ -3623,7 +3623,7 @@ func _detonate(ch: Dictionary) -> void:
 				continue
 			if dono != null and dono.alive and hr.grow(2).has_point(dono.position + Vector2(0, 8)):
 				continue
-			ct.damage(pt, 9999, cp)
+			ct.damage(pt, 9999, cp, "engenhoca")
 			if pt["crit_t"] > 0.0:
 				pt["crit_t"] = 0.0
 				ct._collapse(pt)
@@ -3672,7 +3672,7 @@ func _remote_drop(r, tg: Dictionary) -> void:
 		return
 	var p: Dictionary = tg["part"]
 	if p["kind"] != "viga":   # andaime / plataforma: as travas soltam e ela despenca
-		demo.canteiro.damage(p, 99, p["rect"].get_center())
+		demo.canteiro.damage(p, 99, p["rect"].get_center(), "engenhoca")
 		drops.append({"part": p, "owner": r.pid, "t": 0.0, "hit": []})
 		Audio.play("alarme", 1.2, -2.0)
 		return
@@ -4487,7 +4487,7 @@ func _update_form(r, s: Dictionary, dt: float) -> void:
 					if ctd != null and is_instance_valid(ctd):
 						for p in ctd.parts:
 							if not p["fallen"] and p["rect"].intersects(front.grow(6)):
-								ctd.damage(p, 1, front.get_center())
+								ctd.damage(p, 1, front.get_center(), "engenhoca")
 								for k in 4:
 									rocks.append({"pos": front.get_center(), "vel": Vector2(r.facing * randf_range(60, 300), randf_range(-320, -80)), "t": 0.0, "rot": randf() * TAU, "size": randf_range(5, 10)})
 								main.shake(3.0)
@@ -4527,7 +4527,7 @@ func _update_form(r, s: Dictionary, dt: float) -> void:
 				if ct != null and is_instance_valid(ct):
 					for p in ct.parts:
 						if not p["fallen"] and p["rect"].grow(4).has_point(pt):
-							ct.damage(p, 1, pt)
+							ct.damage(p, 1, pt, "engenhoca")
 							hit_any = true
 				if hit_any or _hard_at(pt):
 					for k in 3:
@@ -4599,7 +4599,7 @@ func _update_form(r, s: Dictionary, dt: float) -> void:
 							d["mt"] = float(d.get("mt", 0.0)) - dt
 							if float(d["mt"]) <= 0.0:
 								d["mt"] = float(c["tick_s"]) * 2.0
-								ctm.damage(p, 1, p["rect"].get_center())
+								ctm.damage(p, 1, p["rect"].get_center(), "engenhoca")
 								main.spark(p["rect"].get_center(), 1)
 							break
 					d["metal"] = metal
@@ -4672,7 +4672,7 @@ func ball_bump(r, vx: float) -> void:
 	if ct != null and is_instance_valid(ct):
 		for p in ct.parts:
 			if not p["fallen"] and p["state"] >= 1 and p["rect"].grow(10).has_point(pt):
-				ct.damage(p, 1, pt)
+				ct.damage(p, 1, pt, "engenhoca")
 	if slot.has(r.pid):
 		slot[r.pid]["data"]["squash"] = 1.0
 

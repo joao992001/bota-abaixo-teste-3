@@ -224,7 +224,7 @@ func _impacto() -> void:
 			rb._apply_knock(dir, float(d.get("empurra_x", 460.0)), float(d.get("empurra_y", 520.0)), 0.3)   # jogado para os lados
 	var ct = main.demo.canteiro
 	if ct != null and is_instance_valid(ct):
-		ct.damage(peca, int(d.get("dano_peca", 1)), Vector2(r.get_center().x, r.position.y))
+		ct.damage(peca, int(d.get("dano_peca", 1)), Vector2(r.get_center().x, r.position.y), "perigo")
 
 ## Marretada: acerta se pegar perto de algum ponto do tentáculo (aviso ou deitado).
 func marretada(hit: Rect2) -> bool:

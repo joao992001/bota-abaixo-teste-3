@@ -6509,7 +6509,7 @@ func cargueiro_test() -> void:
 	var m := MapaReg.manifesto("derruba", "cargueiro_perdido")
 	check(not m.is_empty() and MapaReg.validar(m).is_empty(), "manifesto do Cargueiro carrega e valida (%s)" % str(MapaReg.validar(m)))
 	check(MapaReg.rota("derruba", "cargueiro_perdido", 1, "total") == 2 and MapaReg.rota("derruba", "cargueiro_perdido", 1, "moderada") == 3 and not MapaReg.tem_proxima("derruba", "cargueiro_perdido", 2) and not MapaReg.tem_proxima("derruba", "cargueiro_perdido", 3), "Alto-Mar → Atlântida (rota total) ou Destroços (rota moderada); as duas são as últimas")
-	check(not "cargueiro_perdido" in main.demo.find_mode("derruba").get("arenas", []), "ainda escondido do menu do Derruba (em construção)")
+	check("cargueiro_perdido" in main.demo.find_mode("derruba").get("arenas", []), "disponível no menu do Derruba (2026-11-29: o usuário vai testar)")
 	await _cargueiro_partida()
 	var L = main.level
 	check(L.id == "cargueiro_perdido" and L.etapa_rect(1).has_area() and L.etapa_rect(2).has_area() and L.etapa_rect(3).has_area(), "o .lvl tem as 3 áreas de cena")

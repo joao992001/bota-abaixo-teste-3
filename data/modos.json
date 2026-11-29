@@ -590,7 +590,8 @@
         "dica": "Tire os rivais da plataforma.\nUma luta só: quem sobrar vence.",
         "ok": true,
         "arenas": [
-          "canteiro_obras"
+          "canteiro_obras",
+          "cargueiro_perdido"
         ],
         "classes_spells": {
           "ataque": {

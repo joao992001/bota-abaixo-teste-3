@@ -36,9 +36,7 @@
   "D05",
   "D06"
  ],
- "eventos_permitidos": [
-  "G10"
- ],
+ "eventos_permitidos": ["G02", "G06", "G10"],
  "skins_originadas": [],
  "topologia": 3,
  "cenas": [
@@ -66,7 +64,7 @@
      "largura_t": 2,
      "altura_t": 1,
      "vel_queda": 1500,
-     "dano_peca": 2,
+     "dano_peca": 1,
      "fica_s": 14.0,
      "salta_s": 0.42,
      "pilha_img": [[495, 2], [651, 4], [807, 3], [963, 4], [1119, 3], [1275, 3], [1431, 3], [1587, 4], [1743, 4], [1899, 2]],

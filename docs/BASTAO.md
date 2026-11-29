@@ -39,9 +39,9 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Passos:
   - [x] 1. (medido: arremesso 10–11 HP × marretada 5–7 por partida) Medir de onde vem a destruição (marretada direta × robô arremessado batendo × engenhocas × eventos) com bots, no Canteiro e no Cargueiro (`--estudo-destruicao`).
   - [x] 2. (A62: `modos.json` impacto_vel 950/dano 1, forte 1500/dano 2, luta_mult 1; 1 dano por colisão; 64→22% aos 60 s; testes `luta,canteiro,etapas,verificacao,fachada,cargueiro,…` 0 falhas) Rebalancear (números em modos.json) para o arremesso deixar de ser a fonte principal; medir de novo; anotar A62.
-  - [ ] 3. Cargueiro no menu do Derruba (`modos[derruba].arenas`), engenhocas e eventos da biblioteca ligados; testes; vitrine.
+  - [x] 3. (no menu com miniatura `game/assets/ui/arena_cargueiro_perdido.png`; eventos G02, G06, G10; engenhocas as 27 do Canteiro; partida de bots 150 s sem erro) Cargueiro no menu do Derruba (`modos[derruba].arenas`), engenhocas e eventos da biblioteca ligados; testes; vitrine.
   - [ ] 4. Bateria completa + `.exe` (`tools/exportar.sh`) → usuário.
-- **Próximo passo exato:** passo 3: pôr `cargueiro_perdido` em `modos[derruba].arenas` (data/modos.json, edição pontual), ver a tela de mapas (`--menus=DIR`) se precisa de miniatura/cartão, ajustar o check "ainda escondido do menu" em `cargueiro_test`, conferir engenhocas (caixas) e eventos do mapa (`eventos_permitidos` no manifesto) rodando uma partida com bots.
+- **Próximo passo exato:** passo 4: bateria completa (`--autotest`, ~25 min, em segundo plano) → `bash tools/exportar.sh` (modelos 4.7.1; se faltarem, baixar e conferir SHA512, ver COMO_TRABALHAR §4) → testar o build Linux com `tools/captura_etapas.sh` → zip do .exe → SendUserFile.
 - Decisões pendentes do usuário: nenhuma.
 
 ## AGUARDANDO USUÁRIO

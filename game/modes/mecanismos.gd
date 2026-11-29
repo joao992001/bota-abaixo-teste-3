@@ -365,7 +365,7 @@ func _bate_estaca(inst: Dictionary, dt: float) -> void:
 		if ct != null and is_instance_valid(ct):
 			for p in ct.parts:
 				if p["kind"] == "grelha" and not p["fallen"] and p["rect"].has_point(Vector2(float(d["x"]), p["rect"].get_center().y)):
-					ct.damage(p, 1, Vector2(float(d["x"]), floor_y))
+					ct.damage(p, 1, Vector2(float(d["x"]), floor_y), "perigo")
 	s["last"] = phase
 	s["y"] = hy
 	s["phase"] = phase
@@ -393,7 +393,7 @@ func _cede(inst: Dictionary, dt: float) -> void:
 		if fmod(float(s["t"]), 0.9) < dt:
 			Audio.play("pistao_aviso", 0.8, -6.0)
 		if p["warn_t"] <= 0.0:
-			ct.damage(p, 99, p["rect"].get_center())
+			ct.damage(p, 99, p["rect"].get_center(), "perigo")
 			s["alvo"] = null
 		return
 	if float(s["t"]) < float(d["ciclo_s"]):
@@ -568,7 +568,7 @@ func _conteiner_cai(inst: Dictionary, dt: float) -> void:
 				if ct != null and is_instance_valid(ct):
 					for p in ct.parts:
 						if not p["fallen"] and (p["rect"] as Rect2).intersects(Rect2(alvo.position.x, alvo.end.y - 4.0, w, 12.0)):
-							ct.damage(p, int(d.get("dano_peca", 2)), Vector2(alvo.get_center().x, alvo.end.y))
+							ct.damage(p, int(d.get("dano_peca", 2)), Vector2(alvo.get_center().x, alvo.end.y), "perigo")
 				s["plat"] = _body(alvo)   # fica como plataforma nova
 				s["parado"] = float(d.get("fica_s", 14.0))
 			elif ev == "afundou":
@@ -976,14 +976,14 @@ func _lustre(inst: Dictionary, dt: float) -> void:
 			var baixo := Rect2(r.position.x, chao, r.size.x, 8.0)
 			for q in ct.parts:   # racha a plataforma onde cai
 				if q != p and not q["fallen"] and (q["rect"] as Rect2).intersects(baixo):
-					ct.damage(q, int(d["dano_plataforma"]), Vector2(r.get_center().x, chao))
+					ct.damage(q, int(d["dano_plataforma"]), Vector2(r.get_center().x, chao), "perigo")
 			main.shake(10.0)
 			main.dust(Vector2(r.get_center().x, chao), 1.6)
 			Audio.play("explosao", 1.2, -4.0)
 			Audio.play("caixote_quebra", 1.5, 0.0)
 			fx.impacto(Vector2(r.get_center().x, chao), r.size.x)
 			ct.move_part(p, ny)
-			ct.damage(p, 99, Vector2(r.get_center().x, chao))   # o lustre se desfaz
+			ct.damage(p, 99, Vector2(r.get_center().x, chao), "perigo")   # o lustre se desfaz
 			return
 		main.demo.canteiro.move_part(p, ny)
 
@@ -1525,7 +1525,7 @@ func hammer_hit(hit: Rect2, heavy: bool, by := -1) -> bool:
 		if String(inst["tipo"]) == "rede_rasga" and heavy:   # M6: marretada pesada rasga a rede
 			var rp = _rede_peca(inst)
 			if rp != null and not rp["fallen"] and (rp["rect"] as Rect2).grow_individual(0, 0, 0, 60).intersects(hit):
-				main.demo.canteiro.damage(rp, 99, hit.get_center())
+				main.demo.canteiro.damage(rp, 99, hit.get_center(), "perigo")
 				main.float_text(hit.get_center() + Vector2(0, -60), "RASGOU!", Color("#f2c84b"))
 				return true
 		if String(inst["tipo"]) == "gancho_balanca" and s.has("plat") and _gancho_rect(inst).intersects(hit):
