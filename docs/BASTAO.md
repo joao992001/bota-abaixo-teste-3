@@ -62,7 +62,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 5c. (commit 9714e10; **APROVADO** 2026-11-29; vídeo `out/videos/cargueiro_boia_v2(_lento).mp4`)
   - [x] 5d. (commit 27e5f68; **APROVADO** 2026-11-29; `mec_rede.gd`, peça `oculta` no canteiro)
   - [~] 5e. (v2 visual feito; usuário não entendeu a água de um lado só → **A60: a cúpula inteira alaga e seca** (regra nova em `_cupula`, zona cobre a cena, testes m7/agua reescritos); vídeo v3 aprovado com ajustes ("mais tempo" → 13 s; "vários pontos rachando" → 4 rachas) → v4 `out/videos/cargueiro_cupula_v4.mp4`; teste m11 agora volta ao menu (sujava o `cargueiro`); `--so=m7,m8,m9,m11,agua,cargueiro` 0 falhas; AGUARDA aprovação do v4) M7 cúpula racha (Atlântida) no padrão de animação → vídeo → usuário. M6 rede de carga no padrão de animação → vídeo → usuário. M5 contêiner boiando no padrão de animação → vídeo → usuário. M4 maré no padrão de animação (usuário: "pode seguir com a maré") → vídeo → usuário. M10 tubarão no padrão de animação (usuário 2026-11-28: "pode seguir com o tubarão") → vídeo → usuário.
-  - [ ] 5. (PAUSADO pelo usuário 2026-11-29: "vamos pular essa parte agora" — cúpula v4 enviada sem resposta; faltam M8 lustre, M9 concha, M11 gêiser) Depois: perigos da cena 2 (M4 maré, M5 boia, M6 rede, M10 tubarão) e 3 (M7, M8, M9, M11) no padrão de animação.
+  - [ ] 5f. M8 lustre no padrão de animação → vídeo → usuário (usuário 2026-11-29: "siga com eles").
+  - [ ] 5g. M9 concha → vídeo.
+  - [ ] 5h. M11 gêiser → vídeo.
+  - [ ] 5. (retomado; era PAUSADO pelo usuário 2026-11-29: "vamos pular essa parte agora" — cúpula v4 enviada sem resposta; faltam M8 lustre, M9 concha, M11 gêiser) Depois: perigos da cena 2 (M4 maré, M5 boia, M6 rede, M10 tubarão) e 3 (M7, M8, M9, M11) no padrão de animação.
 - **Próximo passo exato:** esperar aprovação da cúpula v4. Aprovado → M8 lustre (Atlântida): ler `_lustre`/`_draw_lustre`, caso no vídeo do driver, gravar atual, diagnóstico, refazer em `game/modes/mec_lustre.gd` → vídeo.
 - Decisões pendentes do usuário: aprovar a cúpula v4.
 
@@ -75,8 +78,8 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [~] 4. (storyboard v2 APROVADO "pode fazer"; código `trans_cargueiro.gd` v2 + `etapas.gd`; vídeos `out/videos/cargueiro_trans_ilha_v2.mp4` e `cargueiro_trans_kraken_v2.mp4`; `--so=cargueiro,etapas,fachada,m7,agua` 0 falhas; **APROVADO** 2026-11-29) **REPROVADO 2026-11-29 → A61:** storyboard novo (tempestade + parte ao meio + relâmpago → ilha · Kraken afunda o navio + queda até o fundo) → aprovação → código.
   - [~] 2. (v1 reprovada; código `game/modes/trans_cargueiro.gd` + ganchos em `etapas.gd`/`cena_cargueiro.gd`; peças do mar caem com o próprio desenho (`canteiro.gd`); faixa reduz fonte em texto longo (`kit.gd`); vídeo `out/videos/cargueiro_trans_encalha.mp4`; `--so=cargueiro,etapas,fachada` 0 falhas; AGUARDA aprovação) Moderada (encalha → voo em arco → Destroços).
   - [~] 3. (código em `trans_cargueiro.gd` (_update_total/_draw_total) + `etapas.gd` (queda chama tc; cúpula recomeça seca na chegada); vídeo `out/videos/cargueiro_trans_afunda.mp4`; `--so=cargueiro,etapas,fachada,m7,agua` 0 falhas; AGUARDA aprovação das duas) Total (racha, parte ao meio, queda lenta pelo mar → Atlântida).
-- **Próximo passo exato:** M12 Kraken APROVADO (2026-11-29) + marretada no tentáculo tem prioridade sobre as rachas da cúpula (`hammer_hit`). Próximo: perguntar ao usuário — perigos pausados (M8 lustre, M9 concha, M11 gêiser no padrão de animação) ou bloco D/E/F da Fase 2. Bateria completa 2026-11-29: 702 ok, 0 falhas (commit 34dd358).
-- Decisões pendentes do usuário: o que vem depois (perigos M8/M9/M11 ou blocos D/E/F).
+- **Próximo passo exato:** 5f M8 lustre: ler `_lustre`/`_draw_lustre`/`lustre_solta` em `mecanismos.gd`, caso `lustre_cai` no vídeo do driver (`--video-cena=2`), gravar atual, diagnóstico, refazer em `game/modes/mec_lustre.gd` → vídeo.
+- Decisões pendentes do usuário: nenhuma.
 
 ## AGUARDANDO USUÁRIO
 
