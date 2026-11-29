@@ -194,6 +194,9 @@ func _vai_para_ilha() -> void:
 			r.vis.cena_pose = ""
 			r.reset_physics_interpolation()
 	et._chega()
+	for v in presos:   # ninguém age no escuro: o controle volta com a luz (_pousou)
+		if v["r"].alive:
+			v["r"].spell_lock = true
 	nome_ilha = main.demo.banner
 	main.demo.banner_t = 0.0   # o nome aparece quando a luz volta
 	var z: float = minf(1.0, minf(1920.0 / a2.size.x, 1024.0 / a2.size.y))

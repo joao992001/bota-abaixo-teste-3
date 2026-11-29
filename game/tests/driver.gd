@@ -2222,7 +2222,7 @@ func caixas_subsolo_test() -> void:
 	et.ativo = true
 	et.forcar("total")
 	var w := 0
-	while (et.etapa != 2 or et.state != "etapa") and w < 1500:
+	while (et.etapa != 2 or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	check(et.etapa == 2, "chegou na Fundação (%.1f s)" % (w / 60.0))
@@ -6246,7 +6246,7 @@ func perf_derruba(dir: String) -> void:
 		if cena_alvo > 1 and et != null:
 			et.forcar("total" if cena_alvo == 2 else "moderada")
 			var w := 0
-			while (et.etapa != cena_alvo or et.state != "etapa") and w < 1500:
+			while (et.etapa != cena_alvo or et.state != "etapa" or et.tc != null) and w < 1500:
 				for i in main.players.size():
 					main.demo.lives[i] = 9
 				await frames(1)
@@ -6496,7 +6496,7 @@ func _cargueiro_rota(tipo: String, n: int) -> void:
 	var lives0 = main.demo.lives.duplicate()
 	et.forcar(tipo)
 	var w := 0
-	while (et.etapa != n or et.state != "etapa") and w < 1500:
+	while (et.etapa != n or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	await frames(40)
@@ -6542,7 +6542,7 @@ func agua_test() -> void:
 	et.ativo = true
 	et.forcar("total")
 	var w := 0
-	while (et.etapa != 2 or et.state != "etapa") and w < 1500:
+	while (et.etapa != 2 or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	for i in main.demo.mecs.list:   # A60: a cúpula começa seca — força o alagamento (fase "alagado") para testar a água
@@ -6766,7 +6766,7 @@ func m4_test() -> void:
 		r.active = false
 	et.forcar("moderada")
 	var w := 0
-	while (et.etapa != 3 or et.state != "etapa") and w < 1500:
+	while (et.etapa != 3 or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	var mc = main.demo.mecs
@@ -6817,7 +6817,7 @@ func m5_test() -> void:
 		r.invuln = 99.0
 	et.forcar("moderada")
 	var w := 0
-	while (et.etapa != 3 or et.state != "etapa") and w < 1500:
+	while (et.etapa != 3 or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	var mc = main.demo.mecs
@@ -6834,11 +6834,12 @@ func m5_test() -> void:
 	var r: Rect2 = mc._boia_rect(inst)
 	var r0 = main.robots[0]
 	var r1 = main.robots[1]
-	put(r0, Vector2(r.position.x + 40.0, r.position.y))
+	put(r0, Vector2(r.position.x + 40.0, r.position.y - 8.0))   # a boia balança: põe um pouco acima da borda
 	r0.active = true
 	await frames(int(float(d["pesa_s"]) * 60.0) + 30)
 	check(s["fase"] == "boia" and r0.is_on_floor(), "um robô sozinho fica em pé no contêiner boiando")
-	put(r1, Vector2(r.end.x - 40.0, r.position.y))
+	r = mc._boia_rect(inst)
+	put(r1, Vector2(r.end.x - 40.0, r.position.y - 8.0))
 	r1.active = true
 	var w2 := 0
 	while s["fase"] == "boia" and w2 < 120:
@@ -6871,7 +6872,7 @@ func m6_test() -> void:
 		r.invuln = 99.0
 	et.forcar("moderada")
 	var w := 0
-	while (et.etapa != 3 or et.state != "etapa") and w < 1500:
+	while (et.etapa != 3 or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	var mc = main.demo.mecs
@@ -6913,7 +6914,7 @@ func m10_test() -> void:
 		r.invuln = 99.0
 	et.forcar("moderada")
 	var w := 0
-	while (et.etapa != 3 or et.state != "etapa") and w < 1500:
+	while (et.etapa != 3 or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	var mc = main.demo.mecs
@@ -6990,7 +6991,7 @@ func cargueiro_frames(dir: String) -> void:
 		et.ativo = true
 		et.forcar(par[0])
 		var w := 0
-		while (et.etapa != par[1] or et.state != "etapa") and w < 1500:
+		while (et.etapa != par[1] or et.state != "etapa" or et.tc != null) and w < 1500:
 			await frames(1)
 			w += 1
 		await frames(60)
@@ -7145,7 +7146,7 @@ func m7_test() -> void:
 		r.active = false
 	et.forcar("total")
 	var w := 0
-	while (et.etapa != 2 or et.state != "etapa") and w < 1500:
+	while (et.etapa != 2 or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	var mc = main.demo.mecs
@@ -7189,7 +7190,7 @@ func m11_test() -> void:
 		r.active = false
 	et.forcar("total")
 	var w := 0
-	while (et.etapa != 2 or et.state != "etapa") and w < 1500:
+	while (et.etapa != 2 or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	var mc = main.demo.mecs
@@ -7231,7 +7232,7 @@ func m12_test() -> void:
 		r.invuln = 99.0
 	et.forcar("total")
 	var w := 0
-	while (et.etapa != 2 or et.state != "etapa") and w < 1500:
+	while (et.etapa != 2 or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	var mc = main.demo.mecs
@@ -7310,7 +7311,7 @@ func m8_test() -> void:
 		r.active = false
 	et.forcar("total")
 	var w := 0
-	while (et.etapa != 2 or et.state != "etapa") and w < 1500:
+	while (et.etapa != 2 or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	var mc = main.demo.mecs
@@ -7354,7 +7355,7 @@ func m9_test() -> void:
 		r.active = false
 	et.forcar("total")
 	var w := 0
-	while (et.etapa != 2 or et.state != "etapa") and w < 1500:
+	while (et.etapa != 2 or et.state != "etapa" or et.tc != null) and w < 1500:
 		await frames(1)
 		w += 1
 	var mc = main.demo.mecs
@@ -7411,7 +7412,7 @@ func cargueiro_video(dir: String) -> void:
 		et.ativo = true
 		et.forcar("total" if cena == 2 else "moderada")
 		var w := 0
-		while (et.etapa != cena or et.state != "etapa") and w < 1500:
+		while (et.etapa != cena or et.state != "etapa" or et.tc != null) and w < 1500:
 			await frames(1)
 			w += 1
 	var mc = main.demo.mecs
