@@ -32,10 +32,22 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
+### Combate destrói demais o mapa (JOGO TODO) → depois Cargueiro jogável + .exe
+- Quem: sessão 01HthQDxRkYCgN9XMLafZiZ5 · Desde: 2026-11-29 · Última atualização: 2026-11-29
+- Pedido do usuário: "o combate está muito destrutivo… você faz praticamente nada e destrói o mapa todo arremessando seus adversários… 2 minutos de mapa e já está tudo quebrado… fazer esse equilíbrio dentro do combate, no jogo todo, todos os mapas" + "colocar o mapa disponível, com as engenhocas e os eventos de mapa (os que já existem) para eu testar, e mandar o executável" (engenhocas/eventos NOVOS: definir depois com ele).
+- Arquivos reservados: `game/modes/canteiro.gd` (dano das peças), `data/modos.json` (números de dano), `game/player/robot.gd` (só se o dano vier do golpe).
+- Passos:
+  - [ ] 1. Medir de onde vem a destruição (marretada direta × robô arremessado batendo × engenhocas × eventos) com bots, no Canteiro e no Cargueiro (`--estudo-destruicao`).
+  - [ ] 2. Rebalancear (números em modos.json) para o arremesso deixar de ser a fonte principal; medir de novo; anotar A62.
+  - [ ] 3. Cargueiro no menu do Derruba (`modos[derruba].arenas`), engenhocas e eventos da biblioteca ligados; testes; vitrine.
+  - [ ] 4. Bateria completa + `.exe` (`tools/exportar.sh`) → usuário.
+- **Próximo passo exato:** passo 1: `grep -n "prev_speed\|launched\|impacto" game/modes/canteiro.gd` e `grep -n "estudo-destruicao" game/tests/driver.gd`; rodar o estudo com 4 bots e separar o dano por fonte.
+- Decisões pendentes do usuário: nenhuma.
+
 ## AGUARDANDO USUÁRIO
 
 ## FILA (pedido pelo usuário, ninguém pegou ainda)
-- **Fase 2 · bloco D (contêineres + ARTE DO PALCO no tema: o usuário pediu trocar caixotes/andaimes do canteiro pelos do mar)**, **E (eventos G15–G19)**, **F (entrega)** — ver `DOSSIE.md` §3.
+- **Fase 2 · engenhocas e eventos NOVOS do Cargueiro** (definir com o usuário depois que ele testar o mapa) · bloco D (o que resta de obra no palco).
 - Desempenho: cartões do HUD (~1,2 ms/quadro constante) — ver `docs/manuais/desempenho.md` §7.
 
 ## CONCLUÍDO (últimos; detalhes no "Retomar aqui" do ESTADO)
