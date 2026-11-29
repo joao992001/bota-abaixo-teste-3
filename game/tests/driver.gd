@@ -7432,6 +7432,24 @@ func cargueiro_video(dir: String) -> void:
 		if so != "" and tp != so:
 			continue
 		match tp:
+			"concha":   # respira → P1 cai nela e é LANÇADO → fecha e prende P2 → abre com mola
+				var ccr: Rect2 = mc._concha_rect(i)
+				var rc0 = main.robots[0]
+				var rc1 = main.robots[1]
+				for r in [rc0, rc1]:
+					r.invuln = 0.0
+					r.velocity = Vector2.ZERO
+				rc0.position = Vector2(ccr.get_center().x - 200.0, ccr.end.y)
+				rc1.position = Vector2(ccr.get_center().x + 220.0, ccr.end.y)
+				await grava.call(1.2)
+				rc0.position = Vector2(ccr.get_center().x, ccr.position.y - 140.0)
+				rc0.velocity = Vector2(0, 200)
+				await grava.call(0.25)
+				rc1.position = Vector2(ccr.get_center().x, ccr.end.y - 2.0)
+				rc1.velocity = Vector2.ZERO
+				await grava.call(float(d["fecha_s"]) + 1.4)
+				for r in [rc0, rc1]:
+					r.invuln = 9999.0
 			"lustre_cai":   # balança → marretada na corrente → elos estouram (aviso) → cai num robô embaixo → estoura em cacos
 				var lp = mc._lustre_peca(i)
 				if lp != null:

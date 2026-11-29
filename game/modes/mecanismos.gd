@@ -20,6 +20,7 @@ const RedeFx := preload("res://modes/mec_rede.gd")
 const CupulaFx := preload("res://modes/mec_cupula.gd")
 const KrakenMec := preload("res://modes/mec_kraken.gd")
 const LustreFx := preload("res://modes/mec_lustre.gd")
+const ConchaFx := preload("res://modes/mec_concha.gd")
 var main: Node
 var frente: Node2D            # desenho por cima do palco (onda M3)
 var list: Array = []          # instâncias {tipo, etapa, d (dados do data), s (estado)}
@@ -692,6 +693,8 @@ func _draw_frente() -> void:
 			_draw_onda(inst, frente)
 		elif _on(inst) and String(inst["tipo"]) == "tubarao":
 			_draw_tub_frente(inst, frente)
+		elif _on(inst) and String(inst["tipo"]) == "concha" and inst["s"].has("fx"):
+			_concha_fx(inst).draw_frente(frente, inst["s"], _concha_rect(inst))
 
 ## Onda: desenho procedural em mec_onda.gd (parede que sai do mar, lâmina, cascatas, gotas).
 func _draw_onda(inst: Dictionary, ci: CanvasItem) -> void:
@@ -1026,10 +1029,21 @@ func _concha_rect(inst: Dictionary) -> Rect2:
 	var o: Vector2 = main.level.etapa_rect(inst["etapa"]).position
 	return Rect2(o + Vector2(float(d["x_px"]) - 56.0, float(d["chao_px"]) - 30.0), Vector2(112.0, 34.0))
 
+func _concha_fx(inst: Dictionary):
+	var s: Dictionary = inst["s"]
+	if not s.has("fx"):
+		var fx0 = ConchaFx.new()
+		fx0.setup(self, inst["d"])
+		s["fx"] = fx0
+	return s["fx"]
+
 func _concha(inst: Dictionary, dt: float) -> void:
 	var s: Dictionary = inst["s"]
 	var d: Dictionary = inst["d"]
 	var cr := _concha_rect(inst)
+	var fxc = _concha_fx(inst)
+	fxc.update(s, dt, cr)
+	fxc.preso = String(s.get("fase", "aberta")) == "fechada" and _robots().any(func(r): return cr.has_point(r.position))   # desenho em mec_concha.gd (respira, afunda e cospe, bate fechada, prende, abre com mola)
 	if String(s.get("fase", "aberta")) == "fechada":
 		s["k"] = float(s["k"]) + dt
 		for r in _robots():   # preso dentro: parado, sem controle
@@ -1050,12 +1064,8 @@ func _concha(inst: Dictionary, dt: float) -> void:
 			return
 
 func _draw_concha(inst: Dictionary) -> void:
-	var s: Dictionary = inst["s"]
-	var cr := _concha_rect(inst)
-	var tx: Texture2D = Data.tex("cargueiro/concha_fechada" if String(s.get("fase", "aberta")) == "fechada" else "cargueiro/concha_aberta")
-	if tx != null:
-		var base := Vector2(cr.get_center().x, cr.end.y + 4.0)   # sprite 140×110, base em y=100
-		draw_texture_rect(tx, Rect2(base - Vector2(70, 100), Vector2(140, 110)), false)
+	if inst["s"].has("fx"):
+		_concha_fx(inst).draw(self, inst["s"], _concha_rect(inst))
 
 ## Alvo do vidro em px do mundo (o manifesto dá em px relativos à cena).
 func _cup_alvos(inst: Dictionary) -> Array:
