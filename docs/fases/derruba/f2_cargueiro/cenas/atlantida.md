@@ -22,7 +22,7 @@ furando o vidro** (jato d'água entrando) · câmera fixa · som: bolhas, eco, s
 **Perigos/mecanismos:** M7 a racha da cúpula alaga (jato da proa, lado direito: "ALAGANDO") · M8 lustre despenca ·
 M9 concha-trampolim (no pilar central).
 **Eventos:** G15 Onda Gigante (aqui é CORRENTE), G17 Cardume, G18 Polvo da Grua, G19 Bolhão de Ar.
-**Regra-assinatura — água:** o lado direito alaga desde o começo (jato da proa) e cresce com M7; Bolhão de Ar baixa a água.
+**Regra-assinatura — água (A60, 2026-11-29):** a cena fica SECA; a cada ~36 s a cúpula cede em 4 rachas (aviso 2 s, "ALAGANDO!"), a água enche a cúpula INTEIRA (2,5 s), fica 13 s (todos lentos, pulo flutua, golpe joga longe) e seca. Marretada em qualquer racha adianta: 3 batidas estouram na hora. Bolhão de Ar baixa a água.
 Último nível (sem transição).
 
 ### Fundo vivo (A) — APROVADO

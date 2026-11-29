@@ -7212,6 +7212,7 @@ func m11_test() -> void:
 	await frames(30)
 	check(s["fase"] == "jorra" and r0.alive and r0.position.y < y0 - 150.0, "jorra: quem caiu na fenda sobe de volta (%.0f px)" % (y0 - r0.position.y))
 	check(is_equal_approx(r0.dmg, dano0), "o jato não dá dano")
+	main.go_menu()   # testes não dependem da ordem (sem isto o próximo começava com a cena suja)
 
 ## M8 Lustre: marretada na corrente → estala com sombra → cai, acerta quem está embaixo e racha a plataforma.
 func m8_test() -> void:
@@ -7352,8 +7353,9 @@ func cargueiro_video(dir: String) -> void:
 				rbc.velocity = Vector2.ZERO
 				i["s"]["t"] = 0.0
 				await grava.call(1.0)
-				for nh in int(d["marretadas"]):   # a última estoura a racha: aviso → enche
-					mc.hammer_hit(ca, true, 1)
+				var cas: Array = mc._cup_alvos(i)
+				for nh in int(d["marretadas"]):   # uma marretada em cada racha; a última estoura: aviso → enche
+					mc.hammer_hit(cas[nh % cas.size()], true, 1)
 					await grava.call(1.0)
 				await grava.call(float(d["aviso_s"]) + float(d["enche_s"]) + 2.0 - 1.0)
 				var tpc: Array = mc._cup_tempos(d)

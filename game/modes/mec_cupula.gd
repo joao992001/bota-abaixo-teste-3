@@ -26,13 +26,14 @@ var nivel_v := 0.0           # mola do nível (passa do ponto)
 var nivel_x := 0.0
 var deg_ant := 0
 var iniciado := false
+var meu_deg := 0            # tamanho desta racha (cada racha tem as próprias marretadas)
 
-func setup(m, dd: Dictionary) -> void:
+func setup(m, dd: Dictionary, semente := 7) -> void:
 	mc = m
 	main = m.main
 	d = dd
 	var rnd := RandomNumberGenerator.new()
-	rnd.seed = 7
+	rnd.seed = semente
 	for lv in int(d.get("max_degraus", 3)) + 1:   # ramos por nível de racha (o nível 0 já existe; cada marretada abre o próximo)
 		var n := 5 if lv == 0 else 3
 		for k in n:
@@ -82,9 +83,10 @@ func _jato_pt(c: Vector2, u: float, nivel: float, forca: float) -> Vector2:
 	var tt := sqrt(2.0 * queda / 1400.0) * u
 	return c + Vector2(vx * tt + sin(t * 9.0 + u * 8.0) * 3.0 * u, 0.5 * 1400.0 * tt * tt)
 
-func update(s: Dictionary, dt: float, c: Vector2, nivel: float) -> void:
+func update(s: Dictionary, dt: float, c: Vector2, nivel: float, deg_proprio := -1) -> void:
 	t += dt
-	var deg := int(s.get("degraus", 0))
+	var deg := int(s.get("degraus", 0)) if deg_proprio < 0 else deg_proprio
+	meu_deg = deg
 	var fase := String(s.get("fase", ""))
 	if fase == "aviso":   # a racha cede: o vidro range e treme, pinga mais, brilho pulsando
 		main.shake(1.4)
@@ -131,7 +133,7 @@ func update(s: Dictionary, dt: float, c: Vector2, nivel: float) -> void:
 		j -= 1
 
 func draw(ci: CanvasItem, s: Dictionary, c: Vector2, nivel: float) -> void:
-	var deg := int(s.get("degraus", 0))
+	var deg := meu_deg
 	# vidro em volta da racha (brilho que treme) + clarão da pancada
 	var br := 0.5 + 0.5 * sin(t * 7.0)
 	ci.draw_circle(c, 34.0 + 14.0 * deg, Color(0.75, 0.95, 1.0, 0.12 + 0.1 * br))

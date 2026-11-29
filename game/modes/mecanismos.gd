@@ -798,27 +798,41 @@ func _cupula(inst: Dictionary, dt: float) -> void:
 		main.shake(6.0)
 	if fase == "seco" and ant == "seca":
 		s["marcas"] = 0   # a equipe remendou o vidro
+		for i in (s.get("marcas_i", []) as Array).size():
+			s["marcas_i"][i] = 0
 	s["fase"] = fase
 	# o desenho (mec_cupula.gd) usa "degraus" para o tamanho da racha e a força do jato
 	s["degraus"] = mini(int(s.get("marcas", 0)), int(d["max_degraus"])) if fase == "seco" else (int(d["max_degraus"]) if fase != "seca" else 1)
-	var fx = _cup_fx(inst)   # animação em mec_cupula.gd (teia que cresce, cacos, jato em arco, nível com tranco)
-	s["nivel"] = fx.nivel_mola(alvo, dt) if fase in ["enche", "alagado"] else alvo
+	var fxs: Array = _cup_fxs(inst)   # animação em mec_cupula.gd, uma por racha (teia que cresce, cacos, jato em arco)
+	s["nivel"] = fxs[0].nivel_mola(alvo, dt) if fase in ["enche", "alagado"] else alvo
 	if fase in ["seca", "seco", "aviso"]:
-		fx.nivel_x = float(s["nivel"])
-	fx.update(s, dt, _cup_alvo(inst).get_center(), minf(float(s["nivel"]), o.y + 12.0 * T))
+		fxs[0].nivel_x = float(s["nivel"])
+	var alvos := _cup_alvos(inst)
+	var mi: Array = s.get("marcas_i", [])
+	for i in fxs.size():
+		var di := int(s["degraus"])
+		if fase == "seco":   # no seco cada racha mostra as próprias marretadas
+			di = mini(int(mi[i]) if i < mi.size() else 0, int(d["max_degraus"]))
+		fxs[i].update(s, dt, (alvos[i] as Rect2).get_center(), minf(float(s["nivel"]), o.y + 12.0 * T), di)
 	var z = _mare_zona(inst)
 	if z != null:
 		z["topo"] = float(s["nivel"])
 
-func _cup_fx(inst: Dictionary):
+func _cup_fxs(inst: Dictionary) -> Array:
 	var s: Dictionary = inst["s"]
-	if not s.has("fx"):
-		var fx0 = CupulaFx.new()
-		fx0.setup(self, inst["d"])
-		s["fx"] = fx0
-	return s["fx"]
+	if not s.has("fxs"):
+		var arr := []
+		for i in _cup_alvos(inst).size():
+			var fx0 = CupulaFx.new()
+			fx0.setup(self, inst["d"], 7 + i * 13)
+			arr.append(fx0)
+		s["fxs"] = arr
+		s["marcas_i"] = []
+		for i in arr.size():
+			(s["marcas_i"] as Array).append(0)
+	return s["fxs"]
 
-func cupula_racha(inst: Dictionary) -> void:
+func cupula_racha(inst: Dictionary, qual := 0) -> void:
 	var d: Dictionary = inst["d"]
 	var s: Dictionary = inst["s"]
 	s["pulso"] = 1.0
@@ -827,7 +841,11 @@ func cupula_racha(inst: Dictionary) -> void:
 		if int(s["marcas"]) >= int(d["marretadas"]):   # estoura NA HORA: pula para o começo do aviso
 			var tp := _cup_tempos(d)
 			s["t"] = floorf(float(s["t"]) / float(tp[0])) * float(tp[0]) + float(tp[1])
-	_cup_fx(inst).pancada(_cup_alvo(inst).get_center())
+	var fxs: Array = _cup_fxs(inst)
+	qual = clampi(qual, 0, fxs.size() - 1)
+	fxs[qual].pancada(_cup_alvos(inst)[qual].get_center())
+	if String(s.get("fase", "seco")) == "seco":
+		s["marcas_i"][qual] = int(s["marcas_i"][qual]) + 1
 	Audio.play("caixote_quebra", 1.4, -2.0)
 
 ## M11 Gêiser (Atlântida, ideia do usuário): a cada ciclo uma das fendas (alterna) BORBULHA (aviso) e depois JORRA: quem
@@ -1019,17 +1037,26 @@ func _draw_concha(inst: Dictionary) -> void:
 		draw_texture_rect(tx, Rect2(base - Vector2(70, 100), Vector2(140, 110)), false)
 
 ## Alvo do vidro em px do mundo (o manifesto dá em px relativos à cena).
+func _cup_alvos(inst: Dictionary) -> Array:
+	var o: Vector2 = main.level.etapa_rect(inst["etapa"]).position
+	var out := []
+	for a in inst["d"].get("alvos_rel", [inst["d"].get("alvo_rel", [0, 0, 1, 1])]):
+		out.append(Rect2(o + Vector2(float(a[0]), float(a[1])), Vector2(float(a[2]), float(a[3]))))
+	return out
+
 func _cup_alvo(inst: Dictionary) -> Rect2:
-	var a: Array = inst["d"]["alvo_rel"]
-	return Rect2(main.level.etapa_rect(inst["etapa"]).position + Vector2(float(a[0]), float(a[1])), Vector2(float(a[2]), float(a[3])))
+	return _cup_alvos(inst)[0]
 
 func _draw_cupula(inst: Dictionary) -> void:
 	var s: Dictionary = inst["s"]
-	if not s.has("fx"):
+	if not s.has("fxs"):
 		return
-	var c := _cup_alvo(inst).get_center()
 	var o2: Vector2 = main.level.etapa_rect(inst["etapa"]).position
-	_cup_fx(inst).draw(self, s, c, minf(float(s.get("nivel", c.y + 200.0)), o2.y + 12.0 * T))
+	var alvos := _cup_alvos(inst)
+	var fxs: Array = _cup_fxs(inst)
+	for i in fxs.size():
+		var c: Vector2 = (alvos[i] as Rect2).get_center()
+		fxs[i].draw(self, s, c, minf(float(s.get("nivel", c.y + 200.0)), o2.y + 12.0 * T))
 	var f := String(s.get("fase", ""))
 	if f == "aviso" or f == "enche":   # leitura em 1 s: a cúpula inteira vai alagar
 		var a := 0.6 + 0.4 * sin(t * 12.0)
@@ -1443,8 +1470,13 @@ func hammer_hit(hit: Rect2, heavy: bool, by := -1) -> bool:
 				return true
 			continue
 		if String(inst["tipo"]) == "cupula_racha":   # M7: marretada no vidro: a racha cresce e a água sobe um degrau
-			if _cup_alvo(inst).intersects(hit):
-				cupula_racha(inst)
+			var ac := _cup_alvos(inst)
+			var qa := -1
+			for ia in ac.size():
+				if (ac[ia] as Rect2).intersects(hit):
+					qa = ia
+			if qa >= 0:
+				cupula_racha(inst, qa)
 				main.spark(hit.get_center(), 6)
 				main.float_text(hit.get_center() + Vector2(0, -60), "RACHOU!", Color("#9fe8ff"))
 				return true
