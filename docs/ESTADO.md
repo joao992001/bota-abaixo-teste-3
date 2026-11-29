@@ -6,6 +6,7 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 
 ## ▶ Retomar aqui (sessão nova) — atualizado 2026-11-28 (sessão 7, cont. 6)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ FASE 2 (2026-11-29, sessão 01HthQDx…):** plataformas A57 nas 3 cenas (Destroços = A59 mangue com contêineres nos galhos); perigos refeitos no padrão de animação e APROVADOS: M1 contêiner, M2 gancho, M3 onda (A58), M4 maré, M5 boia, M6 rede, M10 tubarão; M7 cúpula virou A60 (a cúpula inteira alaga 13 s e seca; 4 rachas); **transições v2 (A61) aprovadas**: tempestade+raio+clarão → ilha · Kraken afunda o navio → Atlântida (`game/modes/trans_cargueiro.gd`); **M12 Kraken em Atlântida** aprovado (`mec_kraken.gd`). Bateria completa: **702 ok, 0 falhas**. Pausados: M8 lustre, M9 concha, M11 gêiser (padrão de animação). Próximo: ver `docs/BASTAO.md`.
 **▶ FASE 2 · CENA 1 (2026-11-28):** M3 onda refeita como animação procedural e APROVADA (`mec_onda.gd`, manual `docs/manuais/animacao.md`);
 plataformas no tema do mar APROVADAS — **A57: peças do tema + apoio visível, fases recheadas de plataformas** (prancha
 `art/out/fase2/plataformas_cena1_novas.png`, fonte `art/src/cenarios/f2_plataformas.py`). Falta levar ao jogo e refazer M1/M2:
