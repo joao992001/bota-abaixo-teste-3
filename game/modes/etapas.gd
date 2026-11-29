@@ -92,6 +92,9 @@ func update(dt: float) -> void:
 		return
 	var lv = main.level
 	var ct = _ct()
+	if tc != null and state == "etapa":   # Cargueiro: a transição termina depois da chegada (luz volta / tentáculo recolhe)
+		if tc.update(dt) == "fim":
+			tc = null
 	match state:
 		"etapa":
 			progresso = ct.progresso(etapa) if ct != null else 0.0   # o manômetro mostra sempre
@@ -112,17 +115,15 @@ func update(dt: float) -> void:
 			if st_t <= 0.0:
 				_desaba()
 		"queda" when rota == "moderada" and _deslize_dur > 0.0:
-			if tc != null:   # Cargueiro: arrasto → tranco nas rochas → voo em arco para a direita
-				var ev: String = tc.update(dt)
-				if ev == "tranco" and ct != null:
-					ct.collapse_all(etapa)
-				elif ev == "fim":
-					_chega()
+			if tc != null:   # Cargueiro: raio → clarão → escuro (vão para a ilha e _chega) → a luz volta
+				tc.update(dt)
 			else:
 				_desliza(dt)
 		"queda":
 			if tc != null:
-				tc.update(dt)   # Cargueiro afunda: fenda, mar subindo, bolhas, peixes, contêineres afundando
+				tc.update(dt)   # Cargueiro: o Kraken agarra e puxa (segura todos) → queda girando pelo mar
+				if tc.segura():
+					return
 			st_t += dt
 			var a2: Rect2 = lv.etapa_rect(destino)
 			var landed := true
@@ -176,12 +177,13 @@ func _aviso(tipo: String) -> void:
 		hole = Vector2(an.position.x, an.end.x)
 	state = "aviso"
 	st_t = float(cfg["aviso_s"])
+
+	main.demo.banner = String(_cena().get("aviso_" + tipo, "A OBRA VAI CEDER!"))
+	main.demo.banner_t = st_t
 	tc = null
 	if String(main.level.prop("cena", "")) == "cargueiro":
 		tc = TransCargueiro.new()
 		tc.iniciar(self, tipo)
-	main.demo.banner = String(_cena().get("aviso_" + tipo, "A OBRA VAI CEDER!"))
-	main.demo.banner_t = st_t
 	Audio.play("alarme", 0.8, 0.0)
 	var ct = _ct()
 	if ct != null:
@@ -302,16 +304,15 @@ func _desaba() -> void:
 	state = "queda"
 	st_t = 0.0
 	var ct = _ct()
-	if tc != null and rota == "moderada":   # Cargueiro encalha: as peças só se soltam no TRANCO (trans_cargueiro.gd)
+	if tc != null and rota == "moderada":   # Cargueiro (A61): o raio parte o navio; clarão, escuro e já estão na ilha
+		if ct != null:
+			ct.collapse_all(etapa)
 		main.events.stop_all()
 		lv.ko_off = true
-		lv.etapa_n = destino
-		lv.area = lv.etapa_rect(etapa).merge(lv.etapa_rect(destino))
 		var vivos0: Array = main.robots.filter(func(r): return r.alive)
-		_deslize_dur = 1.0   # a câmera vai para o lado junto com quem voa (main.gd)
-		tc.arrasto(vivos0)
+		_deslize_dur = 1.0   # etapas roteia a "queda" moderada para o tc (sem a rampa da Fachada)
+		tc.comecar(vivos0)
 		_fim_desaba(vivos0, lv.etapa_rect(destino))
-		main.demo.banner = ""
 		return
 	if ct != null:
 		ct.laje_vira_rampa = rota == "moderada"   # a laje não vira entulho: ela é a rampa (desenhada pela cena)
@@ -361,6 +362,8 @@ func _desaba() -> void:
 		var tf := sqrt(2.0 * dy / maxf(g, 1.0)) if dy <= d1 else vm / maxf(g, 1.0) + (dy - d1) / vm
 		r.set_meta("queda_vx", clampf((tx - r.position.x) / tf, -float(cfg["funil_vel"]), float(cfg["funil_vel"])))
 		r.velocity.y = minf(r.velocity.y, -180.0)   # pulinho de susto antes de cair
+	if tc != null:
+		tc.comecar(vivos)   # Kraken: segura todos enquanto agarra e puxa o navio
 	_fim_desaba(vivos, a2)
 
 ## Fim comum da virada: os mecanismos da cena que caiu somem; voo/transformações acabam; caixas vão para a cena nova.
@@ -394,7 +397,6 @@ func _over_floor(tx: float, a2: Rect2) -> float:
 func _chega() -> void:
 	var lv = main.level
 	state = "etapa"
-	tc = null
 	etapa = destino
 	destino = -1
 	if not etapa in visitadas:
