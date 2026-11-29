@@ -60,10 +60,11 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 5a. (commit e9025a9; **APROVADO** 2026-11-29; vídeo `out/videos/cargueiro_tubarao_v2(_lento).mp4`)
   - [x] 5b. (commit fee39a0; **APROVADO** "perfeito" 2026-11-29; vídeo `out/videos/cargueiro_mare_v2(_lento).mp4`)
   - [x] 5c. (commit 9714e10; **APROVADO** 2026-11-29; vídeo `out/videos/cargueiro_boia_v2(_lento).mp4`)
-  - [~] 5d. (código `game/modes/mec_rede.gd` (+ `canteiro.gd`: peça `oculta` = desenhada pelo mecanismo) + vídeo `out/videos/cargueiro_rede_v2(_lento).mp4`; `--so=m6,cargueiro,m10` 0 falhas; AGUARDA aprovação) M6 rede de carga no padrão de animação → vídeo → usuário. M5 contêiner boiando no padrão de animação → vídeo → usuário. M4 maré no padrão de animação (usuário: "pode seguir com a maré") → vídeo → usuário. M10 tubarão no padrão de animação (usuário 2026-11-28: "pode seguir com o tubarão") → vídeo → usuário.
+  - [x] 5d. (commit 27e5f68; **APROVADO** 2026-11-29; `mec_rede.gd`, peça `oculta` no canteiro)
+  - [ ] 5e. M7 cúpula racha (Atlântida) no padrão de animação → vídeo → usuário. M6 rede de carga no padrão de animação → vídeo → usuário. M5 contêiner boiando no padrão de animação → vídeo → usuário. M4 maré no padrão de animação (usuário: "pode seguir com a maré") → vídeo → usuário. M10 tubarão no padrão de animação (usuário 2026-11-28: "pode seguir com o tubarão") → vídeo → usuário.
   - [ ] 5. Depois: perigos da cena 2 (M4 maré, M5 boia, M6 rede, M10 tubarão) e 3 (M7, M8, M9, M11) no padrão de animação.
-- **Próximo passo exato:** esperar aprovação do vídeo da rede v2. Aprovado → Atlântida: M7 cúpula racha, M8 lustre, M9 concha, M11 gêiser (um por vez, mesmo fluxo; vídeo `--video-cena=2`).
-- Decisões pendentes do usuário: aprovar o vídeo da rede v2.
+- **Próximo passo exato:** 5e M7: ler `_cupula`/`cupula_racha`/`_draw_cupula` em `mecanismos.gd`, caso `cupula_racha` no vídeo do driver (`--video-cena=2`), gravar atual, diagnóstico, refazer em `game/modes/mec_cupula.gd` → vídeo.
+- Decisões pendentes do usuário: nenhuma.
 
 ## AGUARDANDO USUÁRIO
 
