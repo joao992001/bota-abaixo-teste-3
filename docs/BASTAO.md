@@ -57,10 +57,11 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 2b. (commits 2fc6a28 + 8aa00be; **APROVADO** 2026-11-28; vídeo `out/videos/cargueiro_onda_v3(_lento).mp4`) **Onda (M3): melhorar a COMPOSIÇÃO** (usuário 2026-11-28: "a física está muito boa, mas a animação está meio estranha: ela sobe, aí para… vem de um lado, ou só pega nos cantos — vamos melhorar a composição"). Diagnóstico: nasce no canto, cresce PARADA (parede), tomba só no canto. Usuário escolheu **A58 "vem e varre"** → código em `mec_onda.gd` → vídeo.
   - [x] 3. (commit 99a8b8e; vídeo `out/videos/cargueiro_gancho_v2(_lento).mp4`; **APROVADO** 2026-11-28: "prossiga") M2 gancho no mesmo padrão (pêndulo com cabo que verga, antecipação puxando, pancada com hitstop) → vídeo → usuário.
   - [x] 4. (**APROVADO** "muito bom" 2026-11-28; Destroços = A59 mangue; no jogo: `--so=cargueiro,mapa,m4..m11,agua` 0 falhas; capturas `art/out/fase2/uso/f2_3_destrocos_a59.png`, `f2_2_atlantida_a57.png`; fonte `f2_plataformas23.py`) Aplicar A57 nas cenas Destroços e Atlântida (prancha antes × depois, mais plataformas) → aprovação → jogo.
-  - [~] 5a. (código `game/modes/mec_tubarao.gd` + vídeo `out/videos/cargueiro_tubarao_v2(_lento).mp4`; `--so=m10,m4,m5` 0 falhas; AGUARDA aprovação) M10 tubarão no padrão de animação (usuário 2026-11-28: "pode seguir com o tubarão") → vídeo → usuário.
+  - [x] 5a. (commit e9025a9; **APROVADO** 2026-11-29; vídeo `out/videos/cargueiro_tubarao_v2(_lento).mp4`)
+  - [ ] 5b. M4 maré no padrão de animação (usuário: "pode seguir com a maré") → vídeo → usuário. M10 tubarão no padrão de animação (usuário 2026-11-28: "pode seguir com o tubarão") → vídeo → usuário.
   - [ ] 5. Depois: perigos da cena 2 (M4 maré, M5 boia, M6 rede, M10 tubarão) e 3 (M7, M8, M9, M11) no padrão de animação.
-- **Próximo passo exato:** esperar aprovação do vídeo do tubarão v2 (corpo procedural que verga, esteira em V, mergulho antes do salto, boca abre/fecha de estalo com hitstop, robô jogado para cima, espirro de saída/entrada). Aprovado → M4 maré (Destroços) no mesmo fluxo: gravar atual `--video-cena=3 --video-so=mare` (adicionar caso no driver), diagnóstico, refazer.
-- Decisões pendentes do usuário: aprovar o vídeo do tubarão v2.
+- **Próximo passo exato:** 5b M4 maré: adicionar caso `mare` no vídeo do driver, gravar o atual (`--video-cena=3 --video-so=mare --video-passo=2`), folha, diagnóstico pelas 5 batidas, refazer em `game/modes/mec_mare.gd` → vídeo → usuário.
+- Decisões pendentes do usuário: nenhuma.
 
 ## AGUARDANDO USUÁRIO
 
