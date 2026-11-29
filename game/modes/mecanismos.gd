@@ -17,6 +17,7 @@ const TubaraoFx := preload("res://modes/mec_tubarao.gd")
 const MareFx := preload("res://modes/mec_mare.gd")
 const BoiaFx := preload("res://modes/mec_boia.gd")
 const RedeFx := preload("res://modes/mec_rede.gd")
+const CupulaFx := preload("res://modes/mec_cupula.gd")
 var main: Node
 var frente: Node2D            # desenho por cima do palco (onda M3)
 var list: Array = []          # instâncias {tipo, etapa, d (dados do data), s (estado)}
@@ -770,11 +771,20 @@ func _cupula(inst: Dictionary, dt: float) -> void:
 			s["volta"] = 0.0
 			s["degraus"] = deg - 1
 	var alvo_topo := o.y + float(d["base_px"]) - float(d["degrau_px"]) * int(s.get("degraus", 0))
-	var atual := float(s.get("nivel", alvo_topo))
-	s["nivel"] = move_toward(atual, alvo_topo, float(d["vel_px"]) * dt)
+	var fx = _cup_fx(inst)   # animação em mec_cupula.gd (teia que cresce, cacos, jato em arco, nível com tranco)
+	s["nivel"] = fx.nivel_mola(alvo_topo, dt)
+	fx.update(s, dt, _cup_alvo(inst).get_center(), float(s["nivel"]))
 	var z = _mare_zona(inst)
 	if z != null:
 		z["topo"] = float(s["nivel"])
+
+func _cup_fx(inst: Dictionary):
+	var s: Dictionary = inst["s"]
+	if not s.has("fx"):
+		var fx0 = CupulaFx.new()
+		fx0.setup(self, inst["d"])
+		s["fx"] = fx0
+	return s["fx"]
 
 func cupula_racha(inst: Dictionary) -> void:
 	var d: Dictionary = inst["d"]
@@ -782,6 +792,7 @@ func cupula_racha(inst: Dictionary) -> void:
 	s["degraus"] = mini(int(s.get("degraus", 0)) + 1, int(d["max_degraus"]))
 	s["volta"] = 0.0
 	s["pulso"] = 1.0
+	_cup_fx(inst).pancada(_cup_alvo(inst).get_center())
 	Audio.play("caixote_quebra", 1.4, -2.0)
 
 ## M11 Gêiser (Atlântida, ideia do usuário): a cada ciclo uma das fendas (alterna) BORBULHA (aviso) e depois JORRA: quem
@@ -978,22 +989,11 @@ func _cup_alvo(inst: Dictionary) -> Rect2:
 	return Rect2(main.level.etapa_rect(inst["etapa"]).position + Vector2(float(a[0]), float(a[1])), Vector2(float(a[2]), float(a[3])))
 
 func _draw_cupula(inst: Dictionary) -> void:
-	var d: Dictionary = inst["d"]
 	var s: Dictionary = inst["s"]
+	if not s.has("fx"):
+		return
 	var c := _cup_alvo(inst).get_center()
-	var deg := int(s.get("degraus", 0))
-	s["pulso"] = maxf(float(s.get("pulso", 0.0)) - 0.03, 0.0)
-	var brilho := 0.5 + 0.5 * sin(t * 6.0)
-	draw_circle(c, 26.0 + 8.0 * deg + 14.0 * float(s["pulso"]), Color(0.75, 0.95, 1.0, 0.18 + 0.15 * brilho))
-	var rr := 18.0 + 10.0 * deg
-	for k in 4 + deg * 2:   # racha: raios brancos saindo do ponto de impacto
-		var ang := float(k) * TAU / float(4 + deg * 2) + 0.4
-		draw_line(c, c + Vector2.from_angle(ang) * rr * (0.7 + 0.3 * float(k % 2)), Color(1, 1, 1, 0.9), 3.0, true)
-	var fio := 6.0 + 5.0 * deg   # jato que engrossa
-	var nivel := float(s.get("nivel", c.y + 200.0))
-	draw_line(c + Vector2(0, 10), Vector2(c.x - 10.0, nivel), Color(0.75, 0.94, 1.0, 0.7), fio, true)
-	var gy := fmod(t * 300.0, maxf(nivel - c.y, 1.0))   # gotas caindo
-	draw_circle(Vector2(c.x - 4.0, c.y + gy), 5.0, Color(0.85, 0.97, 1.0, 0.9))
+	_cup_fx(inst).draw(self, s, c, float(s.get("nivel", c.y + 200.0)))
 
 func _draw_mare(inst: Dictionary) -> void:
 	var s: Dictionary = inst["s"]

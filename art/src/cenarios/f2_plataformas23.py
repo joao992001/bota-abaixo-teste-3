@@ -152,6 +152,9 @@ def e2_longe_mar():
     c = fp.c3_cupula()
     c = re.sub(r'<path d="M[^"]*A[^"]*" fill="none" stroke="#e8bc4a" stroke-width="10" opacity="0.8"/>', "", c)
     c = re.sub(r'<path d="M[^"]*" stroke="#e8bc4a" stroke-width="4" opacity="0.35"/>', "", c)
+    # a água alagada da direita é desenhada pela zona de água do jogo (sobe com o M7): sem a lâmina pintada no fundo
+    c = re.sub(r'<rect x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*" fill="#3fc6dc" opacity="0.32"/>', "", c)
+    c = re.sub(r'<path d="M[^"]*(?: q20,-8 40,0)+ ?" stroke="#ffffff" stroke-width="4" fill="none"/>', "", c)
     return fp.c3_agua() + fp.c3_cidade_fundo() + c
 
 
