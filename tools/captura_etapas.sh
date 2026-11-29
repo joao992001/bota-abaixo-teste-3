@@ -17,7 +17,7 @@ k space; k space; k Right; k space 2
 shot 1_engenhocas
 k Return; shot 2_eventos
 k Return; shot 3_vidas
-k Return; k space; k r; shot 4_jogadores
+k Return; k space; k j; shot 4_jogadores   # J (marretada pesada do teclado A) = + bot
 k Return 1.5; shot 5_detonar
 k Return 5; shot 6_luta
 k Return 1.5; shot 7_pausa
