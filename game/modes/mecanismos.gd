@@ -21,6 +21,7 @@ const CupulaFx := preload("res://modes/mec_cupula.gd")
 const KrakenMec := preload("res://modes/mec_kraken.gd")
 const LustreFx := preload("res://modes/mec_lustre.gd")
 const ConchaFx := preload("res://modes/mec_concha.gd")
+const GeiserFx := preload("res://modes/mec_geiser.gd")
 var main: Node
 var frente: Node2D            # desenho por cima do palco (onda M3)
 var list: Array = []          # instâncias {tipo, etapa, d (dados do data), s (estado)}
@@ -881,13 +882,24 @@ func _geiser_rect(inst: Dictionary, idx: int) -> Rect2:
 	var topo := er.position.y + float(d["topo_px"])
 	return Rect2(x0, topo, x1 - x0, er.end.y + 400.0 - topo)
 
-func _geiser(inst: Dictionary, _dt: float) -> void:
+func _geiser_fx(inst: Dictionary):
+	var s: Dictionary = inst["s"]
+	if not s.has("fx"):
+		var fx0 = GeiserFx.new()
+		fx0.setup(self, inst["d"])
+		s["fx"] = fx0
+	return s["fx"]
+
+func _geiser(inst: Dictionary, dt: float) -> void:
 	var s: Dictionary = inst["s"]
 	var fi: Array = _geiser_fase(inst)
 	if fi[0] == "jorra" and s.get("fase", "") != "jorra":
 		Audio.play("explosao", 1.6, -8.0)
+		Audio.play("agua", 0.7, 0.0)
 	s["fase"] = fi[0]
 	s["idx"] = fi[1]
+	var jr0 := _geiser_rect(inst, int(fi[1]))   # animação em mec_geiser.gd (ronca e estufa, dispara, coroa, desaba em chuva)
+	_geiser_fx(inst).update(s, dt, jr0, minf(jr0.end.y, main.level.etapa_rect(inst["etapa"]).end.y), _robots())
 	if fi[0] != "jorra":
 		return
 	var jr := _geiser_rect(inst, int(fi[1]))
@@ -898,24 +910,10 @@ func _geiser(inst: Dictionary, _dt: float) -> void:
 
 func _draw_geiser(inst: Dictionary) -> void:
 	var s: Dictionary = inst["s"]
-	var fase := String(s.get("fase", "calmo"))
-	if fase == "calmo":
+	if not s.has("fx"):
 		return
 	var jr := _geiser_rect(inst, int(s.get("idx", 0)))
-	var fundo := minf(jr.end.y, main.level.etapa_rect(inst["etapa"]).end.y)
-	if fase == "aviso":
-		for k in 10:   # o fundo da fenda borbulha e brilha
-			var x := jr.position.x + fmod(k * 53.0 + t * 40.0, jr.size.x)
-			var y := fundo - fmod(t * 160.0 + k * 37.0, 220.0)
-			draw_arc(Vector2(x, y), 6.0 + float(k % 3) * 4.0, 0, TAU, 12, Color(1, 1, 1, 0.8), 3.0, true)
-		draw_rect(Rect2(jr.position.x, fundo - 40.0, jr.size.x, 40.0), Color(0.75, 0.95, 1.0, 0.25 + 0.2 * sin(t * 14.0)))
-		return
-	var a := 0.5 + 0.1 * sin(t * 20.0)
-	draw_rect(Rect2(jr.position.x + 20.0, jr.position.y, jr.size.x - 40.0, fundo - jr.position.y), Color(0.78, 0.96, 1.0, a))
-	for side in [jr.position.x + 20.0, jr.end.x - 20.0]:
-		draw_line(Vector2(side, jr.position.y), Vector2(side, fundo), Color(1, 1, 1, 0.9), 5.0, true)
-	for k in 8:   # espuma no topo do jato
-		draw_circle(Vector2(jr.position.x + 30.0 + k * (jr.size.x - 60.0) / 7.0, jr.position.y + sin(t * 9.0 + k) * 10.0), 18.0, Color(1, 1, 1, 0.85))
+	_geiser_fx(inst).draw(self, s, jr, minf(jr.end.y, main.level.etapa_rect(inst["etapa"]).end.y))
 
 ## M8 Lustre (Atlântida): MARRETADA na corrente (acima da peça) → ESTALA (treme + sombra vermelha no chão, aviso_s) → CAI
 ## acelerando: acerta quem estiver embaixo e, ao bater, racha a plataforma onde cai; depois o lustre se desfaz (não volta).

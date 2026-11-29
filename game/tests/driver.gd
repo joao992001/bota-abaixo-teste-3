@@ -7432,6 +7432,18 @@ func cargueiro_video(dir: String) -> void:
 		if so != "" and tp != so:
 			continue
 		match tp:
+			"geiser":   # P1 na boca da fenda: ronca e estufa (aviso) → DISPARA e leva o P1 para cima → desaba em chuva
+				var cyc: float = float(d["ciclo_s"])
+				var jg: Rect2 = mc._geiser_rect(i, 0)
+				var rg = main.robots[0]
+				rg.invuln = 0.0
+				i["s"]["t"] = cyc * 11.0 - float(d["aviso_s"]) - float(d["jorra_s"]) - 0.5   # ciclo par: fenda 0
+				await grava.call(0.5 + float(d["aviso_s"]))
+				rg.position = Vector2(jg.get_center().x, main.level.etapa_rect(int(i["etapa"])).end.y - 260.0)   # pulou na fenda
+				rg.velocity = Vector2.ZERO
+				await grava.call(float(d["jorra_s"]) + 1.4)
+				rg.invuln = 9999.0
+				i["s"]["t"] = -9999.0
 			"concha":   # respira → P1 cai nela e é LANÇADO → fecha e prende P2 → abre com mola
 				var ccr: Rect2 = mc._concha_rect(i)
 				var rc0 = main.robots[0]
