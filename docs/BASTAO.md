@@ -75,8 +75,8 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [~] 4. (storyboard v2 APROVADO "pode fazer"; código `trans_cargueiro.gd` v2 + `etapas.gd`; vídeos `out/videos/cargueiro_trans_ilha_v2.mp4` e `cargueiro_trans_kraken_v2.mp4`; `--so=cargueiro,etapas,fachada,m7,agua` 0 falhas; **APROVADO** 2026-11-29) **REPROVADO 2026-11-29 → A61:** storyboard novo (tempestade + parte ao meio + relâmpago → ilha · Kraken afunda o navio + queda até o fundo) → aprovação → código.
   - [~] 2. (v1 reprovada; código `game/modes/trans_cargueiro.gd` + ganchos em `etapas.gd`/`cena_cargueiro.gd`; peças do mar caem com o próprio desenho (`canteiro.gd`); faixa reduz fonte em texto longo (`kit.gd`); vídeo `out/videos/cargueiro_trans_encalha.mp4`; `--so=cargueiro,etapas,fachada` 0 falhas; AGUARDA aprovação) Moderada (encalha → voo em arco → Destroços).
   - [~] 3. (código em `trans_cargueiro.gd` (_update_total/_draw_total) + `etapas.gd` (queda chama tc; cúpula recomeça seca na chegada); vídeo `out/videos/cargueiro_trans_afunda.mp4`; `--so=cargueiro,etapas,fachada,m7,agua` 0 falhas; AGUARDA aprovação das duas) Total (racha, parte ao meio, queda lenta pelo mar → Atlântida).
-- **Próximo passo exato:** M12 Kraken no jogo (`game/modes/mec_kraken.gd`, manifesto, `mec_kraken` em modos.json, teste `--so=m12`, vídeo `out/videos/cargueiro_kraken_m12.mp4`) — esperar o usuário avaliar. Bateria completa agora inclui m7, m8, m9, m11, m12. Depois: perigos pausados (M8 lustre, M9 concha, M11 gêiser) no padrão de animação.
-- Decisões pendentes do usuário: avaliar o vídeo do Kraken no jogo.
+- **Próximo passo exato:** M12 Kraken APROVADO (2026-11-29) + marretada no tentáculo tem prioridade sobre as rachas da cúpula (`hammer_hit`). Próximo: perguntar ao usuário — perigos pausados (M8 lustre, M9 concha, M11 gêiser no padrão de animação) ou bloco D/E/F da Fase 2.
+- Decisões pendentes do usuário: o que vem depois (perigos M8/M9/M11 ou blocos D/E/F).
 
 ## AGUARDANDO USUÁRIO
 

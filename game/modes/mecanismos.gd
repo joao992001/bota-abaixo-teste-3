@@ -1457,13 +1457,14 @@ func _find(tipo: String):
 ## Marretada nos controles: alavanca da betoneira (despeja), botão da esteira (inverte), pilha de tubos (solta),
 ## registro (drena a água), gerador (desliga), trava do bate-estaca (segura uma batida).
 func hammer_hit(hit: Rect2, heavy: bool, by := -1) -> bool:
+	for inst in list:   # M12: o tentáculo do Kraken tem PRIORIDADE (pedido do usuário 2026-11-29: na frente das rachas da cúpula)
+		if _on(inst) and String(inst["tipo"]) == "kraken" and _kraken(inst).marretada(hit):
+			return true
 	for inst in list:
 		if not _on(inst):
 			continue
 		var d: Dictionary = inst["d"]
 		var s: Dictionary = inst["s"]
-		if String(inst["tipo"]) == "kraken" and _kraken(inst).marretada(hit):   # M12: marretada no tentáculo: recua
-			return true
 		if String(inst["tipo"]) == "tubarao" and String(s.get("fase", "")) == "salta" and _tub_rect(inst).intersects(hit):
 			s["fase"] = "tonto"   # M10: marretada no focinho: fica tonto e foge
 			s["k"] = 0.0

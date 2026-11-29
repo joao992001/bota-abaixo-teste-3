@@ -7281,11 +7281,21 @@ func m12_test() -> void:
 	for i2 in mc.list:
 		if i2["tipo"] == "cupula_racha":
 			rachas = mc._cup_alvos(i2)
-	for q in pts:   # um ponto do tentáculo longe das rachas da cúpula (elas também pegam marretada)
-		if not rachas.any(func(a): return (a as Rect2).grow(60.0).has_point(q)):
+	for q in pts:   # de preferência um ponto do tentáculo EM CIMA de uma racha: o tentáculo tem prioridade
+		if rachas.any(func(a): return (a as Rect2).grow(20.0).has_point(q)):
 			alvo = q
 			break
-	check(mc.hammer_hit(Rect2(alvo - Vector2(20, 20), Vector2(40, 40)), false, 1) and kr.fase == "recua", "marretada no tentáculo: RECUA")
+	var golpe := Rect2(alvo - Vector2(20, 20), Vector2(40, 40))
+	if not rachas.is_empty():
+		golpe = golpe.merge(rachas[0])   # pega uma racha E o tentáculo ao mesmo tempo: o tentáculo tem prioridade
+	var marcas0 := 0
+	for i2 in mc.list:
+		if i2["tipo"] == "cupula_racha":
+			marcas0 = int(i2["s"].get("marcas", 0))
+	check(mc.hammer_hit(golpe, false, 1) and kr.fase == "recua", "marretada no tentáculo: RECUA (mesmo em cima de uma racha)")
+	for i2 in mc.list:
+		if i2["tipo"] == "cupula_racha":
+			check(int(i2["s"].get("marcas", 0)) == marcas0, "a racha da cúpula não leva essa marretada (prioridade do tentáculo)")
 	await frames(40)
 	check(kr.fase == "ronda" and kr.foge > 0.0, "e some por um tempo (%.0f s)" % float(d["foge_s"]))
 	main.go_menu()
