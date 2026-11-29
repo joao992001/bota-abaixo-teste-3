@@ -7331,6 +7331,22 @@ func cargueiro_video(dir: String) -> void:
 		if so != "" and tp != so:
 			continue
 		match tp:
+			"rede_rasga":   # duas pancadas leves (balança, estica, rasgos) → marretada pesada (rasga, caixas caem num robô embaixo)
+				var rp = mc._rede_peca(i)
+				if rp != null:
+					var rr0: Rect2 = rp["rect"]
+					var rbr = main.robots[1]
+					rbr.position = Vector2(rr0.get_center().x, 8.0 * 64.0 + main.level.etapa_rect(int(i["etapa"])).position.y)
+					rbr.velocity = Vector2.ZERO
+					rbr.invuln = 0.0
+					await grava.call(0.6)
+					main.demo.canteiro.damage(rp, 1, rr0.get_center())
+					await grava.call(1.0)
+					main.demo.canteiro.damage(rp, 1, rr0.get_center())
+					await grava.call(1.0)
+					mc.hammer_hit(Rect2(rr0.position.x, rr0.position.y, 60.0, 60.0), true, 0)
+					await grava.call(2.6)
+					rbr.invuln = 9999.0
 			"conteiner_boia":   # um robô cai em cima (afunda e inclina), o segundo chega → range → vira e arremessa → desvira
 				var rbb: Rect2 = mc._boia_rect(i)
 				var rbx = [main.robots[0], main.robots[1]]

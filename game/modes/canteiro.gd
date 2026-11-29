@@ -212,6 +212,8 @@ func damage_perf(p: Dictionary, amount: int, at: Vector2) -> void:
 
 ## Peça com arte própria da fotografia (Fase 2)? Desenha (inclinando junto no aviso) e devolve true.
 func _peca_mar(p: Dictionary, o: Vector2, tilt := 0.0) -> bool:
+	if p.get("oculta", false):   # desenhada por um mecanismo (ex.: a rede M6 em mec_rede.gd)
+		return true
 	var nome := "p%d_%s_%d" % [int(p["etapa"]), String(p["kind"]), int(p["idx"])]
 	if not pecas_mar.has(nome):
 		return false
@@ -400,7 +402,7 @@ func _collapse_perf(p: Dictionary) -> void:
 			debris.append({"tex": Data.tex("cargueiro/" + pn) if pecas_mar.has(pn) else tex.get("cont_%d" % (int(p["idx"]) % 7)), "size": r.size, "pos": r.get_center(), "vel": Vector2(randf_range(-80, 80) + out * 60.0, -60),
 				"rot": 0.0, "spin": randf_range(-1.2, 1.2), "t": 0.0})
 		"prancha":
-			for k in 3:   # a prancha parte em pedaços de madeira
+			for k in (0 if p.get("oculta", false) else 3):   # a prancha parte em pedaços de madeira (a rede M6 se desenha sozinha)
 				debris.append({"tex": null, "size": Vector2(r.size.x / 3.0, 22), "pos": Vector2(r.position.x + (k + 0.5) * r.size.x / 3.0, r.get_center().y),
 					"vel": Vector2(randf_range(-120, 120), randf_range(-160, 20)), "rot": 0.0, "spin": randf_range(-2.4, 2.4), "t": 0.0, "cor": Color("#c98a4b")})
 		"estaca", "grelha", "entulho":

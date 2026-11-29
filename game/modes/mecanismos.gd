@@ -16,6 +16,7 @@ const GanchoFx := preload("res://modes/mec_gancho.gd")
 const TubaraoFx := preload("res://modes/mec_tubarao.gd")
 const MareFx := preload("res://modes/mec_mare.gd")
 const BoiaFx := preload("res://modes/mec_boia.gd")
+const RedeFx := preload("res://modes/mec_rede.gd")
 var main: Node
 var frente: Node2D            # desenho por cima do palco (onda M3)
 var list: Array = []          # instâncias {tipo, etapa, d (dados do data), s (estado)}
@@ -1114,21 +1115,38 @@ func _rede_peca(inst: Dictionary) -> Variant:
 			return p
 	return null
 
+func _rede_fx(inst: Dictionary):
+	var s: Dictionary = inst["s"]
+	if not s.has("fx"):
+		var fx0 = RedeFx.new()
+		fx0.setup(self, inst["d"])
+		s["fx"] = fx0
+	return s["fx"]
+
 func _rede(inst: Dictionary, dt: float) -> void:
 	var s: Dictionary = inst["s"]
 	var p = _rede_peca(inst)
+	var fx = _rede_fx(inst)   # desenho em mec_rede.gd (balança, estica, rasga em abas, caixas espatifam)
+	if p != null:
+		p["oculta"] = true
+	fx.update(s, dt, p, main.level.etapa_rect(inst["etapa"]).position)
 	if p != null and p["fallen"] and not s.get("rasgou", false):
 		s["rasgou"] = true
 		var r: Rect2 = p["rect"]
 		s["caixas"] = []
 		for k in int(inst["d"]["caixas"]):
-			(s["caixas"] as Array).append({"p": Vector2(r.position.x + (k + 0.5) * r.size.x / float(inst["d"]["caixas"]), r.position.y + 30.0), "vy": -80.0 - k * 40.0, "rot": 0.0, "hit": {}})
+			(s["caixas"] as Array).append({"p": Vector2(r.position.x + (k + 0.5) * r.size.x / float(inst["d"]["caixas"]), r.position.y + 30.0), "vy": 0.0, "rot": 0.0, "hit": {},
+				"espera": 0.12 + [1, 0, 2][k % 3] * 0.09, "giro": randf_range(-5.0, 5.0)})   # o fundo abre e elas saem uma depois da outra
 		Audio.play("caixote_quebra", 0.8, 0.0)
 	var vivas := []
 	for cx in s.get("caixas", []):
+		if float(cx.get("espera", 0.0)) > 0.0:
+			cx["espera"] = float(cx["espera"]) - dt
+			vivas.append(cx)
+			continue
 		cx["vy"] = float(cx["vy"]) + 2600.0 * dt
 		cx["p"] += Vector2(0, float(cx["vy"]) * dt)
-		cx["rot"] = float(cx["rot"]) + dt * 3.0
+		cx["rot"] = float(cx["rot"]) + dt * float(cx.get("giro", 3.0))
 		var br := Rect2(cx["p"] - Vector2(27, 25), Vector2(54, 50))
 		for rb in _robots():
 			if not cx["hit"].has(rb.pid) and rb.rect().intersects(br):
@@ -1136,6 +1154,7 @@ func _rede(inst: Dictionary, dt: float) -> void:
 				rb.take_hit(1 if rb.position.x >= br.get_center().x else -1, "mec_caixas", -1)
 		var chao := _chao_em(Rect2(br.position.x, br.position.y, br.size.x, 1.0), main.level.etapa_rect(inst["etapa"]).end.y + 200.0)
 		if br.end.y >= chao:
+			fx.espatifa(Vector2(br.get_center().x, chao))
 			main.dust(Vector2(br.get_center().x, chao), 0.9)
 			Audio.play("caixote_quebra", 1.1, -4.0)
 		elif br.position.y < main.level.etapa_rect(inst["etapa"]).end.y + 100.0:
@@ -1143,12 +1162,8 @@ func _rede(inst: Dictionary, dt: float) -> void:
 	s["caixas"] = vivas
 
 func _draw_rede(inst: Dictionary) -> void:
-	for cx in inst["s"].get("caixas", []):
-		draw_set_transform(cx["p"], float(cx["rot"]), Vector2.ONE)
-		draw_rect(Rect2(-27, -25, 54, 50), Color("#c98a4b"))
-		draw_rect(Rect2(-27, 17, 54, 8), Color("#9a6a3a"))
-		draw_line(Vector2(-27, -25), Vector2(27, 25), Color("#9a6a3a"), 4.0)
-		draw_set_transform(Vector2.ZERO)
+	if inst["s"].has("fx"):
+		_rede_fx(inst).draw(self, inst["s"], _rede_peca(inst), main.level.etapa_rect(inst["etapa"]).position)
 
 ## M10 Tubarão (Fase 2, Destroços; ideia do usuário): a BARBATANA ronda o mar; alguém numa plataforma BAIXA (peças `alvos`
 ## da cena ou o contêiner boiando) → acelera até lá + ANEL VERMELHO + som (aviso_s) → SALTA em arco e morde (mec_tubarao:
