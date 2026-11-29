@@ -62,9 +62,20 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 5c. (commit 9714e10; **APROVADO** 2026-11-29; vídeo `out/videos/cargueiro_boia_v2(_lento).mp4`)
   - [x] 5d. (commit 27e5f68; **APROVADO** 2026-11-29; `mec_rede.gd`, peça `oculta` no canteiro)
   - [~] 5e. (v2 visual feito; usuário não entendeu a água de um lado só → **A60: a cúpula inteira alaga e seca** (regra nova em `_cupula`, zona cobre a cena, testes m7/agua reescritos); vídeo v3 aprovado com ajustes ("mais tempo" → 13 s; "vários pontos rachando" → 4 rachas) → v4 `out/videos/cargueiro_cupula_v4.mp4`; teste m11 agora volta ao menu (sujava o `cargueiro`); `--so=m7,m8,m9,m11,agua,cargueiro` 0 falhas; AGUARDA aprovação do v4) M7 cúpula racha (Atlântida) no padrão de animação → vídeo → usuário. M6 rede de carga no padrão de animação → vídeo → usuário. M5 contêiner boiando no padrão de animação → vídeo → usuário. M4 maré no padrão de animação (usuário: "pode seguir com a maré") → vídeo → usuário. M10 tubarão no padrão de animação (usuário 2026-11-28: "pode seguir com o tubarão") → vídeo → usuário.
-  - [ ] 5. Depois: perigos da cena 2 (M4 maré, M5 boia, M6 rede, M10 tubarão) e 3 (M7, M8, M9, M11) no padrão de animação.
+  - [ ] 5. (PAUSADO pelo usuário 2026-11-29: "vamos pular essa parte agora" — cúpula v4 enviada sem resposta; faltam M8 lustre, M9 concha, M11 gêiser) Depois: perigos da cena 2 (M4 maré, M5 boia, M6 rede, M10 tubarão) e 3 (M7, M8, M9, M11) no padrão de animação.
 - **Próximo passo exato:** esperar aprovação da cúpula v4. Aprovado → M8 lustre (Atlântida): ler `_lustre`/`_draw_lustre`, caso no vídeo do driver, gravar atual, diagnóstico, refazer em `game/modes/mec_lustre.gd` → vídeo.
 - Decisões pendentes do usuário: aprovar a cúpula v4.
+
+### Fase 2 · TRANSIÇÕES do Alto-Mar (encalha → Destroços · afunda → Atlântida)
+- Quem: sessão 01HthQDxRkYCgN9XMLafZiZ5 · Desde: 2026-11-29 · Última atualização: 2026-11-29
+- Pedido do usuário: "vamos pular essa parte agora e começar a fazer a parte das transições: do navio para a ilha e do navio para Atlântida" (storyboard APROVADO `art/out/fase2/transicoes.png`, ficha `docs/fases/derruba/f2_cargueiro/cenas/conves.md`).
+- Arquivos reservados: `game/modes/etapas.gd` (parte do Cargueiro), `game/modes/cena_cargueiro.gd`, novos `game/modes/trans_*.gd`.
+- Passos:
+  - [ ] 1. Gravar as viradas de hoje (rota moderada e total), diagnóstico × storyboard.
+  - [ ] 2. Moderada (encalha → desliza para a direita → Destroços) no padrão de animação → vídeo → usuário.
+  - [ ] 3. Total (racha, parte ao meio, queda lenta pelo mar → Atlântida) → vídeo → usuário.
+- **Próximo passo exato:** passo 1: achar o código da virada do Cargueiro (`grep -n "ENCALHAR\|AFUNDAR\|aviso_moderada" game/modes/*.gd`) e gravar as duas rotas.
+- Decisões pendentes do usuário: nenhuma.
 
 ## AGUARDANDO USUÁRIO
 
