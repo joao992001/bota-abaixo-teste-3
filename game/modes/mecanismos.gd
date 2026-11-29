@@ -19,6 +19,7 @@ const BoiaFx := preload("res://modes/mec_boia.gd")
 const RedeFx := preload("res://modes/mec_rede.gd")
 const CupulaFx := preload("res://modes/mec_cupula.gd")
 const KrakenMec := preload("res://modes/mec_kraken.gd")
+const LustreFx := preload("res://modes/mec_lustre.gd")
 var main: Node
 var frente: Node2D            # desenho por cima do palco (onda M3)
 var list: Array = []          # instâncias {tipo, etapa, d (dados do data), s (estado)}
@@ -926,11 +927,24 @@ func _lustre_corrente(inst: Dictionary) -> Rect2:
 	var alt := float(inst["d"]["corrente_px"])
 	return Rect2(r.get_center().x - 40.0, r.position.y - alt, 80.0, alt + 10.0)
 
+func _lustre_fx(inst: Dictionary):
+	var s: Dictionary = inst["s"]
+	if not s.has("fx"):
+		var fx0 = LustreFx.new()
+		var a: Array = inst["d"].get("ancora_px", [660, 79])   # abraçadeira na armação da cúpula (px da cena)
+		fx0.setup(self, inst["d"], main.level.etapa_rect(inst["etapa"]).position + Vector2(float(a[0]), float(a[1])))
+		s["fx"] = fx0
+	return s["fx"]
+
 func _lustre(inst: Dictionary, dt: float) -> void:
 	var s: Dictionary = inst["s"]
 	var d: Dictionary = inst["d"]
 	var p = _lustre_peca(inst)
 	var fase := String(s.get("fase", "preso"))
+	var fx = _lustre_fx(inst)   # desenho em mec_lustre.gd (corrente estourando, trancos, queda, cacos)
+	if p != null:
+		p["oculta"] = true
+		fx.update(s, dt, p["rect"])
 	if p == null or (p["fallen"] and fase != "caiu"):
 		s["fase"] = "caiu"
 		return
@@ -950,7 +964,10 @@ func _lustre(inst: Dictionary, dt: float) -> void:
 		for rb in _robots():
 			if not (s["hit"] as Dictionary).has(rb.pid) and rb.rect().intersects(Rect2(r.position.x, ny, r.size.x, r.size.y + 30.0)):
 				s["hit"][rb.pid] = true
-				rb.take_hit(1 if rb.position.x >= r.get_center().x else -1, "mec_lustre", -1)
+				var dl := 1 if rb.position.x >= r.get_center().x else -1
+				if rb.take_hit(dl, "mec_lustre", -1):
+					rb.hitstop = 0.09
+					rb.vis.hurt(0.8, dl)
 		if ny + r.size.y >= chao:
 			ny = chao - r.size.y
 			s["fase"] = "caiu"
@@ -962,6 +979,8 @@ func _lustre(inst: Dictionary, dt: float) -> void:
 			main.shake(10.0)
 			main.dust(Vector2(r.get_center().x, chao), 1.6)
 			Audio.play("explosao", 1.2, -4.0)
+			Audio.play("caixote_quebra", 1.5, 0.0)
+			fx.impacto(Vector2(r.get_center().x, chao), r.size.x)
 			ct.move_part(p, ny)
 			ct.damage(p, 99, Vector2(r.get_center().x, chao))   # o lustre se desfaz
 			return
@@ -976,33 +995,29 @@ func lustre_solta(inst: Dictionary) -> void:
 	s["fase"] = "estala"
 	s["k"] = 0.0
 	var abaixo := (floorf(r.position.y / T) + 1.0) * T   # a partir da linha de baixo (a própria peça ocupa a linha dela)
-	s["chao"] = _chao_em(Rect2(r.position.x + 10.0, abaixo, r.size.x - 20.0, 1.0), main.level.etapa_rect(inst["etapa"]).end.y + 200.0)
+	s["chao"] = _chao_em(Rect2(r.get_center().x - 60.0, abaixo, 120.0, 1.0), main.level.etapa_rect(inst["etapa"]).end.y + 200.0)   # cai onde está o MEIO (a ponta de uma laje vizinha não segura)
 	Audio.play("chave", 0.6, 0.0)
 
 func _draw_lustre(inst: Dictionary) -> void:
 	var s: Dictionary = inst["s"]
 	var fase := String(s.get("fase", "preso"))
 	var p = _lustre_peca(inst)
-	if p == null or fase == "caiu":
-		return
-	var cr := _lustre_corrente(inst)
-	var top := cr.position.y
-	if fase == "preso":   # corrente inteira; brilha quando alguém chega perto (dá para soltar)
-		for rb in _robots():
-			if rb.position.distance_to(cr.get_center()) < 160.0:
-				draw_arc(Vector2(cr.get_center().x, top + 30.0), 26.0 + 3.0 * sin(t * 8.0), 0, TAU, 20, Color(1, 0.9, 0.4, 0.8), 4.0, true)
-				break
+	if not s.has("fx") or p == null:
 		return
 	var r: Rect2 = p["rect"]
-	if fase == "estala":   # elo partindo + SOMBRA VERMELHA onde vai cair
+	if fase == "preso":   # brilha quando alguém chega perto da corrente (dá para soltar)
+		var cr := _lustre_corrente(inst)
+		for rb in _robots():
+			if rb.position.distance_to(cr.get_center()) < 160.0:
+				draw_arc(Vector2(cr.get_center().x, cr.position.y + 30.0), 26.0 + 3.0 * sin(t * 8.0), 0, TAU, 20, Color(1, 0.9, 0.4, 0.8), 4.0, true)
+				break
+	elif fase == "estala":   # SOMBRA VERMELHA onde vai cair
 		var a := 0.55 + 0.35 * sin(t * 20.0)
 		var chao := float(s["chao"])
 		draw_rect(Rect2(r.position.x, chao - 8.0, r.size.x, 10.0), Color(0.83, 0.13, 0.21, a))
-		for x in range(int(r.position.x), int(r.end.x), 22):
-			draw_line(Vector2(x, chao - 3.0), Vector2(x + 12, chao - 3.0), Color(1, 1, 1, a), 3.0)
 		draw_circle(Vector2(r.get_center().x, chao - 46.0), 16.0, Color(0.83, 0.13, 0.21, 0.9))
 		draw_string(ThemeDB.fallback_font, Vector2(r.get_center().x - 5.0, chao - 38.0), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE)
-		draw_line(Vector2(cr.get_center().x - 10.0, top + 20.0), Vector2(cr.get_center().x + 10.0, top + 36.0), Color(1, 1, 1, 0.9), 4.0, true)
+	_lustre_fx(inst).draw(self, s, r)
 
 ## M9 Concha-trampolim (Atlântida): quem pisa na concha ABERTA é lançado MUITO alto (lanca_tiles); ela FECHA por fecha_s e
 ## prende quem estiver em cima (parado, sem controle); marretada na concha fechada abre na hora.

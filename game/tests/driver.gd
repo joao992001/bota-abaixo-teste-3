@@ -7432,6 +7432,19 @@ func cargueiro_video(dir: String) -> void:
 		if so != "" and tp != so:
 			continue
 		match tp:
+			"lustre_cai":   # balança → marretada na corrente → elos estouram (aviso) → cai num robô embaixo → estoura em cacos
+				var lp = mc._lustre_peca(i)
+				if lp != null:
+					var lr: Rect2 = lp["rect"]
+					var rbl = main.robots[0]
+					var ch: float = mc._chao_em(Rect2(lr.get_center().x - 60.0, (floorf(lr.position.y / 64.0) + 1.0) * 64.0, 120.0, 1.0), main.level.etapa_rect(int(i["etapa"])).end.y + 200.0)
+					rbl.position = Vector2(lr.get_center().x, ch)
+					rbl.velocity = Vector2.ZERO
+					rbl.invuln = 0.0
+					await grava.call(1.2)
+					mc.hammer_hit(mc._lustre_corrente(i), false, 1)
+					await grava.call(float(d["aviso_s"]) + 2.2)
+					rbl.invuln = 9999.0
 			"kraken":   # ronda → chicotada na laje do topo (2 robôs nela) → 2º ataque: marretada no tentáculo, recua
 				var kr = mc._kraken(i)
 				var laje = null
