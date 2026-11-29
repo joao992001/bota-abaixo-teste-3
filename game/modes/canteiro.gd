@@ -183,8 +183,12 @@ func restore_body(p: Dictionary, r: Rect2) -> void:
 
 # ---------------------------------------------------------------- dano
 ## Aplica dano estrutural. O núcleo só treme e solta poeira.
-func damage(p: Dictionary, amount: int, at: Vector2) -> void:
+var estat := {}               # estudo de equilíbrio: HP tirado das peças por FONTE (impacto, luta, marretada, cascata…)
+
+func damage(p: Dictionary, amount: int, at: Vector2, fonte := "outros") -> void:
 	var _pf := Perf.t0()
+	if not p["fallen"] and p["crit_t"] <= 0.0 and p["evt"] == "" and p["kind"] != "terreo" and not p["nucleo"]:
+		estat[fonte] = int(estat.get(fonte, 0)) + mini(amount, int(p["hp"]))
 	damage_perf(p, amount, at)
 	Perf.add("sub_canteiro_dano", _pf)
 
@@ -325,7 +329,7 @@ func hammer(r, hit: Rect2, down: bool, critico := false) -> bool:
 	if down and r.is_on_floor():
 		var c := Vector2i(int(r.position.x / T), int((r.position.y + 6.0) / T))
 		if owner_of.has(c):
-			damage(owner_of[c], int(cfg["dano_pesada"]), r.position)
+			damage(owner_of[c], int(cfg["dano_pesada"]), r.position, "marretada")
 			return true
 	var reach := hit.grow_individual(0, 0, 0, 16)
 	for p in parts:   # escoras (D4): 2 pesadas quebram e o trecho de cima entra em queda
@@ -340,18 +344,18 @@ func hammer(r, hit: Rect2, down: bool, critico := false) -> bool:
 						"vel": Vector2(randf_range(-80, 80), 0), "rot": 0.0, "spin": randf_range(-0.8, 0.8), "t": 0.0})
 					main.float_text(p["rect"].get_center() + Vector2(0, 60), "ESCORA QUEBROU!", Color("#f2c84b"))
 					p["hp"] = 1
-					damage(p, 1, reach.get_center())
+					damage(p, 1, reach.get_center(), "marretada")
 				return true
 	for p in parts:
 		if not p["fallen"] and reach.intersects(hit_rect(p)):
 			var at := Vector2(clampf(reach.get_center().x, p["rect"].position.x, p["rect"].end.x), p["rect"].position.y)
 			if critico and not p["nucleo"] and not hit_rect(p).grow(2).has_point(r.position + Vector2(0, 8)):   # A47: CRÍTICO quebra a peça
-				damage(p, 9999, at)
+				damage(p, 9999, at, "marretada_critica")
 				if p["crit_t"] > 0.0:
 					p["crit_t"] = 0.0
 					_collapse(p)
 				return true
-			damage(p, int(cfg["dano_pesada"]), at)
+			damage(p, int(cfg["dano_pesada"]), at, "marretada")
 			return true
 	return false
 
@@ -376,7 +380,7 @@ func _cascata(p: Dictionary) -> void:
 		var acima := qr.end.y <= r.position.y + 8.0 and r.position.y - qr.end.y <= alcance
 		var cobre := minf(qr.end.x, r.end.x) - maxf(qr.position.x, r.position.x) >= T * 0.5
 		if acima and cobre:
-			damage(q, dano, Vector2(clampf(r.get_center().x, qr.position.x, qr.end.x), qr.end.y))
+			damage(q, dano, Vector2(clampf(r.get_center().x, qr.position.x, qr.end.x), qr.end.y), "cascata")
 
 func _collapse_perf(p: Dictionary) -> void:
 	p["fallen"] = true
@@ -466,12 +470,13 @@ func _physics_process_perf(dt: float) -> void:
 			continue
 		var spd: float = prev_speed.get(r, 0.0)
 		var launched: bool = r.stun_t > 0.0 or r.recover_t > 0.0
-		if launched and spd >= float(cfg["impacto_vel"]):
+		if launched and spd >= float(cfg["impacto_vel"]) and float(r.crash_cd) <= 0.0:   # A62: 1 dano por colisão (não soma com a luta)
 			for i in r.get_slide_collision_count():
 				var col: Object = r.get_slide_collision(i).get_collider()
 				if col != null and col.has_meta("canteiro"):
 					var strong := spd >= float(cfg["impacto_forte_vel"])
-					damage(col.get_meta("canteiro"), int(cfg["dano_impacto_forte"] if strong else cfg["dano_impacto"]), r.position)
+					damage(col.get_meta("canteiro"), int(cfg["dano_impacto_forte"] if strong else cfg["dano_impacto"]), r.position, "arremesso_batida")
+					r.crash_cd = 0.4
 					main.impact_fx(r.position + Vector2(0, -10), 0, 0.6 if strong else 0.4)
 					spd = 0.0
 					break
@@ -539,7 +544,7 @@ func _update_cycle(dt: float) -> void:
 			Audio.play("pistao_aviso", 0.8, -6.0)   # sirene da obra
 		if target["warn_t"] <= 0.0:
 			target["warn_t"] = 0.0
-			damage(target, int(cfg["ciclo_dano"]), target["rect"].get_center())
+			damage(target, int(cfg["ciclo_dano"]), target["rect"].get_center(), "ciclo_obra")
 			cycle_state = "calma"
 
 # ---------------------------------------------------------------- desenho

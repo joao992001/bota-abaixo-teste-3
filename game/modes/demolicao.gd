@@ -474,14 +474,14 @@ func _draw_canvas_perf() -> void:
 ## Marretada pesada ("pesado"): golpe mais forte + destruição (caixotes, chão com ▼, barris) e alavancas.
 ## O Martelão (item) fortalece só a pesada. Retorna true se acertou um robô.
 ## A47: a obra quebra com a LUTA — robô arremessado contra parede/bloco ou pouso forte racha a peça no ponto.
-func luta_quebra(r, pt: Vector2, forca: int) -> void:
+func luta_quebra(r, pt: Vector2, forca: int, fonte := "arremesso_luta") -> void:
 	if canteiro == null or not is_instance_valid(canteiro):
 		return
 	for p in canteiro.parts:
 		if p["fallen"] or p["nucleo"]:
 			continue
 		if canteiro.hit_rect(p).grow(10).has_point(pt):
-			canteiro.damage(p, forca * int(canteiro.cfg.get("luta_mult", 1)), pt)   # A53b: a luta conta o dobro
+			canteiro.damage(p, forca * int(canteiro.cfg.get("luta_mult", 1)), pt, fonte)   # A53b: a luta conta o dobro
 			main.spark(pt, 6)
 			main.dust(pt, 1.0)
 			main.shake(4.0 + 3.0 * forca)

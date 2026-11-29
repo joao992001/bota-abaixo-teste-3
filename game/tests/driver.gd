@@ -7097,6 +7097,9 @@ func estudo_destruicao(n: int) -> void:
 			main.add_bot()
 		main.game_mode = "derruba"
 		main.arena_choice = "canteiro_obras"
+		for a2 in OS.get_cmdline_user_args():
+			if a2.begins_with("--estudo-arena="):
+				main.arena_choice = a2.substr(15)
 		main.event_level = ev_nivel
 		main.start_match()
 		await frames(5)
@@ -7126,6 +7129,7 @@ func estudo_destruicao(n: int) -> void:
 			await frames(60)
 		curvas.append(cur)
 		print("ESTUDO partida %d: %s" % [i + 1, str(cur)])
+		print("ESTUDO fontes partida %d (HP tirado): %s" % [i + 1, str(ct.estat)])
 	var med := []
 	if curvas.is_empty():
 		main.go_menu()
