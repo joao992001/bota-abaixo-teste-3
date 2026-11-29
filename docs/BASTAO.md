@@ -72,9 +72,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Arquivos reservados: `game/modes/etapas.gd` (parte do Cargueiro), `game/modes/cena_cargueiro.gd`, novos `game/modes/trans_*.gd`.
 - Passos:
   - [x] 1. Gravadas as viradas de hoje: moderada usava a rampa da Fachada (sem sirene/rocha/tranco), total a queda genérica com andaimes de OBRA caindo.
-  - [~] 2. (código `game/modes/trans_cargueiro.gd` + ganchos em `etapas.gd`/`cena_cargueiro.gd`; peças do mar caem com o próprio desenho (`canteiro.gd`); faixa reduz fonte em texto longo (`kit.gd`); vídeo `out/videos/cargueiro_trans_encalha.mp4`; `--so=cargueiro,etapas,fachada` 0 falhas; AGUARDA aprovação) Moderada (encalha → voo em arco → Destroços).
+  - [ ] 4. **REPROVADO 2026-11-29 → A61:** storyboard novo (tempestade + parte ao meio + relâmpago → ilha · Kraken afunda o navio + queda até o fundo) → aprovação → código.
+  - [~] 2. (v1 reprovada; código `game/modes/trans_cargueiro.gd` + ganchos em `etapas.gd`/`cena_cargueiro.gd`; peças do mar caem com o próprio desenho (`canteiro.gd`); faixa reduz fonte em texto longo (`kit.gd`); vídeo `out/videos/cargueiro_trans_encalha.mp4`; `--so=cargueiro,etapas,fachada` 0 falhas; AGUARDA aprovação) Moderada (encalha → voo em arco → Destroços).
   - [~] 3. (código em `trans_cargueiro.gd` (_update_total/_draw_total) + `etapas.gd` (queda chama tc; cúpula recomeça seca na chegada); vídeo `out/videos/cargueiro_trans_afunda.mp4`; `--so=cargueiro,etapas,fachada,m7,agua` 0 falhas; AGUARDA aprovação das duas) Total (racha, parte ao meio, queda lenta pelo mar → Atlântida).
-- **Próximo passo exato:** esperar o usuário avaliar os 2 vídeos (`cargueiro_trans_encalha.mp4`, `cargueiro_trans_afunda.mp4`); ajustar o que pedir. Depois: retomar os perigos pausados (M8 lustre, M9 concha, M11 gêiser) ou o que ele mandar.
+- **Próximo passo exato:** passo 4 (A61): gerador `art/src/cenarios/f2_transicoes2.py` com storyboard de 4 quadros por rota (base: `f2_prancha.py` robot/conteiner/c1_*), Kraken desenhado em papel e giz → `art/out/fase2/transicoes_v2.png` → usuário.
 - Decisões pendentes do usuário: nenhuma.
 
 ## AGUARDANDO USUÁRIO
