@@ -121,6 +121,8 @@ func update(dt: float) -> void:
 			else:
 				_desliza(dt)
 		"queda":
+			if tc != null:
+				tc.update(dt)   # Cargueiro afunda: fenda, mar subindo, bolhas, peixes, contêineres afundando
 			st_t += dt
 			var a2: Rect2 = lv.etapa_rect(destino)
 			var landed := true
@@ -406,6 +408,12 @@ func _chega() -> void:
 	main.shake(10.0)
 	Audio.play("caixote_quebra", 0.6, 0.0)
 	_nova_cena()
+	var mc0 = main.demo.mecs
+	if mc0 != null and is_instance_valid(mc0):   # a cúpula da Atlântida começa o ciclo SECA quando eles chegam (A60)
+		for i in mc0.list:
+			if String(i["tipo"]) == "cupula_racha" and int(i["etapa"]) == etapa:
+				i["s"]["t"] = 0.0
+				i["s"]["marcas"] = 0
 	for r in main.robots:
 		r.spell_lock = false
 		r.vis.cena_pose = ""

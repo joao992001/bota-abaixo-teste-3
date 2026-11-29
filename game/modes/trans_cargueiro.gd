@@ -85,6 +85,9 @@ func update(dt: float) -> String:
 	t += dt
 	k += dt
 	var ev := ""
+	if rota == "total":
+		_update_total(dt)
+		return ""
 	match fase:
 		"aviso":
 			if randf() < 30.0 * dt:   # riscos d'água correndo para a direita (a corrente puxa)
@@ -154,13 +157,117 @@ func update(dt: float) -> String:
 	while i >= 0:
 		var b: Dictionary = bits[i]
 		b["t"] += dt
-		if String(b["k"]) != "risco":
+		if not String(b["k"]) in ["risco", "bolha"]:
 			b["v"].y += 1400.0 * dt
 		b["p"] += b["v"] * dt
 		if b["t"] >= b["life"]:
 			bits.remove_at(i)
 		i -= 1
 	return ev
+
+# ------------------------------------------------------------------ ROTA TOTAL — "O NAVIO VAI AFUNDAR!"
+##   aviso   rachadura CORRE pelo casco de uma ponta à outra (estalos, faíscas), sirenes
+##   parte   (afunda) o casco abre ao meio: fenda escura que alarga, jorros d'água entrando, o mar SOBE por cima do convés
+##   descida queda lenta pelo mar (a física de etapas.gd): luz que escurece, fachos de sol, bolhas saindo de cada robô,
+##           peixes fugindo, contêineres afundando junto e girando devagar
+##   chegada pousam em Atlântida (o resto é etapas._pousou/_chega)
+var conts: Array = []      # contêineres afundando {p, v, rot, spin, cor}
+var peixes: Array = []
+
+func _casco_y() -> float:
+	return a1.position.y + 12.0 * 64.0
+
+## Ponta da rachadura (0..1 do aviso): zigue-zague da esquerda para a direita na altura do casco.
+func _racha_pts(u: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var n := 22
+	var y0 := _casco_y()
+	for i in int(ceil(n * clampf(u, 0.0, 1.0))) + 1:
+		var f := float(i) / n
+		pts.append(Vector2(a1.position.x + f * a1.size.x, y0 + (24.0 if i % 2 == 0 else -26.0) + sin(i * 1.7) * 10.0))
+	return pts
+
+func _update_total(dt: float) -> void:
+	var vista: Rect2 = main.view_rect()
+	if et.state == "aviso":
+		fase = "aviso"
+		var u := 1.0 - clampf(et.st_t / float(et.cfg["aviso_s"]), 0.0, 1.0)
+		var pts := _racha_pts(u)
+		if pts.size() > 0 and randf() < 30.0 * dt:   # faíscas e lascas na ponta da rachadura
+			_bit(pts[pts.size() - 1], Vector2(randf_range(-200, 200), randf_range(-360, -100)), randf_range(3, 6), "faisca", 0.4)
+		return
+	if fase != "afunda":
+		fase = "afunda"
+		k = 0.0
+		Audio.play("terremoto", 0.5, 2.0)
+		main.demo.banner = "PARTIU! CAI-SE PELO PORÃO!"
+		main.demo.banner_t = 1.6
+		conts.clear()
+		for i in 5:   # contêineres que afundam junto
+			conts.append({"p": Vector2(a1.position.x + randf_range(0.15, 0.85) * a1.size.x, a1.end.y + randf_range(-200, 200)), "v": Vector2(randf_range(-40, 40), randf_range(90, 160)),
+				"rot": randf_range(-0.4, 0.4), "spin": randf_range(-0.5, 0.5), "cor": i % 7})
+		peixes.clear()
+		for i in 6:
+			peixes.append({"p": Vector2(a1.position.x + randf_range(0, a1.size.x), a1.end.y + 300.0 + i * 260.0), "v": randf_range(140, 260) * (1.0 if i % 2 == 0 else -1.0)})
+	var mar_sobe := clampf(k / 1.2, 0.0, 1.0)
+	if mar_sobe < 1.0 and randf() < 50.0 * dt:   # jorros entrando pela fenda
+		var cx := a1.get_center().x + randf_range(-60, 60)
+		_bit(Vector2(cx, _casco_y()), Vector2(randf_range(-260, 260), randf_range(-420, -160)), randf_range(5, 9), "gota", 0.7)
+	for r in main.robots:   # bolhas saindo de quem está afundando
+		if r.alive and r.position.y > a1.end.y - 60.0 and not r.has_meta("pousou_cena") and randf() < 14.0 * dt:
+			_bit(r.position + Vector2(randf_range(-16, 16), -60), Vector2(randf_range(-20, 20), -randf_range(80, 160)), randf_range(4, 9), "bolha", 1.2)
+	if randf() < 12.0 * dt:   # bolhas soltas subindo na coluna d'água
+		_bit(Vector2(randf_range(vista.position.x, vista.end.x), vista.end.y + 20.0), Vector2(0, -randf_range(120, 220)), randf_range(4, 10), "bolha", 2.5)
+	for c in conts:
+		c["p"] += c["v"] * dt
+		c["rot"] = float(c["rot"]) + float(c["spin"]) * dt
+	for f in peixes:
+		f["p"].x += float(f["v"]) * dt
+
+func _draw_total(ci: CanvasItem) -> void:
+	var y0 := _casco_y()
+	if fase == "aviso":
+		var u := 1.0 - clampf(et.st_t / float(et.cfg["aviso_s"]), 0.0, 1.0)
+		var pts := _racha_pts(u)
+		if pts.size() >= 2:
+			ci.draw_polyline(pts, Color(0.1, 0.05, 0.05, 0.9), 9.0, true)
+			ci.draw_polyline(pts, Color(1.0, 0.85, 0.5, 0.9), 3.0, true)
+		for x in [7.0 * 64.0 + 32.0, 21.0 * 64.0 + 32.0]:
+			_sirene(ci, Vector2(a1.position.x + x, a1.position.y + 4.0 * 64.0 - 6.0))
+		return
+	# fenda escura alargando no meio do casco e o mar subindo por cima do convés
+	var w := 30.0 + 260.0 * clampf(k / 0.9, 0.0, 1.0)
+	var cx := a1.get_center().x
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(cx - w * 0.5, a1.position.y + 3.0 * 64.0), Vector2(cx + w * 0.5, a1.position.y + 3.0 * 64.0),
+		Vector2(cx + w * 0.25, a1.end.y + 40.0), Vector2(cx - w * 0.25, a1.end.y + 40.0)]), Color(0.05, 0.12, 0.2, 0.85))
+	var nivel := lerpf(a1.end.y, a1.position.y + 2.0 * 64.0, clampf(k / 1.4, 0.0, 1.0))
+	if nivel < a1.end.y:
+		ci.draw_rect(Rect2(a1.position.x - 200.0, nivel, a1.size.x + 400.0, a1.end.y - nivel + 40.0), Color(0.16, 0.45, 0.62, 0.55))
+		var top := PackedVector2Array()
+		var x := a1.position.x - 200.0
+		while x <= a1.end.x + 200.0:
+			top.append(Vector2(x, nivel + sin(k * 6.0 + x * 0.02) * 6.0))
+			x += 24.0
+		ci.draw_polyline(top, Color(1, 1, 1, 0.85), 4.0, true)
+	# coluna d'água: fachos de sol, escurecendo para baixo; peixes e contêineres afundando
+	var a2t := a2.position.y
+	for i in 4:
+		var bx := a1.position.x + 200.0 + i * 460.0 + sin(k * 0.8 + i) * 40.0
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(bx, a1.end.y), Vector2(bx + 90.0, a1.end.y), Vector2(bx + 260.0, a2t), Vector2(bx + 120.0, a2t)]), Color(1, 1, 0.85, 0.07))
+	for f in peixes:
+		var p: Vector2 = f["p"]
+		var sg := signf(float(f["v"]))
+		ci.draw_colored_polygon(PackedVector2Array([p + Vector2(sg * 22, 0), p + Vector2(-sg * 8, -10), p + Vector2(-sg * 8, 10)]), Color("#f2a33a"))
+		ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-sg * 8, 0), p + Vector2(-sg * 22, -9), p + Vector2(-sg * 22, 9)]), Color("#d98a2a"))
+	for c in conts:
+		var tx: Texture2D = Data.tex("cargueiro/cont_%d" % int(c["cor"]))
+		var some := 1.0 - clampf(((c["p"] as Vector2).y - a2t) / 220.0, 0.0, 1.0)   # some ao entrar na cúpula (vira peça lá embaixo)
+		if some <= 0.0:
+			continue
+		ci.draw_set_transform(c["p"], float(c["rot"]), Vector2.ONE)
+		if tx != null:
+			ci.draw_texture_rect(tx, Rect2(-96, -32, 192, 64), false, Color(0.75, 0.85, 0.95, 0.85 * some))
+		ci.draw_set_transform(Vector2.ZERO)
 
 # ------------------------------------------------------------------ desenho (camada da frente da cena)
 func _sirene(ci: CanvasItem, c: Vector2) -> void:
@@ -188,9 +295,11 @@ func _rocha(ci: CanvasItem, u: float) -> void:
 	ci.draw_arc(Vector2(x0 + 20.0, mar), 30.0, PI, TAU, 10, Color(1, 1, 1, 0.8), 4.0, true)   # espuma na base
 
 func draw(ci: CanvasItem) -> void:
-	if fase == "" or fase == "fim" and bits.is_empty():
+	if fase == "" or (fase == "fim" and bits.is_empty()):
 		return
-	if rota != "moderada":
+	if rota == "total":
+		_draw_total(ci)
+		_draw_bits(ci)
 		return
 	if fase == "aviso" or fase == "arrasto":   # sirenes no alto dos mastros e na torre da grua
 		for x in [7.0 * 64.0 + 32.0, 21.0 * 64.0 + 32.0]:
@@ -216,9 +325,16 @@ func draw(ci: CanvasItem) -> void:
 			var rs: PackedVector2Array = v["rastro"]
 			for n in range(0, rs.size() - 1, 2):
 				ci.draw_line(rs[n], rs[n + 1], Color(1, 1, 1, 0.75 * float(n) / maxf(rs.size(), 1.0)), 5.0, true)
+	_draw_bits(ci)
+
+func _draw_bits(ci: CanvasItem) -> void:
 	for b in bits:
 		var w: float = 1.0 - float(b["t"]) / float(b["life"])
 		match String(b["k"]):
+			"bolha":
+				ci.draw_arc(b["p"], float(b["r"]), 0.0, TAU, 12, Color(1, 1, 1, 0.7 * w), 2.0, true)
+			"faisca":
+				ci.draw_circle(b["p"], float(b["r"]), Color(1.0, 0.85, 0.4, w))
 			"risco":
 				ci.draw_line(b["p"], b["p"] - (b["v"] as Vector2).normalized() * float(b["r"]), Color(C_AGUA, 0.8 * w), 4.0, true)
 			"lasca":

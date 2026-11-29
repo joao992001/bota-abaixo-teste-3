@@ -73,8 +73,8 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Passos:
   - [x] 1. Gravadas as viradas de hoje: moderada usava a rampa da Fachada (sem sirene/rocha/tranco), total a queda genérica com andaimes de OBRA caindo.
   - [~] 2. (código `game/modes/trans_cargueiro.gd` + ganchos em `etapas.gd`/`cena_cargueiro.gd`; peças do mar caem com o próprio desenho (`canteiro.gd`); faixa reduz fonte em texto longo (`kit.gd`); vídeo `out/videos/cargueiro_trans_encalha.mp4`; `--so=cargueiro,etapas,fachada` 0 falhas; AGUARDA aprovação) Moderada (encalha → voo em arco → Destroços).
-  - [ ] 3. Total (racha, parte ao meio, queda lenta pelo mar → Atlântida) → vídeo → usuário.
-- **Próximo passo exato:** passo 3 (rota total): em `trans_cargueiro.gd` — aviso (rachadura correndo pelo casco + sirenes), parte ao meio (o navio-moldura de `e1_longe` se abre, água entra), queda lenta pelo mar (escurece, bolhas, peixes, contêineres afundando junto) → pousam em Atlântida; ligar em `etapas._desaba` (rota total) mantendo a queda física existente; vídeo `--video=DIR --arena=cargueiro_perdido --virada=2 --rota=total --dur=14` + `tools/mixar_video.py`.
+  - [~] 3. (código em `trans_cargueiro.gd` (_update_total/_draw_total) + `etapas.gd` (queda chama tc; cúpula recomeça seca na chegada); vídeo `out/videos/cargueiro_trans_afunda.mp4`; `--so=cargueiro,etapas,fachada,m7,agua` 0 falhas; AGUARDA aprovação das duas) Total (racha, parte ao meio, queda lenta pelo mar → Atlântida).
+- **Próximo passo exato:** esperar o usuário avaliar os 2 vídeos (`cargueiro_trans_encalha.mp4`, `cargueiro_trans_afunda.mp4`); ajustar o que pedir. Depois: retomar os perigos pausados (M8 lustre, M9 concha, M11 gêiser) ou o que ele mandar.
 - Decisões pendentes do usuário: nenhuma.
 
 ## AGUARDANDO USUÁRIO
