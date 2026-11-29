@@ -396,6 +396,14 @@ func _collapse_perf(p: Dictionary) -> void:
 		main.dust(Vector2(x + 24, r.position.y + 10), 1.4)
 	var mid: float = r.get_center().x
 	var out := -1.0 if mid < 20 * T else 1.0
+	var pn0 := "p%d_%s_%d" % [int(p["etapa"]), String(p["kind"]), int(p["idx"])]
+	if tema_mar and p["kind"] != "conteiner" and pecas_mar.has(pn0):   # mar: a peça cai com o próprio desenho (nada de andaime de obra)
+		if not p.get("oculta", false):
+			var q: Array = pecas_mar[pn0]
+			var org: Vector2 = main.level.etapa_rect(int(p["etapa"])).position
+			debris.append({"tex": Data.tex("cargueiro/" + pn0), "size": Vector2(float(q[2]), float(q[3])), "pos": org + Vector2(float(q[0]) + float(q[2]) / 2.0, float(q[1]) + float(q[3]) / 2.0),
+				"vel": Vector2(out * randf_range(40, 140), randf_range(-180, -40)), "rot": 0.0, "spin": randf_range(-1.4, 1.4), "t": 0.0})
+		return
 	match p["kind"]:
 		"conteiner":
 			var pn := "p%d_conteiner_%d" % [int(p["etapa"]), int(p["idx"])]

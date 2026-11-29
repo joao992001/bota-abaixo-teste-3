@@ -134,6 +134,9 @@ func _atlantida() -> void:
 
 func _draw_front_perf() -> void:
 	var v := _view()
+	var et = main.demo.etapas if main.demo != null else null
+	if et != null and is_instance_valid(et) and et.tc != null:   # transição do Cargueiro (sirenes, corrente, rocha, arcos)
+		et.tc.draw(front)
 	for e in [[a1, "onda_tarde"], [a3, "onda_manha"]]:   # onda da frente: quem cai no mar some atrás dela
 		var area: Rect2 = e[0]
 		if area.size.x <= 0.0 or not v.intersects(area):

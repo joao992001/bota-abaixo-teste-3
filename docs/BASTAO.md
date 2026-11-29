@@ -71,10 +71,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Pedido do usuário: "vamos pular essa parte agora e começar a fazer a parte das transições: do navio para a ilha e do navio para Atlântida" (storyboard APROVADO `art/out/fase2/transicoes.png`, ficha `docs/fases/derruba/f2_cargueiro/cenas/conves.md`).
 - Arquivos reservados: `game/modes/etapas.gd` (parte do Cargueiro), `game/modes/cena_cargueiro.gd`, novos `game/modes/trans_*.gd`.
 - Passos:
-  - [ ] 1. Gravar as viradas de hoje (rota moderada e total), diagnóstico × storyboard.
-  - [ ] 2. Moderada (encalha → desliza para a direita → Destroços) no padrão de animação → vídeo → usuário.
+  - [x] 1. Gravadas as viradas de hoje: moderada usava a rampa da Fachada (sem sirene/rocha/tranco), total a queda genérica com andaimes de OBRA caindo.
+  - [~] 2. (código `game/modes/trans_cargueiro.gd` + ganchos em `etapas.gd`/`cena_cargueiro.gd`; peças do mar caem com o próprio desenho (`canteiro.gd`); faixa reduz fonte em texto longo (`kit.gd`); vídeo `out/videos/cargueiro_trans_encalha.mp4`; `--so=cargueiro,etapas,fachada` 0 falhas; AGUARDA aprovação) Moderada (encalha → voo em arco → Destroços).
   - [ ] 3. Total (racha, parte ao meio, queda lenta pelo mar → Atlântida) → vídeo → usuário.
-- **Próximo passo exato:** passo 1: achar o código da virada do Cargueiro (`grep -n "ENCALHAR\|AFUNDAR\|aviso_moderada" game/modes/*.gd`) e gravar as duas rotas.
+- **Próximo passo exato:** passo 3 (rota total): em `trans_cargueiro.gd` — aviso (rachadura correndo pelo casco + sirenes), parte ao meio (o navio-moldura de `e1_longe` se abre, água entra), queda lenta pelo mar (escurece, bolhas, peixes, contêineres afundando junto) → pousam em Atlântida; ligar em `etapas._desaba` (rota total) mantendo a queda física existente; vídeo `--video=DIR --arena=cargueiro_perdido --virada=2 --rota=total --dur=14` + `tools/mixar_video.py`.
 - Decisões pendentes do usuário: nenhuma.
 
 ## AGUARDANDO USUÁRIO

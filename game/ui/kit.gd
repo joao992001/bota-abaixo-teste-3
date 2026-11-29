@@ -65,7 +65,11 @@ static func wood(ci: CanvasItem, r: Rect2) -> void:
 
 ## Título grande: letras brancas com contorno grosso e sombra (sem faixa por trás), centrado em r.
 static func ribbon(ci: CanvasItem, r: Rect2, txt: String, size := 56) -> void:
-	title(ci, Vector2(r.position.x, r.get_center().y + size * 0.45), txt, int(size * 1.3), Color.WHITE, r.size.x)
+	var fs := int(size * 1.3)
+	var larg := font().get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if larg > r.size.x * 0.96:   # texto longo (ex.: "DESTROÇOS DO CARGUEIRO!"): diminui a fonte em vez de cortar
+		fs = maxi(int(fs * r.size.x * 0.96 / larg), 20)
+	title(ci, Vector2(r.position.x, r.get_center().y + fs * 0.35), txt, fs, Color.WHITE, r.size.x)
 
 static func title(ci: CanvasItem, pos: Vector2, s: String, size: int, col := Color.WHITE, w := 1920.0) -> void:
 	var o := maxi(int(size * 0.17), 4)

@@ -15,6 +15,8 @@ var etapa := 1                 # cena atual (ordem)
 var destino := -1              # ordem da cena para onde a transição atual leva
 var rota := ""                 # "moderada" | "total" (transição atual)
 var n_cenas := 1
+const TransCargueiro := preload("res://modes/trans_cargueiro.gd")
+var tc = null                  # transição desenhada do Cargueiro (trans_cargueiro.gd); null nos outros mapas
 var state := "etapa"           # etapa · aviso · queda
 var st_t := 0.0
 var hole := Vector2.ZERO       # faixa x (px) do buraco por onde se cai da cena atual para a de destino
@@ -101,6 +103,8 @@ func update(dt: float) -> void:
 			elif tem_proxima() and t_cena >= prox_verif:
 				verificar()
 		"aviso":
+			if tc != null:
+				tc.update(dt)
 			st_t -= dt
 			main.shake(1.5 + 4.0 * (1.0 - st_t / float(cfg["aviso_s"])))
 			if fmod(st_t, 0.6) < dt:
@@ -108,7 +112,14 @@ func update(dt: float) -> void:
 			if st_t <= 0.0:
 				_desaba()
 		"queda" when rota == "moderada" and _deslize_dur > 0.0:
-			_desliza(dt)
+			if tc != null:   # Cargueiro: arrasto → tranco nas rochas → voo em arco para a direita
+				var ev: String = tc.update(dt)
+				if ev == "tranco" and ct != null:
+					ct.collapse_all(etapa)
+				elif ev == "fim":
+					_chega()
+			else:
+				_desliza(dt)
 		"queda":
 			st_t += dt
 			var a2: Rect2 = lv.etapa_rect(destino)
@@ -163,6 +174,10 @@ func _aviso(tipo: String) -> void:
 		hole = Vector2(an.position.x, an.end.x)
 	state = "aviso"
 	st_t = float(cfg["aviso_s"])
+	tc = null
+	if String(main.level.prop("cena", "")) == "cargueiro":
+		tc = TransCargueiro.new()
+		tc.iniciar(self, tipo)
 	main.demo.banner = String(_cena().get("aviso_" + tipo, "A OBRA VAI CEDER!"))
 	main.demo.banner_t = st_t
 	Audio.play("alarme", 0.8, 0.0)
@@ -285,6 +300,17 @@ func _desaba() -> void:
 	state = "queda"
 	st_t = 0.0
 	var ct = _ct()
+	if tc != null and rota == "moderada":   # Cargueiro encalha: as peças só se soltam no TRANCO (trans_cargueiro.gd)
+		main.events.stop_all()
+		lv.ko_off = true
+		lv.etapa_n = destino
+		lv.area = lv.etapa_rect(etapa).merge(lv.etapa_rect(destino))
+		var vivos0: Array = main.robots.filter(func(r): return r.alive)
+		_deslize_dur = 1.0   # a câmera vai para o lado junto com quem voa (main.gd)
+		tc.arrasto(vivos0)
+		_fim_desaba(vivos0, lv.etapa_rect(destino))
+		main.demo.banner = ""
+		return
 	if ct != null:
 		ct.laje_vira_rampa = rota == "moderada"   # a laje não vira entulho: ela é a rampa (desenhada pela cena)
 		ct.collapse_all(etapa)
@@ -366,6 +392,7 @@ func _over_floor(tx: float, a2: Rect2) -> float:
 func _chega() -> void:
 	var lv = main.level
 	state = "etapa"
+	tc = null
 	etapa = destino
 	destino = -1
 	if not etapa in visitadas:
