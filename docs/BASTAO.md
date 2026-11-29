@@ -61,10 +61,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 5b. (commit fee39a0; **APROVADO** "perfeito" 2026-11-29; vídeo `out/videos/cargueiro_mare_v2(_lento).mp4`)
   - [x] 5c. (commit 9714e10; **APROVADO** 2026-11-29; vídeo `out/videos/cargueiro_boia_v2(_lento).mp4`)
   - [x] 5d. (commit 27e5f68; **APROVADO** 2026-11-29; `mec_rede.gd`, peça `oculta` no canteiro)
-  - [~] 5e. (código `game/modes/mec_cupula.gd` + vídeo `out/videos/cargueiro_cupula_v2(_lento).mp4`; tirada a lâmina d'água pintada no fundo (`e2_longe_mar`); `--so=m7,m8,m9,m11,cargueiro,agua` 0 falhas; AGUARDA aprovação) M7 cúpula racha (Atlântida) no padrão de animação → vídeo → usuário. M6 rede de carga no padrão de animação → vídeo → usuário. M5 contêiner boiando no padrão de animação → vídeo → usuário. M4 maré no padrão de animação (usuário: "pode seguir com a maré") → vídeo → usuário. M10 tubarão no padrão de animação (usuário 2026-11-28: "pode seguir com o tubarão") → vídeo → usuário.
+  - [~] 5e. (v2 visual feito; usuário não entendeu a água de um lado só → **A60: a cúpula inteira alaga e seca** (regra nova em `_cupula`, zona cobre a cena, testes m7/agua reescritos); vídeo `out/videos/cargueiro_cupula_v3.mp4`; `--so=agua,m7,m8,m9,m11,cargueiro` 0 falhas; AGUARDA aprovação) M7 cúpula racha (Atlântida) no padrão de animação → vídeo → usuário. M6 rede de carga no padrão de animação → vídeo → usuário. M5 contêiner boiando no padrão de animação → vídeo → usuário. M4 maré no padrão de animação (usuário: "pode seguir com a maré") → vídeo → usuário. M10 tubarão no padrão de animação (usuário 2026-11-28: "pode seguir com o tubarão") → vídeo → usuário.
   - [ ] 5. Depois: perigos da cena 2 (M4 maré, M5 boia, M6 rede, M10 tubarão) e 3 (M7, M8, M9, M11) no padrão de animação.
-- **Próximo passo exato:** esperar aprovação do vídeo da cúpula v2. Aprovado → M8 lustre (Atlântida): ler `_lustre`/`_draw_lustre`, caso no vídeo do driver, gravar atual, diagnóstico, refazer em `game/modes/mec_lustre.gd` → vídeo.
-- Decisões pendentes do usuário: aprovar o vídeo da cúpula v2.
+- **Próximo passo exato:** esperar aprovação do vídeo da cúpula v3 (A60). Aprovado → atualizar a ficha `docs/fases/derruba/f2_cargueiro/cenas/atlantida.md` (regra-assinatura da água) e seguir para M8 lustre (`mec_lustre.gd`).
+- Decisões pendentes do usuário: aprovar a cúpula v3 (A60).
 
 ## AGUARDANDO USUÁRIO
 

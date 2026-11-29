@@ -222,19 +222,18 @@
    "mecanismos": [
     {
      "tipo": "cupula_racha",
-     "nota": "M7 (aprovado): a racha da proa pinga e mantém a direita alagada até a linha 10; marretada no vidro (alvo, na quina da laje alta direita) sobe a água 1 degrau (máx. 3); sem marretadas desce 1 a cada 8 s.",
+     "nota": "M7 v3 (A60, pedido do usuário 2026-11-29: 'alagasse toda a região… dificuldade de se locomover durante esse período… depois seca'): a cena fica SECA; a cada ciclo a racha da cúpula cede (aviso) e a água ENCHE a cúpula inteira até cheio_px, fica alagado_s (todos lentos, pulo flutua, golpe joga longe) e SECA. Marretada no vidro adianta: com 'marretadas' batidas estoura na hora.",
      "zona": 0,
-     "base_px": 640,
-     "degrau_px": 64,
+     "ciclo_s": 30.0,
+     "aviso_s": 2.0,
+     "enche_s": 2.5,
+     "alagado_s": 8.0,
+     "seca_s": 2.5,
+     "seco_px": 1100,
+     "cheio_px": 150,
+     "marretadas": 3,
      "max_degraus": 3,
-     "volta_s": 8.0,
-     "vel_px": 120.0,
-     "alvo_rel": [
-      1770,
-      300,
-      90,
-      90
-     ]
+     "alvo_rel": [1770, 300, 90, 90]
     },
     {
      "tipo": "geiser",
@@ -285,15 +284,8 @@
    },
    "nota": "Ficha: cenas/atlantida.md. pranchas = lajes de mármore, laje-ponte, laje do topo, prancha do navio, bloco na corrente (posições absolutas do mundo).",
    "agua": {
-    "nota": "M7: a proa furou a cúpula e o lado direito fica alagado (fotografia 2b: colunas 20-29 abaixo da linha 10).",
-    "zonas": [
-     [
-      20,
-      10,
-      10,
-      6
-     ]
-    ]
+    "nota": "M7 v3 (A60): a zona cobre a cúpula INTEIRA; o topo fica abaixo do piso (seco) e o mecanismo enche e seca.",
+    "zonas": [[0, 1, 30, 15]]
    }
   },
   {

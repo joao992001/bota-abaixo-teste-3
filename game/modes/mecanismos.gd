@@ -757,23 +757,55 @@ func _mare(inst: Dictionary, dt: float) -> void:
 			if p["kind"] == "prancha" and int(p["etapa"]) == int(inst["etapa"]) and float(p["idx"]) in d.get("boiam", []):   # JSON dá 7.0
 				ct.move_part(p, float(p["y0"]) - sobe + (fx.bob(int(p["idx"])) if sobe > 4.0 else 0.0))   # boiando, balança nas ondas
 
-## M7 (Atlântida): a racha da cúpula pinga e mantém o lado direito alagado até a linha base; cada MARRETADA no vidro
-## (alvo) faz a racha crescer e a água subir um degrau (até max_degraus); sem novas marretadas a água desce um degrau a
-## cada volta_s. O evento "Bolhão de Ar" pode zerar `s.degraus`.
+## M7 v3 (Atlântida, A60): a cena fica SECA; a cada ciclo a racha da cúpula cede (aviso_s: range, pinga, treme) e a água
+## ENCHE a cúpula inteira (enche_s) até cheio_px; fica alagado_s (todos lentos, pulo flutua, golpe joga longe) e SECA
+## (seca_s). Cada marretada no vidro (alvo) aumenta a racha; com `marretadas` batidas estoura NA HORA.
+func _cup_tempos(d: Dictionary) -> Array:
+	var cyc := float(d["ciclo_s"])
+	var av := float(d["aviso_s"])
+	var en := float(d["enche_s"])
+	var al := float(d["alagado_s"])
+	var se := float(d["seca_s"])
+	return [cyc, cyc - av - en - al - se, av, en, al, se]
+
 func _cupula(inst: Dictionary, dt: float) -> void:
 	var d: Dictionary = inst["d"]
 	var s: Dictionary = inst["s"]
 	var o: Vector2 = main.level.etapa_rect(inst["etapa"]).position
-	var deg := int(s.get("degraus", 0))
-	if deg > 0:
-		s["volta"] = float(s.get("volta", 0.0)) + dt
-		if float(s["volta"]) >= float(d["volta_s"]):
-			s["volta"] = 0.0
-			s["degraus"] = deg - 1
-	var alvo_topo := o.y + float(d["base_px"]) - float(d["degrau_px"]) * int(s.get("degraus", 0))
+	var tp := _cup_tempos(d)
+	var k := fmod(float(s["t"]), float(tp[0]))
+	var t0: float = tp[1]
+	var seco := o.y + float(d["seco_px"])
+	var cheio := o.y + float(d["cheio_px"])
+	var fase := "seco"
+	var alvo := seco
+	if k >= t0 and k < t0 + tp[2]:
+		fase = "aviso"
+	elif k >= t0 + tp[2] and k < t0 + tp[2] + tp[3]:
+		fase = "enche"
+		alvo = lerpf(seco, cheio, smoothstep(0.0, 1.0, (k - t0 - tp[2]) / tp[3]))
+	elif k >= t0 + tp[2] + tp[3] and k < t0 + tp[2] + tp[3] + tp[4]:
+		fase = "alagado"
+		alvo = cheio
+	elif k >= t0 + tp[2] + tp[3] + tp[4]:
+		fase = "seca"
+		alvo = lerpf(cheio, seco, smoothstep(0.0, 1.0, (k - t0 - tp[2] - tp[3] - tp[4]) / tp[5]))
+	var ant := String(s.get("fase", "seco"))
+	if fase == "aviso" and ant != "aviso":
+		Audio.play("alarme", 0.6, -4.0)
+	if fase == "enche" and ant != "enche":
+		Audio.play("agua", 0.5, 0.0)
+		main.shake(6.0)
+	if fase == "seco" and ant == "seca":
+		s["marcas"] = 0   # a equipe remendou o vidro
+	s["fase"] = fase
+	# o desenho (mec_cupula.gd) usa "degraus" para o tamanho da racha e a força do jato
+	s["degraus"] = mini(int(s.get("marcas", 0)), int(d["max_degraus"])) if fase == "seco" else (int(d["max_degraus"]) if fase != "seca" else 1)
 	var fx = _cup_fx(inst)   # animação em mec_cupula.gd (teia que cresce, cacos, jato em arco, nível com tranco)
-	s["nivel"] = fx.nivel_mola(alvo_topo, dt)
-	fx.update(s, dt, _cup_alvo(inst).get_center(), float(s["nivel"]))
+	s["nivel"] = fx.nivel_mola(alvo, dt) if fase in ["enche", "alagado"] else alvo
+	if fase in ["seca", "seco", "aviso"]:
+		fx.nivel_x = float(s["nivel"])
+	fx.update(s, dt, _cup_alvo(inst).get_center(), minf(float(s["nivel"]), o.y + 12.0 * T))
 	var z = _mare_zona(inst)
 	if z != null:
 		z["topo"] = float(s["nivel"])
@@ -789,9 +821,12 @@ func _cup_fx(inst: Dictionary):
 func cupula_racha(inst: Dictionary) -> void:
 	var d: Dictionary = inst["d"]
 	var s: Dictionary = inst["s"]
-	s["degraus"] = mini(int(s.get("degraus", 0)) + 1, int(d["max_degraus"]))
-	s["volta"] = 0.0
 	s["pulso"] = 1.0
+	if String(s.get("fase", "seco")) == "seco":
+		s["marcas"] = int(s.get("marcas", 0)) + 1
+		if int(s["marcas"]) >= int(d["marretadas"]):   # estoura NA HORA: pula para o começo do aviso
+			var tp := _cup_tempos(d)
+			s["t"] = floorf(float(s["t"]) / float(tp[0])) * float(tp[0]) + float(tp[1])
 	_cup_fx(inst).pancada(_cup_alvo(inst).get_center())
 	Audio.play("caixote_quebra", 1.4, -2.0)
 
@@ -993,7 +1028,12 @@ func _draw_cupula(inst: Dictionary) -> void:
 	if not s.has("fx"):
 		return
 	var c := _cup_alvo(inst).get_center()
-	_cup_fx(inst).draw(self, s, c, float(s.get("nivel", c.y + 200.0)))
+	var o2: Vector2 = main.level.etapa_rect(inst["etapa"]).position
+	_cup_fx(inst).draw(self, s, c, minf(float(s.get("nivel", c.y + 200.0)), o2.y + 12.0 * T))
+	var f := String(s.get("fase", ""))
+	if f == "aviso" or f == "enche":   # leitura em 1 s: a cúpula inteira vai alagar
+		var a := 0.6 + 0.4 * sin(t * 12.0)
+		Kit.text(self, Vector2(o2.x + 15.0 * T - 120.0, o2.y + 2.0 * T), "ALAGANDO!", 34, Color(1, 1, 1, a), HORIZONTAL_ALIGNMENT_CENTER, 240, 6)
 
 func _draw_mare(inst: Dictionary) -> void:
 	var s: Dictionary = inst["s"]

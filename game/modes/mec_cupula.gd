@@ -85,6 +85,18 @@ func _jato_pt(c: Vector2, u: float, nivel: float, forca: float) -> Vector2:
 func update(s: Dictionary, dt: float, c: Vector2, nivel: float) -> void:
 	t += dt
 	var deg := int(s.get("degraus", 0))
+	var fase := String(s.get("fase", ""))
+	if fase == "aviso":   # a racha cede: o vidro range e treme, pinga mais, brilho pulsando
+		main.shake(1.4)
+		flash = maxf(flash, 0.35 + 0.35 * sin(t * 20.0))
+		if randf() < 20.0 * dt:
+			_bit(c + Vector2(randf_range(-40, 40), randf_range(-20, 30)), Vector2(randf_range(-40, 40), 60), 3.5, "gota", 1.0)
+	elif fase == "enche":   # a racha estoura: torrente
+		surto = maxf(surto, 1.0)
+		if randf() < 10.0 * dt:
+			_bit(c, Vector2.from_angle(randf_range(0, TAU)) * randf_range(160, 420), randf_range(6, 11), "caco", 0.8)
+	elif fase == "alagado":
+		surto = maxf(surto, 0.25)
 	cresce = minf(cresce + dt / 0.28, 1.0)
 	surto = maxf(surto - dt * 1.6, 0.0)
 	flash = maxf(flash - dt * 4.0, 0.0)

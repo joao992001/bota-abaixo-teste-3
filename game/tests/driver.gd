@@ -6540,16 +6540,22 @@ func agua_test() -> void:
 	while (et.etapa != 2 or et.state != "etapa") and w < 1500:
 		await frames(1)
 		w += 1
+	for i in main.demo.mecs.list:   # A60: a cúpula começa seca — força o alagamento (fase "alagado") para testar a água
+		if i["tipo"] == "cupula_racha":
+			var tp: Array = main.demo.mecs._cup_tempos(i["d"])
+			i["s"]["t"] = float(tp[1]) + float(tp[2]) + float(tp[3]) + 1.0
+			i["d"]["alagado_s"] = 999.0
 	await frames(30)
 	var r0 = main.robots[0]
 	var r1 = main.robots[1]
-	var z: Rect2 = ag.zonas[0]["rect"]
+	var o2: Vector2 = main.level.etapa_rect(2).position
 	var cfg: Dictionary = ag.cfg
 	for r in main.robots:
 		r.invuln = 99.0
 	r1.active = false
-	put(r1, Vector2(main.level.etapa_rect(2).position.x + 300.0, r1.position.y))
-	put(r0, Vector2(z.get_center().x, z.position.y + 64.0))
+	put(r1, Vector2(o2.x + 300.0, o2.y + 90.0))   # acima da linha d'água (cheio_px)
+	ag.molhado.erase(r1)   # estava embaixo d'água enquanto enchia: começa seco
+	put(r0, Vector2(o2.x + 15.0 * 64.0, o2.y + 8.0 * 64.0))
 	var nb: int = ag.bits.size()
 	await frames(3)
 	check(ag.bits.size() > nb, "entrar na água faz respingo")
@@ -6561,7 +6567,8 @@ func agua_test() -> void:
 	check(is_equal_approx(r0.own_vx, 400.0 * float(cfg["empurrao"])), "golpe recebido na água joga longe (×%.2f)" % float(cfg["empurrao"]))
 	r0.invuln = 99.0
 	await frames(20)
-	put(r0, Vector2(main.level.etapa_rect(2).position.x + 400.0, r1.position.y))
+	r0.active = false
+	put(r0, Vector2(o2.x + 400.0, o2.y + 90.0))
 	await frames(3)
 	check(r0.agua_grav == 1.0 and r0.env_slow <= float(cfg["molhado_corrida"]) + 0.001, "saiu da água: molhado (corrida ×%.2f)" % r0.env_slow)
 	await frames(int(float(cfg["molhado_s"]) * 60.0) + 20)
@@ -7125,7 +7132,7 @@ func estudo_destruicao(n: int) -> void:
 
 ## M7 (Atlântida): a racha da cúpula mantém a direita alagada; marretada no vidro sobe a água; sem marretadas ela desce.
 func m7_test() -> void:
-	print("== Fase 2 · M7 racha da cúpula")
+	print("== Fase 2 · M7 racha da cúpula (A60: a cúpula inteira alaga e seca)")
 	await _cargueiro_partida()
 	var et = main.demo.etapas
 	et.ativo = true
@@ -7147,19 +7154,25 @@ func m7_test() -> void:
 	var d: Dictionary = inst["d"]
 	var s: Dictionary = inst["s"]
 	var o: Vector2 = main.level.etapa_rect(2).position
+	s["t"] = 0.0
 	await frames(10)
-	var base := o.y + float(d["base_px"])
-	check(absf(float(s["nivel"]) - base) < 2.0 and main.demo.agua.alagado(Vector2(o.x + 25.0 * 64.0, base + 40.0)), "direita alagada até a linha base")
+	var meio := o + Vector2(15.0 * 64.0, 9.0 * 64.0)   # no meio da cúpula, na altura das lajes
+	check(String(s["fase"]) == "seco" and not main.demo.agua.alagado(meio) and not main.demo.agua.alagado(o + Vector2(3.0 * 64.0, 11.5 * 64.0)), "começa SECA (nenhum lado alagado)")
 	var hit: Rect2 = mc._cup_alvo(inst)
 	check(mc.hammer_hit(hit, false, 0), "marretada no vidro acerta a racha")
-	await frames(90)
-	check(int(s["degraus"]) == 1 and float(s["nivel"]) < base - 40.0, "a água subiu um degrau (%.0f px)" % (base - float(s["nivel"])))
-	for k in 5:
+	await frames(3)
+	check(String(s["fase"]) == "seco" and int(s["marcas"]) == 1, "uma marretada: a racha cresce, ainda seco")
+	for k in int(d["marretadas"]) - 1:
 		mc.hammer_hit(hit, false, 0)
-	check(int(s["degraus"]) == int(d["max_degraus"]), "no máximo %d degraus" % int(d["max_degraus"]))
-	s["volta"] = float(d["volta_s"]) - 0.05
-	await frames(5)
-	check(int(s["degraus"]) == int(d["max_degraus"]) - 1, "sem marretadas a água desce um degrau")
+	await frames(3)
+	check(String(s["fase"]) == "aviso", "%d marretadas: a racha cede NA HORA (aviso)" % int(d["marretadas"]))
+	await frames(int((float(d["aviso_s"]) + float(d["enche_s"])) * 60.0) + 30)
+	check(String(s["fase"]) == "alagado" and main.demo.agua.alagado(meio) and main.demo.agua.alagado(o + Vector2(3.0 * 64.0, 11.5 * 64.0)), "a cúpula INTEIRA alaga (esquerda, meio e direita)")
+	var tp: Array = mc._cup_tempos(d)
+	s["t"] = float(tp[0]) - 0.05
+	await frames(10)
+	check(String(s["fase"]) == "seco" and not main.demo.agua.alagado(meio), "depois seca de novo")
+	main.go_menu()
 
 ## M11 Gêiser: avisa borbulhando, jorra e empurra para cima quem está na fenda (sem dano).
 func m11_test() -> void:
@@ -7337,11 +7350,15 @@ func cargueiro_video(dir: String) -> void:
 				var rbc = main.robots[0]
 				rbc.position = o2 + Vector2(26.0 * 64.0, 12.0 * 64.0)
 				rbc.velocity = Vector2.ZERO
+				i["s"]["t"] = 0.0
 				await grava.call(1.0)
-				for nh in 3:
+				for nh in int(d["marretadas"]):   # a última estoura a racha: aviso → enche
 					mc.hammer_hit(ca, true, 1)
-					await grava.call(1.4)
-				await grava.call(1.0)
+					await grava.call(1.0)
+				await grava.call(float(d["aviso_s"]) + float(d["enche_s"]) + 2.0 - 1.0)
+				var tpc: Array = mc._cup_tempos(d)
+				i["s"]["t"] = floorf(float(i["s"]["t"]) / float(tpc[0])) * float(tpc[0]) + float(tpc[1]) + float(tpc[2]) + float(tpc[3]) + float(tpc[4]) - 0.3
+				await grava.call(0.3 + float(d["seca_s"]) + 1.2)
 			"rede_rasga":   # duas pancadas leves (balança, estica, rasgos) → marretada pesada (rasga, caixas caem num robô embaixo)
 				var rp = mc._rede_peca(i)
 				if rp != null:
