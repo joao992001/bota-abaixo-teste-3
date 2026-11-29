@@ -7331,6 +7331,25 @@ func cargueiro_video(dir: String) -> void:
 		if so != "" and tp != so:
 			continue
 		match tp:
+			"mare":   # robô no convés da balsa (fica alagado) e outro no bote (boia): aviso → sobe → alta → desce
+				var cy := float(d["ciclo_s"])
+				var t_av := cy - float(d["aviso_s"]) - 2.0 * float(d["sobe_s"]) - float(d["alta_s"])
+				var o3: Vector2 = main.level.etapa_rect(int(i["etapa"])).position
+				var rbm = [main.robots[0], main.robots[1]]
+				rbm[0].position = o3 + Vector2(25.0 * 64.0, 13.0 * 64.0)
+				for pc in main.demo.canteiro.parts:
+					if pc["kind"] == "prancha" and int(pc["etapa"]) == int(i["etapa"]) and int(pc["idx"]) == 7:
+						rbm[1].position = Vector2((pc["rect"] as Rect2).get_center().x, (pc["rect"] as Rect2).position.y)
+				for r in rbm:
+					r.velocity = Vector2.ZERO
+					r.invuln = 0.0
+				i["s"]["t"] = t_av - 0.4
+				await grava.call(0.4 + float(d["aviso_s"]) + float(d["sobe_s"]) + 2.0)
+				i["s"]["t"] = t_av + float(d["aviso_s"]) + float(d["sobe_s"]) + float(d["alta_s"]) - 0.3
+				await grava.call(0.3 + float(d["sobe_s"]) + 2.2)
+				for r in rbm:
+					r.invuln = 9999.0
+				i["s"]["t"] = -9999.0
 			"tubarao":   # robô no bote: ronda → aviso (acelera, anel, mergulho) → salta e morde → cai de volta
 				var bote = null
 				for pc in main.demo.canteiro.parts:

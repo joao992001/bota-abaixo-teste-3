@@ -317,7 +317,9 @@
      "boiam": [
       7,
       8
-     ]
+     ],
+     "bordas_x": [44, 414, 795, 1106, 1472, 1876],
+     "nota_bordas": "px da cena: pares (início, fim) da rocha esq., rocha-arco e balsa onde a água estoura e deixa a faixa molhada (mec_mare.gd)"
     },
     {
      "tipo": "conteiner_boia",

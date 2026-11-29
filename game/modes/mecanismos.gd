@@ -14,6 +14,7 @@ const OndaFx := preload("res://modes/mec_onda.gd")
 const ConteinerFx := preload("res://modes/mec_conteiner.gd")
 const GanchoFx := preload("res://modes/mec_gancho.gd")
 const TubaraoFx := preload("res://modes/mec_tubarao.gd")
+const MareFx := preload("res://modes/mec_mare.gd")
 var main: Node
 var frente: Node2D            # desenho por cima do palco (onda M3)
 var list: Array = []          # instâncias {tipo, etapa, d (dados do data), s (estado)}
@@ -703,9 +704,19 @@ func _mare_zona(inst: Dictionary) -> Variant:
 			n += 1
 	return null
 
+func _mare_fx(inst: Dictionary):
+	var s: Dictionary = inst["s"]
+	if not s.has("fx"):
+		var fx0 = MareFx.new()
+		fx0.setup(self, inst["d"])
+		s["fx"] = fx0
+		s["etapa"] = inst["etapa"]
+	return s["fx"]
+
 func _mare(inst: Dictionary, dt: float) -> void:
 	var d: Dictionary = inst["d"]
 	var s: Dictionary = inst["s"]
+	var fx = _mare_fx(inst)   # animação em mec_mare.gd (mar ronca/incha, sobe agitado e passa do ponto, estoura, rochas molhadas)
 	var o: Vector2 = main.level.etapa_rect(inst["etapa"]).position
 	var baixa := o.y + float(d["baixa_px"])
 	var alta := o.y + float(d["alta_px"])
@@ -721,7 +732,7 @@ func _mare(inst: Dictionary, dt: float) -> void:
 		fase = "aviso"
 	elif k >= t_aviso + av and k < t_aviso + av + sob:
 		fase = "sobe"
-		nivel = lerpf(baixa, alta, smoothstep(0.0, 1.0, (k - t_aviso - av) / sob))
+		nivel = fx.nivel_sobe(baixa, alta, (k - t_aviso - av) / sob)
 	elif k >= t_aviso + av + sob and k < t_aviso + av + sob + al:
 		fase = "alta"
 		nivel = alta
@@ -732,6 +743,7 @@ func _mare(inst: Dictionary, dt: float) -> void:
 		Audio.play("alarme", 0.7, -4.0)
 	s["fase"] = fase
 	s["nivel"] = nivel
+	fx.update(s, dt, o, nivel)
 	var z = _mare_zona(inst)
 	if z != null:
 		z["topo"] = nivel
@@ -740,7 +752,7 @@ func _mare(inst: Dictionary, dt: float) -> void:
 		var sobe := maxf(float(d["baixa_px"]) - (nivel - o.y), 0.0)   # boiam: sobem o mesmo que a água
 		for p in ct.parts:
 			if p["kind"] == "prancha" and int(p["etapa"]) == int(inst["etapa"]) and float(p["idx"]) in d.get("boiam", []):   # JSON dá 7.0
-				ct.move_part(p, float(p["y0"]) - sobe)
+				ct.move_part(p, float(p["y0"]) - sobe + (fx.bob(int(p["idx"])) if sobe > 4.0 else 0.0))   # boiando, balança nas ondas
 
 ## M7 (Atlântida): a racha da cúpula pinga e mantém o lado direito alagado até a linha base; cada MARRETADA no vidro
 ## (alvo) faz a racha crescer e a água subir um degrau (até max_degraus); sem novas marretadas a água desce um degrau a
@@ -983,21 +995,14 @@ func _draw_cupula(inst: Dictionary) -> void:
 
 func _draw_mare(inst: Dictionary) -> void:
 	var s: Dictionary = inst["s"]
-	if s.get("fase", "") != "aviso" and s.get("fase", "") != "sobe":
+	if not s.has("fx"):
 		return
 	var d: Dictionary = inst["d"]
 	var o: Vector2 = main.level.etapa_rect(inst["etapa"]).position
 	var alta := o.y + float(d["alta_px"])
-	var a := 0.6 + 0.4 * sin(t * 12.0)
-	# linha da maré alta (tracejada) e setas subindo nas pontas: "a água vai chegar até aqui"
-	var x := o.x
-	while x < o.x + 30.0 * T:
-		draw_line(Vector2(x, alta), Vector2(x + 26.0, alta), Color(1, 1, 1, a), 5.0)
-		x += 44.0
-	for cx in [o.x + 2.5 * T, o.x + 15.0 * T, o.x + 27.5 * T]:
-		var b := Vector2(cx, alta + 150.0 - fmod(t * 120.0, 60.0))
-		draw_colored_polygon(PackedVector2Array([b + Vector2(0, -60), b + Vector2(-30, -20), b + Vector2(-12, -20), b + Vector2(-12, 20), b + Vector2(12, 20), b + Vector2(12, -20), b + Vector2(30, -20)]), Color(0.2, 0.75, 0.95, a))
-	Kit.text(self, Vector2(o.x + 15.0 * T - 90.0, alta - 20.0), "MARÉ ALTA!", 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 180, 6)
+	_mare_fx(inst).draw(self, s, o, float(s.get("nivel", o.y + float(d["baixa_px"]))), alta)
+	if s.get("fase", "") == "aviso" or s.get("fase", "") == "sobe":
+		Kit.text(self, Vector2(o.x + 15.0 * T - 90.0, alta - 20.0), "MARÉ ALTA!", 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 180, 6)
 
 ## M5 Contêiner boiando vira (Fase 2, Destroços): plataforma que boia (balança de leve e sobe com a maré). Com min_robos
 ## ou mais em cima por pesa_s, RANGE e afunda o lado mais pesado (range_s, inclinando) → VIRA: some a plataforma e todos
