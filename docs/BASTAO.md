@@ -72,11 +72,11 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Arquivos reservados: `game/modes/etapas.gd` (parte do Cargueiro), `game/modes/cena_cargueiro.gd`, novos `game/modes/trans_*.gd`.
 - Passos:
   - [x] 1. Gravadas as viradas de hoje: moderada usava a rampa da Fachada (sem sirene/rocha/tranco), total a queda genérica com andaimes de OBRA caindo.
-  - [~] 4. (storyboard v2 APROVADO "pode fazer"; código `trans_cargueiro.gd` v2 + `etapas.gd`; vídeos `out/videos/cargueiro_trans_ilha_v2.mp4` e `cargueiro_trans_kraken_v2.mp4`; `--so=cargueiro,etapas,fachada,m7,agua` 0 falhas; AGUARDA aprovação dos vídeos) **REPROVADO 2026-11-29 → A61:** storyboard novo (tempestade + parte ao meio + relâmpago → ilha · Kraken afunda o navio + queda até o fundo) → aprovação → código.
+  - [~] 4. (storyboard v2 APROVADO "pode fazer"; código `trans_cargueiro.gd` v2 + `etapas.gd`; vídeos `out/videos/cargueiro_trans_ilha_v2.mp4` e `cargueiro_trans_kraken_v2.mp4`; `--so=cargueiro,etapas,fachada,m7,agua` 0 falhas; **APROVADO** 2026-11-29) **REPROVADO 2026-11-29 → A61:** storyboard novo (tempestade + parte ao meio + relâmpago → ilha · Kraken afunda o navio + queda até o fundo) → aprovação → código.
   - [~] 2. (v1 reprovada; código `game/modes/trans_cargueiro.gd` + ganchos em `etapas.gd`/`cena_cargueiro.gd`; peças do mar caem com o próprio desenho (`canteiro.gd`); faixa reduz fonte em texto longo (`kit.gd`); vídeo `out/videos/cargueiro_trans_encalha.mp4`; `--so=cargueiro,etapas,fachada` 0 falhas; AGUARDA aprovação) Moderada (encalha → voo em arco → Destroços).
   - [~] 3. (código em `trans_cargueiro.gd` (_update_total/_draw_total) + `etapas.gd` (queda chama tc; cúpula recomeça seca na chegada); vídeo `out/videos/cargueiro_trans_afunda.mp4`; `--so=cargueiro,etapas,fachada,m7,agua` 0 falhas; AGUARDA aprovação das duas) Total (racha, parte ao meio, queda lenta pelo mar → Atlântida).
-- **Próximo passo exato:** esperar o usuário avaliar os vídeos v2 das transições; ajustar. Depois retomar M8 lustre / M9 concha / M11 gêiser (pausados) ou o que ele mandar.
-- Decisões pendentes do usuário: aprovar os vídeos v2 das transições.
+- **Próximo passo exato:** M12 KRAKEN em Atlântida (pedido do usuário 2026-11-29: "ficar sondando no mapa, tentáculos aparecendo de um lado e outro, e de vez em quando faz uma ação que prejudica algum personagem"): escolher as ações com o usuário → prancha → código (`game/modes/mec_kraken.gd`, reaproveitar o desenho de tentáculo de `trans_cargueiro.gd`).
+- Decisões pendentes do usuário: ações do Kraken (M12).
 
 ## AGUARDANDO USUÁRIO
 
