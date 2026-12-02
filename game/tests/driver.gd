@@ -7120,6 +7120,11 @@ func estudo_destruicao(n: int) -> void:
 		et.ativo = regra
 		var ct = main.demo.canteiro
 		var cur := []
+		var hp_tot := 0
+		for p0 in ct.parts:
+			if int(p0["etapa"]) == 1 and not p0["nucleo"] and not (p0["kind"] in ["terreo", "entulho"]):
+				hp_tot += int(p0["max"]) + int(p0.get("escora_hp", 0))
+		print("ESTUDO vida total da cena 1: %d HP (%d peças)" % [hp_tot, ct.parts.size()])
 		if regra:
 			var q := 0
 			while et.state == "etapa" and q < 60 * 200:
