@@ -625,7 +625,7 @@ func menus_test() -> void:
 	await tap("v0", "jump")
 	check(main.menus.arena_list().size() == 1 + main.demo.find_mode("derruba")["arenas"].size(), "só as arenas da Derruba (+ sorteio)")
 	await tap("v0", "jump")
-	check(main.state == S.SELSPELLS and main.arena_choice == "canteiro_obras", "SORTEIO no Derruba: o jogo escolhe o mapa e segue para a configuração dele (%s)" % main.arena_choice)
+	check(main.state == S.SELSPELLS and main.arena_choice in main.demo.find_mode("derruba")["arenas"], "SORTEIO no Derruba: o jogo escolhe o mapa e segue para a configuração dele (%s)" % main.arena_choice)
 	await tap("v0", "start")
 	await tap("v0", "start")
 	check(main.state == S.AJUSTES and main.menus.adjust_rows()[0] == "vidas", "spells → eventos → AJUSTES; Derruba v2: sem meta de estrelas, a 1ª linha é VIDAS")
@@ -2887,9 +2887,9 @@ func mecanismos_test() -> void:
 	var ct = main.demo.canteiro
 	var lj: Dictionary = ct.parts.filter(func(p): return p["kind"] == "laje" and not p["nucleo"] and not p["fallen"])[0]
 	var esc := Rect2(lj["rect"].get_center().x - 20.0, lj["rect"].end.y + 40.0, 40.0, 40.0)
-	ct.hammer(r0, esc, false)
-	ct.hammer(r0, esc, false)
-	check(int(lj["escora_hp"]) == 0 and lj["crit_t"] > 0.0, "D4 escora: 2 marretadas quebram a escora e o trecho entra em queda")
+	for _k in ct.escora_max():   # A64: a escora tem escora_hp × vida_mult
+		ct.hammer(r0, esc, false)
+	check(int(lj["escora_hp"]) == 0 and lj["crit_t"] > 0.0, "D4 escora: %d marretadas quebram a escora e o trecho entra em queda" % ct.escora_max())
 	# M5 serra
 	calm.call()
 	var m5: Dictionary = get.call("M5")

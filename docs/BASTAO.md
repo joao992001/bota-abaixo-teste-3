@@ -40,8 +40,9 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 1. Medição (4 bots médios, 2 partidas/mapa): Canteiro 23–38% aos 60 s, 27–64% aos 90 s; Cargueiro 22–29% / 40–44%. Robô arremessado (batida+parede) = 6–10 HP por partida, ~30–40% de tudo; marretada pesada conta mesmo quando acerta o RIVAL (`canteiro.hammer` roda sempre); CRÍTICO (ponta/carga, comum em humano) = 9999 → peça inteira cai + cascata racha as de cima.
   - [x] 2. Usuário RECUSOU tirar dano do combate: "dar mais vida às pilastras… rodar muitos testes com os bots". Feito `vida_mult` + `dano_critico` (cc70634).
   - [x] 3a. Varredura feita: escolhido vida_mult 2 + dano_critico 4 (A64 na tabela do `reformulacao_derruba.md`); `--so=luta,canteiro,etapas,verificacao,cargueiro` 0 falhas.
+  - [x] 3c. Bateria: 700 ok, 3 falhas → escora (agora 4 marretadas) e SORTEIO (aceita Cargueiro) corrigidos; `renascer` cena 2 falhou com evento G04 (choque) ativo, passou 2× sozinho = instável, não é da A64.
   - [ ] 3b. Varredura vida_mult 1/2/3 (crit 4), 8 partidas/mapa (`/tmp/est/varre.sh VIDA CRIT N SEMENTE`, `--fixed-fps 60` ≈ 40 s/partida) → escolher valor (meta: luta normal aos 90 s < 35% na mediana) → gravar no modos.json → `--so=` canteiro/cargueiro → bateria → vídeo.
-- **Próximo passo exato:** bateria completa (`--autotest`) → se ok, commit → .exe para o usuário jogar (ver skill `godot`, exportação) → ele confirma jogando. Se o Cargueiro ainda parecer destrutivo: vida própria por mapa (2,5 lá).
+- **Próximo passo exato:** `bash tools/exportar.sh` (modelos 4.7.1 já instalados nesta sessão) → zip do .exe → SendUserFile → usuário joga e confirma. Se o Cargueiro ainda parecer destrutivo: vida própria por mapa (2,5 lá).
 - Decisões pendentes do usuário: aprovar a regra A64.
 
 ## AGUARDANDO USUÁRIO
