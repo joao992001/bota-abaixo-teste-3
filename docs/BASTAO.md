@@ -38,9 +38,9 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Arquivos reservados: `game/modes/canteiro.gd` (hammer/damage/_cascata), `game/modes/demolicao.gd` (attack/luta_quebra), `game/player/robot.gd` (batida/pouso), bloco `canteiro` do `data/modos.json`, `game/tests/driver.gd` (estudo_destruicao).
 - Passos:
   - [x] 1. Medição (4 bots médios, 2 partidas/mapa): Canteiro 23–38% aos 60 s, 27–64% aos 90 s; Cargueiro 22–29% / 40–44%. Robô arremessado (batida+parede) = 6–10 HP por partida, ~30–40% de tudo; marretada pesada conta mesmo quando acerta o RIVAL (`canteiro.hammer` roda sempre); CRÍTICO (ponta/carga, comum em humano) = 9999 → peça inteira cai + cascata racha as de cima.
-  - [ ] 2. Proposta de regra (A64) → aprovação do usuário.
-  - [ ] 3. Implementar + estudo antes/depois + teste `--so=` + vídeo.
-- **Próximo passo exato:** proposta A64 enviada ao usuário (marretada no rival não racha · crítico só no rival · arremesso/pouso não racham · carregada na peça = dano 3, não 9999 · cascata só nas já fracas); esperar aprovação → implementar em `canteiro.gd`/`demolicao.gd`/`robot.gd` + `modos.json` → estudo antes/depois.
+  - [x] 2. Usuário RECUSOU tirar dano do combate: "dar mais vida às pilastras… rodar muitos testes com os bots". Feito `vida_mult` + `dano_critico` (cc70634).
+  - [ ] 3. Varredura vida_mult 1/2/3 (crit 4), 8 partidas/mapa (`/tmp/est/varre.sh VIDA CRIT N SEMENTE`, `--fixed-fps 60` ≈ 40 s/partida) → escolher valor (meta: luta normal aos 90 s < 35% na mediana) → gravar no modos.json → `--so=` canteiro/cargueiro → bateria → vídeo.
+- **Próximo passo exato:** se a varredura sumiu com o contêiner, rodar de novo: `for v in 1 2 3; do /tmp/est/varre.sh $v 4 8 200; done` (script no commit da A64 abaixo? não — recriar: 2 godot em paralelo, um por arena, com `--estudo-destruicao=8 --estudo-arena=<id> --estudo-vida=V --estudo-critico=4 --estudo-semente=200`). Ler medianas aos 60/90 s.
 - Decisões pendentes do usuário: aprovar a regra A64.
 
 ## AGUARDANDO USUÁRIO
