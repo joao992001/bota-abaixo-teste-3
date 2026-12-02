@@ -6,6 +6,11 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 
 ## ▶ Retomar aqui (sessão nova) — atualizado 2026-11-28 (sessão 7, cont. 6)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ PASSAGEM (2026-12-02, sessão 01HthQDx…):** em andamento **A63 — engenhocas e eventos do tema do Cargueiro**: o usuário escolheu
+5 eventos (G15 Gaivotas Ladras, G16 Raios, G17 Cardume, G18 Baú do Tesouro, G19 Neblina do Mar) e 7 engenhocas (A09 Bomba de
+Profundidade, A10 Âncora, C06 Arpão, C07 Rede de Pesca, C08 Mangueira de Incêndio, D07 Boia Salva-vidas, T08 Mecha Submarino); fichas em
+`docs/fases/derruba/f2_cargueiro/{eventos,spells}.md`; prancha de conceito `art/out/fase2/elementos_tema.png` ENVIADA, falta ele aprovar
+e escolher a ordem (sugestão: Baú do Tesouro e Arpão primeiro). Ele também está testando o .exe (Cargueiro no menu + A62).
 **▶ FASE 2 (2026-11-29, sessão 01HthQDx…):** plataformas A57 nas 3 cenas (Destroços = A59 mangue com contêineres nos galhos); perigos refeitos no padrão de animação e APROVADOS: M1 contêiner, M2 gancho, M3 onda (A58), M4 maré, M5 boia, M6 rede, M10 tubarão; M7 cúpula virou A60 (a cúpula inteira alaga 13 s e seca; 4 rachas); **transições v2 (A61) aprovadas**: tempestade+raio+clarão → ilha · Kraken afunda o navio → Atlântida (`game/modes/trans_cargueiro.gd`); **M12 Kraken em Atlântida** aprovado (`mec_kraken.gd`). Bateria completa: **702 ok, 0 falhas**. M8 lustre, M9 concha e M11 gêiser também refeitos e aprovados: **todos os perigos M1–M12 aprovados**. **A62 (2026-11-29): combate menos destrutivo no jogo todo** (fontes de dano medidas por `canteiro.estat` + `--estudo-destruicao=N [--estudo-arena=ID]`). **Cargueiro disponível no menu** (eventos G02/G06/G10) e .exe enviado: o usuário vai testar e depois definir engenhocas/eventos novos do mapa. Bateria 703 ok. `tools/captura_etapas.sh`: bot = J (marretada pesada do teclado A); precisa de `xdotool`.
 **▶ FASE 2 · CENA 1 (2026-11-28):** M3 onda refeita como animação procedural e APROVADA (`mec_onda.gd`, manual `docs/manuais/animacao.md`);
 plataformas no tema do mar APROVADAS — **A57: peças do tema + apoio visível, fases recheadas de plataformas** (prancha

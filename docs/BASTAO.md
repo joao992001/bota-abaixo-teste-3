@@ -33,7 +33,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 ## EM ANDAMENTO
 
 ### Fase 2 · engenhocas e eventos do tema (A63)
-- Quem: sessão 01HthQDxRkYCgN9XMLafZiZ5 · Desde: 2026-11-29 · Última atualização: 2026-11-29
+- Quem: (livre — última: sessão 01HthQDxRkYCgN9XMLafZiZ5, fez a passagem a pedido do usuário) · Desde: 2026-11-29 · Última atualização: 2026-12-02
 - Pedido do usuário: "precisamos pensar nas engenhocas e eventos específicos desse tema" → escolheu 5 eventos e 7 engenhocas (A63).
 - Arquivos reservados: `game/modes/eventos.gd` (G15–G19), `game/modes/spells.gd` (A09, A10, C06, C07, C08, D07, T08), `data/modos.json` (só os blocos novos), `art/src/cenarios/f2_elementos.py`.
 - Passos:
