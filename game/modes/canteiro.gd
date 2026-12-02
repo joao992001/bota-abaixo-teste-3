@@ -47,6 +47,8 @@ var mute_hit := false          # marretada do robô: o som é o clang aprovado (
 func setup(m: Node, lv) -> void:
 	main = m
 	cfg = m.demo.cfg["canteiro"]
+	for k in m.get_meta("estudo_canteiro", {}):   # estudo de equilíbrio (driver): sobrepõe números sem mexer no JSON
+		cfg[k] = m.get_meta("estudo_canteiro")[k]
 	for k in ["laje_0", "laje_1", "laje_2", "andaime", "viga", "viga4", "pilar", "escora", "laje_pedaco_0", "laje_pedaco_2"]:
 		tex[k] = Data.tex("canteiro/" + k)
 	for k in ["plataforma", "estaca", "grelha"]:
@@ -100,6 +102,8 @@ func setup(m: Node, lv) -> void:
 	lv.grab_solid = func(c: Vector2i) -> bool: return owner_of.has(c) and owner_of[c]["kind"] == "laje"
 
 func _add(kind: String, r: Rect2, hp: int, nucleo: bool, oneway: bool, idx: int, etapa := 1) -> void:
+	if kind != "terreo" and not nucleo:   # A64: mais vida para as peças (o combate segue quebrando, só mais devagar)
+		hp = maxi(1, roundi(hp * float(cfg.get("vida_mult", 1.0))))
 	var body: StaticBody2D = AnimatableBody2D.new() if kind in ["andaime", "estaca", "prancha"] else StaticBody2D.new()   # G12 move o deque (andaime no Térreo, plataforma sobre estaca na Fundação)
 	if body is AnimatableBody2D:
 		body.sync_to_physics = false
@@ -115,7 +119,7 @@ func _add(kind: String, r: Rect2, hp: int, nucleo: bool, oneway: bool, idx: int,
 	add_child(body)
 	var p := {"kind": kind, "rect": r, "hp": hp, "max": hp, "nucleo": nucleo, "body": body, "state": 0, "crit_t": 0.0,
 		"warn_t": 0.0, "fallen": false, "shake": 0.0, "idx": idx, "evt": "", "y0": r.position.y, "oneway": oneway, "etapa": etapa,
-		"escora_hp": int(cfg["escora_hp"]) if kind == "laje" and not nucleo else 0}
+		"escora_hp": escora_max() if kind == "laje" and not nucleo else 0}
 	body.set_meta("canteiro", p)
 	parts.append(p)
 	_claim(p)
@@ -182,6 +186,10 @@ func restore_body(p: Dictionary, r: Rect2) -> void:
 	_claim(p)
 
 # ---------------------------------------------------------------- dano
+## A64: vida das escoras também escala com vida_mult.
+func escora_max() -> int:
+	return maxi(1, roundi(int(cfg["escora_hp"]) * float(cfg.get("vida_mult", 1.0))))
+
 ## Aplica dano estrutural. O núcleo só treme e solta poeira.
 var estat := {}               # estudo de equilíbrio: HP tirado das peças por FONTE (impacto, luta, marretada, cascata…)
 
@@ -350,7 +358,7 @@ func hammer(r, hit: Rect2, down: bool, critico := false) -> bool:
 		if not p["fallen"] and reach.intersects(hit_rect(p)):
 			var at := Vector2(clampf(reach.get_center().x, p["rect"].position.x, p["rect"].end.x), p["rect"].position.y)
 			if critico and not p["nucleo"] and not hit_rect(p).grow(2).has_point(r.position + Vector2(0, 8)):   # A47: CRÍTICO quebra a peça
-				damage(p, 9999, at, "marretada_critica")
+				damage(p, int(cfg.get("dano_critico", 9999)), at, "marretada_critica")   # A64: crítico tira muito, mas não é infinito
 				if p["crit_t"] > 0.0:
 					p["crit_t"] = 0.0
 					_collapse(p)
@@ -758,7 +766,7 @@ func progresso(n: int) -> float:
 		var w: float = maxf(1.0, round(p["rect"].size.x / T)) * (2.0 if p["kind"] == "laje" else 1.0)
 		var f := 1.0
 		if not p["fallen"]:
-			var mx := float(p["max"]) + (float(cfg["escora_hp"]) if p["kind"] == "laje" else 0.0)
+			var mx := float(p["max"]) + (float(escora_max()) if p["kind"] == "laje" else 0.0)
 			f = clampf(1.0 - (float(p["hp"]) + float(p.get("escora_hp", 0))) / maxf(mx, 1.0), 0.0, 1.0)
 		tot += w
 		feito += w * f

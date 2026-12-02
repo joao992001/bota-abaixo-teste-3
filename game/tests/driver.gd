@@ -7086,9 +7086,19 @@ func estudo_destruicao(n: int) -> void:
 		elif a.begins_with("--estudo-eventos="):
 			ev_nivel = int(a.substr(17))
 	var regra := "--estudo-regra" in OS.get_cmdline_user_args()   # transição LIGADA: mede quando e para onde vira
+	var semente := 100   # --estudo-semente=N (lotes paralelos com sementes diferentes)
+	var sobre := {}      # A64: --estudo-vida=X (vida_mult) · --estudo-critico=N (dano_critico)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--estudo-semente="):
+			semente = int(a.substr(17))
+		elif a.begins_with("--estudo-vida="):
+			sobre["vida_mult"] = float(a.substr(14))
+		elif a.begins_with("--estudo-critico="):
+			sobre["dano_critico"] = int(a.substr(17))
+	main.set_meta("estudo_canteiro", sobre)
 	for i in n:
-		seed(100 + i)
-		main.rng.seed = 100 + i
+		seed(semente + i)
+		main.rng.seed = semente + i
 		main.go_join()
 		await frames(2)
 		PlayerInput.virtual = {}
@@ -7138,6 +7148,7 @@ func estudo_destruicao(n: int) -> void:
 		var v := curvas.map(func(c): return float(c[k]))
 		med.append(snappedf(v.reduce(func(a, b): return a + b, 0.0) / v.size(), 0.1))
 	print("ESTUDO média por 10 s: %s" % str(med))
+	main.remove_meta("estudo_canteiro")
 	main.go_menu()
 
 ## M7 (Atlântida): a racha da cúpula mantém a direita alagada; marretada no vidro sobe a água; sem marretadas ela desce.
