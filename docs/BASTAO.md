@@ -37,10 +37,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Pedido do usuário (jogando o .exe, mapas 1 e 2): "o combate é muito destrutivo… bater forte quebra pilastra, bater forte no outro player quebra pilastra, cair em cima da pilastra destrói a pilastra toda… só não destrói se ficar parado"; o % de virada talvez esteja bom, o combate é que é desleal.
 - Arquivos reservados: `game/modes/canteiro.gd` (hammer/damage/_cascata), `game/modes/demolicao.gd` (attack/luta_quebra), `game/player/robot.gd` (batida/pouso), bloco `canteiro` do `data/modos.json`, `game/tests/driver.gd` (estudo_destruicao).
 - Passos:
-  - [ ] 1. Medir fontes de dano hoje (Canteiro e Cargueiro, `--estudo-destruicao`), achar as causas.
+  - [x] 1. Medição (4 bots médios, 2 partidas/mapa): Canteiro 23–38% aos 60 s, 27–64% aos 90 s; Cargueiro 22–29% / 40–44%. Robô arremessado (batida+parede) = 6–10 HP por partida, ~30–40% de tudo; marretada pesada conta mesmo quando acerta o RIVAL (`canteiro.hammer` roda sempre); CRÍTICO (ponta/carga, comum em humano) = 9999 → peça inteira cai + cascata racha as de cima.
   - [ ] 2. Proposta de regra (A64) → aprovação do usuário.
   - [ ] 3. Implementar + estudo antes/depois + teste `--so=` + vídeo.
-- **Próximo passo exato:** rodar `godot --headless --path game -- --estudo-destruicao=4` e `--estudo-arena=<cargueiro>`; ler `estat` por fonte.
+- **Próximo passo exato:** proposta A64 enviada ao usuário (marretada no rival não racha · crítico só no rival · arremesso/pouso não racham · carregada na peça = dano 3, não 9999 · cascata só nas já fracas); esperar aprovação → implementar em `canteiro.gd`/`demolicao.gd`/`robot.gd` + `modos.json` → estudo antes/depois.
 - Decisões pendentes do usuário: aprovar a regra A64.
 
 ## AGUARDANDO USUÁRIO
