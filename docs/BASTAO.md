@@ -32,18 +32,19 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### Fase 2 · engenhocas e eventos do tema (A63)
-- Quem: sessão 017desNJd9k7p2kz8hCHQSzt (assumiu da 01HthQDx…) · Desde: 2026-12-02 17:20 · Última atualização: 2026-12-02 17:20
-- Pedido do usuário: "precisamos pensar nas engenhocas e eventos específicos desse tema" → escolheu 5 eventos e 7 engenhocas (A63).
-- Arquivos reservados: `game/modes/eventos.gd` (G15–G19), `game/modes/spells.gd` (A09, A10, C06, C07, C08, D07, T08), `data/modos.json` (só os blocos novos), `art/src/cenarios/f2_elementos.py`.
+### Combate x destruição: equilíbrio da progressão (A64)
+- Quem: sessão 017desNJd9k7p2kz8hCHQSzt · Desde: 2026-12-02 17:25 · Última atualização: 2026-12-02 17:25
+- Pedido do usuário (jogando o .exe, mapas 1 e 2): "o combate é muito destrutivo… bater forte quebra pilastra, bater forte no outro player quebra pilastra, cair em cima da pilastra destrói a pilastra toda… só não destrói se ficar parado"; o % de virada talvez esteja bom, o combate é que é desleal.
+- Arquivos reservados: `game/modes/canteiro.gd` (hammer/damage/_cascata), `game/modes/demolicao.gd` (attack/luta_quebra), `game/player/robot.gd` (batida/pouso), bloco `canteiro` do `data/modos.json`, `game/tests/driver.gd` (estudo_destruicao).
 - Passos:
-  - [x] 1. Fichas (biblioteca do mapa `eventos.md` e `spells.md`) + A63.
-  - [~] 2. (prancha `art/out/fase2/elementos_tema.png`, fonte `art/src/cenarios/f2_elementos.py`; AGUARDA aprovação + ordem) Prancha de conceito dos 12 → aprovação.
-  - [ ] 3. Implementar um por vez (prancha aprovada → código → teste → vídeo curto), na ordem que o usuário escolher.
-- **Próximo passo exato:** esperar aprovação da prancha e a ordem; começar pelo primeiro da ordem: ficha → código (eventos em `game/modes/eventos.gd` como G13/G14; engenhocas em `spells.gd` como as da mesma classe) → `data/modos.json` → manifesto (`eventos_permitidos`/`spells_permitidas`) → teste `--so=` → vídeo.
-- Decisões pendentes do usuário: aprovar a prancha; ordem de implementação.
+  - [ ] 1. Medir fontes de dano hoje (Canteiro e Cargueiro, `--estudo-destruicao`), achar as causas.
+  - [ ] 2. Proposta de regra (A64) → aprovação do usuário.
+  - [ ] 3. Implementar + estudo antes/depois + teste `--so=` + vídeo.
+- **Próximo passo exato:** rodar `godot --headless --path game -- --estudo-destruicao=4` e `--estudo-arena=<cargueiro>`; ler `estat` por fonte.
+- Decisões pendentes do usuário: aprovar a regra A64.
 
 ## AGUARDANDO USUÁRIO
+- **A63 engenhocas/eventos do Cargueiro (2026-12-02)**: prancha `art/out/fase2/elementos_tema.png` reenviada; falta aprovar e dar a ordem. O A64 (pedido jogando) passou na frente. Bloco antigo: passos 1 [x], 2 aguarda aprovação, 3 implementar um por vez; reservados `eventos.gd` (G15–G19), `spells.gd` (A09,A10,C06,C07,C08,D07,T08), `f2_elementos.py`.
 - **Cargueiro jogável + .exe (2026-11-29)**: o usuário vai TESTAR o mapa no .exe enviado e avaliar o A62 (combate menos destrutivo) jogando.
 
 ## FILA (pedido pelo usuário, ninguém pegou ainda)
