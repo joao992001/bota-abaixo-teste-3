@@ -6,6 +6,7 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 
 ## ▶ Retomar aqui (sessão nova) — atualizado 2026-11-28 (sessão 7, cont. 6)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ A64 (2026-12-02, sessão 017desNJ…):** usuário jogando: combate destrói demais; recusou tirar o dano da luta → **peças com vida ×2** (`canteiro.vida_mult` 2) e **crítico = 4** (era quebra na hora). Bots só lutando, aos 90 s: Canteiro 34→20%, Cargueiro 49→33%. .exe enviado; aguarda ele jogar. Bateria 700 ok + 2 testes ajustados; `renascer` instável com evento G04. A63 segue aguardando aprovação.
 **▶ PASSAGEM (2026-12-02, sessão 01HthQDx…):** em andamento **A63 — engenhocas e eventos do tema do Cargueiro**: o usuário escolheu
 5 eventos (G15 Gaivotas Ladras, G16 Raios, G17 Cardume, G18 Baú do Tesouro, G19 Neblina do Mar) e 7 engenhocas (A09 Bomba de
 Profundidade, A10 Âncora, C06 Arpão, C07 Rede de Pesca, C08 Mangueira de Incêndio, D07 Boia Salva-vidas, T08 Mecha Submarino); fichas em

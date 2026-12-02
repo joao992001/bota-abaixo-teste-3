@@ -32,20 +32,8 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### Combate x destruição: equilíbrio da progressão (A64)
-- Quem: sessão 017desNJd9k7p2kz8hCHQSzt · Desde: 2026-12-02 17:25 · Última atualização: 2026-12-02 17:25
-- Pedido do usuário (jogando o .exe, mapas 1 e 2): "o combate é muito destrutivo… bater forte quebra pilastra, bater forte no outro player quebra pilastra, cair em cima da pilastra destrói a pilastra toda… só não destrói se ficar parado"; o % de virada talvez esteja bom, o combate é que é desleal.
-- Arquivos reservados: `game/modes/canteiro.gd` (hammer/damage/_cascata), `game/modes/demolicao.gd` (attack/luta_quebra), `game/player/robot.gd` (batida/pouso), bloco `canteiro` do `data/modos.json`, `game/tests/driver.gd` (estudo_destruicao).
-- Passos:
-  - [x] 1. Medição (4 bots médios, 2 partidas/mapa): Canteiro 23–38% aos 60 s, 27–64% aos 90 s; Cargueiro 22–29% / 40–44%. Robô arremessado (batida+parede) = 6–10 HP por partida, ~30–40% de tudo; marretada pesada conta mesmo quando acerta o RIVAL (`canteiro.hammer` roda sempre); CRÍTICO (ponta/carga, comum em humano) = 9999 → peça inteira cai + cascata racha as de cima.
-  - [x] 2. Usuário RECUSOU tirar dano do combate: "dar mais vida às pilastras… rodar muitos testes com os bots". Feito `vida_mult` + `dano_critico` (cc70634).
-  - [x] 3a. Varredura feita: escolhido vida_mult 2 + dano_critico 4 (A64 na tabela do `reformulacao_derruba.md`); `--so=luta,canteiro,etapas,verificacao,cargueiro` 0 falhas.
-  - [x] 3c. Bateria: 700 ok, 3 falhas → escora (agora 4 marretadas) e SORTEIO (aceita Cargueiro) corrigidos; `renascer` cena 2 falhou com evento G04 (choque) ativo, passou 2× sozinho = instável, não é da A64.
-  - [ ] 3b. Varredura vida_mult 1/2/3 (crit 4), 8 partidas/mapa (`/tmp/est/varre.sh VIDA CRIT N SEMENTE`, `--fixed-fps 60` ≈ 40 s/partida) → escolher valor (meta: luta normal aos 90 s < 35% na mediana) → gravar no modos.json → `--so=` canteiro/cargueiro → bateria → vídeo.
-- **Próximo passo exato:** `bash tools/exportar.sh` (modelos 4.7.1 já instalados nesta sessão) → zip do .exe → SendUserFile → usuário joga e confirma. Se o Cargueiro ainda parecer destrutivo: vida própria por mapa (2,5 lá).
-- Decisões pendentes do usuário: aprovar a regra A64.
-
 ## AGUARDANDO USUÁRIO
+- **A64 vida das peças (2026-12-02)**: vida_mult 2 + dano_critico 4 em `data/modos.json` (bloco canteiro); .exe `Bota-Abaixo-A64.zip` enviado; o usuário vai jogar e dizer se ficou equilibrado. Ajuste fino = só mudar esses 2 números (estudo: `--estudo-destruicao=8 --estudo-arena=ID --estudo-vida=V --estudo-critico=N --estudo-semente=S`, com `--fixed-fps 60`). Se o Cargueiro seguir destrutivo: vida por mapa.
 - **A63 engenhocas/eventos do Cargueiro (2026-12-02)**: prancha `art/out/fase2/elementos_tema.png` reenviada; falta aprovar e dar a ordem. O A64 (pedido jogando) passou na frente. Bloco antigo: passos 1 [x], 2 aguarda aprovação, 3 implementar um por vez; reservados `eventos.gd` (G15–G19), `spells.gd` (A09,A10,C06,C07,C08,D07,T08), `f2_elementos.py`.
 - **Cargueiro jogável + .exe (2026-11-29)**: o usuário vai TESTAR o mapa no .exe enviado e avaliar o A62 (combate menos destrutivo) jogando.
 
