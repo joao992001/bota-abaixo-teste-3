@@ -73,9 +73,9 @@ recorta os amassados) e `especial` (ver Passo 4). Em `TOOL_BOX[id]`, a caixa da 
 - golpe rápido: alterna `rapido_prep/rapido` e `rapido2_prep/rapido2`; ▲ = `cima`, ▼ no ar = `baixo`; 3º do combo = `rapido2`;
 - golpe pesado: `pesado_prep` (antecipação com tremor e brilho) → `pesado_golpe`; errou = ferramenta cravada;
 - esquiva: `esquiva` (chão) / `esquiva_ar`.
-- **Regra de ouro do impacto:** o golpe ACERTA no fim do preparo (é aí que a hitbox liga e entra o hitstop). Então a
-  descida começa **dentro** do preparo: no impacto a ferramenta já está a ~60–65% do golpe; o "ativo" só termina o
-  movimento. (Antes o impacto mostrava a ferramenta parada lá atrás — reprovado.)
+- **Regra de ouro do impacto:** no quadro do acerto (`try_attack`, fim do preparo, quando entra o hitstop) a FACE da
+  ferramenta toca o alvo; a continuação vem depois. A descida começa dentro do preparo (aceleração nos últimos 3
+  quadros). Direção de animação e revisão em vídeo: skill `direcao-animacao` (RC04).
 - `especial` (em `GAME`): `pesado: "giro"` (gira 360°), `"monta"` (sobe na ferramenta — use `dy` negativo e pés nos
   pedais no `pesado_prep`); `esquiva: "mortal"` (mortal para trás), `"salto"` (apoia na ferramenta e salta),
   `"pulinho"`, `"carrinho"`, `"escudo"`. Especial novo = um `match` novo em `current_pose()` (mantenha curto e documente aqui).

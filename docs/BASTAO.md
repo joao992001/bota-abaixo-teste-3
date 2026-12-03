@@ -79,7 +79,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 10. RC04 FASE 0 ENTREGUE e APROVADA ("Aprovo", 2026-12-03): auditoria, A/B/C, storyboard de 1 marretada pesada,
         experimento A×C. Relatório fora do git: `out/estudos/rc04/RC04_F0_relatorio.md`. Decisões tomadas pelas
         recomendações: trajetória (a) por cima; peças com volume (H4) depois; skill `direcao-animacao` + `revisor-animacao`.
-  - [ ] 11. RC04 FASE 1 (só a marretada PESADA, laboratório): passo 0 relógio do golpe do MOTOR no lab (robô executa o golpe
+  - [x] 11. RC04 FASE 1 (só a marretada PESADA, laboratório): passo 0 relógio do golpe do MOTOR no lab (robô executa o golpe
         de verdade; rig só lê atk/atk_t/atk_hit/hitstop/carga) · passo 1 referência real → poses por quadro no espaço visível
         (`art/src/rc04/`) · passo 2 modo "trilha" no `rig_novo.gd` + IK só de contato (`data/rigs/marretao_rc04.json`, NOVO)
         · telemetria CSV · vídeos A (RC03b intocada) × C, 60 q/s e ¼, sem legendas + depuração.
@@ -87,10 +87,11 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         `.claude/agents/revisor-animacao.md`. NÃO tocar: robot.gd, robot_visual.gd, demolicao.gd, controller.json, modos.json.
         Feito: passo 0 (2098d39) · passos 1–2 (trilha + IK de contato giro+deslocamento+passo de avanço; face no alvo
         ≤0,01 px nos 5 acertos; réplica Python × motor ≤0,013 px; `--so=rig` OK).
-- **Próximo passo exato:** RC04 F1 entregáveis: `RIG_LAYOUT=ac` e `ac_juntas` com `--rig04=DIR` (xvfb) → vídeos 60/15 q/s,
-  9 quadros A×C, curva de velocidade da face (telemetria.csv); depois instalar skill/agente (§10 do relatório F0).
-  NÃO registrar como esqueleto-mestre.
-- Decisões pendentes do usuário: nenhuma até a entrega do vídeo A×C.
+  - [x] 12. RC04 F1 ENTREGUE: vídeos A×C (60/15 q/s, sem legendas) + depuração, 9 quadros, curva da face, telemetria,
+        .exe `-- --rig04`; skill `direcao-animacao` + agente `revisor-animacao` instalados. Registro: `docs/revisoes/rc04_marretada.md`.
+- **Próximo passo exato:** esperar a nota do usuário (rubrica de 10 eixos). Se C perder de A em 2 eixos: parar e reportar.
+  Se aprovar: mesma receita para o golpe rápido (N+2). NÃO registrar como esqueleto-mestre.
+- Decisões pendentes do usuário: avaliar A×C (rubrica); M2 (área de acerto × alcance visível) é proposta separada de combate.
 
 ## AGUARDANDO USUÁRIO
 - **RC02 · M0b — CONCEITO NOVO DE ARTE (2026-12-03):** o usuário REPROVOU o M0 ("não houve mudança significativa… a mudança

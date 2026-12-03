@@ -4,13 +4,15 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-03 (RC03c Marretão)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-03 (RC04 F1 Marretão)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
-**▶ (2026-12-03, sessão 018QUPBQ…) RC03c — DIREÇÃO DE ANIMAÇÃO do MARRETÃO por POSES-CHAVE, aguardando aprovação.** A RC03b
-(`data/rigs/marretao_rc03b.json`) não foi aprovada ("rígido no tronco, ombros e marreta"). Entregues pranchas
-`art/out/rc03/direcao_{pesado,rapido,loco}.png` + animatic `out/videos/rc03c_animatic{,_lento}.mp4`; resumo em
-`docs/revisoes/rc03c_direcao_poses.md`. Nada mudou em dados/código; só implementar no rig depois do OK. Guindaste SUSPENSO;
-Marretão NÃO é esqueleto-mestre ainda. Combate do jogo NÃO mudou.
+**▶ (2026-12-03, sessão 018QUPBQ…) RC04 FASE 1 — marretada PESADA do Marretão, A (RC03b) × C (RC04), ENTREGUE, aguardando
+a avaliação do usuário.** C = pose por quadro no relógio do motor + IK só de contato (`data/rigs/marretao_rc04.json`, fonte
+`art/src/rc04/poses_pesado.py`); A (`marretao.json`) intocada. Registro, números e como rodar: `docs/revisoes/rc04_marretada.md`.
+Vídeos `out/videos/rc04_AxC*.mp4`, quadros/curva/telemetria `out/estudos/rc04/`, .exe `Bota-Abaixo-RC04-Marretao.zip`
+(`-- --rig04`). Instaladas a skill `direcao-animacao` e o agente `revisor-animacao` (aprovados na F0). Próximo: nota do usuário
+na rubrica; se aprovar, rápido e reações (uma ação por vez). RC03c substituída. Guindaste SUSPENSO; Marretão NÃO é
+esqueleto-mestre; combate do jogo NÃO mudou.
 **▶ (2026-12-03) RC02 — reformulação do combate (PRIORIDADE do usuário): M0 entregue, aguardando decisões** — ver AGUARDANDO
 USUÁRIO no `docs/BASTAO.md` e `docs/revisoes/rc02/M0_auditoria_e_proposta.md`. Diretriz completa enviada pelo usuário (RC02):
 não mexer no combate antes da aprovação; M2 só em laboratório isolado.

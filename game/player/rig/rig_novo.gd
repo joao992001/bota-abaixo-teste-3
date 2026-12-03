@@ -53,6 +53,7 @@ var m_passos := 0
 var m_virada := 0              # quadros em virada (escorço: fora da medição de comprimento)
 var ms_soma := 0.0
 var ms_max := 0.0
+var _ms_log := OS.get_environment("RIG_MS") != ""   # depuração: quadros do rig acima de 0,8 ms
 var ms_n := 0
 var _dbg := OS.get_environment("RIG_DEBUG") != ""
 # ---- P1.1 (corpo articulado + ferramenta com massa) e P2 (golpes) — `refino = false` reproduz o P1 entregue (comparação)
@@ -173,9 +174,17 @@ func _physics_process(dt: float) -> void:
 	var _pf := Perf.t0()
 	var u0 := Time.get_ticks_usec()
 	_atualiza(dt)
+	if not _trilha_ativa():   # RC04: FACE da ferramenta em todo quadro (fora da trilha também), e a fase some
+		tel["fase"] = ""
+		if J.has("ferr_fim") and J.has("ferr_dir") and d.has("ferramenta"):
+			var dir_f: Vector2 = J["ferr_dir"]
+			J["face"] = (J["ferr_fim"] as Vector2) + Vector2(-dir_f.y, dir_f.x) * (1.0 if fx >= 0.0 else -1.0) \
+				* float(d["ferramenta"]["cabeca"][1]) * 0.5
 	var ms := float(Time.get_ticks_usec() - u0) / 1000.0
 	ms_soma += ms
 	ms_max = maxf(ms_max, ms)
+	if _ms_log and ms > 0.8:
+		print("RIGMS;%d;%.3f;%s;%s" % [q_rig, ms, String(golpe.get("fase", "")), modelo])
 	ms_n += 1
 	queue_redraw()
 	Perf.add("rig_novo", _pf)
@@ -1689,26 +1698,60 @@ func _tr_face(P: Dictionary, d_: float, mid: Vector2) -> Array:
 ## cruzamento no sentido do golpe). Se só o giro não alcança (alvo perto ou longe), o corpo ACIMA DOS PÉS recua/avança
 ## (desloc. em x, o menor que resolve; −recuo_max … +avanco_max px). Sem alvo → [0, 0] (a pose autoral fica como está).
 ## Devolve Vector2(giro rad, deslocamento px no sentido do olhar).
-func _trilha_ik(P: Dictionary, cx: Rect2) -> Vector2:
+func _trilha_ik(P: Dictionary, cx: Rect2, ant = null) -> Vector2:
 	if cx.size == Vector2.ZERO:
 		return Vector2.ZERO
 	var ik: Dictionary = golpe["def"].get("ik_contato", {})
 	var rmax := float(ik.get("recuo_max", 30.0))
 	var amax := float(ik.get("avanco_max", 16.0))
-	var melhor := Vector2.ZERO
-	var melhor_d := INF
-	for i in int(maxf(rmax, amax)) + 1:
-		for sg in ([0.0] if i == 0 else [-1.0, 1.0]):
-			var sx: float = float(i) * float(sg)
-			if sx < -rmax or sx > amax:
+	if ant is Vector2:   # quadro seguinte: parte do deslocamento do quadro anterior (±3 px), o menor que encosta
+		var s0: float = (ant as Vector2).y
+		var r0 := _trilha_ik_giro(_trilha_desloca(P, s0), cx)
+		if r0.y <= 0.0:
+			var melhor0 := Vector2(r0.x, s0)
+			for k in 3:   # tenta chegar mais perto de 0
+				var s1 := s0 - signf(s0) * float(k + 1)
+				if s0 == 0.0 or signf(s1) != signf(s0):
+					break
+				var r1 := _trilha_ik_giro(_trilha_desloca(P, s1), cx)
+				if r1.y > 0.0:
+					break
+				melhor0 = Vector2(r1.x, s1)
+			return melhor0
+		for k in 3:   # afasta de 0 até 3 px
+			for sg in [-1.0, 1.0]:
+				var s2: float = s0 + float(k + 1) * float(sg)
+				if s2 < -rmax or s2 > amax:
+					continue
+				var r2 := _trilha_ik_giro(_trilha_desloca(P, s2), cx)
+				if r2.y <= 0.0:
+					return Vector2(r2.x, s2)
+	var r_ := _trilha_ik_giro(P, cx)
+	if r_.y <= 0.0:
+		return Vector2(r_.x, 0.0)
+	var melhor := Vector2(r_.x, 0.0)
+	var melhor_d := r_.y
+	# grosso (4 px, alternando recuo/avanço) e refino de 1 px no último intervalo: o MENOR deslocamento que encosta
+	for i in range(1, int(ceil(maxf(rmax, amax) / 4.0)) + 1):
+		for sg in [-1.0, 1.0]:
+			var lim := rmax if sg < 0.0 else amax
+			var sx: float = minf(4.0 * i, lim) * float(sg)
+			if absf(sx) <= 4.0 * (i - 1):
 				continue
-			var Q := _trilha_desloca(P, sx)
-			var r_ := _trilha_ik_giro(Q, cx)
-			if r_.y <= 0.0:
-				return Vector2(r_.x, sx)
-			if r_.y < melhor_d:
-				melhor_d = r_.y
-				melhor = Vector2(r_.x, sx)
+			var rr := _trilha_ik_giro(_trilha_desloca(P, sx), cx)
+			if rr.y <= 0.0:
+				var res := Vector2(rr.x, sx)
+				var a := 4.0 * (i - 1) * float(sg)
+				var k := a + float(sg)
+				while absf(k) < absf(sx):
+					var rk := _trilha_ik_giro(_trilha_desloca(P, k), cx)
+					if rk.y <= 0.0:
+						return Vector2(rk.x, k)
+					k += float(sg)
+				return res
+			if rr.y < melhor_d:
+				melhor_d = rr.y
+				melhor = Vector2(rr.x, sx)
 	return melhor
 
 func _trilha_desloca(P: Dictionary, sx: float) -> Dictionary:
@@ -1733,7 +1776,7 @@ func _trilha_ik_giro(P: Dictionary, cx: Rect2) -> Vector2:
 	var d0 := _dist_caixa(_tr_face(P, lo, mid)[0], cx)
 	if d0 <= 0.0:
 		return Vector2(0.0, 0.0) if _dist_caixa(_tr_face(P, 0.0, mid)[0], cx) <= 0.0 else Vector2(lo, 0.0)
-	var n := 48
+	var n := 24
 	var best := Vector2(0.0, INF)
 	for i in range(0, n + 1):
 		var dd := lerpf(lo, hi, float(i) / n)
@@ -1810,7 +1853,7 @@ func _trilha_quadro(dt: float) -> void:
 				fase = "chicote"
 				golpe["fase"] = fase
 				var nome: String = g["chicote"][3 - ftg]
-				golpe["ik"] = _trilha_ik(_trilha_P(String(g["contato"])), cx)   # refeito a cada quadro (o robô anda)
+				golpe["ik"] = _trilha_ik(_trilha_P(String(g["contato"])), cx, null if ftg == 3 else golpe.get("ik"))   # refeito a cada quadro (o robô anda)
 				var lim_passo := float(g.get("ik_contato", {}).get("passo_se_avanco", 6.0))
 				if ftg == 3 and (golpe["ik"] as Vector2).y > lim_passo and not golpe["feitos"].has("ik_passo"):
 					# alvo além do alcance da pose: passo de AVANÇO do pé da frente no chicote (o pé anda, não desliza)
@@ -1836,7 +1879,7 @@ func _trilha_quadro(dt: float) -> void:
 		"contato":
 			if String(golpe["ramo"]) == "acerto":
 				var Pc := _trilha_P(String(g["contato"]))
-				golpe["ik"] = _trilha_ik(Pc, cx)
+				golpe["ik"] = _trilha_ik(Pc, cx, golpe.get("ik"))
 				P = _trilha_gira(Pc, golpe["ik"])
 			else:
 				P = _trilha_P(String(g.get("contato_erro", g["contato"])))
@@ -1974,9 +2017,11 @@ func _trilha_monta(P: Dictionary) -> void:
 	for sx in [-0.5, 0.5]:
 		for sy in [-0.5, 0.5]:
 			cantos.append((J["ferr_fim"] as Vector2) + dirf * cab.x * sx + dirf.orthogonal() * cab.y * sy)
-	# só nos quadros do chicote (o do contato fica nítido: o congelamento mostra a imagem limpa + a estrela);
+	# só nos quadros do chicote e no do erro (o do acerto fica nítido: o congelamento mostra a imagem limpa + a estrela);
 	# a cauda afina: os cantos do quadro anterior encolhem para o centro da cabeça de então
-	if String(golpe.get("fase", "")) == "chicote" and _tr_rastro.size() > 0 and _tr_rastro[0] is PackedVector2Array:
+	var fase_r := String(golpe.get("fase", ""))
+	var com_rastro := fase_r == "chicote" or (fase_r == "contato" and String(golpe.get("ramo", "")) == "erro")   # o erro não congela
+	if com_rastro and _tr_rastro.size() > 0 and _tr_rastro[0] is PackedVector2Array:
 		var ant := PackedVector2Array(_tr_rastro[0])
 		var c0 := (ant[0] + ant[1] + ant[2] + ant[3]) * 0.25
 		var pts := PackedVector2Array()

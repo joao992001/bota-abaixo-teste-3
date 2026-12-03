@@ -21,6 +21,8 @@ mkdir -p out/build/windows out/build/linux
 "$GODOT" --headless --path "$TMP/game" --export-release "Linux" "$ROOT/out/build/linux/Bota-Abaixo.x86_64"
 # RC03: demonstração CONTROLÁVEL do rig experimental (laboratório isolado; teclado ou controle comanda as 2 pistas)
 printf '@echo off\r\nrem Laboratorio do rig (RC03b): Marretao ANTERIOR x NOVO, mesmos comandos.\r\nrem controle do jogador 1 (segure o pesado = carga); 8 leva soco, 9 arremesso; 1 juntas, 2 lento, 4 recomeca, 5 pausa, 6 quadro a quadro, 7 troca a tela, ESC sai\r\nstart "" "%%~dp0Bota-Abaixo.exe" -- --rig-lab\r\n' > out/build/windows/Laboratorio-do-Rig.bat
+# RC04: experimento A×C da marretada pesada CONTROLÁVEL (o robô golpeia de verdade; A = RC03b, C = RC04)
+printf '@echo off\r\nrem RC04: Marretao A (RC03b) x C (RC04), marretada pesada no relogio do motor.\r\nrem controle do jogador 1 (segure o pesado = carga); 0 troca o alvo (62 px, 44 px, sem acerto); 2 lento, 4 recomeca, 5 pausa, 6 quadro a quadro, 7 depuracao, ESC sai\r\nstart "" "%%~dp0Bota-Abaixo.exe" -- --rig04\r\n' > out/build/windows/RC04-Marretada-AxC.bat
 if command -v makensis > /dev/null; then
 	makensis -V2 tools/instalador.nsi
 fi

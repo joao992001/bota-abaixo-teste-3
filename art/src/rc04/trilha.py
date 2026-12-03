@@ -235,7 +235,7 @@ def ik_giro(P, cx, fx=1.0):
     lo, hi = -mx * s, mx * s
     if dist_caixa(face_de(lo), cx) <= 0:
         return (0.0, 0.0) if dist_caixa(face_de(0.0), cx) <= 0 else (lo, 0.0)
-    n = 48
+    n = 24
     best = (0.0, 1e18)
     for i in range(n + 1):
         d = lo + (hi - lo) * i / n
@@ -259,14 +259,25 @@ def ik_contato(P, cx, fx=1.0):
     mínimo. Devolve (giro rad, deslocamento px no sentido do olhar)."""
     ik = D['golpes']['pesado'].get('ik_contato', {})
     rmax, amax = float(ik.get('recuo_max', 30)), float(ik.get('avanco_max', 16))
-    melhor, melhor_d = (0.0, 0.0), 1e18
-    for i in range(int(max(rmax, amax)) + 1):
-        for sg in ((0.0,) if i == 0 else (-1.0, 1.0)):
-            sx = i * sg
-            if sx < -rmax or sx > amax:
+    g0, r0 = ik_giro(P, cx, fx)
+    if r0 <= 0:
+        return (g0, 0.0)
+    melhor, melhor_d = (g0, 0.0), r0
+    # grosso (4 px, alternando recuo/avanço) e refino de 1 px: o MENOR deslocamento que encosta (igual ao rig)
+    for i in range(1, int(math.ceil(max(rmax, amax) / 4.0)) + 1):
+        for sg in (-1.0, 1.0):
+            lim = rmax if sg < 0 else amax
+            sx = min(4.0 * i, lim) * sg
+            if abs(sx) <= 4.0 * (i - 1):
                 continue
             g, resto = ik_giro(desloca(P, sx, fx), cx, fx)
             if resto <= 0:
+                k = 4.0 * (i - 1) * sg + sg
+                while abs(k) < abs(sx):
+                    gk, rk = ik_giro(desloca(P, k, fx), cx, fx)
+                    if rk <= 0:
+                        return (gk, k)
+                    k += sg
                 return (g, sx)
             if resto < melhor_d:
                 melhor, melhor_d = (g, sx), resto

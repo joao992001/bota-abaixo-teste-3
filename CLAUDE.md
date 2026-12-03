@@ -57,6 +57,7 @@ tools/       sfxforge.py + scripts criados quando necessários
 | Projeto Godot, importar arte, animação cut-out | `godot` | sessão principal |
 | Direção de arte e comparação com referências | `estilo-visual` | artistas e revisor |
 | Robôs (elenco de 5), expressões, golpes próprios | `personagens-e-acessorios` + `docs/manuais/personagem.md` | sessão principal |
+| Direção de animação de personagem (poses, timing, contato, revisão em vídeo) | `direcao-animacao` | sessão principal + `revisor-animacao` |
 | Blocos, fundos, peças, efeitos | `cenarios-e-pecas` | artista-cenarios |
 | Sons e música | `audio` | sessão principal |
 | Testar com pessoas | `playtest` | sessão principal |

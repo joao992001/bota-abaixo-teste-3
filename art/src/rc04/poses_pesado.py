@@ -74,7 +74,7 @@ TRILHA = {
     'contato': 'contato',
     'contato_erro': 'passa',
     'acerto': [[0, 'contato', 'linear'], [3, 'rebote', 'solta'], [8, 'assenta', 'suave'], [16, 'guarda', 'suave']],
-    'erro': [[0, 'passa', 'linear'], [2, 'chao', 'acelera'], [10, 'cravada', 'linear'], [20, 'alavanca', 'suave'],
+    'erro': [[0, 'passa', 'linear'], [1, 'chao', 'linear'], [10, 'cravada', 'linear'], [20, 'alavanca', 'suave'],
              [28, 'ergue', 'suave'], [36, 'guarda', 'suave']],
     # passos: [pé ('t' = de trás, 'f' = da frente), quadro de início, quadro de chegada, x de destino (relativo à raiz)].
     # Quadros: preparo 0–20, chicote 21–23, contato 24, depois 24 + j (acerto/erro). Base abre para a marretada

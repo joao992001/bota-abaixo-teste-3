@@ -372,7 +372,10 @@ func _process(_dt: float) -> void:
 		if _tecla([KEY_F9, KEY_9]):
 			soca("arremesso")
 		if _tecla([KEY_F7, KEY_7]):
-			troca_layout(LAYOUTS[(LAYOUTS.find(layout) + 1) % LAYOUTS.size()])
+			if rc04:   # RC04: limpo ↔ depuração (juntas, contatos)
+				troca_layout("ac_juntas" if layout == "ac" else "ac")
+			else:
+				troca_layout(LAYOUTS[(LAYOUTS.find(layout) + 1) % LAYOUTS.size()])
 		if _tecla([KEY_F2, KEY_2]):
 			lento = not lento
 			Engine.time_scale = 0.25 if lento else 1.0
@@ -520,7 +523,7 @@ func _desenha_hud() -> void:
 			_txt(o + Vector2(20, 44), String(lista[k][2]), 34, Color("#20242c"))
 		if interativo:
 			hud.draw_rect(Rect2(10, 1044, 1480, 28), Color(1, 1, 1, 0.85))
-			_txt(Vector2(20, 1064), "MARRETA golpe · PESADO (segura = carga) · 1 juntas · 2 lento ¼%s · 4 recomeça · 5 pausa · 6 quadro · 0 alvo perto/longe/sem · ESC" % (" (LIGADO)" if lento else ""), 17)
+			_txt(Vector2(20, 1064), "MARRETA golpe · PESADO (segura = carga) · 2 lento ¼%s · 4 recomeça · 5 pausa · 6 quadro · 7 depuração · 0 alvo 62/44/sem acerto · ESC" % (" (LIGADO)" if lento else ""), 17)
 		if pausado:
 			_txt(Vector2(880, 300), "PAUSA", 48, Color("#c0392b"))
 		return
