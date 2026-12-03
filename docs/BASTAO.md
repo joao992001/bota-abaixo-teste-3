@@ -32,33 +32,30 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### Canteiro · cena 2 (Fundação) refeita do zero — auditoria visual
-- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-03 · Última atualização: 2026-12-03
-- Pedido do usuário: "auditoria visual na segunda cena do primeiro mapa… muito confusa… coisas que não fazem sentido…
-  a única sem característica própria… reformular tudo, fazer do zero". (Assumido: Fundação = etapa 2; confirmar com ele.)
-- Arquivos reservados: `levels/canteiro_obras.lvl` (etapa2), `data/mapas/derruba/canteiro_obras.json` (cena 2),
-  `art/src/cenarios/fase1_*` (Fundação), `game/modes/cena.gd` (_draw_e2)
-- Passos (método `docs/manuais/derruba/mapa.md`):
-  - [x] 1. Auditoria: `art/out/fase1/auditoria/fundacao_atual.png` + 8 problemas em `docs/fases/derruba/f1_canteiro/cenas/fundacao.md`
-  - [ ] 2. Conceito novo (identidade própria) → fotografia conceitual → aprovação do usuário
-  - [ ] 3. Código (geometria, palco, peças, perigos) → captura comparando com a fotografia
-- Direção escolhida pelo usuário: **A — escavação a céu aberto** (2026-12-03, "A").
-  - [x] 2a. Fotografia conceitual `art/out/fase1/fundacao_v2.png` (fonte `art/src/cenarios/fase1_fundacao_v2.py`) — composição APROVADA (2026-12-03)
-  - [x] 2b. Acabamento visual (fundo pastel recuado como a ref5, plataformas saturadas com veios/parafusos/arame, plateia de
-        operários na borda, luz em camadas, concreto saindo do bocal): `fundacao_v2.png` (limpa) + `fundacao_v2_etiquetas.png`
-  - [x] 2c. Usuário: estronca "muito plana e contínua" → estroncas SEPARADAS em alturas diferentes (esq. linha 6 até pilar no bloco esq.; dir. linha 5 do pilar no bloco dir.), viga içada (linha 7,5) como degrau no meio; longarina do fundo cinza-pastel
-- **Próximo passo exato:** AGUARDA aprovação do acabamento. Aprovado → passo 3: nova geometria da etapa 2 no
-  `levels/canteiro_obras.lvl` (blocos de coroamento nas colunas 3–10 / 16–24 / 30–37, vãos = KO), manifesto da cena 2
-  (estroncas, fôrma+plataforma, passarelas, paletes, cavaletes, gaiola), arte do palco e das peças (como `f2_jogo.py` PECAS),
-  mecanismo `concreto_fresco` (lento → endurece) e `desmorona`; tirar os perigos antigos (vagonete, gerador, água).
-- Decisões pendentes do usuário: aprovar a fotografia (e os perigos: concreto fresco, terra desmorona, gaiola no gancho).
-
 ## AGUARDANDO USUÁRIO
 - **A64 vida das peças (2026-12-02)**: vida_mult 2 + dano_critico 4 em `data/modos.json` (bloco canteiro); .exe `Bota-Abaixo-A64.zip` enviado; o usuário vai jogar e dizer se ficou equilibrado. Ajuste fino = só mudar esses 2 números (estudo: `--estudo-destruicao=8 --estudo-arena=ID --estudo-vida=V --estudo-critico=N --estudo-semente=S`, com `--fixed-fps 60`). Se o Cargueiro seguir destrutivo: vida por mapa.
 - **A63 engenhocas/eventos do Cargueiro (2026-12-02)**: prancha `art/out/fase2/elementos_tema.png` reenviada; falta aprovar e dar a ordem. O A64 (pedido jogando) passou na frente. Bloco antigo: passos 1 [x], 2 aguarda aprovação, 3 implementar um por vez; reservados `eventos.gd` (G15–G19), `spells.gd` (A09,A10,C06,C07,C08,D07,T08), `f2_elementos.py`.
 - **Cargueiro jogável + .exe (2026-11-29)**: o usuário vai TESTAR o mapa no .exe enviado e avaliar o A62 (combate menos destrutivo) jogando.
 
 ## FILA (pedido pelo usuário, ninguém pegou ainda)
+- **PAUSADO (2026-12-03, usuário: "guarde… vai existir uma mudança mais importante"): Canteiro · cena 2 (Fundação) REFEITA
+  do zero — nova assinatura do mapa 1.** Auditoria (`art/out/fase1/auditoria/fundacao_atual.png`, 8 problemas em
+  `docs/fases/derruba/f1_canteiro/cenas/fundacao.md`) → direção **A escavação a céu aberto** → fotografia **APROVADA**
+  ("Aprovo", 2026-12-03): `art/out/fase1/fundacao_v2.png` (+ `_etiquetas.png`), fonte `art/src/cenarios/fase1_fundacao_v2.py`.
+  Conteúdo aprovado: moldura (terra pastel em estratos, estacas-prancha, laje do Térreo que cedeu, plateia de operários,
+  escavadeira ao fundo); base fixa = 3 blocos de coroamento sobre estacas (colunas 3–10 topo 14, 16–24 topo 13, 30–37 topo 14;
+  vãos e laterais = KO); plataformas que quebram: estronca esq. (parede→pilar H no bloco esq., linha 6), estronca dir. (pilar H
+  no bloco dir.→parede, linha 5), viga içada (linha 7,5) e gaiola de ferragem (linha 8) nos cabos da grua, plataforma de
+  trabalho sobre fôrma de pilar + escoras (linha 9), passarela de pranchas (linha 13, sobre sacos de cimento), chapa de aço
+  (linha 13, sobre dormentes), 2 paletes de tijolo, pranchão sobre cavaletes (linha 11). REGRA PRÓPRIA: CONCRETO FRESCO (bomba
+  na rua, lança articulada, mangote: despeja onde marca; pisou = lento; depois ENDURECE = plataforma nova/tampa vão).
+  Perigos: concreto fresco, terra desmorona (racha + torrões), gaiola balançando. SAEM: vagonete, gerador, água, bate-estaca.
+  **Próximo passo exato ao retomar:** passo 3a — levantar o que depende da Fundação (`levels/canteiro_obras.lvl` etapa2
+  0,26,40,18; manifesto `data/mapas/derruba/canteiro_obras.json` cena 2: estruturas estacas/grelhas/entulhos e mecanismos
+  bate_estaca/agua/vagonete/gerador; testes etapas/canteiro/eventos_cenas/mecanismos/caixas_subsolo/perf `--perf-cena=2`);
+  depois: geometria nova no .lvl, peças como `pranchas`/`conteineres` com arte recortada da foto (generalizar o
+  `canteiro._peca_mar` para qualquer cena com `assets/<cena>/pecas.json`, como no Cargueiro), camadas fundo/palco via
+  script tipo `f2_jogo.py`, mecanismos `concreto_fresco` e `desmorona`, ajustar testes, captura ao lado da foto.
 - Fase 2 · bloco D (o que resta de obra no palco).
 - Desempenho: cartões do HUD (~1,2 ms/quadro constante) — ver `docs/manuais/desempenho.md` §7.
 

@@ -6,6 +6,10 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 
 ## ▶ Retomar aqui (sessão nova) — atualizado 2026-11-28 (sessão 7, cont. 6)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-03, sessão 017desNJ…) Fundação do Canteiro REFEITA — conceito APROVADO, implementação PAUSADA** a pedido do
+usuário (vem uma mudança mais importante). Tudo no item PAUSADO da FILA do `docs/BASTAO.md` (fotografia
+`art/out/fase1/fundacao_v2.png`, conteúdo aprovado e próximo passo exato). Também hoje: manômetro recalibrado (0–100%, 3 faixas
+da regra) e .exe `Bota-Abaixo-windows-2026-12-03-manometro.zip`.
 **▶ A64 (2026-12-02, sessão 017desNJ…):** usuário jogando: combate destrói demais; recusou tirar o dano da luta → **peças com vida ×2** (`canteiro.vida_mult` 2) e **crítico = 4** (era quebra na hora). Bots só lutando, aos 90 s: Canteiro 34→20%, Cargueiro 49→33%. .exe enviado; aguarda ele jogar. Bateria 700 ok + 2 testes ajustados; `renascer` instável com evento G04. A63 segue aguardando aprovação.
 **▶ PASSAGEM (2026-12-02, sessão 01HthQDx…):** em andamento **A63 — engenhocas e eventos do tema do Cargueiro**: o usuário escolheu
 5 eventos (G15 Gaivotas Ladras, G16 Raios, G17 Cardume, G18 Baú do Tesouro, G19 Neblina do Mar) e 7 engenhocas (A09 Bomba de
