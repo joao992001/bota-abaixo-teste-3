@@ -32,26 +32,28 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### RC03 · P1 — rig articulado experimental (Marretão e Guindaste), ISOLADO do jogo
-- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt (assumiu da 017desNJ…, que parou no limite) · Desde: 2026-12-03 · HEAD f999add
-- Pedido do usuário: aprovou a arquitetura B com condições (apoio/soltura/passo/contato com âncora no mundo e em plataforma
-  móvel; comprimentos e limites; peso pelo centro de massa; canais com defasagem POR AÇÃO, sem atrasar o controle; peças
-  NEUTRAS de teste; tempos e física atuais intactos; comparação atual × novo com os mesmos comandos, normal e lento;
-  demonstração CONTROLÁVEL; visualização de ossos/juntas/apoios/alcance/alvos; métricas como metas). NÃO avançar ao P2.
-- Arquivos reservados: `game/player/rig/` (novo), `data/rigs/` (novo), `levels/rig_lab.lvl` (novo), funções `rig_*` no
-  `game/tests/driver.gd`, argumento `--rig-lab` no `game/main.gd`. Só LEITURA: `robot.gd`, `robot_visual.gd`, `controller.json`.
+### RC03 · P1.1 (corpo e ferramenta) + P2 (primeiros golpes articulados) — ISOLADO do jogo
+- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-03 · HEAD a7adf72
+- Pedido do usuário (2026-12-03): P1 validado como INFRAESTRUTURA, reprovado como arte. Tronco rígido, ombros/braços pouco
+  participam, ferramenta presa a uma pose. P1.1: bacia/cintura/peito/ombros/pescoço/cabeça relacionados mas parcialmente
+  independentes (corrida: bacia acompanha a impulsão, tronco compensa, ombros reagem; frenagem sem parar tudo junto; virada
+  com transferência de peso e inércia em cima), sem exagero e sem atrasar o controle; PESO da ferramenta na postura/corrida/
+  parada (Marretão = marreta grande; Guindaste = lança comprida, equilíbrio diferente), duas mãos nas pegas respeitando os
+  limites dos braços — ferramenta como parte do corpo, não oscilação artificial. P2: Marretão golpe rápido + marretada pesada
+  completa; Guindaste estocada + puxada com o gancho; antecipação, transferência de peso, execução, contato, recuperação;
+  trajetória planejada da ferramenta; pose + área + reação sincronizadas no impacto; alvo simples no laboratório. Transições
+  (corrida→golpe, interromper, virar, saltar, voltar à guarda) por camadas e curvas, sem atraso artificial. Vídeos 60 fps e
+  lento: atual × P1 × P1.1, com juntas e LIMPO. Preservar pés/IK. NÃO migrar para outros robôs nem mexer no combate do jogo.
+- Arquivos reservados: `game/player/rig/`, `data/rigs/`, `levels/rig_lab.lvl`, funções `rig_*` no `game/tests/driver.gd`,
+  `--rig-lab` no `game/main.gd`. Só LEITURA: `robot.gd`, `robot_visual.gd`, `controller.json`, `modos.json`.
 - Passos:
-  - [x] 1. Núcleo: definições por robô (dados), solucionador 2 barras com limites e memória do cotovelo, pernas com estados
-        apoio/soltura/passo/contato (âncora no mundo/plataforma), bacia/tronco/cabeça/ferramenta por canais, peças neutras, depuração
-  - [x] 2. Laboratório `--rig-lab` (2 pistas: atual em cima, novo embaixo, mesmos comandos; degrau, plataforma móvel), roteiro gravado
-  - [x] 3. Métricas (comprimento, inversões, deslize, latência, ms) + teste `--so=rig`
-  - [x] 4. Vídeos normal e ¼ (`out/videos/rc03_rig_lab*.mp4`), folhas de quadros, demonstração controlável (`Laboratorio-do-Rig.bat` no zip do .exe), relatório ao usuário
-- **Próximo passo exato:** P1 ENTREGUE (2026-12-03) — aguardando o usuário ver os vídeos/jogar o laboratório. Ajustes feitos
-  depois de olhar os quadros: rig de pé (joelho parado ~38°, era ~73° = agachado), freada/assentamento rentes, pés no ar
-  relativos ao quadril, base mais larga, quique da ferramenta no pouso (`quique_ferr`). Ainda fraco (honesto): corrida pouco
-  inclinada para a frente; salto com pernas pouco recolhidas; virada com o tronco jogando muito para trás. NÃO avançar ao P2.
-- Decisões pendentes do usuário: aprovar o P1 (ou pedir ajustes) antes do P2.
-
+  - [ ] 1. P1.1 corpo: cadeia bacia(giro)→lombar→peito→cintura escapular→pescoço→cabeça; ferramenta com massa (inércia do
+        pivô, contrapeso na postura); mãos presas às pegas com limite dos braços (métrica nova)
+  - [ ] 2. Laboratório 2×2 (atual · P1 · P1.1 com juntas · P1.1 limpo), mesmo robô físico, rigs em camadas de visibilidade
+  - [ ] 3. P2: golpes em dados (`golpes` no rig), camada de ataque sobre a locomoção, alvo de treino, hitstop/reação
+  - [ ] 4. Roteiro com golpes e transições; testes `--so=rig`; vídeos normal/lento (comparação + limpo); relatório
+- **Próximo passo exato:** passo 1 (código em `rig_novo.gd`, P1 preservado atrás de `refino=false` para a comparação).
+- Decisões pendentes do usuário: nenhuma até a entrega.
 
 ## AGUARDANDO USUÁRIO
 - **RC02 · M0b — CONCEITO NOVO DE ARTE (2026-12-03):** o usuário REPROVOU o M0 ("não houve mudança significativa… a mudança
