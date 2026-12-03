@@ -91,7 +91,7 @@ func partida() -> void:
 	rig.setup(r_novo, String(MODELOS[mi][0]))
 	main.world.add_child(rig)
 	for k in 2:
-		cams[k].position = Vector2(clampf(X0, 400.0, 1520.0), CHAO[k] - 86.0)
+		cams[k].position = Vector2(clampf(X0, 400.0, 1520.0), CHAO[k] - 86.0 + main.world.position.y)
 		cams[k].reset_smoothing()
 	lat.clear()
 	_ev = {}
@@ -144,11 +144,12 @@ func _tela_dividida() -> void:
 	topo.add_child(hud)
 
 func _desenha_grade(g: Node2D, k: int) -> void:
-	var y0: float = CHAO[k] - 512.0
+	var oy: float = main.world.position.y
+	var y0: float = CHAO[k] - 512.0 + oy
 	g.draw_rect(Rect2(0, y0 - 64, 1920, 640), Color("#eef1f4"))
 	for x in range(0, 1921, 32):
-		g.draw_line(Vector2(x, y0), Vector2(x, CHAO[k]), Color(0.55, 0.6, 0.68, 0.22 if x % 64 == 0 else 0.1), 1.0)
-	for y in range(int(y0), int(CHAO[k]) + 1, 32):
+		g.draw_line(Vector2(x, y0), Vector2(x, CHAO[k] + oy), Color(0.55, 0.6, 0.68, 0.22 if x % 64 == 0 else 0.1), 1.0)
+	for y in range(int(y0), int(CHAO[k] + oy) + 1, 32):
 		g.draw_line(Vector2(0, y), Vector2(1920, y), Color(0.55, 0.6, 0.68, 0.22 if (y - int(y0)) % 64 == 0 else 0.1), 1.0)
 
 # ------------------------------------------------------------------ entrada (interativo) e atalhos
@@ -209,8 +210,10 @@ func _process(_dt: float) -> void:
 			return
 	for k in 2:
 		var rb: CharacterBody2D = r_atual if k == 0 else r_novo
-		var alvo := Vector2(clampf(rb.position.x, 400.0, 1520.0), minf(CHAO[k] - 86.0, rb.position.y + 30.0))
-		cams[k].position = cams[k].position.lerp(alvo, 0.14)
+		# câmera em coordenadas do CANVAS: o mundo fica deslocado pela faixa do placar (world.position.y)
+		var oy: float = main.world.position.y
+		var alvo := Vector2(clampf(rb.position.x, 400.0, 1520.0), minf(CHAO[k] - 86.0, rb.position.y - 86.0) + oy)
+		cams[k].position = cams[k].position.lerp(alvo, 0.3)   # segue de perto: o robô não sai do quadro
 	hud.queue_redraw()
 
 # ------------------------------------------------------------------ latência visual (depois do rig no mesmo quadro)

@@ -6,8 +6,8 @@
  "pe_frente": 14,
  "pe_tras": 6,
  "quadril_dx": 5,
- "bacia_h": 36,
- "tronco": 22,
+ "bacia_h": 41,
+ "tronco": 17,
  "cintura_w": 24,
  "peito_w": 32,
  "pescoco": 3,
@@ -17,11 +17,11 @@
  ],
  "ombro": [
   3,
-  -22
+  -17
  ],
  "ombro_tras": [
   -5,
-  -23
+  -18
  ],
  "braco": 13,
  "antebraco": 13,
@@ -40,7 +40,7 @@
  "porte": {
   "pivo": [
    14,
-   -6
+   -1
   ],
   "ang": -145
  },
@@ -59,8 +59,8 @@
   "rolagem_max": 0.55
  },
  "corpo": {
-  "agacha_corrida": 5,
-  "agacha_max": 12,
+  "agacha_corrida": 2.5,
+  "agacha_max": 9,
   "incl_corrida": 12,
   "incl_acel": 11,
   "desloc_max": 6,

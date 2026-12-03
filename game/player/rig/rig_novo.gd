@@ -360,11 +360,20 @@ func _comeca_passo(pp: Dictionary, k_dur := 1.0) -> void:
 	pp["st"] = PASSO
 	pp["obj"] = null
 	pp["u"] = 0.0
+	var dirm := 0.0 if absf(vel.x) < 30.0 else signf(vel.x)
+	var parando: bool = dirm != 0.0 and signf(acc.x) == -dirm and absf(acc.x) > 1500.0
+	var k_alt := 1.0
+	if dirm == 0.0:   # ASSENTAR (parado): passinho curto, rápido e rente ao chão — nada de "pedalar" no lugar
+		k_dur = minf(k_dur, 0.6)
+		k_alt = 0.6
+	elif parando:     # FREADA: o pé da frente planta rápido e baixo (não "chuta" para a frente no ar)
+		k_dur = minf(k_dur, 0.8)
+		k_alt = 0.45
 	pp["dur"] = dur * k_dur
 	pp["pe"] = tor + Vector2(0, _n("tornozelo_h"))
 	pp["de"] = pp["pe"]
 	pp["para"] = _destino(pp, float(pp["dur"]))
-	pp["alt"] = lerpf(_p("altura_min"), _p("altura_max"), clampf(absf(vel.x) / vmax, 0.0, 1.0)) + maxf(float(pp["de"].y) - float(pp["para"].y), 0.0)
+	pp["alt"] = lerpf(_p("altura_min"), _p("altura_max"), clampf(absf(vel.x) / vmax, 0.0, 1.0)) * k_alt + maxf(float(pp["de"].y) - float(pp["para"].y), 0.0)
 	m_passos += 1
 
 ## Destino do passo: onde o QUADRIL vai estar quando o pé tocar, mais meia passada à frente (no sentido do movimento).
