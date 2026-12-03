@@ -57,9 +57,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   `RIG_LAYOUT=grande` (tela grande limpa); `--so=rig` (metas).
   - [~] 7. DIREÇÃO DE ANIMAÇÃO (usuário 2026-12-03: "visual não aprovado — rígido, pouco expressivo"): diagnóstico
         `art/out/rc03/diagnostico_marretao.png` + plano por canal `docs/revisoes/rc03_marretao_plano_animacao.md` ENVIADOS.
-- **Próximo passo exato:** AGUARDAR o OK do plano; depois implementar na ordem do plano (coluna/cabeça → peso → marreta/
-  braços → virada → rápido → pesado → transições), guardando a versão avaliada em `marretao_rc03a.json` para o vídeo
-  ANTERIOR × NOVO com o mesmo roteiro. Nada de outros robôs.
+  - [x] 7a. Plano APROVADO pelo usuário (2026-12-03, 8 diretrizes: articulação ≠ oscilação; tronco participa de verdade;
+        braços+marreta como conjunto; virada fluida sem atraso fixo; PESADO = referência de qualidade, corpo participa NO
+        contato; preservar o conquistado; validação visual ANTERIOR × NOVO normal+lenta, limpo+juntas; só Marretão).
+  - [x] 7b. Lab ANTERIOR × NOVO (`marretao_rc03a.json` = versão avaliada; layouts 2x2/lado/grande) + locomoção (coluna,
+        peso na freada, marreta quica no passo, virada da cabeça, encolhe no ar). Testes `--so=rig` OK.
+  - [~] 7c. Golpes novos (pesado: mergulho → ARCO → descida com marreta atrasada → contato com tronco dobrado → chão →
+        assenta → recupera; rápido: carga do quadril → corpo entra → contato à frente) — chaves por junta em `golpes`.
+- **Próximo passo exato:** gravar `RIG_SO=golpes RIG_LAYOUT=lado`, comparar quadros ANTERIOR × NOVO (scratchpad `lado.py`),
+  iterar o pesado; depois transições; por fim vídeos `rc03b_marretao_{lado,2x2}{,_lento}.mp4` + .exe + bateria 1×.
 - Decisões pendentes do usuário: nenhuma até a entrega.
 
 ## AGUARDANDO USUÁRIO

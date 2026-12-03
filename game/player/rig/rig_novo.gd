@@ -524,7 +524,7 @@ func _pernas_ar(dt: float) -> void:
 		if C2.has("ar_encolhe"):   # ÁPICE: os joelhos sobem (o corpo se fecha) e abrem de novo para procurar o chão
 			var ae: Array = C2["ar_encolhe"]
 			var apice := 1.0 - clampf(absf(vel.y) / 650.0, 0.0, 1.0)
-			encolhe = minf(encolhe, lerpf(0.95, float(ae[0] if i == 1 else ae[1]), maxf(apice, sobe * 0.7)))
+			encolhe = minf(encolhe, lerpf(0.95, float(ae[0] if i == 1 else ae[1]), maxf(apice, sobe)))
 		var alvo := Vector2(frente * lerpf(4.0, 9.0, sobe) - vel.x * 0.008, (L + _n("tornozelo_h")) * encolhe)
 		alvo.y = lerpf(alvo.y, (L + _n("tornozelo_h")) * 0.97, desce)
 		alvo.y += clampf(-vel.y * 0.008, 0.0, 6.0)   # na arrancada os pés "ficam" um pouco (inércia), sem esticar além do alcance
