@@ -52,10 +52,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 4. Refino da locomoção (inércia da marreta na freada/virada mais forte) — 1ª rodada; o resto depende do olhar do usuário
   - [x] 5. Reações em dados (`reacoes`): soco de frente/costas (tranco, cabeça chicoteia, passo de equilíbrio) e ARREMESSO
         (corpo gira no ar, derrapa com a marreta de freio no chão e faíscas, volta à guarda). Lab: teclas 8/9 (socador do alvo)
-  - [ ] 6. Vídeos (comparação 2×2 e GRANDE limpo, normal e ¼) + .bat + relatório
+  - [x] 6. Vídeos `out/videos/rc03_marretao_{2x2,grande}{,_lento}.mp4` + `Bota-Abaixo-RC03-Marretao.zip` (.exe + .bat) ENVIADOS (2026-12-03)
 - Atalhos de revisão: `RIG_SO=golpes RIG_MODELO=marretao godot --path game -- --rig-lab=DIR` (só golpes, ~1 min);
   `RIG_LAYOUT=grande` (tela grande limpa); `--so=rig` (metas).
-- **Próximo passo exato:** passo 6 — gravar vídeos (2×2 e GRANDE, normal e ¼), exportar .exe + .bat, relatório; depois AGUARDAR o usuário.
+- **Próximo passo exato:** AGUARDAR a avaliação visual do usuário; ajustes = números em `data/rigs/marretao.json` (corpo2, golpes, reacoes). Só depois da aprovação: plano de adaptar ao elenco.
 - Decisões pendentes do usuário: nenhuma até a entrega.
 
 ## AGUARDANDO USUÁRIO
