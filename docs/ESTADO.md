@@ -4,10 +4,12 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-03 (RC04 F1 Marretão)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-03 (RC04 F1.1 Marretão)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
-**▶ (2026-12-03, sessão 018QUPBQ…) RC04 FASE 1 — marretada PESADA do Marretão, A (RC03b) × C (RC04), ENTREGUE, aguardando
-a avaliação do usuário.** C = pose por quadro no relógio do motor + IK só de contato (`data/rigs/marretao_rc04.json`, fonte
+**▶ (2026-12-03, sessão 018QUPBQ…) RC04 FASE 1.1 — C2 ENTREGUE, aguardando avaliação.** O parecer do usuário aprovou continuar
+(A 20/40, C 26/40) sem consolidar como padrão; C2 = C com outro tempo (sem pausa, descida em 6 quadros, N+24 igual;
+`data/rigs/marretao_rc04c2.json`; vídeos `out/videos/rc04_AxCxC2*.mp4`; tecla 3 no .exe). Depois, um por vez: pose de
+impacto → clarão → recuperação. **Antes (F1):** marretada PESADA do Marretão, A (RC03b) × C (RC04). C = pose por quadro no relógio do motor + IK só de contato (`data/rigs/marretao_rc04.json`, fonte
 `art/src/rc04/poses_pesado.py`); A (`marretao.json`) intocada. Registro, números e como rodar: `docs/revisoes/rc04_marretada.md`.
 Vídeos `out/videos/rc04_AxC*.mp4`, quadros/curva/telemetria `out/estudos/rc04/`, .exe `Bota-Abaixo-RC04-Marretao.zip`
 (`-- --rig04`). Instaladas a skill `direcao-animacao` e o agente `revisor-animacao` (aprovados na F0). Próximo: nota do usuário

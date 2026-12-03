@@ -89,9 +89,12 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         ≤0,01 px nos 5 acertos; réplica Python × motor ≤0,013 px; `--so=rig` OK).
   - [x] 12. RC04 F1 ENTREGUE: vídeos A×C (60/15 q/s, sem legendas) + depuração, 9 quadros, curva da face, telemetria,
         .exe `-- --rig04`; skill `direcao-animacao` + agente `revisor-animacao` instalados. Registro: `docs/revisoes/rc04_marretada.md`.
-- **Próximo passo exato:** esperar a nota do usuário (rubrica de 10 eixos). Se C perder de A em 2 eixos: parar e reportar.
-  Se aprovar: mesma receita para o golpe rápido (N+2). NÃO registrar como esqueleto-mestre.
-- Decisões pendentes do usuário: avaliar A×C (rubrica); M2 (área de acerto × alcance visível) é proposta separada de combate.
+  - [x] 13. RC04 F1.1 C2 (parecer do usuário: aprova continuar, NÃO consolidar como padrão): só o tempo — sem a pausa na
+        armada, descida em 6 quadros N+19…N+24, acerto em N+24 e todos os critérios de contato iguais. Reservado a mais:
+        `data/rigs/marretao_rc04c2.json`. Vídeos A×C×C2, quadros, curva, .exe (tecla 3 = C/C2). Registro: `rc04_marretada.md` §1.1.
+- **Próximo passo exato:** esperar a avaliação do usuário de C2 × C. Só depois, UM experimento por vez: pose de impacto →
+  clarão → recuperação (N+44). Rápido e reações só depois do pesado aprovado. NÃO registrar como esqueleto-mestre.
+- Decisões pendentes do usuário: avaliar A×C×C2 (rubrica); M2 (área de acerto × alcance visível) é proposta separada de combate.
 
 ## AGUARDANDO USUÁRIO
 - **RC02 · M0b — CONCEITO NOVO DE ARTE (2026-12-03):** o usuário REPROVOU o M0 ("não houve mudança significativa… a mudança

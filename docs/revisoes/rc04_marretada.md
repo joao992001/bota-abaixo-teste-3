@@ -1,4 +1,4 @@
-# RC04 · FASE 1 — marretada PESADA do Marretão, A × C (laboratório)
+# RC04 · FASE 1 / 1.1 — marretada PESADA do Marretão, A × C × C2 (laboratório)
 
 Experimento aprovado em 2026-12-03 ("Aprovo"). Só o Marretão, só o golpe pesado, só o laboratório. A **avaliação de
 qualidade é do usuário** (rubrica em `.claude/skills/direcao-animacao/references/rubrica.md`).
@@ -55,6 +55,28 @@ Defeitos que ele aponta em C: (1) pausa N+16–N+20 (pose armada presa) e descid
 Responsividade 2 = o tempo do motor (24 quadros), que a animação não muda por contrato. Uma afirmação não confere
 (rastro depois da esquiva na folha 7: não há). Próximo experimento mínimo sugerido: C2 = descida em 5–6 quadros sem a
 pausa, N+24 igual.
+
+## FASE 1.1 — C2: só o TEMPO da descida (parecer independente do usuário, 2026-12-03)
+Parecer: A 20/40, C 26/40; Responsividade e Legibilidade ainda abaixo de 3; "isolar a alteração temporal" antes de mexer em
+pose de impacto, clarão e recuperação. **C2 = C com outro preparo; nada mais muda** (mesmas poses, mesmo IK, mesmo acerto/erro/
+volta, mesmo combate). Dados: `data/rigs/marretao_rc04c2.json` (gerado por `poses_pesado.py`, que grava C e C2).
+- **Sem pausa:** C segura a ARMADA de N+16 a N+20; C2 chega na armada em N+18 e começa a descer em **N+19** (quando faltam
+  5 quadros para o acerto e o pesado não está segurado).
+- **Descida em 6 quadros (N+19…N+24)** pelas chaves armada → c2 → c1 → contato, medida pelo caminho da cabeça da marreta,
+  acelerando até o contato (expoente 2,5). Segurando = carga: a pose de cima espera e a descida começa ao soltar (4 quadros,
+  o motor acerta 3 quadros depois da soltura). O IK de contato entra junto com a descida (0 → 100 %).
+- Velocidade da face no parado, N+14…N+24 (px/q): **C** 1 · 1 · 0 · 0 · 0 · 0 · 0 · 4 · 33 · 41 · 52 ·
+  **C2** 3 · 2 · 2 · 1 · 0 · 1 · 6 · 14 · 23 · 33 · 46. Carregado, 4 últimos: C2 12 · 29 · 38 · 51. **Custo:** a face chega
+  6 px/q mais lenta no contato (46 × 52), troca pela descida que se vê.
+- Iguais a C: face → alvo 0,00 px nos 5 acertos · mão 0,00 · pé 0,007 · acerto no quadro do motor (N+24; carregado 3 q após
+  soltar) · cancelamento: maior salto 9 px/q · custo médio 0,15 ms, pico 0,6–1,0 ms · `--so=rig` OK · .exe Linux = editor
+  nos quadros de golpe.
+- Entregas: `out/videos/rc04_AxCxC2{,_lento,_depuracao,_depuracao_lento}.mp4` (3 painéis, mesma partida) ·
+  `out/estudos/rc04/rc04_quadros_AxCxC2.png` (N+14…N+24) · `rc04_curva_face_AxCxC2.png` · `rc04_telemetria_C2.csv` ·
+  `revisao/C2_{3_erro,4_carregado,5_corrida}.png` · .exe: tecla **3** troca C ↔ C2 na pista da direita.
+- Rodar C2: `RIG04_C=marretao_rc04c2` antes do comando de sempre; curva: `curva_face.py CSV PNG CSV_C2`.
+- **Depois, separados e só com nova avaliação:** pose de impacto, clarão (hoje cobre marreta e alvo) e recuperação (N+44
+  com a marreta vertical lê como novo preparo). M2 continua proposta de combate.
 
 ## Limites e propostas separadas
 - **Referência de corpo inteiro:** as placas de Muybridge (374–379) não baixaram (Wikimedia respondeu 429 várias vezes);

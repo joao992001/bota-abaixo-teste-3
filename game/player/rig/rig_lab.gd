@@ -58,6 +58,8 @@ var _sig_atual2 := PackedFloat32Array()
 # de verdade num BONECO do jogo, invisível, no lugar do alvo de treino). A = RC03b (`marretao.json`, intocado),
 # C = RC04 (`marretao_rc04.json`). Nada do jogo muda: robot.gd, demolicao.gd e controller.json só são lidos.
 var rc04 := false
+# C2 (RC04 F1.1): a pista C pode carregar outra versão (env RIG04_C=marretao_rc04c2 nos vídeos; tecla 3 no teste)
+var c_sufixo := "_rc04" if OS.get_environment("RIG04_C") == "" else OS.get_environment("RIG04_C").trim_prefix("marretao")
 var boneco: CharacterBody2D = null   # robô-alvo do jogo (main.sandbox_add): o try_attack de verdade acerta nele
 var alvo_erro := false               # condição "errando": o boneco fica invulnerável e o alvo de treino sai de cena
 var alvo_ativo := true
@@ -119,7 +121,7 @@ func partida() -> void:
 	rig_ant.dbg.visibility_layer = 16
 	main.world.add_child(rig_ant)
 	rig = RigNovo.new()
-	rig.setup(r_novo, String(MODELOS[mi][0]), String(MODELOS[mi][0]) + ("_rc04" if rc04 else ""))
+	rig.setup(r_novo, String(MODELOS[mi][0]), String(MODELOS[mi][0]) + (c_sufixo if rc04 else ""))
 	rig.relogio_motor = rc04
 	rig_ant.relogio_motor = rc04
 	rig.visibility_layer = 4
@@ -234,6 +236,9 @@ func _tela_dividida() -> void:
 		for k in cams.size():
 			var rb: CharacterBody2D = r_atual if _pista(k) == 0 else r_novo
 			cams[k].position = rb.position + Vector2(0, -86.0 + main.world.position.y)
+
+func _rotulo_c() -> String:
+	return "C2" if c_sufixo == "_rc04c2" else "C"
 
 func troca_layout(novo: String) -> void:
 	layout = novo
@@ -380,6 +385,8 @@ func _process(_dt: float) -> void:
 			lento = not lento
 			Engine.time_scale = 0.25 if lento else 1.0
 		if _tecla([KEY_F3, KEY_3]):
+			if rc04:   # C ↔ C2 na pista da direita
+				c_sufixo = "_rc04c2" if c_sufixo == "_rc04" else "_rc04"
 			mi = (mi + 1) % MODELOS.size()
 			get_tree().paused = false
 			pausado = false
@@ -520,10 +527,10 @@ func _desenha_hud() -> void:
 		hud.draw_rect(Rect2(957, 0, 6, 1080), Color("#20242c"))
 		for k in lista.size():
 			var o: Vector2 = _geo(k)[0]
-			_txt(o + Vector2(20, 44), String(lista[k][2]), 34, Color("#20242c"))
+			_txt(o + Vector2(20, 44), _rotulo_c() if String(lista[k][2]) == "C" else String(lista[k][2]), 34, Color("#20242c"))
 		if interativo:
 			hud.draw_rect(Rect2(10, 1044, 1480, 28), Color(1, 1, 1, 0.85))
-			_txt(Vector2(20, 1064), "MARRETA golpe · PESADO (segura = carga) · 2 lento ¼%s · 4 recomeça · 5 pausa · 6 quadro · 7 depuração · 0 alvo 62/44/sem acerto · ESC" % (" (LIGADO)" if lento else ""), 17)
+			_txt(Vector2(20, 1064), "MARRETA golpe · PESADO (segura = carga) · 2 lento ¼%s · 3 C/C2 · 4 recomeça · 5 pausa · 6 quadro · 7 depuração · 0 alvo 62/44/sem acerto · ESC" % (" (LIGADO)" if lento else ""), 17)
 		if pausado:
 			_txt(Vector2(880, 300), "PAUSA", 48, Color("#c0392b"))
 		return

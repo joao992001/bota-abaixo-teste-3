@@ -1849,7 +1849,43 @@ func _trilha_quadro(dt: float) -> void:
 				return
 			var ftg := int(floor((float(ac["preparo"]) - float(r.atk_t)) / dt + 0.000001)) + 1
 			var k_tot := int(round(float(ac["preparo"]) / dt))
-			if ftg <= 3:
+			var desc: Dictionary = g.get("descida", {})
+			var segurando := bool(r.call("_held", "heavy")) if r.has_method("_held") else false
+			if not desc.is_empty() and (golpe.has("F") or (ftg <= int(desc["quadros"]) - 1 and not segurando)):
+				# C2: DESCIDA em dados — o caminho da cabeça (chaves por comprimento) é o mesmo; os quadros disponíveis até o
+				# acerto (6 no toque, menos na carga/soltura tardia) decidem o espaçamento: s = (k/F)^p, acelerando até o contato
+				if not golpe.has("F"):
+					golpe["F"] = ftg + 1
+					golpe["P_ini"] = golpe.get("P", _trilha_P(String(desc["chaves"][0][0])))
+				var F := int(golpe["F"])
+				var pp := 1.2 + (float(desc.get("p6", 2.5)) - 1.2) * float(F - 2) / 4.0
+				var sd := pow(clampf(float(F - ftg) / float(F), 0.0, 1.0), maxf(pp, 1.0))
+				fase = "chicote"
+				golpe["fase"] = fase
+				golpe["ik"] = _trilha_ik(_trilha_P(String(g["contato"])), cx, golpe.get("ik") if golpe.has("ik_ok") else null)
+				golpe["ik_ok"] = true
+				var lim_p := float(g.get("ik_contato", {}).get("passo_se_avanco", 6.0))
+				if ftg <= 3 and (golpe["ik"] as Vector2).y > lim_p and not golpe["feitos"].has("ik_passo"):
+					golpe["feitos"]["ik_passo"] = true
+					var pf2: Dictionary = pernas[_ordem_pes()[1]]
+					var x_f2 := ((pf2["pe"] as Vector2).x - root.x) * (1.0 if fx >= 0.0 else -1.0)
+					_trilha_passo("f", x_f2 + (golpe["ik"] as Vector2).y, float(ftg) * dt)
+				P = _trilha_gira(_trilha_descida(desc, sd), golpe["ik"], sd)
+				qq = k_tot - ftg
+				rot = "descida s=%.2f q%d" % [sd, k_tot - ftg]
+			elif not desc.is_empty():
+				var k2 := clampf(k_tot - ftg, 0.0, float(g["preparo"][-1][0]))   # C2: segurando, o topo espera (carga)
+				P = _trilha_seg(g["preparo"], k2, Pg)
+				var cg2: Dictionary = g.get("carga", {})
+				if float(r.heavy_charge) > 0.0 and not cg2.is_empty():
+					var u2 := clampf(float(r.heavy_charge) / float(ac["carga_max_s"]), 0.0, 1.0)
+					P = _trilha_mistura(P, _trilha_P(String(cg2["pose"])), 1.0 - pow(1.0 - u2, 2.0))
+					var tm2 := float(cg2.get("tremor", 0.0)) * u2 * (1.0 if q_rig % 2 == 0 else -1.0)
+					P["piv"] = (P["piv"] as Vector2) + Vector2(tm2, 0.0)
+					P["pel"] = (P["pel"] as Vector2) + Vector2(tm2 * 0.4, 0.0)
+				qq = k2
+				rot = "preparo q%d%s" % [int(k2), " carga" if float(r.heavy_charge) > 0.0 else (" segura" if segurando else "")]
+			elif ftg <= 3:
 				fase = "chicote"
 				golpe["fase"] = fase
 				var nome: String = g["chicote"][3 - ftg]
@@ -1911,6 +1947,20 @@ func _trilha_quadro(dt: float) -> void:
 	golpe["P"] = P
 	tel["fase"] = rot
 	_trilha_monta(P)
+
+## C2: pose da descida no parâmetro s (0 = pose de onde a descida partiu, 1 = contato), entre as chaves dos dados.
+func _trilha_descida(desc: Dictionary, sd: float) -> Dictionary:
+	var ch: Array = desc["chaves"]
+	var A: Dictionary = golpe["P_ini"]
+	var sa := 0.0
+	for i in range(1, ch.size()):
+		var sb := float(ch[i][1])
+		var B := _trilha_P(String(ch[i][0]))
+		if sd <= sb or i == ch.size() - 1:
+			return _trilha_mistura(A, B, clampf((sd - sa) / maxf(sb - sa, 0.0001), 0.0, 1.0))
+		A = B
+		sa = sb
+	return A
 
 func _trilha_quadro_saida(Pg: Dictionary) -> void:
 	var n := int(golpe.get("n_saida", 7))
@@ -2021,6 +2071,11 @@ func _trilha_monta(P: Dictionary) -> void:
 	# a cauda afina: os cantos do quadro anterior encolhem para o centro da cabeça de então
 	var fase_r := String(golpe.get("fase", ""))
 	var com_rastro := fase_r == "chicote" or (fase_r == "contato" and String(golpe.get("ramo", "")) == "erro")   # o erro não congela
+	if com_rastro and _tr_rastro.size() > 0 and _tr_rastro[0] is PackedVector2Array:
+		var ant := PackedVector2Array(_tr_rastro[0])
+		var c0 := (ant[0] + ant[1] + ant[2] + ant[3]) * 0.25
+		if golpe.get("def", {}).has("descida") and c0.distance_to((cantos[0] + cantos[1] + cantos[2] + cantos[3]) * 0.25) < 15.0:
+			com_rastro = false   # C2: borrão só nos quadros rápidos da descida
 	if com_rastro and _tr_rastro.size() > 0 and _tr_rastro[0] is PackedVector2Array:
 		var ant := PackedVector2Array(_tr_rastro[0])
 		var c0 := (ant[0] + ant[1] + ant[2] + ant[3]) * 0.25

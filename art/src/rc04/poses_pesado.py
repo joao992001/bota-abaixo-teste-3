@@ -90,14 +90,57 @@ TRILHA = {
 }
 
 
+# ---------------------------------------------------------------- C2 (RC04 F1.1): SÓ O TEMPO muda (mesmas poses de C)
+# Parecer do usuário (2026-12-03): sem a pausa no alto (N+16–N+20 parado em C) e descida em 5–6 quadros, contato em N+24.
+# Preparo: a marreta sobe ACELERANDO até "sobe" e desacelera até o topo em N+18 (um quadro quase parado, como um pêndulo).
+# Descida: a cabeça da marreta percorre armada → c2 → c1 → contato com o parâmetro s = comprimento do caminho da cabeça;
+# o quadro k de F mostra s = (k/F)^p, com p = 1,2 + (p6 − 1,2)·(F − 2)/4 (F = quadros até o contato: 6 no toque; na
+# carga ou soltura tardia são menos e o mesmo caminho fica mais rápido). Segurando o botão o topo espera (carga).
+PREPARO_C2 = [[0, 'guarda', 'linear'], [3, 'intencao', 'solta'], [10, 'sobe', 'acelera'], [18, 'armada', 'solta']]
+CHAVES_C2 = ['armada', 'c2', 'c1', 'contato']
+ARQ_C2 = os.path.join(RAIZ, 'data/rigs/marretao_rc04c2.json')
+
+
+def s_das_chaves(chaves=CHAVES_C2):
+    """Posição s (0–1) de cada chave pelo comprimento do caminho da cabeça da marreta (réplica do rig)."""
+    import math
+    import sys
+    sys.path.insert(0, os.path.dirname(__file__))
+    import trilha as T
+    Ps = [T.para_P(P[n]) for n in chaves]
+
+    def cab(Q):
+        return Q['piv'] + complex(math.cos(Q['ang']), math.sin(Q['ang'])) * T.FE['comp']
+    L = [0.0]
+    for a, b in zip(Ps, Ps[1:]):
+        comp, ant = 0.0, cab(a)
+        for i in range(1, 101):
+            h = cab(T.mistura(a, b, i / 100))
+            comp, ant = comp + abs(h - ant), h
+        L.append(L[-1] + comp)
+    return [[n, round(x / L[-1], 4)] for n, x in zip(chaves, L)]
+
+
+def trilha_c2():
+    t = json.loads(json.dumps(TRILHA))
+    t['nota'] = ('RC04 C2: as MESMAS poses de C; muda só o tempo (preparo sem pausa no alto, descida em 6 quadros com '
+                 'aceleração crescente). Gerado por art/src/rc04/poses_pesado.py.')
+    t['preparo'] = PREPARO_C2
+    t['descida'] = {'chaves': s_das_chaves(), 'quadros': 6, 'p6': 2.5}
+    return t
+
+
 def grava():
     d = json.load(open(ARQ))
     d['nota_rc04'] = 'RC04 C: igual à RC03b (marretao.json) exceto golpes.pesado = TRILHA. A RC03b segue intocada.'
     d['golpes']['pesado'] = TRILHA
     txt = json.dumps(d, ensure_ascii=False, indent=1)
     open(ARQ, 'w').write(txt + '\n')
+    d['nota_rc04'] = 'RC04 C2: igual à C (marretao_rc04.json) exceto o TEMPO do golpes.pesado (preparo e descida).'
+    d['golpes']['pesado'] = trilha_c2()
+    open(ARQ_C2, 'w').write(json.dumps(d, ensure_ascii=False, indent=1) + '\n')
 
 
 if __name__ == '__main__':
     grava()
-    print('ok', ARQ)
+    print('ok', ARQ, ARQ_C2)
