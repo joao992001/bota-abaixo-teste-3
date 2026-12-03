@@ -436,18 +436,27 @@ func _pernas_ar(dt: float) -> void:
 			pp["st"] = AR
 			pp["obj"] = null
 			pp["ar_v"] = Vector2.ZERO
+			pp["ar_rel"] = (pp["pe"] as Vector2) - _quadril(i)
 		var hip := _quadril(i)
+		# pose do salto: a perna da FRENTE recolhe o joelho, a de TRÁS fica mais esticada (assimetria = leitura de salto)
 		var frente := (1.0 if i == 1 else -0.6) * face
-		var alvo := hip + Vector2(frente * lerpf(4.0, 9.0, sobe) - vel.x * 0.008, (L + _n("tornozelo_h")) * lerpf(0.95, 0.6, sobe))
-		alvo.y = lerpf(alvo.y, hip.y + (L + _n("tornozelo_h")) * 0.97, desce)
-		var pe: Vector2 = pp["pe"]
+		var encolhe := lerpf(0.95, 0.58 if i == 1 else 0.8, sobe)
+		var alvo := Vector2(frente * lerpf(4.0, 9.0, sobe) - vel.x * 0.008, (L + _n("tornozelo_h")) * encolhe)
+		alvo.y = lerpf(alvo.y, (L + _n("tornozelo_h")) * 0.97, desce)
+		alvo.y += clampf(-vel.y * 0.008, 0.0, 6.0)   # na arrancada os pés "ficam" um pouco (inércia), sem esticar além do alcance
+		# a mola trabalha RELATIVA ao quadril: o corpo subindo/descendo rápido não arrasta os pés (antes: pernas retas
+		# na subida e encolhidas na descida, por atraso da mola em coordenadas do mundo)
+		var rel: Vector2 = pp.get("ar_rel", alvo)
 		var vv: Vector2 = pp["ar_v"]
 		var w := TAU * 6.5
-		vv = (vv + dt * w * w * (alvo - pe)) / (1.0 + dt * 2.0 * 0.8 * w + dt * dt * w * w)
-		pe += vv * dt
+		vv = (vv + dt * w * w * (alvo - rel)) / (1.0 + dt * 2.0 * 0.8 * w + dt * dt * w * w)
+		rel += vv * dt
+		pp["ar_rel"] = rel
+		var pe: Vector2 = hip + rel
 		var tor := pe + Vector2(0, -_n("tornozelo_h"))
 		if tor.distance_to(hip) > L * 0.999:   # a mola nunca leva o pé além do alcance (a perna não estica)
 			pe = hip + (tor - hip).normalized() * L * 0.999 + Vector2(0, _n("tornozelo_h"))
+			pp["ar_rel"] = pe - hip
 		pp["pe"] = pe
 		pp["ar_v"] = vv
 		pp["pitch"] = lerpf(float(pp["pitch"]), 0.3 * (1.0 - desce) - 0.15 * desce, 0.15)
@@ -530,8 +539,9 @@ func _corpo(dt: float, nk: float) -> void:
 	if not no_chao:
 		ang_alvo -= clampf(vel.y / 900.0, -1.0, 1.0) * 10.0
 	var fa := _mola("ferr", ang_alvo, _c("f_ferr"), _c("z_ferr"), dt)
-	if no_chao and not no_chao_ant:
-		_impulso("ferr", minf(land_vy, 1500.0) * 0.05)
+	if no_chao and not no_chao_ant:   # QUIQUE no pouso: a ponta da ferramenta continua descendo (peso) e a mola devolve
+		var cai := signf(cos(deg_to_rad(float(po["ang"]))))   # sentido do ângulo em que a ponta desce
+		_impulso("ferr", cai * minf(land_vy, 1500.0) * float(C.get("quique_ferr", 0.05)))
 	var a_mundo := deg_to_rad(fa) + incl * 0.7
 	var dirf := Vector2(cos(a_mundo) * fx, sin(a_mundo))
 	J["ferr_piv"] = piv

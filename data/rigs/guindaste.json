@@ -53,7 +53,7 @@
   "altura_max": 15,
   "passada": 44,
   "limiar_parado": 8,
-  "largura_parado": 12,
+  "largura_parado": 15,
   "soltura_s": 0.06,
   "contato_s": 0.08,
   "rolagem_max": 0.6
@@ -74,6 +74,7 @@
   "f_ferr": 2.4,
   "z_ferr": 0.35,
   "inercia_ferr": 0.024,
-  "compressao": 0.02
+  "compressao": 0.02,
+  "quique_ferr": 0.12
  }
 }
