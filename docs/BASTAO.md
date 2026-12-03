@@ -32,6 +32,24 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
+### RC03 · P1 — rig articulado experimental (Marretão e Guindaste), ISOLADO do jogo
+- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-03 · HEAD a87609d
+- Pedido do usuário: aprovou a arquitetura B com condições (apoio/soltura/passo/contato com âncora no mundo e em plataforma
+  móvel; comprimentos e limites; peso pelo centro de massa; canais com defasagem POR AÇÃO, sem atrasar o controle; peças
+  NEUTRAS de teste; tempos e física atuais intactos; comparação atual × novo com os mesmos comandos, normal e lento;
+  demonstração CONTROLÁVEL; visualização de ossos/juntas/apoios/alcance/alvos; métricas como metas). NÃO avançar ao P2.
+- Arquivos reservados: `game/player/rig/` (novo), `data/rigs/` (novo), `levels/rig_lab.lvl` (novo), funções `rig_*` no
+  `game/tests/driver.gd`, argumento `--rig-lab` no `game/main.gd`. Só LEITURA: `robot.gd`, `robot_visual.gd`, `controller.json`.
+- Passos:
+  - [ ] 1. Núcleo: definições por robô (dados), solucionador 2 barras com limites e memória do cotovelo, pernas com estados
+        apoio/soltura/passo/contato (âncora no mundo/plataforma), bacia/tronco/cabeça/ferramenta por canais, peças neutras, depuração
+  - [ ] 2. Laboratório `--rig-lab` (2 pistas: atual em cima, novo embaixo, mesmos comandos; degrau, plataforma móvel), roteiro gravado
+  - [ ] 3. Métricas (comprimento, inversões, deslize, latência, ms) + teste `--so=rig`
+  - [ ] 4. Vídeos normal e ¼, folha de quadros, demonstração controlável (.bat no .exe), relatório
+- **Próximo passo exato:** passo 1 — criar `data/rigs/marretao.json`/`guindaste.json` e `game/player/rig/rig_novo.gd`.
+- Decisões pendentes do usuário: nenhuma até a entrega do P1.
+
+
 ## AGUARDANDO USUÁRIO
 - **RC02 · M0b — CONCEITO NOVO DE ARTE (2026-12-03):** o usuário REPROVOU o M0 ("não houve mudança significativa… a mudança
   é mais radical: conceito de arte do personagem → movimentação e combate mais fluido e articulado"). Entregue: robôs
