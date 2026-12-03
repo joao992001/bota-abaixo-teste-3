@@ -68,8 +68,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 7d. ENTREGUE (2026-12-03): `out/videos/rc03b_marretao_{lado,2x2}{,_lento}.mp4`, prancha
         `art/out/rc03/rc03b_pesado_anterior_x_novo.png`, `Bota-Abaixo-RC03b-Marretao.zip`. Bateria completa OK (0 falhas).
         Ponto fraco conhecido: no salto as pernas quase não encolhem (pouso melhorou).
-- **Próximo passo exato:** AGUARDAR a avaliação visual do usuário (ANTERIOR × NOVO). Aprovado → registrar o Marretão como
-  esqueleto-mestre (manual `docs/manuais/personagem.md`). Ajustes → iterar nas chaves de `data/rigs/marretao.json`.
+  - [x] 7e. Avaliação do usuário (2026-12-03): RC03b NÃO aprovada como esqueleto-mestre ("ainda rígido no tronco, ombros
+        e no jeito de carregar a marreta"). Nova abordagem: POSES-CHAVE, silhueta, transferência de peso, trajetória da
+        ferramenta e espaçamento — o rig executa, não cria. 3 sequências: corrida/freada/virada · PESADO (referência; conferir
+        sincronia cabeça da marreta × alvo × hitbox × efeito) · rápido. RC03b guardada em `data/rigs/marretao_rc03b.json`.
+  - [~] 8. PRANCHA de direção de animação (antes de mexer em dados/código): poses desenhadas por script com o MESMO boneco
+        (proporções do `marretao.json`), silhuetas, linha de ação, peso/apoio, arco da cabeça da marreta, tabela de tempo.
+        Fonte `art/src/rc03/poses_marretao.py` → `art/out/rc03/direcao_*.png`.
+- **Próximo passo exato:** terminar e enviar a prancha; AGUARDAR aprovação da direção. Só depois reproduzir no rig (dados),
+  comparar com a RC03b. NÃO registrar como esqueleto-mestre.
 - Decisões pendentes do usuário: nenhuma até a entrega.
 
 ## AGUARDANDO USUÁRIO
