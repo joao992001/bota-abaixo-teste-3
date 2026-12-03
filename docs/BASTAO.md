@@ -32,6 +32,21 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
+### RC02 · M0 — auditoria do combate + proposta conceitual (SEM mudar o jogo)
+- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-03 · HEAD analisado: 34ee171
+- Pedido do usuário: diretriz RC02 (reformulação do combate); executar SÓ o Marco M0 (diagnóstico, arquitetura, 2 pilotos,
+  pranchas/storyboard), parar na aprovação. Não mexer no combate, nos robôs aprovados, na Fundação (pausada) nem no Cargueiro.
+- Arquivos reservados: `docs/revisoes/rc02/` (novo), `art/src/rc02/` (novo, pranchas), saídas em `art/out/rc02/`.
+  Leitura (não editar): `game/player/robot.gd`, `robot_visual.gd`, `game/modes/demolicao.gd`, `spells.gd`, `data/controller.json`.
+- Passos:
+  - [ ] 1. Auditoria do código real (estados, tempos, hitbox × pose, reação, identidade, mechas, engenhocas) + medições
+  - [ ] 2. Capturas baseline (quadro a quadro de golpes, com hitbox) 
+  - [ ] 3. Documento `docs/revisoes/rc02/M0_auditoria_e_proposta.md` (8 seções do §16)
+  - [ ] 4. Pranchas/storyboard dos 2 pilotos (`art/out/rc02/`)
+- **Próximo passo exato:** passo 1 — ler `robot.gd` (estados/ataques), `demolicao.gd` (resolve hit) e `controller.json`.
+- Decisões pendentes do usuário: aprovação do M0 (no fim).
+
+
 ## AGUARDANDO USUÁRIO
 - **A64 vida das peças (2026-12-02)**: vida_mult 2 + dano_critico 4 em `data/modos.json` (bloco canteiro); .exe `Bota-Abaixo-A64.zip` enviado; o usuário vai jogar e dizer se ficou equilibrado. Ajuste fino = só mudar esses 2 números (estudo: `--estudo-destruicao=8 --estudo-arena=ID --estudo-vida=V --estudo-critico=N --estudo-semente=S`, com `--fixed-fps 60`). Se o Cargueiro seguir destrutivo: vida por mapa.
 - **A63 engenhocas/eventos do Cargueiro (2026-12-02)**: prancha `art/out/fase2/elementos_tema.png` reenviada; falta aprovar e dar a ordem. O A64 (pedido jogando) passou na frente. Bloco antigo: passos 1 [x], 2 aguarda aprovação, 3 implementar um por vez; reservados `eventos.gd` (G15–G19), `spells.gd` (A09,A10,C06,C07,C08,D07,T08), `f2_elementos.py`.
