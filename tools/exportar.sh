@@ -19,6 +19,8 @@ mkdir -p out/build/windows out/build/linux
 "$GODOT" --headless --path "$TMP/game" --import > /dev/null 2>&1 || true
 "$GODOT" --headless --path "$TMP/game" --export-release "Windows" "$ROOT/out/build/windows/Bota-Abaixo.exe"
 "$GODOT" --headless --path "$TMP/game" --export-release "Linux" "$ROOT/out/build/linux/Bota-Abaixo.x86_64"
+# RC03: demonstração CONTROLÁVEL do rig experimental (laboratório isolado; teclado ou controle comanda as 2 pistas)
+printf '@echo off\r\nrem Laboratorio do rig (RC03): em cima o robo atual, embaixo o rig novo, mesmos comandos.\r\nrem 1 depuracao, 2 camera lenta, 3 troca o robo, 4 recomeca, 5 pausa, 6 quadro a quadro, ESC sai\r\nstart "" "%%~dp0Bota-Abaixo.exe" -- --rig-lab\r\n' > out/build/windows/Laboratorio-do-Rig.bat
 if command -v makensis > /dev/null; then
 	makensis -V2 tools/instalador.nsi
 fi

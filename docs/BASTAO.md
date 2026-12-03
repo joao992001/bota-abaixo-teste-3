@@ -45,11 +45,12 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         apoio/soltura/passo/contato (âncora no mundo/plataforma), bacia/tronco/cabeça/ferramenta por canais, peças neutras, depuração
   - [x] 2. Laboratório `--rig-lab` (2 pistas: atual em cima, novo embaixo, mesmos comandos; degrau, plataforma móvel), roteiro gravado
   - [x] 3. Métricas (comprimento, inversões, deslize, latência, ms) + teste `--so=rig`
-  - [ ] 4. Vídeos normal e ¼, folha de quadros, demonstração controlável (.bat no .exe), relatório
-- **Próximo passo exato:** f999add passa `--so=rig` inteiro (18 ok, 2 robôs). O "quique da ferramenta no pouso" que a
-  sessão anterior testava NÃO foi enviado (perdido; causava salto do cotovelo 3,13 px > 3). Refazer limitado (≤3 px), depois
-  passo 4: `--rig-lab=DIR` → vídeos normal/¼ + `tools/folha_quadros.py` → olhar quadros → afinar → .bat no .exe → relatório.
-- Decisões pendentes do usuário: nenhuma até a entrega do P1.
+  - [x] 4. Vídeos normal e ¼ (`out/videos/rc03_rig_lab*.mp4`), folhas de quadros, demonstração controlável (`Laboratorio-do-Rig.bat` no zip do .exe), relatório ao usuário
+- **Próximo passo exato:** P1 ENTREGUE (2026-12-03) — aguardando o usuário ver os vídeos/jogar o laboratório. Ajustes feitos
+  depois de olhar os quadros: rig de pé (joelho parado ~38°, era ~73° = agachado), freada/assentamento rentes, pés no ar
+  relativos ao quadril, base mais larga, quique da ferramenta no pouso (`quique_ferr`). Ainda fraco (honesto): corrida pouco
+  inclinada para a frente; salto com pernas pouco recolhidas; virada com o tronco jogando muito para trás. NÃO avançar ao P2.
+- Decisões pendentes do usuário: aprovar o P1 (ou pedir ajustes) antes do P2.
 
 
 ## AGUARDANDO USUÁRIO
