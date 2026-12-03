@@ -46,3 +46,21 @@ desligados quando a chave não existe) e roda lado a lado com a nova: vídeo **A
 (anterior limpo · novo limpo · novo com juntas · atual do jogo), normal e ¼.
 
 Fora do escopo: reconstruir o rig, outros robôs, combate do jogo.
+
+## Resultado (RC03b, 2026-12-03 — aguarda avaliação visual do usuário)
+Plano aprovado com 8 diretrizes (articulação ≠ oscilação; tronco de verdade; braços+marreta em conjunto; virada sem
+atraso fixo; pesado = referência; preservar; validação ANTERIOR × NOVO; só Marretão). Tudo em `data/rigs/marretao.json`.
+- **Coluna/cabeça/peso:** peito com inércia própria (`peito_inercia`), lombar por chave, compensação bacia × peito, freada
+  agacha e joga o peito à frente (`agacha_freio`), passo com impacto no peito/ombros/marreta (`*_passo`), pouso com
+  tronco/ombro/cabeça (`pouso_*`), no ar encolhe no ápice (`ar_encolhe`, `ar_curva`).
+- **Marreta e braços:** quica no passo, limite suave do desvio (`desvio_suave`), pegas nunca coladas no ombro
+  (`pega_min`), alcance resolvido em 6 passes (mãos sempre nas pegas).
+- **Virada:** cabeça e escala com mola própria (`virada_cab_f`, `virada_esc_min`); a virada não empurra a marreta
+  (`ferr_ignora_virada`); o golpe sai no mesmo quadro.
+- **Pesado:** mergulho → ARCO (costas arqueadas, mãos no alto, passo à frente) → o corpo desce primeiro com `curva_corpo`
+  solta enquanto a marreta acelera atrasada → contato com tronco dobrado e joelhos fundos → cabeça da marreta no chão
+  (estrela) → assenta → recupera em sucessão.
+- **Rápido:** carga do quadril e marreta em pé → passo curto, quadril, lombar e peito entram → contato em 7 quadros.
+- **Laboratório:** o alvo de treino flutuava 56 px (desenho e colisão) — corrigido; distâncias do roteiro reajustadas
+  (o mesmo roteiro roda nas duas versões).
+Vídeos: `out/videos/rc03b_marretao_{lado,2x2}{,_lento}.mp4` (lado = limpo grande; 2×2 = limpo + juntas).
