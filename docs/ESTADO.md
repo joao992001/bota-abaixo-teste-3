@@ -6,9 +6,12 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 
 ## ▶ Retomar aqui (sessão nova) — atualizado 2026-11-28 (sessão 7, cont. 6)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
-**▶ (2026-12-03, sessão 018QUPBQ…) RC03 P1 — rig articulado experimental ENTREGUE, aguardando o usuário:** laboratório
-`-- --rig-lab` (interativo; no Windows `Laboratorio-do-Rig.bat`), `-- --rig-lab=DIR` (grava quadros), `--so=rig` (18 metas).
-Vídeos `out/videos/rc03_rig_lab.mp4` e `_lento.mp4`. Bloco no `docs/BASTAO.md`. Não avançar ao P2 sem aprovação.
+**▶ (2026-12-03, sessão 018QUPBQ…) RC03 — ESQUELETO-MESTRE no MARRETÃO (só ele; Guindaste SUSPENSO) ENTREGUE para
+avaliação:** P1.1 (tronco em cadeia, marreta com massa nas pegas) + P2 (golpes rápido/pesado em dados) + REAÇÕES (soco de
+frente/costas, arremesso com derrapagem e marreta de freio). Tudo em `data/rigs/marretao.json`; código `game/player/rig/`.
+Laboratório `-- --rig-lab` (Windows: `Laboratorio-do-Rig.bat`; teclas 8/9 = levar soco/arremesso, 7 = tela grande),
+`-- --rig-lab=DIR` grava quadros, `--so=rig` (metas). Vídeos `out/videos/rc03_marretao_*.mp4`. Bloco no `docs/BASTAO.md`.
+Aprovação = olhar do usuário. Depois dela: plano de adaptar o esqueleto ao elenco. Combate do jogo NÃO mudou.
 **▶ (2026-12-03) RC02 — reformulação do combate (PRIORIDADE do usuário): M0 entregue, aguardando decisões** — ver AGUARDANDO
 USUÁRIO no `docs/BASTAO.md` e `docs/revisoes/rc02/M0_auditoria_e_proposta.md`. Diretriz completa enviada pelo usuário (RC02):
 não mexer no combate antes da aprovação; M2 só em laboratório isolado.
