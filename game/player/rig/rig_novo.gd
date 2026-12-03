@@ -970,6 +970,8 @@ func _corpo2(dt: float, nk: float) -> void:
 		f[0] = (f[0] as Vector2) + (f[1] as Vector2) * dt
 		f[2] = float(f[2]) + dt
 	faiscas = faiscas.filter(func(f): return float(f[2]) < (0.22 if not bool(f[3]) else 0.45))
+	if _trilha_ativa():
+		_trilha_quadro(dt)
 	_golpe_acerto(A)
 	for im in impactos:
 		im[1] = float(im[1]) + dt
@@ -1101,7 +1103,10 @@ func _motor_le() -> void:
 	if a != "" and (a != _m_atk or at < _m_t - 0.00001):
 		_motor_comeca(a)
 	elif a == "" and _m_atk != "" and not _m_hit and not golpe.is_empty() and bool(golpe.get("motor", false)):
-		_sai_golpe(0.12)
+		if _trilha_ativa():
+			_trilha_sai()
+		else:
+			_sai_golpe(0.12)
 	if a != "" and bool(r.atk_hit) and not _m_hit:
 		_m_acerto = 1 if bool(r.atk_landed) else 2
 		if not golpe.is_empty():
@@ -1134,7 +1139,7 @@ func _motor_impacto(ponto: Vector2, nome_seg: String) -> void:
 		alvo.atinge(Vector2(emp.x * face, emp.y), float(g.get("giro", 1.0)) * face, q)
 	impactos.append([ponto, 0.0])
 	acertos.append({"golpe": golpe["id"], "seg": nome_seg, "t": snappedf(float(r.atk_t), 0.001), "ponto": ponto, "congela_q": q})
-	print("RIGHIT;%s;%s;%s;t=%.3f;motor;q=%d;congela=%d" % [modelo, golpe["id"], nome_seg, float(r.atk_t), q_rig, q])
+	print("RIGHIT;%s;%s;%s;t=%.3f;motor;q=%d;congela=%d;ik=%s;alvo_dx=%.1f" % [modelo, golpe["id"], nome_seg, float(r.atk_t), q_rig, q, str(golpe.get("ik", "")), (_alvo_caixa().get_center().x - root.x) * (1.0 if fx >= 0.0 else -1.0)])
 
 const CANAIS := ["ferr", "piv_x", "piv_y", "incl", "lombar", "peito", "giro", "bacia_x", "bacia_giro", "agacha", "ombro_x", "ombro_y", "cab"]
 ## Pose da camada de ataque neste quadro (valores de dado, sem o lado): base para emendar ou sair por mistura.
@@ -1173,7 +1178,7 @@ func _curva(nome: String, u: float) -> float:
 	return u * u * (3.0 - 2.0 * u)
 
 func _golpe_quadro(dt: float) -> Dictionary:
-	if golpe.is_empty():
+	if golpe.is_empty() or _trilha_ativa():   # RC04: a trilha monta o corpo DEPOIS da locomoção (_trilha_quadro)
 		return {}
 	var g: Dictionary = golpe["def"]
 	var ks: Array = g["chaves"]
@@ -1249,7 +1254,9 @@ func _pede_passo(dx: float, dur_s: float) -> void:
 
 func _golpe_acerto(A: Dictionary) -> void:
 	if relogio_motor:   # RC04: quem decide o acerto é o motor (try_attack); a estrela nasce na ponta (RC03b)
-		if _m_acerto == 1 and not golpe.is_empty() and not A.is_empty():
+		if _m_acerto == 1 and _trilha_ativa():   # C: a estrela nasce na FACE que bateu
+			_motor_impacto(J["face"], String(tel.get("fase", "")))
+		elif _m_acerto == 1 and not golpe.is_empty() and not A.is_empty():
 			_motor_impacto(J["ferr_fim"], String(A.get("nome", "")))
 		return
 	if A.is_empty() or alvo == null or not is_instance_valid(alvo):
@@ -1412,6 +1419,8 @@ func _draw() -> void:
 	draw_rect(Rect2((cs.x * 0.05 if lado > 0.0 else -cs.x * 0.5), -cs.y * 0.72, cs.x * 0.45, cs.y * 0.28), Color("#262b35"))   # viseira: para onde olha
 	_xf()
 	_perna(1, C_FRENTE, s)
+	if _trilha_ativa() and J.has("rastro"):   # RC04: borrão da cabeça da marreta no chicote (só a cabeça)
+		draw_colored_polygon(J["rastro"], Color(0.62, 0.66, 0.72, 0.3))
 	_ferramenta()
 	_caps(J["ombro_f"], J["cot1"], 8.5 * s, C_FRENTE)
 	_caps(J["cot1"], J["mao1"], 7.5 * s, C_FRENTE)
@@ -1424,8 +1433,9 @@ func _draw() -> void:
 		var k_im := 1.0 - float(im[1]) / 0.25
 		var c_im: Vector2 = im[0]
 		var pts := PackedVector2Array()
+		var r_est := float(golpe["def"].get("estrela", {}).get("raio", 26.0)) if _trilha_ativa() else 26.0
 		for q in 16:
-			var rr := (26.0 if q % 2 == 0 else 9.0) * (0.6 + 0.4 * k_im)
+			var rr := (r_est if q % 2 == 0 else r_est * 0.35) * (0.6 + 0.4 * k_im)
 			pts.append(c_im + Vector2(rr, 0).rotated(q * TAU / 16.0 + 0.2))
 		draw_colored_polygon(pts, Color(1.0, 0.86, 0.3, 0.85 * k_im))
 		draw_circle(c_im, 7.0 * k_im, Color(1, 1, 1, k_im))
@@ -1568,5 +1578,413 @@ func _depuracao() -> void:
 	cv.draw_line(root + Vector2(0, -4), root + Vector2(0, 4), Color("#e74c3c"), 1.5)
 
 # ------------------------------------------------------------------ RC04 · TRILHA (pose por quadro no espaço visível)
+## Golpe "trilha": a pose de cada quadro do MOTOR é escrita no espaço que o olho vê (bacia, tronco, cabeça, ombros e a
+## CABEÇA da marreta com o ângulo do cabo). A locomoção segue rodando por baixo (molas, pés) e a trilha substitui o
+## corpo: entra a partir da pose viva ("guarda") e sai para ela. Braços e pernas por IK de 2 barras; o IK só fecha
+## contatos: mãos nas pegas, pés no chão e a FACE da marreta no alvo (chicote e contato). Réplica Python (mesma conta):
+## art/src/rc04/trilha.py · poses: art/src/rc04/poses_pesado.py → golpes.pesado do marretao_rc04.json.
+var m_tr_corr := 0.0           # maior correção do pivô (pega fora do alcance) numa pose da trilha (px)
+var m_tr_bacia := 0.0          # maior descida da bacia para a perna alcançar o pé (px)
+var _tr_face_ant := Vector2.ZERO
+var _tr_rastro: Array = []     # [cantos da cabeça no quadro anterior, cantos agora, idade] — borrão do chicote
+
+func _trilha_ativa() -> bool:
+	return not golpe.is_empty() and bool(golpe.get("trilha", false))
+
 func _trilha_comeca() -> void:
-	pass
+	golpe["trilha"] = true
+	golpe["fase"] = "preparo"
+	golpe["ramo"] = ""
+	golpe["j"] = 0
+	golpe["feitos"] = {}
+	golpe["ik"] = Vector2.ZERO
+
+## Cancelado antes do impacto (esquiva, atordoado): sai da pose ATUAL para a locomoção em n quadros.
+func _trilha_sai(n := 7) -> void:
+	golpe["fase"] = "saida"
+	golpe["j"] = 0
+	golpe["n_saida"] = n
+	golpe["P_saida"] = golpe.get("P", _trilha_de_J())
+
+## Pose viva da locomoção (já montada neste quadro) no espaço da trilha.
+func _trilha_de_J() -> Dictionary:
+	var pe: float = float(J["incl"])
+	var meio: Vector2 = J["meio"]
+	return {"pel": (J["bacia"] as Vector2) - root, "bac": float(J["bac_rot"]), "lomb": float(J["lomb_a"]), "peito": pe,
+		"cab": float(J["cabeca_a"]) - pe, "sf": ((J["ombro_f"] as Vector2) - meio).rotated(-pe),
+		"st": ((J["ombro_t"] as Vector2) - meio).rotated(-pe), "piv": (J["ferr_piv"] as Vector2) - root,
+		"ang": (J["ferr_dir"] as Vector2).angle()}
+
+## Pose de dados (olhando para a direita) → espaço da trilha no lado atual (fx: frações na virada).
+func _trilha_P(nome: String) -> Dictionary:
+	var po: Dictionary = golpe["def"]["poses"][nome]
+	var face := 1.0 if fx >= 0.0 else -1.0
+	var b := _v(po["bacia"])
+	var tr := float(po["tronco"])
+	var lomb := float(po.get("lombar", (float(po.get("bgiro", 0.0)) + tr) * 0.5))
+	var om := _v(po.get("ombro", [0, 0]))
+	var giro := float(po.get("giro", 0.0))
+	var o_f := _v(d["ombro"])
+	var o_t := _v(d["ombro_tras"])
+	var l_lomb := _c2("lombar", 6.0)
+	var m: Array = po["marreta"]
+	var a := deg_to_rad(float(m[2]))
+	var ang := atan2(sin(a), cos(a) * fx)
+	var fim := Vector2(float(m[0]) * fx, float(m[1]))
+	return {"pel": Vector2(b.x * fx, b.y), "bac": deg_to_rad(float(po.get("bgiro", 0.0))) * face, "lomb": deg_to_rad(lomb) * face,
+		"peito": deg_to_rad(tr) * face, "cab": deg_to_rad(float(po.get("cab", 0.0))) * face,
+		"sf": Vector2(o_f.x * fx + (giro * 0.6 + om.x) * face, o_f.y + l_lomb + om.y),
+		"st": Vector2(o_t.x * fx + (-giro * 0.6 + om.x) * face, o_t.y + l_lomb + om.y),
+		"piv": fim - Vector2(cos(ang), sin(ang)) * float(d["ferramenta"]["comp"]), "ang": ang}
+
+const TR_ANG := ["bac", "lomb", "peito", "cab", "ang"]
+func _trilha_mistura(A: Dictionary, B: Dictionary, u: float) -> Dictionary:
+	var o := {}
+	for k in A:
+		if k in TR_ANG:
+			o[k] = float(A[k]) + wrapf(float(B[k]) - float(A[k]), -PI, PI) * u
+		else:
+			o[k] = (A[k] as Vector2).lerp(B[k], u)
+	return o
+
+func _trilha_seg(lista: Array, q: float, Pg: Dictionary) -> Dictionary:
+	for i in range(1, lista.size()):
+		var q0 := float(lista[i - 1][0])
+		var q1 := float(lista[i][0])
+		if q <= q1 or i == lista.size() - 1:
+			var A := Pg if String(lista[i - 1][1]) == "guarda" else _trilha_P(String(lista[i - 1][1]))
+			var B := Pg if String(lista[i][1]) == "guarda" else _trilha_P(String(lista[i][1]))
+			var e := _curva(String(lista[i][2]), clampf((q - q0) / maxf(q1 - q0, 0.0001), 0.0, 1.0))
+			if String(lista[i][2]) == "segura":
+				e = 1.0 - pow(1.0 - clampf((q - q0) / maxf(q1 - q0, 0.0001), 0.0, 1.0), 3.0)
+			elif String(lista[i][2]) == "suave":
+				var u := clampf((q - q0) / maxf(q1 - q0, 0.0001), 0.0, 1.0)
+				e = u * u * (3.0 - 2.0 * u)
+			return _trilha_mistura(A, B, e)
+	return Pg
+
+## Caixa do alvo (mundo) para o IK de contato; vazia = sem alvo (erro, ou nada à frente).
+func _alvo_caixa() -> Rect2:
+	if alvo == null or not is_instance_valid(alvo) or not alvo.visible:
+		return Rect2()
+	var b: Vector2 = alvo.base + Vector2(float(alvo.dx), 0.0)
+	return Rect2(b.x - float(alvo.LARG) * 0.5, b.y - float(alvo.ALT), float(alvo.LARG), float(alvo.ALT))
+
+func _dist_caixa(p: Vector2, cx: Rect2) -> float:
+	var q := Vector2(clampf(p.x, cx.position.x, cx.end.x), clampf(p.y, cx.position.y, cx.end.y))
+	var fora := p.distance_to(q)
+	if fora > 0.0:
+		return fora
+	return -minf(minf(p.x - cx.position.x, cx.end.x - p.x), minf(p.y - cx.position.y, cx.end.y - p.y))
+
+## Face da marreta (mundo) com o cabo girado d rad em torno do meio das pegas → [face, pivô relativo à raiz].
+func _tr_face(P: Dictionary, d_: float, mid: Vector2) -> Array:
+	var a := float(P["ang"]) + d_
+	var dirf := Vector2(cos(a), sin(a))
+	var piv: Vector2 = mid + (root + (P["piv"] as Vector2) - mid).rotated(d_)
+	var n := Vector2(-sin(a), cos(a)) * (1.0 if fx >= 0.0 else -1.0)
+	return [piv + dirf * float(d["ferramenta"]["comp"]) + n * float(d["ferramenta"]["cabeca"][1]) * 0.5, piv - root]
+
+## IK de CONTATO: gira a marreta em torno das mãos (punho, ±max graus) até a FACE encostar na caixa do alvo (1º
+## cruzamento no sentido do golpe). Se só o giro não alcança (alvo perto ou longe), o corpo ACIMA DOS PÉS recua/avança
+## (desloc. em x, o menor que resolve; −recuo_max … +avanco_max px). Sem alvo → [0, 0] (a pose autoral fica como está).
+## Devolve Vector2(giro rad, deslocamento px no sentido do olhar).
+func _trilha_ik(P: Dictionary, cx: Rect2) -> Vector2:
+	if cx.size == Vector2.ZERO:
+		return Vector2.ZERO
+	var ik: Dictionary = golpe["def"].get("ik_contato", {})
+	var rmax := float(ik.get("recuo_max", 30.0))
+	var amax := float(ik.get("avanco_max", 16.0))
+	var melhor := Vector2.ZERO
+	var melhor_d := INF
+	for i in int(maxf(rmax, amax)) + 1:
+		for sg in ([0.0] if i == 0 else [-1.0, 1.0]):
+			var sx: float = float(i) * float(sg)
+			if sx < -rmax or sx > amax:
+				continue
+			var Q := _trilha_desloca(P, sx)
+			var r_ := _trilha_ik_giro(Q, cx)
+			if r_.y <= 0.0:
+				return Vector2(r_.x, sx)
+			if r_.y < melhor_d:
+				melhor_d = r_.y
+				melhor = Vector2(r_.x, sx)
+	return melhor
+
+func _trilha_desloca(P: Dictionary, sx: float) -> Dictionary:
+	if sx == 0.0:
+		return P
+	var Q := P.duplicate()
+	var v := Vector2(sx * (1.0 if fx >= 0.0 else -1.0), 0.0)
+	Q["pel"] = (P["pel"] as Vector2) + v
+	Q["piv"] = (P["piv"] as Vector2) + v
+	return Q
+
+## Só o giro: Vector2(giro do 1º toque, 0) ou Vector2(giro mais perto, distância restante).
+func _trilha_ik_giro(P: Dictionary, cx: Rect2) -> Vector2:
+	var dirf := Vector2(cos(float(P["ang"])), sin(float(P["ang"])))
+	var piv: Vector2 = root + (P["piv"] as Vector2)
+	var fe: Dictionary = d["ferramenta"]
+	var mid := piv + dirf * (float(fe["pega1"]) + float(fe["pega2"])) * 0.5
+	var s := 1.0 if fx >= 0.0 else -1.0
+	var mx := deg_to_rad(float(golpe["def"].get("ik_contato", {}).get("max_graus", 30.0)))
+	var lo := -mx * s
+	var hi := mx * s
+	var d0 := _dist_caixa(_tr_face(P, lo, mid)[0], cx)
+	if d0 <= 0.0:
+		return Vector2(0.0, 0.0) if _dist_caixa(_tr_face(P, 0.0, mid)[0], cx) <= 0.0 else Vector2(lo, 0.0)
+	var n := 48
+	var best := Vector2(0.0, INF)
+	for i in range(0, n + 1):
+		var dd := lerpf(lo, hi, float(i) / n)
+		var v := _dist_caixa(_tr_face(P, dd, mid)[0], cx)
+		if v <= 0.0:
+			var a := lerpf(lo, hi, float(i - 1) / n)
+			var b := dd
+			for k in 24:
+				var m := (a + b) * 0.5
+				if _dist_caixa(_tr_face(P, m, mid)[0], cx) > 0.0:
+					a = m
+				else:
+					b = m
+			return Vector2(b, 0.0)
+		if v < best.y:
+			best = Vector2(dd, v)
+	return best
+
+func _trilha_gira(P: Dictionary, ik: Vector2, f := 1.0) -> Dictionary:
+	if ik == Vector2.ZERO or f == 0.0:
+		return P
+	var Q0 := _trilha_desloca(P, ik.y * f)
+	var d_ := ik.x * f
+	var dirf := Vector2(cos(float(Q0["ang"])), sin(float(Q0["ang"])))
+	var fe: Dictionary = d["ferramenta"]
+	var mid := root + (Q0["piv"] as Vector2) + dirf * (float(fe["pega1"]) + float(fe["pega2"])) * 0.5
+	var Q := Q0.duplicate()
+	Q["ang"] = float(Q0["ang"]) + d_
+	Q["piv"] = _tr_face(Q0, d_, mid)[1]
+	return Q
+
+func _trilha_passo(qual: String, dx: float, dur_s: float) -> void:
+	var ordem := _ordem_pes()
+	var pp: Dictionary = pernas[ordem[0] if qual == "t" else ordem[1]]
+	if not _apoiado(pp) or not no_chao:
+		return
+	var face := 1.0 if fx >= 0.0 else -1.0
+	pp["para_fixo"] = root.x + dx * face
+	pp["rol0"] = float(pp["rol"])
+	_comeca_passo(pp)
+	pp["dur"] = clampf(dur_s, 0.05, 0.2)
+	pp["alt"] = 2.5
+
+## Quadro da trilha (depois da locomoção montar J): fase pelo relógio do motor, pose, passos, IK de contato e montagem.
+func _trilha_quadro(dt: float) -> void:
+	var g: Dictionary = golpe["def"]
+	var ac: Dictionary = r.c["ataque_pesado"]
+	var Pg := _trilha_de_J()
+	var fase := String(golpe["fase"])
+	var no_motor: bool = String(r.atk) == String(golpe["id"])
+	var qq := 0.0          # linha do tempo dos passos: preparo 0–20, chicote 21–23, contato 24, depois 24 + j
+	var P := {}
+	var rot := ""
+	if fase in ["preparo", "chicote"] and _m_acerto != 0:
+		fase = "contato"
+		golpe["ramo"] = "acerto" if _m_acerto == 1 else "erro"
+	elif fase == "contato":
+		fase = String(golpe["ramo"])
+		golpe["j"] = 0
+	if fase in ["acerto", "erro"] or fase == "saida":
+		golpe["j"] = int(golpe["j"]) + 1
+	golpe["fase"] = fase
+	var cx := _alvo_caixa()
+	var fr: Array = g.get("ik_contato", {}).get("fracao", [0.0, 0.35, 0.7, 1.0])
+	match fase:
+		"preparo", "chicote":
+			if not no_motor:
+				_trilha_sai()
+				_trilha_quadro_saida(Pg)
+				return
+			var ftg := int(floor((float(ac["preparo"]) - float(r.atk_t)) / dt + 0.000001)) + 1
+			var k_tot := int(round(float(ac["preparo"]) / dt))
+			if ftg <= 3:
+				fase = "chicote"
+				golpe["fase"] = fase
+				var nome: String = g["chicote"][3 - ftg]
+				golpe["ik"] = _trilha_ik(_trilha_P(String(g["contato"])), cx)   # refeito a cada quadro (o robô anda)
+				var lim_passo := float(g.get("ik_contato", {}).get("passo_se_avanco", 6.0))
+				if ftg == 3 and (golpe["ik"] as Vector2).y > lim_passo and not golpe["feitos"].has("ik_passo"):
+					# alvo além do alcance da pose: passo de AVANÇO do pé da frente no chicote (o pé anda, não desliza)
+					golpe["feitos"]["ik_passo"] = true
+					var pf: Dictionary = pernas[_ordem_pes()[1]]
+					var x_f := ((pf["pe"] as Vector2).x - root.x) * (1.0 if fx >= 0.0 else -1.0)
+					_trilha_passo("f", x_f + (golpe["ik"] as Vector2).y, 3.0 * dt)
+				P = _trilha_gira(_trilha_P(nome), golpe["ik"], float(fr[4 - ftg]))
+				qq = k_tot - ftg
+				rot = "%s q%d" % [nome, k_tot - ftg]
+			else:
+				var k := clampf(k_tot - ftg, 0.0, float(g["preparo"][-1][0]))
+				P = _trilha_seg(g["preparo"], k, Pg)
+				var cg: Dictionary = g.get("carga", {})
+				if float(r.heavy_charge) > 0.0 and not cg.is_empty():   # CARGA: armada → carga com a carga do motor
+					var u := clampf(float(r.heavy_charge) / float(ac["carga_max_s"]), 0.0, 1.0)
+					P = _trilha_mistura(P, _trilha_P(String(cg["pose"])), 1.0 - pow(1.0 - u, 2.0))
+					var tm := float(cg.get("tremor", 0.0)) * u * (1.0 if q_rig % 2 == 0 else -1.0)
+					P["piv"] = (P["piv"] as Vector2) + Vector2(tm, 0.0)
+					P["pel"] = (P["pel"] as Vector2) + Vector2(tm * 0.4, 0.0)
+				qq = k
+				rot = "preparo q%d%s" % [int(k), " carga" if float(r.heavy_charge) > 0.0 else ""]
+		"contato":
+			if String(golpe["ramo"]) == "acerto":
+				var Pc := _trilha_P(String(g["contato"]))
+				golpe["ik"] = _trilha_ik(Pc, cx)
+				P = _trilha_gira(Pc, golpe["ik"])
+			else:
+				P = _trilha_P(String(g.get("contato_erro", g["contato"])))
+			qq = 24.0
+			rot = "contato " + String(golpe["ramo"])
+		"acerto", "erro":
+			var lista: Array = g[fase]
+			var j := float(golpe["j"])
+			if j > float(lista[-1][0]):
+				golpe = {}
+				return
+			P = _trilha_seg(lista, j, Pg)
+			if fase == "acerto" and j <= float(lista[2][0]):   # solta a correção do contato até o "assenta"
+				var e := 1.0 - j / float(lista[2][0])
+				P = _trilha_gira(P, golpe.get("ik", Vector2.ZERO), e * e * (3.0 - 2.0 * e))
+			qq = 24.0 + j
+			rot = "%s +%d" % [fase, int(j)]
+		"saida":
+			_trilha_quadro_saida(Pg)
+			return
+	var pes: Dictionary = g.get("pes", {})
+	var feitos: Dictionary = golpe["feitos"]
+	for lst in [pes.get("preparo", []), pes.get(String(golpe["ramo"]), []) if String(golpe["ramo"]) != "" else []]:
+		for ps in lst:
+			var chave := "%s%d" % [ps[0], int(ps[1])]
+			if qq >= float(ps[1]) and not feitos.has(chave):
+				feitos[chave] = true
+				_trilha_passo(String(ps[0]), float(ps[3]), (float(ps[2]) - float(ps[1])) * dt)
+	golpe["P"] = P
+	tel["fase"] = rot
+	_trilha_monta(P)
+
+func _trilha_quadro_saida(Pg: Dictionary) -> void:
+	var n := int(golpe.get("n_saida", 7))
+	var j := int(golpe["j"])
+	if j >= n:
+		golpe = {}
+		return
+	var e := float(j) / n
+	var P := _trilha_mistura(golpe["P_saida"], Pg, e * e * (3.0 - 2.0 * e))
+	tel["fase"] = "saida %d/%d" % [j, n]
+	_trilha_monta(P)
+
+## P (relativo à raiz) → juntas. MESMA conta de trilha.py:monta (o teste de igualdade compara as duas).
+func _trilha_monta(P: Dictionary) -> void:
+	var l_lomb := _c2("lombar", 6.0)
+	var pel: Vector2 = root + (P["pel"] as Vector2)
+	var bac := float(P["bac"])
+	var lado := _lado_junta()
+	# a perna apoiada tem de alcançar o pé: a bacia só DESCE (nunca estica a perna além do comprimento)
+	var L := _perna_L() - 0.02
+	var y0 := pel.y
+	for i in 2:
+		if _apoiado(pernas[i]):
+			var tor := _tornozelo_alvo(pernas[i])
+			var hip := pel + Vector2((-1.0 if i == 0 else 1.0) * _n("quadril_dx") * fx, 3.0).rotated(bac)
+			var dx := absf(tor.x - hip.x)
+			if dx < L:
+				var y_ok := tor.y - sqrt(L * L - dx * dx) - (hip.y - pel.y)
+				if y_ok > pel.y:
+					pel.y = y_ok
+	m_tr_bacia = maxf(m_tr_bacia, pel.y - y0)
+	var cintura := pel + Vector2(0, -6.0).rotated(bac)
+	var lomb := float(P["lomb"])
+	var pe := float(P["peito"])
+	var meio := cintura + Vector2(0, -l_lomb).rotated(lomb)
+	var peito := meio + Vector2(0, -(_n("tronco") - l_lomb)).rotated(pe)
+	var ombro_f := meio + (P["sf"] as Vector2).rotated(pe)
+	var ombro_t := meio + (P["st"] as Vector2).rotated(pe)
+	var dir_p := Vector2(sin(pe), -cos(pe))
+	J["bacia"] = pel
+	J["bac_rot"] = bac
+	J["cintura"] = cintura
+	J["meio"] = meio
+	J["peito"] = peito
+	J["incl"] = pe
+	J["lomb_a"] = lomb
+	J["ombro_f"] = ombro_f
+	J["ombro_t"] = ombro_t
+	J["pescoco"] = peito + dir_p * 2.0
+	J["cabeca_a"] = pe + float(P["cab"])
+	J["cabeca"] = (J["pescoco"] as Vector2) + Vector2(0, -_n("pescoco")).rotated(pe + float(P["cab"]))
+	var fe: Dictionary = d["ferramenta"]
+	var ang := float(P["ang"])
+	var dirf := Vector2(cos(ang), sin(ang))
+	var piv: Vector2 = root + (P["piv"] as Vector2)
+	var piv0 := piv
+	var alc := (_n("braco") + _n("antebraco")) * 0.97
+	var pmin := _c2("pega_min", 6.0)
+	for it in 6:
+		for k in 2:
+			var sh: Vector2 = ombro_t if k == 0 else ombro_f
+			var dd := piv + dirf * float(fe["pega2"] if k == 0 else fe["pega1"]) - sh
+			if dd.length() > alc:
+				piv -= dd.normalized() * (dd.length() - alc)
+			elif dd.length() < pmin:
+				piv += dd.normalized() * (pmin - dd.length())
+	m_tr_corr = maxf(m_tr_corr, piv.distance_to(piv0))
+	J["ferr_piv"] = piv
+	J["ferr_dir"] = dirf
+	J["pega1"] = piv + dirf * float(fe["pega1"])
+	J["pega2"] = piv + dirf * float(fe["pega2"])
+	J["ferr_fim"] = piv + dirf * float(fe["comp"])
+	var nrm := Vector2(-sin(ang), cos(ang)) * (1.0 if fx >= 0.0 else -1.0)
+	J["face"] = (J["ferr_fim"] as Vector2) + nrm * float(fe["cabeca"][1]) * 0.5
+	J["ang_plan"] = rad_to_deg(ang)
+	var bracos := [[ombro_t, J["pega2"]], [ombro_f, J["pega1"]]]
+	for k in 2:
+		var res: Array = ik2(bracos[k][0], bracos[k][1], _n("braco"), _n("antebraco"), lado, _n("cotovelo_max"))
+		J["sh%d" % k] = bracos[k][0]
+		J["cot%d" % k] = res[0]
+		J["mao%d" % k] = res[1]
+		J["cot_rel%d" % k] = (res[0] as Vector2) - (bracos[k][0] as Vector2)
+		m_mao = maxf(m_mao, (res[1] as Vector2).distance_to(bracos[k][1]))
+	for i in 2:
+		var pp: Dictionary = pernas[i]
+		var hip := pel + Vector2((-1.0 if i == 0 else 1.0) * _n("quadril_dx") * fx, 3.0).rotated(bac)
+		var tor := _tornozelo_alvo(pp)
+		var res := ik2(hip, tor, _n("coxa"), _n("canela"), -lado, _n("joelho_max"))
+		J["quadril%d" % i] = hip
+		J["joelho%d" % i] = res[0]
+		J["tornozelo%d" % i] = res[1]
+		J["tor_alvo%d" % i] = tor
+		var ang_p := _angulo_pe(pp)
+		var th := _n("tornozelo_h")
+		J["ponta%d" % i] = (res[1] as Vector2) + Vector2(_n("pe_frente") * lado, th).rotated(ang_p)
+		J["calc%d" % i] = (res[1] as Vector2) + Vector2(-_n("pe_tras") * lado, th).rotated(ang_p)
+	var com := piv + dirf * float(fe["comp"]) * _c2("com_ferr", 0.6)
+	J["com_ferr"] = com
+	J["cm"] = (pel * 0.3 + peito * 0.28 + (J["cabeca"] as Vector2) * 0.1 + com * (0.12 + _c2("massa_ferr", 0.1) * 0.3) \
+		+ (J["joelho0"] as Vector2) * 0.08 + (J["joelho1"] as Vector2) * 0.08) / (0.96 + _c2("massa_ferr", 0.1) * 0.3)
+	# borrão do chicote (só a cabeça da marreta, nos quadros rápidos antes do contato)
+	var cab := _v(fe["cabeca"])
+	var cantos := PackedVector2Array()
+	for sx in [-0.5, 0.5]:
+		for sy in [-0.5, 0.5]:
+			cantos.append((J["ferr_fim"] as Vector2) + dirf * cab.x * sx + dirf.orthogonal() * cab.y * sy)
+	# só nos quadros do chicote (o do contato fica nítido: o congelamento mostra a imagem limpa + a estrela);
+	# a cauda afina: os cantos do quadro anterior encolhem para o centro da cabeça de então
+	if String(golpe.get("fase", "")) == "chicote" and _tr_rastro.size() > 0 and _tr_rastro[0] is PackedVector2Array:
+		var ant := PackedVector2Array(_tr_rastro[0])
+		var c0 := (ant[0] + ant[1] + ant[2] + ant[3]) * 0.25
+		var pts := PackedVector2Array()
+		for v in ant:
+			pts.append(c0 + (v - c0) * 0.35)
+		pts.append_array(cantos)
+		J["rastro"] = Geometry2D.convex_hull(pts)
+	else:
+		J.erase("rastro")
+	_tr_rastro = [cantos]
+	tel["P"] = P

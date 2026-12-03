@@ -7960,7 +7960,7 @@ func _rig_roda(lab: Node, dir: String, prefixo: String, roteiro: Array = RIG_ROT
 				img.resize(1600, 900, Image.INTERPOLATE_BILINEAR)
 				img.save_jpg(dir.path_join("%s_%04d.jpg" % [prefixo, n_total]), 0.9)
 			if lab.rc04:
-				_rig04_tel(lab, nome, cmd)
+				_rig04_tel(lab, nome, cmd, n_total)
 			var cam: Vector2 = lab.cams[mini(1, lab.cams.size() - 1)].position
 			print("RIG;%s;%d;%s;%s;%.1f;%.1f;%s;%s;%.1f;%.1f" % [prefixo, n_total, nome, ",".join(cmd.keys()), r1.position.x, r1.position.y, lab.rig.estados(), str(r1.is_on_floor()), cam.x, cam.y])
 			n += 1
@@ -8018,9 +8018,9 @@ const RIG04_ROTEIRO := [
 var _tel04: Array = []
 ## Telemetria RC04 por quadro (CSV): motor (botão, atk_t, try_attack, congelamento, carga) e, para A e C, ponto de contato
 ## (C: face; A: centro da cabeça), distância ao alvo, mão fora da pega e deslize de pé.
-func _rig04_tel(lab: Node, nome: String, cmd: Dictionary) -> void:
+func _rig04_tel(lab: Node, nome: String, cmd: Dictionary, quadro: int) -> void:
 	var rb: CharacterBody2D = lab.r_novo
-	var lin := [str(lab.rig.q_rig), nome.replace(";", ","), "+".join(cmd.keys()), rb.atk, "%.4f" % rb.atk_t, str(int(rb.atk_hit)),
+	var lin := [str(quadro), nome.replace(";", ","), "+".join(cmd.keys()), rb.atk, "%.4f" % rb.atk_t, str(int(rb.atk_hit)),
 		str(lab.rig._m_acerto), str(int(bool(lab.rig.tel.get("congelado", false)))), "%.4f" % rb.hitstop, "%.3f" % rb.heavy_charge,
 		"%.1f" % rb.position.x, "%.1f" % rb.position.y]
 	for rg in [lab.rig_ant, lab.rig]:
@@ -8033,6 +8033,23 @@ func _rig04_tel(lab: Node, nome: String, cmd: Dictionary) -> void:
 		lin.append_array([str(rg.tel.get("fase", "")), "%.2f" % (pc.x - rb.global_position.x), "%.2f" % (pc.y - rb.global_position.y), "%.1f" % ang, "%.2f" % dist,
 			"%.3f" % rg.m_mao, "%.3f" % rg.m_desl_max])
 	_tel04.append(";".join(lin))
+	if OS.get_environment("RIG_J") != "":   # juntas do C (relativas à raiz) para o teste de igualdade réplica Python × motor
+		var Jc: Dictionary = lab.rig.J
+		var o := []
+		for k in Jc.keys():
+			if Jc[k] is Vector2:
+				var v: Vector2 = (Jc[k] as Vector2) - rb.global_position
+				o.append("%s=%.3f,%.3f" % [k, v.x, v.y])
+			elif Jc[k] is float:
+				o.append("%s=%.5f" % [k, float(Jc[k])])
+		var Pd := {}
+		var Pt: Dictionary = lab.rig.tel.get("P", {}) if lab.rig._trilha_ativa() else {}
+		for k in Pt.keys():
+			Pd[k] = [Pt[k].x, Pt[k].y] if Pt[k] is Vector2 else Pt[k]
+		var raiz: Vector2 = lab.rig.root - rb.global_position
+		o.append("raiz=%.3f,%.3f" % [raiz.x, raiz.y])
+		o.append("fx=%.4f" % float(lab.rig.fx))
+		print("RIGJ;%d;%s;%s" % [quadro, JSON.stringify(Pd), ";".join(o)])
 
 ## Distância (px) do ponto ao contorno do alvo de treino (negativa = dentro).
 func _dist_alvo(p: Vector2, alvo: Node2D) -> float:
@@ -8053,7 +8070,7 @@ func rig04_frames(dir: String) -> void:
 		lab.troca_layout(OS.get_environment("RIG_LAYOUT"))
 	for rg in [lab.rig, lab.rig_ant]:
 		rg.debug = lab.layout == "ac_juntas"
-	_tel04 = ["q;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;congelado;hitstop;carga;x;y;A_fase;A_px;A_py;A_ang;A_dist;A_mao;A_desl;C_fase;C_px;C_py;C_ang;C_dist;C_mao;C_desl"]
+	_tel04 = ["quadro;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;congelado;hitstop;carga;x;y;A_fase;A_px;A_py;A_ang;A_dist;A_mao;A_desl;C_fase;C_px;C_py;C_ang;C_dist;C_mao;C_desl"]
 	var rp := await _rig_roda(lab, dir if OS.get_environment("RIG_SEM_QUADROS") == "" else "", "rc04", RIG04_ROTEIRO)
 	var f := FileAccess.open(dir.path_join("telemetria.csv"), FileAccess.WRITE)
 	f.store_string("\n".join(_tel04) + "\n")
