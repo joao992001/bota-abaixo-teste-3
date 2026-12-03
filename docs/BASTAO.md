@@ -75,11 +75,18 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 8. PRANCHA de direção ENTREGUE (2026-12-03): `art/out/rc03/direcao_{pesado,rapido,loco}.png` (fonte
         `art/src/rc03/{boneco_rig,poses_marretao,prancha_direcao}.py`) + animatic `out/videos/rc03c_animatic{,_lento}.mp4`
         (`animatic.py`). Resumo e regras: `docs/revisoes/rc03c_direcao_poses.md`. Nada mudou em dados/código.
-  - [ ] 9. (SÓ APÓS APROVAÇÃO) reproduzir as poses no rig existente (dados em `marretao.json`; acerto pela face), lab
-        ANTERIOR (RC03b) × NOVO, vídeos normal+lento.
-- **Próximo passo exato:** AGUARDAR o usuário aprovar a direção (pranchas + animatic). Aprovada → passo 9. NÃO registrar
-  como esqueleto-mestre.
-- Decisões pendentes do usuário: aprovar a direção RC03c (poses-chave, tempos, sincronia pela face).
+  - [-] 9. RC03c SUBSTITUÍDA pela RC04 (usuário 2026-12-03: "não implemente a RC03c").
+  - [x] 10. RC04 FASE 0 ENTREGUE e APROVADA ("Aprovo", 2026-12-03): auditoria, A/B/C, storyboard de 1 marretada pesada,
+        experimento A×C. Relatório fora do git: `out/estudos/rc04/RC04_F0_relatorio.md`. Decisões tomadas pelas
+        recomendações: trajetória (a) por cima; peças com volume (H4) depois; skill `direcao-animacao` + `revisor-animacao`.
+  - [ ] 11. RC04 FASE 1 (só a marretada PESADA, laboratório): passo 0 relógio do golpe do MOTOR no lab (robô executa o golpe
+        de verdade; rig só lê atk/atk_t/atk_hit/hitstop/carga) · passo 1 referência real → poses por quadro no espaço visível
+        (`art/src/rc04/`) · passo 2 modo "trilha" no `rig_novo.gd` + IK só de contato (`data/rigs/marretao_rc04.json`, NOVO)
+        · telemetria CSV · vídeos A (RC03b intocada) × C, 60 q/s e ¼, sem legendas + depuração.
+        Reservados a mais: `data/rigs/marretao_rc04.json`, `art/src/rc04/`, `.claude/skills/direcao-animacao/`,
+        `.claude/agents/revisor-animacao.md`. NÃO tocar: robot.gd, robot_visual.gd, demolicao.gd, controller.json, modos.json.
+- **Próximo passo exato:** RC04 F1 passo 0 (relógio do motor no lab). NÃO registrar como esqueleto-mestre.
+- Decisões pendentes do usuário: nenhuma até a entrega do vídeo A×C.
 
 ## AGUARDANDO USUÁRIO
 - **RC02 · M0b — CONCEITO NOVO DE ARTE (2026-12-03):** o usuário REPROVOU o M0 ("não houve mudança significativa… a mudança
