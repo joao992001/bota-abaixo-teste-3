@@ -62,10 +62,14 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         contato; preservar o conquistado; validação visual ANTERIOR × NOVO normal+lenta, limpo+juntas; só Marretão).
   - [x] 7b. Lab ANTERIOR × NOVO (`marretao_rc03a.json` = versão avaliada; layouts 2x2/lado/grande) + locomoção (coluna,
         peso na freada, marreta quica no passo, virada da cabeça, encolhe no ar). Testes `--so=rig` OK.
-  - [~] 7c. Golpes novos (pesado: mergulho → ARCO → descida com marreta atrasada → contato com tronco dobrado → chão →
-        assenta → recupera; rápido: carga do quadril → corpo entra → contato à frente) — chaves por junta em `golpes`.
-- **Próximo passo exato:** gravar `RIG_SO=golpes RIG_LAYOUT=lado`, comparar quadros ANTERIOR × NOVO (scratchpad `lado.py`),
-  iterar o pesado; depois transições; por fim vídeos `rc03b_marretao_{lado,2x2}{,_lento}.mp4` + .exe + bateria 1×.
+  - [x] 7c. Golpes novos (pesado: mergulho → ARCO → corpo desce com a marreta atrasada → contato com tronco dobrado →
+        cabeça no chão → assenta → recupera; rápido: carga do quadril → passo, quadril e tronco → contato em 7 quadros).
+        Alvo do lab flutuava 56 px (corrigido; roteiro reajustado, igual nas duas versões). Transições conferidas.
+  - [x] 7d. ENTREGUE (2026-12-03): `out/videos/rc03b_marretao_{lado,2x2}{,_lento}.mp4`, prancha
+        `art/out/rc03/rc03b_pesado_anterior_x_novo.png`, `Bota-Abaixo-RC03b-Marretao.zip`. Bateria completa OK (0 falhas).
+        Ponto fraco conhecido: no salto as pernas quase não encolhem (pouso melhorou).
+- **Próximo passo exato:** AGUARDAR a avaliação visual do usuário (ANTERIOR × NOVO). Aprovado → registrar o Marretão como
+  esqueleto-mestre (manual `docs/manuais/personagem.md`). Ajustes → iterar nas chaves de `data/rigs/marretao.json`.
 - Decisões pendentes do usuário: nenhuma até a entrega.
 
 ## AGUARDANDO USUÁRIO
