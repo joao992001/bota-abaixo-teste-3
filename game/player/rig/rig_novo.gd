@@ -880,7 +880,7 @@ func _corpo2(dt: float, nk: float) -> void:
 	var alc_b := (_n("braco") + _n("antebraco")) * 0.97
 	var p1 := float(fe["pega1"])
 	var p2 := float(fe["pega2"])
-	for it in 3:
+	for it in 6:   # 6 passes: no arco rápido do golpe pesado as duas pegas competem
 		for k in 2:
 			var sh: Vector2 = ombro_t if k == 0 else ombro_f
 			var pg := piv + dirf * (p2 if k == 0 else p1)
@@ -918,6 +918,8 @@ func _corpo2(dt: float, nk: float) -> void:
 		J["mao%d" % k] = res[1]
 		if absf(fx) >= 0.9:
 			m_mao = maxf(m_mao, (res[1] as Vector2).distance_to(bracos[k][1]))
+			if _dbg and (res[1] as Vector2).distance_to(bracos[k][1]) > 0.5:
+				print("RIGDBG3 mao %d fora %.2f seg %s d_t %.1f d_f %.1f alc %.1f ang %.0f" % [k, (res[1] as Vector2).distance_to(bracos[k][1]), str(golpe.get("seg", "")) if not golpe.is_empty() else "", (J["pega2"] - ombro_t).length(), (J["pega1"] - ombro_f).length(), alc_b, rad_to_deg(a_rad)])
 	# ---- PERNAS (iguais ao P1)
 	for i in 2:
 		var pp: Dictionary = pernas[i]

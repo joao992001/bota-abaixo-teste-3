@@ -7834,7 +7834,7 @@ const RIG_ROTEIRO := [
 	["G: corrida → pesado", "ate_alvo", {"right": true}, 36.0], ["G: corrida → pesado", 2, {"heavy": true}], ["G: corrida → pesado", 70, {}],
 	["G: aproxima", "ate_alvo", {"right": true}, -26.0],
 	["G: vira de costas", 6, {"left": true}], ["G: vira e golpeia", 2, {"right": true, "hammer": true}], ["G: vira e golpeia", 44, {}],
-	["G: aproxima", "ate_alvo", {"right": true}, 0.0], ["G: salta", 12, {"jump": true}], ["G: pousa", "ate_chao", {}], ["G: volta à guarda", 10, {}],
+	["G: aproxima", "ate_alvo", {"right": true}, 44.0], ["G: salta", 12, {"jump": true}], ["G: pousa", "ate_chao", {}], ["G: volta à guarda", 10, {}],
 	["G: golpe rápido", 2, {"hammer": true}], ["G: golpe rápido", 36, {}],
 	["G: anda, para e golpeia o ar", 8, {"left": true}], ["G: anda, para e golpeia o ar", 2, {"heavy": true}], ["G: anda, para e golpeia o ar", 70, {}],
 	["G: guarda", 40, {}],
@@ -7845,7 +7845,7 @@ const RIG_ROTEIRO := [
 	["R: leva soco nas costas", "soco", {}, 0.0], ["R: leva soco nas costas", 50, {}],
 	["R: aproxima", "ate_alvo", {"right": true}, 0.0], ["R: guarda", 12, {}],
 	["R: ARREMESSADO", "soco", {}, 1.0], ["R: ARREMESSADO", 90, {}],
-	["R: volta e golpeia", "ate_alvo", {"right": true}, 0.0], ["R: volta e golpeia", 2, {"hammer": true}], ["R: volta e golpeia", 34, {}],
+	["R: volta e golpeia", "ate_alvo", {"right": true}, 30.0], ["R: volta e golpeia", 2, {"hammer": true}], ["R: volta e golpeia", 34, {}],
 	["R: guarda", 30, {}],
 ]
 

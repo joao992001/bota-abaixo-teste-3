@@ -122,8 +122,8 @@ func partida() -> void:
 	alvo_ant.visibility_layer = 2
 	main.world.add_child(alvo_ant)
 	alvo_x = X0 + 300.0 if interativo else 1800.0   # interativo: à frente; roteiro: fora do caminho até os golpes
-	alvo.coloca(Vector2(alvo_x, CHAO[1]))
-	alvo_ant.coloca(Vector2(alvo_x, CHAO[1]))
+	alvo.coloca(Vector2(alvo_x, CHAO[1] + main.world.position.y))
+	alvo_ant.coloca(Vector2(alvo_x, CHAO[1] + main.world.position.y))
 	rig.alvo = alvo
 	rig_ant.alvo = alvo_ant
 	for k in cams.size():
@@ -234,8 +234,8 @@ func _desenha_grade(g: Node2D, k: int) -> void:
 func prepara_golpes() -> void:
 	recomeca(X_GOLPES)
 	alvo_x = X_GOLPES + float(rig.d.get("alvo_dist", 70.0))
-	alvo.coloca(Vector2(alvo_x, CHAO[1]))
-	alvo_ant.coloca(Vector2(alvo_x, CHAO[1]))
+	alvo.coloca(Vector2(alvo_x, CHAO[1] + main.world.position.y))
+	alvo_ant.coloca(Vector2(alvo_x, CHAO[1] + main.world.position.y))
 
 # ------------------------------------------------------------------ entrada (interativo) e atalhos
 ## Os botões de golpe saem da entrada do robô de baixo (a física dele fica só com o movimento) e disparam o golpe do
@@ -286,8 +286,8 @@ func soca(tipo: String) -> void:
 	var R: Dictionary = rig.d.get("reacoes", {}).get(tipo, {})
 	if R.is_empty():
 		return
-	alvo.soca(Vector2(r_novo.position.x, r_novo.position.y - 50.0), tipo == "arremesso")
-	alvo_ant.soca(Vector2(r_novo.position.x, r_novo.position.y - 50.0), tipo == "arremesso")
+	alvo.soca(r_novo.global_position + Vector2(0, -50.0), tipo == "arremesso")
+	alvo_ant.soca(r_novo.global_position + Vector2(0, -50.0), tipo == "arremesso")
 	_soco = {"q": 3, "tipo": tipo}
 
 func _soco_quadro() -> void:
