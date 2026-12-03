@@ -32,6 +32,19 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
+### Canteiro · cena 2 (Fundação) refeita do zero — auditoria visual
+- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-03 · Última atualização: 2026-12-03
+- Pedido do usuário: "auditoria visual na segunda cena do primeiro mapa… muito confusa… coisas que não fazem sentido…
+  a única sem característica própria… reformular tudo, fazer do zero". (Assumido: Fundação = etapa 2; confirmar com ele.)
+- Arquivos reservados: `levels/canteiro_obras.lvl` (etapa2), `data/mapas/derruba/canteiro_obras.json` (cena 2),
+  `art/src/cenarios/fase1_*` (Fundação), `game/modes/cena.gd` (_draw_e2)
+- Passos (método `docs/manuais/derruba/mapa.md`):
+  - [ ] 1. Auditoria: capturas da cena atual + lista do que não faz sentido (relatório curto)
+  - [ ] 2. Conceito novo (identidade própria) → fotografia conceitual → aprovação do usuário
+  - [ ] 3. Código (geometria, palco, peças, perigos) → captura comparando com a fotografia
+- **Próximo passo exato:** passo 1 — capturar a Fundação (rota total) e listar os problemas.
+- Decisões pendentes do usuário: confirmar que é a Fundação (e não a Fachada).
+
 ## AGUARDANDO USUÁRIO
 - **A64 vida das peças (2026-12-02)**: vida_mult 2 + dano_critico 4 em `data/modos.json` (bloco canteiro); .exe `Bota-Abaixo-A64.zip` enviado; o usuário vai jogar e dizer se ficou equilibrado. Ajuste fino = só mudar esses 2 números (estudo: `--estudo-destruicao=8 --estudo-arena=ID --estudo-vida=V --estudo-critico=N --estudo-semente=S`, com `--fixed-fps 60`). Se o Cargueiro seguir destrutivo: vida por mapa.
 - **A63 engenhocas/eventos do Cargueiro (2026-12-02)**: prancha `art/out/fase2/elementos_tema.png` reenviada; falta aprovar e dar a ordem. O A64 (pedido jogando) passou na frente. Bloco antigo: passos 1 [x], 2 aguarda aprovação, 3 implementar um por vez; reservados `eventos.gd` (G15–G19), `spells.gd` (A09,A10,C06,C07,C08,D07,T08), `f2_elementos.py`.
