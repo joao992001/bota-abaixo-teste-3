@@ -55,7 +55,11 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 6. Vídeos `out/videos/rc03_marretao_{2x2,grande}{,_lento}.mp4` + `Bota-Abaixo-RC03-Marretao.zip` (.exe + .bat) ENVIADOS (2026-12-03)
 - Atalhos de revisão: `RIG_SO=golpes RIG_MODELO=marretao godot --path game -- --rig-lab=DIR` (só golpes, ~1 min);
   `RIG_LAYOUT=grande` (tela grande limpa); `--so=rig` (metas).
-- **Próximo passo exato:** AGUARDAR a avaliação visual do usuário; ajustes = números em `data/rigs/marretao.json` (corpo2, golpes, reacoes). Só depois da aprovação: plano de adaptar ao elenco.
+  - [~] 7. DIREÇÃO DE ANIMAÇÃO (usuário 2026-12-03: "visual não aprovado — rígido, pouco expressivo"): diagnóstico
+        `art/out/rc03/diagnostico_marretao.png` + plano por canal `docs/revisoes/rc03_marretao_plano_animacao.md` ENVIADOS.
+- **Próximo passo exato:** AGUARDAR o OK do plano; depois implementar na ordem do plano (coluna/cabeça → peso → marreta/
+  braços → virada → rápido → pesado → transições), guardando a versão avaliada em `marretao_rc03a.json` para o vídeo
+  ANTERIOR × NOVO com o mesmo roteiro. Nada de outros robôs.
 - Decisões pendentes do usuário: nenhuma até a entrega.
 
 ## AGUARDANDO USUÁRIO
