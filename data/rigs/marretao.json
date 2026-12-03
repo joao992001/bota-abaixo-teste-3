@@ -76,5 +76,194 @@
   "inercia_ferr": 0.018,
   "compressao": 0.022,
   "quique_ferr": 0.12
- }
+ },
+ "corpo2": {
+  "nota": "P1.1: tronco em cadeia (bacia gira, lombar, peito mais lento, ombros com inércia) e ferramenta com massa (desvio pela aceleração das mãos, contrapeso). Marretão: marreta PESADA no ombro — o tronco equilibra.",
+  "lombar": 6,
+  "bacia_giro_corrida": 5,
+  "bacia_giro_passo": 3,
+  "f_bacia_giro": 5.0,
+  "z_bacia_giro": 0.55,
+  "impulso_passo": 35,
+  "incl_corrida": 15,
+  "incl_acel": 7,
+  "f_lombar": 5.5,
+  "z_lombar": 0.6,
+  "f_peito": 3.4,
+  "z_peito": 0.5,
+  "f_ombro": 4.5,
+  "z_ombro": 0.42,
+  "ombro_inercia": 0.0009,
+  "ombro_carga": [
+   -0.5,
+   1.5
+  ],
+  "torcao": 3.2,
+  "f_torcao": 5.5,
+  "cabeca_inercia": 0.0004,
+  "segue_peito": 0.85,
+  "massa_ferr": 0.4,
+  "com_ferr": 0.85,
+  "inercia_ferr": 0.06,
+  "f_ferr": 2.8,
+  "z_ferr": 0.38,
+  "desvio_max": 22,
+  "contrapeso_tronco": 0.22,
+  "contrapeso_bacia": 0.05,
+  "contrapeso_pivo": 0.0
+ },
+ "golpes": {
+  "nota": "P2 (laboratório): chaves de pose com tempo acumulado (s) e curva do segmento que CHEGA nela. ferr = ângulo da ferramenta (graus, lado do robô: 0 frente, −90 cima, 90 baixo); piv_x/piv_y = mãos (relativo à cintura, gira com o peito); incl/giro/cab em graus; bacia_x/agacha/ombro_x/ombro_y em px; pe = planta o pé da frente a pe px da raiz. Chave sem um valor = pose da locomoção. ativo = janela da área (s); raio = área na ponta.",
+  "botoes": {
+   "hammer": "rapido",
+   "heavy": "pesado"
+  },
+  "rapido": {
+   "ativo": [
+    0.1,
+    0.19
+   ],
+   "raio": 12,
+   "empurrao": [
+    220,
+    -70
+   ],
+   "giro": 3.0,
+   "hitstop": 3,
+   "cancela": 0.24,
+   "chaves": [
+    {
+     "nome": "antecipacao",
+     "t": 0.07,
+     "curva": "solta",
+     "ferr": -165,
+     "piv_x": 6,
+     "piv_y": -12,
+     "incl": -4,
+     "giro": -3,
+     "bacia_x": -1,
+     "ombro_y": -1,
+     "cab": -3
+    },
+    {
+     "nome": "golpe",
+     "t": 0.14,
+     "curva": "acelera",
+     "ferr": -12,
+     "piv_x": 18,
+     "piv_y": -8,
+     "incl": 9,
+     "giro": 5,
+     "bacia_x": 4,
+     "agacha": 3,
+     "ombro_x": 2,
+     "ombro_y": 1,
+     "cab": 5
+    },
+    {
+     "nome": "contato",
+     "t": 0.18,
+     "curva": "solta",
+     "ferr": 0,
+     "piv_x": 19,
+     "piv_y": -7,
+     "incl": 10,
+     "giro": 5,
+     "bacia_x": 4,
+     "agacha": 3,
+     "ombro_x": 2,
+     "ombro_y": 1,
+     "cab": 5
+    },
+    {
+     "nome": "recuperacao",
+     "t": 0.42,
+     "curva": "lento"
+    }
+   ],
+   "rebote": 300
+  },
+  "pesado": {
+   "ativo": [
+    0.31,
+    0.44
+   ],
+   "raio": 14,
+   "empurrao": [
+    420,
+    -200
+   ],
+   "giro": 6.0,
+   "hitstop": 6,
+   "cancela": 0.62,
+   "segura_chave": 0,
+   "segura_max": 0.6,
+   "chaves": [
+    {
+     "nome": "antecipacao",
+     "t": 0.26,
+     "curva": "solta",
+     "ferr": -125,
+     "piv_x": -2,
+     "piv_y": -22,
+     "incl": -12,
+     "giro": -5,
+     "bacia_x": -4,
+     "agacha": 5,
+     "ombro_y": -2,
+     "cab": -4,
+     "pe": 16
+    },
+    {
+     "nome": "golpe",
+     "t": 0.36,
+     "curva": "acelera",
+     "ferr": 55,
+     "piv_x": 16,
+     "piv_y": -4,
+     "incl": 18,
+     "giro": 4,
+     "bacia_x": 6,
+     "agacha": 9,
+     "ombro_y": 2,
+     "cab": 10
+    },
+    {
+     "nome": "contato",
+     "t": 0.41,
+     "curva": "solta",
+     "ferr": 68,
+     "piv_x": 17,
+     "piv_y": -2,
+     "incl": 21,
+     "giro": 5,
+     "bacia_x": 7,
+     "agacha": 10,
+     "ombro_y": 3,
+     "cab": 12
+    },
+    {
+     "nome": "rebote",
+     "t": 0.53,
+     "curva": "lento",
+     "ferr": 50,
+     "piv_x": 15,
+     "piv_y": -4,
+     "incl": 16,
+     "giro": 3,
+     "bacia_x": 6,
+     "agacha": 8,
+     "ombro_y": 1,
+     "cab": 8
+    },
+    {
+     "nome": "recuperacao",
+     "t": 0.95,
+     "curva": "lento"
+    }
+   ],
+   "atravessa": true
+  }
+ },
+ "alvo_dist": 62
 }

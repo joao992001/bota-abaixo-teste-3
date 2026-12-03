@@ -4,10 +4,18 @@ extends Node
 ## recebem os MESMOS comandos no MESMO quadro e têm a MESMA física. Tela dividida: uma câmera por pista.
 ## Interativo (`-- --rig-lab`): teclado/controle do jogador comanda os dois robôs ao mesmo tempo.
 ##   1/F1 depuração · 2/F2 câmera lenta (¼) · 3/F3 troca Marretão ↔ Guindaste · 4/F4 recomeça · 5/F5 pausa · 6/F6 avança 1 quadro · ESC sai
+##   7/F7 troca a tela: 2×2 (ATUAL · P1 · P1.1 com juntas · P1.1 limpo) ↔ GRANDE (só o P1.1 limpo, para julgar a arte)
+## RC03 P1.1/P2: o robô de baixo tem DOIS rigs (P1 entregue e P1.1 com golpes) lendo a MESMA física; cada painel mostra um
+## (camadas de visibilidade: 1 mundo · 2 rig P1 · 4 rig P1.1 · 8 juntas do P1.1 · 16 juntas do P1). Golpe (marreta = rápido/
+## estocada, pesado = pesado/puxada) vai para o RIG, não para a física do robô de baixo; o de cima faz o golpe ATUAL do jogo.
 
 const RigNovo := preload("res://player/rig/rig_novo.gd")
-const MODELOS := [["marretao", 0, "Marretão"], ["guindaste", 1, "Guindaste"]]
-const ZOOM := 2.4
+const AlvoTreino := preload("res://player/rig/alvo_treino.gd")
+# RC03 (2026-12-03, usuário): o Marretão é o MODELO DE REFERÊNCIA do esqueleto-mestre; o Guindaste está SUSPENSO até
+# aprovação específica (o dado dele fica como no P1, fora do laboratório e dos testes).
+const MODELOS := [["marretao", 0, "Marretão"]]
+const ZOOM := 2.6
+const X_GOLPES := 520.0             # onde a seção de golpes começa (pista de baixo)
 const CHAO := [512.0, 1088.0]       # topo do chão de cada pista (linhas 8 e 17)
 const X0 := 224.0                   # coluna 3
 const ACOES := ["left", "right", "up", "down", "jump", "hammer", "heavy", "dodge", "item"]
@@ -15,7 +23,13 @@ const ACOES := ["left", "right", "up", "down", "jump", "hammer", "heavy", "dodge
 var main: Node
 var interativo := false
 var mi := 0
-var rig: Node2D = null
+var rig: Node2D = null              # P1.1 + P2 (o avaliado)
+var rig_p1: Node2D = null           # P1 entregue (comparação)
+var alvo: Node2D = null
+var alvo_x := 0.0
+var layout := "2x2"
+var paineis: Array = []             # [container, subviewport]
+var _golpe_ant := {}
 var r_atual: CharacterBody2D = null
 var r_novo: CharacterBody2D = null
 var cams: Array = []
@@ -85,40 +99,73 @@ func partida() -> void:
 		rb.own_vx = 0.0
 		rb.facing = 1
 	r_novo.vis.visible = false
-	if rig != null and is_instance_valid(rig):
-		rig.queue_free()
+	for n in [rig, rig_p1, alvo]:
+		if n != null and is_instance_valid(n):
+			n.queue_free()
+	rig_p1 = RigNovo.new()
+	rig_p1.refino = false
+	rig_p1.setup(r_novo, String(MODELOS[mi][0]))
+	rig_p1.visibility_layer = 2
+	rig_p1.dbg.visibility_layer = 16
+	main.world.add_child(rig_p1)
 	rig = RigNovo.new()
 	rig.setup(r_novo, String(MODELOS[mi][0]))
+	rig.visibility_layer = 4
+	rig.dbg.visibility_layer = 8
 	main.world.add_child(rig)
-	for k in 2:
-		cams[k].position = Vector2(clampf(X0, 400.0, 1520.0), CHAO[k] - 86.0 + main.world.position.y)
+	alvo = AlvoTreino.new()
+	main.world.add_child(alvo)
+	alvo_x = X0 + 300.0 if interativo else 1800.0   # interativo: à frente; roteiro: fora do caminho até os golpes
+	alvo.coloca(Vector2(alvo_x, CHAO[1]))
+	rig.alvo = alvo
+	for k in cams.size():
+		cams[k].position = Vector2(clampf(X0, 400.0, 1520.0), CHAO[_pista(k)] - 86.0 + main.world.position.y)
 		cams[k].reset_smoothing()
 	lat.clear()
 	_ev = {}
 	quadro = 0
 
-func recomeca() -> void:
+func recomeca(x := X0) -> void:
 	for k in 2:
 		var rb: CharacterBody2D = main.robots[k]
-		rb.position = Vector2(X0, CHAO[k])
+		rb.position = Vector2(x, CHAO[k])
 		rb.velocity = Vector2.ZERO
 		rb.own_vx = 0.0
 		rb.facing = 1
 
-# ------------------------------------------------------------------ tela dividida
+# ------------------------------------------------------------------ tela: 2×2 ou GRANDE
+## Painel → [pista seguida, máscara de camadas, título]. 2×2: ATUAL · P1 (juntas) / P1.1 (juntas) · P1.1 LIMPO.
+const PAINEIS_2X2 := [[0, 1, "ATUAL (robot_visual.gd, o do jogo)"], [1, 1 | 2 | 16, "P1 entregue (com juntas)"],
+	[1, 1 | 4 | 8, "P1.1 + P2 (com juntas)"], [1, 1 | 4, "P1.1 + P2 — LIMPO"]]
+const PAINEIS_GRANDE := [[1, 1 | 4, "P1.1 + P2 — LIMPO"]]
+
+func _pista(k: int) -> int:
+	var lista: Array = PAINEIS_2X2 if layout == "2x2" else PAINEIS_GRANDE
+	return int(lista[mini(k, lista.size() - 1)][0])
+
 func _tela_dividida() -> void:
-	var camada := CanvasLayer.new()
-	camada.layer = 60
-	add_child(camada)
-	for k in 2:
+	for pn in paineis:
+		(pn[0] as Node).queue_free()
+	paineis.clear()
+	cams.clear()
+	var camada: CanvasLayer = get_node_or_null("telas")
+	if camada == null:
+		camada = CanvasLayer.new()
+		camada.name = "telas"
+		camada.layer = 60
+		add_child(camada)
+	var lista: Array = PAINEIS_2X2 if layout == "2x2" else PAINEIS_GRANDE
+	for k in lista.size():
 		var cont := SubViewportContainer.new()
 		cont.stretch = true
-		cont.position = Vector2(0, 540 * k)
-		cont.size = Vector2(1920, 540)
+		var tam := Vector2(960, 540) if layout == "2x2" else Vector2(1920, 1080)
+		cont.position = Vector2((k % 2) * 960, (k / 2) * 540) if layout == "2x2" else Vector2.ZERO
+		cont.size = tam
 		camada.add_child(cont)
 		var sv := SubViewport.new()
-		sv.size = Vector2i(1920, 540)
-		sv.world_2d = main.get_viewport().world_2d   # o MESMO mundo; só a câmera muda
+		sv.size = Vector2i(tam)
+		sv.world_2d = main.get_viewport().world_2d   # o MESMO mundo; só a câmera e as camadas mudam
+		sv.canvas_cull_mask = int(lista[k][1])
 		sv.handle_input_locally = false
 		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		cont.add_child(sv)
@@ -127,21 +174,31 @@ func _tela_dividida() -> void:
 		fundo.follow_viewport_enabled = true
 		sv.add_child(fundo)
 		var grade := Node2D.new()
-		grade.draw.connect(_desenha_grade.bind(grade, k))
+		grade.draw.connect(_desenha_grade.bind(grade, int(lista[k][0])))
 		fundo.add_child(grade)
 		var cam := Camera2D.new()
-		cam.zoom = Vector2(ZOOM, ZOOM)
+		cam.zoom = Vector2(ZOOM, ZOOM) if layout == "2x2" else Vector2(3.4, 3.4)
 		sv.add_child(cam)
 		cam.make_current()
 		cams.append(cam)
-	hud = Control.new()
-	hud.size = Vector2(1920, 1080)
-	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.draw.connect(_desenha_hud)
-	var topo := CanvasLayer.new()
-	topo.layer = 61
-	add_child(topo)
-	topo.add_child(hud)
+		paineis.append([cont, sv])
+	if hud == null:
+		hud = Control.new()
+		hud.size = Vector2(1920, 1080)
+		hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hud.draw.connect(_desenha_hud)
+		var topo := CanvasLayer.new()
+		topo.layer = 61
+		add_child(topo)
+		topo.add_child(hud)
+	if r_novo != null and is_instance_valid(r_novo):
+		for k in cams.size():
+			var rb: CharacterBody2D = r_atual if _pista(k) == 0 else r_novo
+			cams[k].position = rb.position + Vector2(0, -86.0 + main.world.position.y)
+
+func troca_layout(novo: String) -> void:
+	layout = novo
+	_tela_dividida()
 
 func _desenha_grade(g: Node2D, k: int) -> void:
 	var oy: float = main.world.position.y
@@ -152,7 +209,30 @@ func _desenha_grade(g: Node2D, k: int) -> void:
 	for y in range(int(y0), int(CHAO[k] + oy) + 1, 32):
 		g.draw_line(Vector2(0, y), Vector2(1920, y), Color(0.55, 0.6, 0.68, 0.22 if (y - int(y0)) % 64 == 0 else 0.1), 1.0)
 
+## Seção de golpes: os dois robôs voltam para X_GOLPES e o alvo fica na distância de golpe deste robô.
+func prepara_golpes() -> void:
+	recomeca(X_GOLPES)
+	alvo_x = X_GOLPES + float(rig.d.get("alvo_dist", 70.0))
+	alvo.coloca(Vector2(alvo_x, CHAO[1]))
+
 # ------------------------------------------------------------------ entrada (interativo) e atalhos
+## Os botões de golpe saem da entrada do robô de baixo (a física dele fica só com o movimento) e disparam o golpe do
+## rig no MESMO quadro (o lab roda antes da física e o rig depois: resposta no quadro do comando).
+func _golpes_para_o_rig() -> void:
+	var v1: Dictionary = PlayerInput.virtual.get("v1", {})
+	if rig == null or not is_instance_valid(rig):
+		return
+	var bot: Dictionary = rig.G.get("botoes", {})
+	var seg := false
+	for b in ["hammer", "heavy"]:
+		var agora := bool(v1.get(b, false))
+		if agora and not bool(_golpe_ant.get(b, false)) and bot.has(b):
+			rig.golpear(String(bot[b]))
+		if agora and b == "heavy":
+			seg = true
+		_golpe_ant[b] = agora
+		v1.erase(b)
+	rig.segurando = seg
 func _physics_process(_dt: float) -> void:
 	if interativo:
 		var s := {}
@@ -165,6 +245,7 @@ func _physics_process(_dt: float) -> void:
 					s[a] = true
 		PlayerInput.virtual["v0"] = s
 		PlayerInput.virtual["v1"] = s.duplicate()
+	_golpes_para_o_rig()
 	if pausado and passo_q > 0:
 		passo_q -= 1
 		if passo_q == 0:
@@ -185,6 +266,9 @@ func _process(_dt: float) -> void:
 	if interativo:
 		if _tecla([KEY_F1, KEY_1]):
 			rig.debug = not rig.debug
+			rig_p1.debug = rig.debug
+		if _tecla([KEY_F7, KEY_7]):
+			troca_layout("grande" if layout == "2x2" else "2x2")
 		if _tecla([KEY_F2, KEY_2]):
 			lento = not lento
 			Engine.time_scale = 0.25 if lento else 1.0
@@ -208,12 +292,13 @@ func _process(_dt: float) -> void:
 		if main.state != main.S.RUN or main.robots.size() < 2 or not r_novo.alive or not r_atual.alive:
 			partida()   # caiu/explodiu ou a rodada acabou: o laboratório recomeça sozinho
 			return
-	for k in 2:
-		var rb: CharacterBody2D = r_atual if k == 0 else r_novo
+	for k in cams.size():
+		var pista := _pista(k)
+		var rb: CharacterBody2D = r_atual if pista == 0 else r_novo
 		# câmera em coordenadas do CANVAS: o mundo fica deslocado pela faixa do placar (world.position.y)
 		var oy: float = main.world.position.y
-		var alvo := Vector2(clampf(rb.position.x, 400.0, 1520.0), minf(CHAO[k] - 86.0, rb.position.y - 86.0) + oy)
-		cams[k].position = cams[k].position.lerp(alvo, 0.3)   # segue de perto: o robô não sai do quadro
+		var ac := Vector2(clampf(rb.position.x, 300.0, 1620.0), minf(CHAO[pista] - 70.0, rb.position.y - 70.0) + oy)
+		cams[k].position = cams[k].position.lerp(ac, 0.3)   # segue de perto: o robô não sai do quadro
 	hud.queue_redraw()
 
 # ------------------------------------------------------------------ latência visual (depois do rig no mesmo quadro)
@@ -314,29 +399,35 @@ func _txt(p: Vector2, s: String, tam := 22, cor := Color("#20242c")) -> void:
 	hud.draw_string(ThemeDB.fallback_font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
 
 func _desenha_hud() -> void:
-	hud.draw_rect(Rect2(0, 537, 1920, 6), Color("#20242c"))
 	var nome: String = MODELOS[mi][2]
-	hud.draw_rect(Rect2(10, 8, 640, 34), Color(1, 1, 1, 0.85))
-	_txt(Vector2(20, 33), "ATUAL — %s (robot_visual.gd, o mesmo do jogo)" % nome, 21)
-	hud.draw_rect(Rect2(10, 548, 760, 34), Color(1, 1, 1, 0.85))
-	_txt(Vector2(20, 573), "RIG NOVO P1 — %s (experimental · peças neutras de teste)" % nome, 21, Color("#0b5e8a"))
-	# comandos deste quadro (os MESMOS nas duas pistas)
-	var ent: Dictionary = PlayerInput.virtual.get("v1", {})
+	var lista: Array = PAINEIS_2X2 if layout == "2x2" else PAINEIS_GRANDE
+	if layout == "2x2":
+		hud.draw_rect(Rect2(0, 537, 1920, 6), Color("#20242c"))
+		hud.draw_rect(Rect2(957, 0, 6, 1080), Color("#20242c"))
+	for k in lista.size():
+		var o := Vector2((k % 2) * 960, (k / 2) * 540) if layout == "2x2" else Vector2.ZERO
+		var tit := "%s · %s" % [lista[k][2], nome]
+		hud.draw_rect(Rect2(o + Vector2(8, 8), Vector2(tit.length() * 10.5 + 20, 30)), Color(1, 1, 1, 0.85))
+		_txt(o + Vector2(18, 30), tit, 19, Color("#20242c") if k == 0 else Color("#0b5e8a"))
+	# comandos deste quadro (os MESMOS nas duas pistas) e trecho do roteiro
+	var ent: Dictionary = PlayerInput.virtual.get("v0", {})
 	var cmd := ""
-	for par in [["left", "←"], ["right", "→"], ["up", "↑"], ["down", "↓"], ["jump", "PULO"]]:
+	for par in [["left", "←"], ["right", "→"], ["up", "↑"], ["down", "↓"], ["jump", "PULO"], ["hammer", "GOLPE"], ["heavy", "PESADO"]]:
 		cmd += (par[1] + " ") if bool(ent.get(par[0], false)) else ""
-	hud.draw_rect(Rect2(1500, 8, 410, 34), Color(1, 1, 1, 0.85))
-	_txt(Vector2(1512, 33), "comando (2 pistas): " + (cmd if cmd != "" else "—"), 21)
+	var o2 := Vector2(1500, 1000) if layout == "2x2" else Vector2(1500, 990)
+	hud.draw_rect(Rect2(o2, Vector2(410, 30)), Color(1, 1, 1, 0.85))
+	_txt(o2 + Vector2(12, 22), "comando: " + (cmd if cmd != "" else "—"), 18)
 	if fase != "":
-		hud.draw_rect(Rect2(1500, 46, 410, 30), Color(1, 1, 1, 0.85))
-		_txt(Vector2(1512, 68), fase, 19, Color("#7a4a00"))
-	if rig != null and is_instance_valid(rig) and not rig.J.is_empty():
+		hud.draw_rect(Rect2(o2 + Vector2(0, 34), Vector2(410, 30)), Color(1, 1, 1, 0.85))
+		_txt(o2 + Vector2(12, 56), fase, 18, Color("#7a4a00"))
+	if rig != null and is_instance_valid(rig) and not rig.J.is_empty() and layout == "2x2":
 		var rp: Dictionary = rig.relatorio()
-		hud.draw_rect(Rect2(1180, 548, 730, 62), Color(1, 1, 1, 0.85))
-		_txt(Vector2(1190, 571), "pernas: %s · passos %d · liberações %d · %.3f ms/quadro" % [rig.estados(), rp["passos"], rp["liberacoes"], rp["ms_medio"]], 18)
-		_txt(Vector2(1190, 598), "comprimento ±%.3f px · deslize máx %.2f px · joelho invertido %d" % [rp["seg_max_px"], rp["deslize_max_px"], rp["joelho_invertido_q"]], 18)
+		hud.draw_rect(Rect2(10, 994, 900, 56), Color(1, 1, 1, 0.85))
+		var g := ("golpe: %s · %s" % [rig.golpe["id"], rig.golpe.get("seg", "")]) if not rig.golpe.is_empty() else "golpe: —"
+		_txt(Vector2(20, 1015), "pernas: %s · %s · %.3f ms/quadro" % [rig.estados(), g, rp["ms_medio"]], 17)
+		_txt(Vector2(20, 1040), "comprimento ±%.3f px · deslize máx %.2f px · mão fora da pega %.2f px · acertos %d" % [rp["seg_max_px"], rp["deslize_max_px"], rp["mao_pega_px"], rig.acertos.size()], 17)
 	if interativo:
-		hud.draw_rect(Rect2(10, 1044, 1080, 30), Color(1, 1, 1, 0.85))
-		_txt(Vector2(20, 1066), "1 depuração · 2 lento ¼%s · 3 trocar robô · 4 recomeçar · 5 pausa · 6 quadro a quadro · ESC sai" % (" (LIGADO)" if lento else ""), 19)
+		hud.draw_rect(Rect2(10, 1052 if layout == "2x2" else 1044, 1480, 28), Color(1, 1, 1, 0.85))
+		_txt(Vector2(20, 1072 if layout == "2x2" else 1064), "MARRETA golpe · PESADO (segura = carga) · 1 juntas · 2 lento ¼%s · 3 robô · 4 recomeça · 5 pausa · 6 quadro · 7 tela · ESC" % (" (LIGADO)" if lento else ""), 17)
 	if pausado:
 		_txt(Vector2(880, 300), "PAUSA", 48, Color("#c0392b"))

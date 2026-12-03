@@ -7825,6 +7825,19 @@ const RIG_ROTEIRO := [
 	["corrida longa", 60, {"left": true}], ["mudanças inesperadas", 7, {"right": true}], ["mudanças inesperadas", 5, {"left": true, "jump": true}],
 	["mudanças inesperadas", 9, {"left": true}], ["mudanças inesperadas", 6, {}], ["mudanças inesperadas", 8, {"right": true}],
 	["solta", 50, {}],
+	# ---- RC03 P2: golpes e transições (a física do robô de baixo só recebe o movimento; o golpe vai para o rig)
+	["prepara golpes", "prepara", {}], ["G: guarda", 30, {}],
+	["G: golpe rápido", 2, {"hammer": true}], ["G: golpe rápido", 34, {}],
+	["G: golpe rápido de novo", 2, {"hammer": true}], ["G: golpe rápido de novo", 30, {}],
+	["G: pesado (segura = carga)", 24, {"heavy": true}], ["G: pesado", 64, {}],
+	["G: recua", 20, {"left": true}], ["G: freia", 14, {}],
+	["G: corrida → pesado", "ate_alvo", {"right": true}, 36.0], ["G: corrida → pesado", 2, {"heavy": true}], ["G: corrida → pesado", 70, {}],
+	["G: aproxima", "ate_alvo", {"right": true}, -26.0],
+	["G: vira de costas", 6, {"left": true}], ["G: vira e golpeia", 2, {"right": true, "hammer": true}], ["G: vira e golpeia", 44, {}],
+	["G: aproxima", "ate_alvo", {"right": true}, 0.0], ["G: salta", 12, {"jump": true}], ["G: pousa", "ate_chao", {}], ["G: volta à guarda", 10, {}],
+	["G: golpe rápido", 2, {"hammer": true}], ["G: golpe rápido", 36, {}],
+	["G: anda, para e golpeia o ar", 8, {"left": true}], ["G: anda, para e golpeia o ar", 2, {"heavy": true}], ["G: anda, para e golpeia o ar", 70, {}],
+	["G: guarda", 40, {}],
 ]
 
 func _rig_abre(modelo: int, inter: bool) -> Node:
@@ -7858,13 +7871,24 @@ func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
 	var fisica_dif := 0.0
 	var plat_apoio := 0
 	var n_total := 0
+	var em_golpes := false
+	var resp_golpe: Array = []   # deslocamento da ponta da ferramenta (px, relativo à raiz) no quadro do comando de golpe
+	var ponta_ant := Vector2.ZERO
+	var so_golpes := OS.get_environment("RIG_SO") == "golpes"   # revisão rápida: pula a locomoção (só gravação)
 	for passo in RIG_ROTEIRO:
+		if so_golpes and not em_golpes and String(passo[0]) != "prepara golpes":
+			continue
 		var nome: String = passo[0]
 		var dur = passo[1]
 		var cmd: Dictionary = passo[2]
 		var arg: float = float(passo[3]) if passo.size() > 3 else 0.0
 		var n := 0
 		var px_ant := _rig_plat_x()
+		if dur is String and dur == "prepara":
+			lab.prepara_golpes()
+			em_golpes = true
+			await frames(2)
+			continue
 		while n < 600:
 			if dur is int and n >= int(dur):
 				break
@@ -7875,11 +7899,18 @@ func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
 					break
 				if dur == "ate_plat" and n > 0 and _rig_plat_x() > px_ant and _rig_plat_x() < 1290.0:
 					break
+				if dur == "ate_alvo" and r1.position.x >= lab.alvo_x - float(lab.rig.d.get("alvo_dist", 70.0)) - arg:
+					break
 			px_ant = _rig_plat_x()
 			PlayerInput.virtual = {"v0": cmd.duplicate(), "v1": cmd.duplicate()}
 			await frames(1)
 			lab.mede_quadro()
-			fisica_dif = maxf(fisica_dif, (r1.position - r0.position - Vector2(0, 576)).length())
+			if not em_golpes:
+				fisica_dif = maxf(fisica_dif, (r1.position - r0.position - Vector2(0, 576)).length())
+			var pt: Vector2 = (lab.rig.J.get("ferr_fim", r1.global_position) as Vector2) - r1.global_position
+			if n == 0 and (cmd.has("hammer") or cmd.has("heavy")):
+				resp_golpe.append(pt.distance_to(ponta_ant))
+			ponta_ant = pt
 			if nome.contains("na plataforma"):
 				for pp in lab.rig.pernas:
 					if lab.rig._apoiado(pp) and pp["obj"] != null:
@@ -7899,6 +7930,8 @@ func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
 	rp["fisica_dif_px"] = snappedf(fisica_dif, 0.001)
 	rp["quadros_pe_na_plataforma"] = plat_apoio
 	rp["quadros"] = n_total
+	rp["resposta_golpe_px"] = resp_golpe
+	rp["acertos_lista"] = lab.rig.acertos.map(func(a): return "%s/%s@%.2fs" % [a["golpe"], a["seg"], a["t"]])
 	rp.merge(lab.resumo_latencia())
 	for e in lab.lat:
 		print("RIGLAT;%s;q%d;%s;fis %d;novo %d;atual %d" % [prefixo, e["q"], e["cmd"], e["fis"], e["novo"], e["atual"]])
@@ -7908,8 +7941,14 @@ func rig_lab_frames(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	get_window().size = Vector2i(1920, 1080)
 	var lab: Node = await _rig_abre(0, false)
-	for k in 2:
-		if k > 0:
+	var so_modelo := OS.get_environment("RIG_MODELO")   # "marretao"/"guindaste": grava só um (revisão rápida)
+	if OS.get_environment("RIG_LAYOUT") == "grande":
+		lab.troca_layout("grande")
+		lab.rig.debug = false
+	for k in lab.MODELOS.size():
+		if so_modelo != "" and lab.MODELOS[k][0] != so_modelo:
+			continue
+		if k > 0 or lab.mi != k:
 			lab.mi = k
 			lab.partida()
 			await frames(3)
@@ -7926,7 +7965,7 @@ func rig_test() -> void:
 	var lab: Node = await _rig_abre(0, false)
 	if lab == null:
 		return
-	for k in 2:
+	for k in lab.MODELOS.size():   # só o Marretão (Guindaste suspenso)
 		if k > 0:
 			lab.mi = k
 			lab.partida()
@@ -7943,6 +7982,11 @@ func rig_test() -> void:
 		check(int(rp["quadros_pe_na_plataforma"]) > 100, "%s: pés ancorados NA plataforma móvel (%d quadros-pé)" % [nome, rp["quadros_pe_na_plataforma"]])
 		check(int(rp["novo_max_q"]) >= 0 and int(rp["novo_max_q"]) <= 1, "%s: pose reage em até 1 quadro depois da física (máx %d)" % [nome, rp["novo_max_q"]])
 		check(float(rp["ms_medio"]) < 0.25, "%s: custo do rig %.3f ms/quadro (máx %.3f)" % [nome, rp["ms_medio"], rp["ms_max"]])
+		# P1.1 / P2
+		check(float(rp["mao_pega_px"]) < 1.0, "%s: as duas mãos sempre na pega da ferramenta (fora máx %.2f px)" % [nome, rp["mao_pega_px"]])
+		check(int(rp["acertos"]) >= 5, "%s: golpes do roteiro acertam o alvo no contato (%d: %s)" % [nome, rp["acertos"], ", ".join(rp["acertos_lista"])])
+		var resp: Array = rp["resposta_golpe_px"]
+		check(resp.size() >= 6 and resp.min() >= 0.8, "%s: o golpe começa a mudar a pose NO quadro do comando (ponta anda ≥ 0,8 px: %s)" % [nome, str(resp.map(func(x): return snappedf(x, 0.1)))])
 	lab.queue_free()
 	Engine.time_scale = 1.0
 	main.demo.cfg["arenas"] = main.demo.cfg["arenas"].filter(func(a): return a["id"] != "rig_lab")

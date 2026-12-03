@@ -55,6 +55,27 @@ var ms_soma := 0.0
 var ms_max := 0.0
 var ms_n := 0
 var _dbg := OS.get_environment("RIG_DEBUG") != ""
+# ---- P1.1 (corpo articulado + ferramenta com massa) e P2 (golpes) — `refino = false` reproduz o P1 entregue (comparação)
+var refino := true
+var C2: Dictionary             # d["corpo2"]
+var G: Dictionary              # d["golpes"]
+var dbg: Node2D                # depuração num nó filho (camada de visibilidade própria: o painel LIMPO não a mostra)
+var golpe := {}                # golpe em curso: {"id", "def", "t", "seg", "acertou", "segura_t", "preso"}
+var segurando := false         # botão do golpe ainda apertado (segura a antecipação = carga)
+var alvo: Node2D = null        # alvo de treino do laboratório (área + reação)
+var hitstop := 0
+var _tremor := 0.0
+var _piv_ant := Vector2.ZERO
+var _piv_v := Vector2.ZERO
+var _piv_a := Vector2.ZERO
+var _peito_ant := Vector2.ZERO
+var _peito_v := Vector2.ZERO
+var _peito_a := Vector2.ZERO
+var _ponta_ant := Vector2.ZERO
+var impactos: Array = []       # [ponto, idade]
+var m_mao := 0.0               # maior distância mão ↔ pega da ferramenta (px): as duas mãos SEMPRE no cabo
+var acertos: Array = []        # registro dos contatos (golpe, segmento, quadro do golpe, ponto)
+var m_ponta_salto := 0.0       # maior salto da ponta da ferramenta num quadro FORA de golpe (px) — tremedeira/estalo
 
 func setup(robo: CharacterBody2D, id: String) -> void:
 	r = robo
@@ -62,6 +83,12 @@ func setup(robo: CharacterBody2D, id: String) -> void:
 	d = Data.read_json("data/rigs/%s.json" % id)   # lido UMA vez, ao montar (nunca no meio da partida)
 	P = d["passo"]
 	C = d["corpo"]
+	C2 = d.get("corpo2", {}) if refino else {}
+	G = d.get("golpes", {}) if refino else {}
+	if dbg == null:
+		dbg = Node2D.new()
+		add_child(dbg)
+		dbg.draw.connect(_desenha_dbg)
 	vmax = float(Data.ctrl["max_run"])
 	process_physics_priority = 100   # depois da física do robô, no MESMO quadro (zero atraso de controle)
 	z_index = 1
@@ -133,8 +160,14 @@ func _physics_process(dt: float) -> void:
 	Perf.add("rig_novo", _pf)
 
 func _atualiza(dt: float) -> void:
-	t += dt
 	root = r.global_position
+	if hitstop > 0 and _ok and root.distance_to(prev_root) < 3.0:   # IMPACTO: a pose congela (o corpo "sente" o contato)
+		hitstop -= 1
+		_tremor = (1.0 if hitstop % 2 == 0 else -1.0) * 1.5
+		return
+	hitstop = 0
+	_tremor = 0.0
+	t += dt
 	no_chao_ant = no_chao
 	no_chao = r.is_on_floor()
 	plat_v = r.get_platform_velocity() if no_chao else Vector2.ZERO
@@ -199,7 +232,7 @@ func _apoiado(pp: Dictionary) -> bool:
 
 func _quadril(i: int) -> Vector2:
 	var pel: Vector2 = J.get("bacia", root + Vector2(0, -_n("bacia_h")))
-	return pel + Vector2((-1.0 if i == 0 else 1.0) * _n("quadril_dx") * fx, 3.0)
+	return pel + Vector2((-1.0 if i == 0 else 1.0) * _n("quadril_dx") * fx, 3.0).rotated(float(J.get("bac_rot", 0.0)))
 
 ## Alcance horizontal da perna com a bacia na altura normal (px).
 func _alcance_h() -> float:
@@ -299,6 +332,8 @@ func _pernas(dt: float, nk: float) -> void:
 		var fora := _sem_alcance(pp, i, dt)
 		if (st == CONTATO or float(pp["t_ap"]) < 0.035) and not fora:
 			continue
+		if not golpe.is_empty() and not fora and dirm == 0.0:   # golpeando parado: a base fica plantada
+			continue
 		var outro: Dictionary = pernas[1 - i]
 		var ost := int(outro["st"])
 		var u_lib := 1.0 / (2.0 * (1.0 - beta)) - 0.05
@@ -375,10 +410,16 @@ func _comeca_passo(pp: Dictionary, k_dur := 1.0) -> void:
 	pp["para"] = _destino(pp, float(pp["dur"]))
 	pp["alt"] = lerpf(_p("altura_min"), _p("altura_max"), clampf(absf(vel.x) / vmax, 0.0, 1.0)) * k_alt + maxf(float(pp["de"].y) - float(pp["para"].y), 0.0)
 	m_passos += 1
+	if refino:   # IMPULSÃO: a perna de trás empurra — a bacia ganha velocidade para cima (proporcional à corrida)
+		_impulso("comp", -_c2("impulso_passo") * clampf(absf(vel.x) / vmax, 0.0, 1.0))
 
 ## Destino do passo: onde o QUADRIL vai estar quando o pé tocar, mais meia passada à frente (no sentido do movimento).
 ## Sem chão válido (parede, degrau alto, buraco), recua para baixo do corpo.
 func _destino(pp: Dictionary, resta: float) -> Vector2:
+	if pp.has("para_fixo"):   # passo pedido pelo GOLPE (planta o pé da frente / recua): destino dado, só procura o chão
+		var fx_: float = pp["para_fixo"]
+		var h := _chao(fx_, root.y - 12.0, root.y + 26.0)
+		return Vector2(fx_, h["position"].y if not h.is_empty() else root.y)
 	var dirm := 0.0 if absf(vel.x) < 30.0 else signf(vel.x)
 	var alvo := root.x + vel.x * resta + dirm * meio
 	var parando: bool = dirm != 0.0 and signf(acc.x) == -dirm and absf(acc.x) > 1500.0
@@ -417,6 +458,7 @@ func _anda_passo(pp: Dictionary, dt: float) -> void:
 		pp["pe"] = pf
 		pp["rol"] = float(pp["pitch"])
 		_ancora(pp, pf, hit, CONTATO)
+		pp.erase("para_fixo")
 		_impulso("comp", 0.5 + absf(vel.x) * 0.004)   # CONTATO: o peso cai na perna (compressão breve)
 
 func _pernas_ar(dt: float) -> void:
@@ -463,6 +505,9 @@ func _pernas_ar(dt: float) -> void:
 
 # ------------------------------------------------------------------ corpo: bacia, tronco, cabeça, ferramenta, braços
 func _corpo(dt: float, nk: float) -> void:
+	if refino:
+		_corpo2(dt, nk)
+		return
 	var face := 1.0 if fx >= 0.0 else -1.0
 	# BACIA (mola): agacha correndo; impulsos no pouso e em cada contato; estica no impulso do salto
 	var comp_alvo := nk * _c("agacha_corrida")
@@ -589,6 +634,366 @@ func _corpo(dt: float, nk: float) -> void:
 	J["cm"] = pel * 0.32 + peito * 0.3 + (J["cabeca"] as Vector2) * 0.1 + (piv + dirf * float(fe["comp"]) * 0.6) * 0.12 \
 		+ (J["joelho0"] as Vector2) * 0.08 + (J["joelho1"] as Vector2) * 0.08
 
+# ------------------------------------------------------------------ P1.1: corpo articulado + ferramenta com massa
+## Cadeia: BACIA (altura, peso e GIRO que acompanha a impulsão) → LOMBAR → PEITO (mais lento: a massa de cima chega
+## depois e compensa o giro da bacia) → CINTURA ESCAPULAR (ombros com inércia própria) → PESCOÇO → CABEÇA (estabiliza).
+## A FERRAMENTA tem massa: o ângulo é a pose de porte (ou a trajetória planejada do golpe) + um DESVIO causado pela
+## aceleração real do pivô (as mãos); o centro de massa dela desloca o tronco/bacia (contrapeso). As duas mãos ficam nas
+## pegas: se a pega sai do alcance dos braços, o PIVÔ vem para perto dos ombros (os braços nunca esticam além do limite).
+func _c2(k: String, pad := 0.0) -> float:
+	return float(C2.get(k, pad))
+
+func _corpo2(dt: float, nk: float) -> void:
+	var face := 1.0 if fx >= 0.0 else -1.0
+	var A := _golpe_quadro(dt)                 # camada de ATAQUE ({} sem golpe)
+	var wg: float = A.get("wg", 0.0)
+	var dmax := _c("desloc_max")
+	# ---- BACIA: altura (mola com impulsos de contato/impulsão), peso (deslocamento) e giro
+	var comp_alvo := nk * _c("agacha_corrida")
+	if not no_chao:
+		comp_alvo = -2.5 if vel.y < 0.0 else 0.0
+	comp_alvo = _gv(A, "agacha", comp_alvo)
+	var comp := _mola("comp", comp_alvo, _c("f_bacia"), _c("z_bacia"), dt)
+	var desl_alvo := clampf(acc.x * 0.0012 * _c("peso"), -dmax, dmax)
+	var n_ap := 0
+	var apoio_x := 0.0
+	for pp in pernas:
+		if _apoiado(pp):
+			apoio_x += float(pp["pe"].x)
+			n_ap += 1
+	if n_ap == 1 and no_chao and nk < 0.5:
+		desl_alvo += clampf((apoio_x - root.x) * 0.25, -3.0, 3.0) * (1.0 - nk * 2.0)
+	var com_d := float(J.get("com_dx", 0.0))   # contrapeso: a ferramenta foi para a frente → a bacia vai para trás
+	desl_alvo -= com_d * _c2("contrapeso_bacia") * face * (1.0 - wg)
+	desl_alvo = _gv(A, "bacia_x", desl_alvo, face)
+	var desl := _mola("desl", desl_alvo, _c("f_bacia") * 0.8, 0.7, dt)
+	var pel := root + Vector2(desl, -_n("bacia_h") + comp)
+	var L := _perna_L() * 0.985
+	var baixa := false
+	var y_lim := root.y - _n("bacia_h") + _c("agacha_max")
+	for i in 2:
+		var pp: Dictionary = pernas[i]
+		if _apoiado(pp):
+			var tor := _tornozelo_alvo(pp)
+			var hx := pel.x + (-1.0 if i == 0 else 1.0) * _n("quadril_dx") * fx
+			var dx := absf(tor.x - hx)
+			var y_ok := tor.y - (sqrt(L * L - dx * dx) if dx < L else 0.0) - 3.0
+			if y_ok > pel.y:
+				pel.y = minf(y_ok, y_lim)
+				baixa = y_ok >= y_lim - 0.5 or baixa
+	for i in 2:
+		var pp: Dictionary = pernas[i]
+		if _apoiado(pp):
+			var tor := _tornozelo_alvo(pp)
+			var hx := pel.x + (-1.0 if i == 0 else 1.0) * _n("quadril_dx") * fx
+			var dy := tor.y - (pel.y + 3.0)
+			var alc := sqrt(maxf(L * L - dy * dy, 0.0))
+			var falta := absf(tor.x - hx) - alc
+			if falta > 0.0:
+				pel.x = clampf(pel.x + signf(tor.x - hx) * falta, root.x - dmax * 1.5, root.x + dmax * 1.5)
+	J["bacia_baixa"] = baixa
+	J["bacia"] = pel
+	# fase do passo (perna no ar): 1 no começo do voo da perna, −1 no fim — dá o giro da bacia e a contra-rotação
+	var fase_t := 0.0     # torção (ombros × quadril)
+	var fase_b := 0.0     # giro da bacia
+	for i in 2:
+		if int(pernas[i]["st"]) == PASSO:
+			var u := clampf(float(pernas[i]["u"]), 0.0, 1.0)
+			fase_t += (1.0 if i == 1 else -1.0) * sin(PI * u)
+			fase_b += cos(PI * u)
+	var bac_alvo := face * nk * (_c2("bacia_giro_corrida") + _c2("bacia_giro_passo") * fase_b)
+	bac_alvo = _gv(A, "bacia_giro", bac_alvo, face)
+	var bac := deg_to_rad(_mola("bac_rot", bac_alvo, _c2("f_bacia_giro", 5.0), _c2("z_bacia_giro", 0.55), dt))
+	J["bac_rot"] = bac
+	# ---- TRONCO: inclinação desejada (corrida, aceleração, ar, contrapeso da ferramenta, golpe)
+	var incl_alvo := signf(vel.x) * nk * _c2("incl_corrida", _c("incl_corrida")) \
+		+ clampf(acc.x / 3000.0, -1.0, 1.0) * _c2("incl_acel", _c("incl_acel"))
+	if not no_chao:
+		incl_alvo = signf(vel.x) * nk * _c2("incl_corrida", _c("incl_corrida")) * 0.6 + clampf(vel.y / 1100.0, -1.0, 1.0) * 5.0 * face
+	incl_alvo -= com_d * _c2("contrapeso_tronco") * face * (1.0 - wg)
+	incl_alvo = _gv(A, "incl", incl_alvo, face)
+	# a LOMBAR leva metade e desfaz parte do giro da bacia; o PEITO completa (mola mais lenta = chega depois)
+	var bac_g := rad_to_deg(bac)
+	var lomb := _mola("lombar", incl_alvo * 0.45 - bac_g * 0.6, _c2("f_lombar", 5.5), _c2("z_lombar", 0.6), dt)
+	var lomb_w := deg_to_rad(bac_g + lomb)
+	var pei := _mola("peito_rel", incl_alvo - (bac_g + lomb), _c2("f_peito", 3.6), _c2("z_peito", 0.5), dt)
+	var peito_w := lomb_w + deg_to_rad(pei)
+	var cintura := pel + Vector2(0, -6.0).rotated(bac)
+	var l_lomb := _c2("lombar", 6.0)
+	var meio := cintura + Vector2(0, -l_lomb).rotated(lomb_w)
+	var peito := meio + Vector2(0, -(_n("tronco") - l_lomb)).rotated(peito_w)
+	J["cintura"] = cintura
+	J["meio"] = meio
+	J["peito"] = peito
+	J["incl"] = peito_w
+	J["lomb_a"] = lomb_w
+	# aceleração do peito (para a inércia dos ombros e da cabeça)
+	if _peito_ant != Vector2.ZERO:
+		var v := (peito - _peito_ant) / dt
+		_peito_a = _peito_a.lerp((v - _peito_v) / dt, 0.4)
+		_peito_v = v
+	_peito_ant = peito
+	var pa := _peito_a.limit_length(6000.0)
+	# ---- CINTURA ESCAPULAR: carga da ferramenta + inércia (o peito acelera, os ombros chegam depois) + golpe
+	var carga := _v(C2.get("ombro_carga", [0, 1]))
+	var ox_alvo := carga.x * face - pa.x * _c2("ombro_inercia")
+	var oy_alvo := carga.y - pa.y * _c2("ombro_inercia")
+	ox_alvo = _gv(A, "ombro_x", ox_alvo, face)
+	oy_alvo = _gv(A, "ombro_y", oy_alvo)
+	var omb := Vector2(_mola("omb_x", clampf(ox_alvo, -5.0, 5.0), _c2("f_ombro", 5.0), _c2("z_ombro", 0.45), dt),
+		_mola("omb_y", clampf(oy_alvo, -4.0, 5.0), _c2("f_ombro", 5.0), _c2("z_ombro", 0.45), dt))
+	var tor_alvo := fase_t * clampf(nk * 1.5, 0.0, 1.0) * _c2("torcao", 2.5)
+	tor_alvo = _gv(A, "giro", tor_alvo)
+	var torcao := _mola("torcao", tor_alvo, _c2("f_torcao", 5.5), 0.6, dt)
+	var o_f := _v(d["ombro"])
+	var o_t := _v(d["ombro_tras"])
+	# ombros presos ao PEITO (giram com ele); coordenadas de dados relativas à cintura, como no P1
+	var ombro_f := meio + Vector2(o_f.x * fx + torcao * 0.6 * face, o_f.y + l_lomb).rotated(peito_w) + omb
+	var ombro_t := meio + Vector2(o_t.x * fx - torcao * 0.6 * face, o_t.y + l_lomb).rotated(peito_w) + omb
+	J["ombro_f"] = ombro_f
+	J["ombro_t"] = ombro_t
+	# ---- PESCOÇO e CABEÇA: estabiliza o olhar; balança um pouco depois do peito (mola de posição)
+	var dir_p := Vector2(sin(peito_w), -cos(peito_w))
+	var cab_alvo := -rad_to_deg(peito_w) * 0.6 + clampf(vel.y / 1200.0, -1.0, 1.0) * 5.0 * face
+	cab_alvo = _gv(A, "cab", cab_alvo, face)
+	var cab := deg_to_rad(_mola("cabeca", cab_alvo, _c("f_cabeca"), _c("z_cabeca"), dt))
+	var cab_y := _mola("cab_y", clampf(-pa.y * _c2("cabeca_inercia", 0.0004), -2.0, 2.0), 6.0, 0.4, dt)
+	J["pescoco"] = peito + dir_p * 2.0
+	J["cabeca_a"] = peito_w + cab
+	J["cabeca"] = (J["pescoco"] as Vector2) + Vector2(0, -_n("pescoco")).rotated(peito_w + cab) + Vector2(0, cab_y)
+	# ---- FERRAMENTA: pivô nas mãos (preso ao peito) + ângulo planejado + desvio pela inércia
+	var po: Dictionary = d["porte"]
+	var fe: Dictionary = d["ferramenta"]
+	var piv_rig := _v(C2.get("pivo", po["pivo"]))   # P1.1 pode segurar a ferramenta em outro ponto (braço menos dobrado)
+	var px := _gv(A, "piv_x", piv_rig.x)
+	var py := _gv(A, "piv_y", piv_rig.y)
+	# na RECUPERAÇÃO as travas de contato se soltam aos poucos (volta contínua para a guarda)
+	var solta_trava: float = float(A["e"]) if not A.is_empty() and int(A["seg"]) == (golpe["def"]["chaves"] as Array).size() - 1 else 0.0
+	if not golpe.is_empty() and golpe.has("px_contato"):   # estocada que acertou: as mãos não avançam além do contato
+		px = minf(px, float(golpe["px_contato"]) + 1.5 + 60.0 * solta_trava)
+	J["px_plan"] = px
+	var piv := meio + Vector2((px + torcao * 0.5) * fx, py + l_lomb).rotated(peito_w)
+	piv.x -= com_d * _c2("contrapeso_pivo") * face * (1.0 - wg)   # Guindaste: as mãos recuam quando a ponta pesa à frente
+	var ang_base := float(po["ang"]) + rad_to_deg(peito_w) * face * _c2("segue_peito", 0.8)
+	var ang := _gv(A, "ferr", ang_base)
+	# CONTATO de verdade: depois de acertar, golpe leve não atravessa o alvo — a ferramenta para no ponto de contato
+	# (e quica, pelo desvio); só o golpe que "atravessa" (pesado) continua, porque o alvo é arremessado
+	if not golpe.is_empty() and bool(golpe["acertou"]) and golpe.has("ang_contato"):
+		var ac := float(golpe["ang_contato"])
+		var sg := float(golpe["sentido"])
+		ang = ac + sg * minf((ang - ac) * sg, 4.0 + 360.0 * solta_trava)
+	J["ang_plan"] = ang
+	# inércia: a aceleração do pivô gira a ferramenta em torno das mãos (α = (dir × −a) / r do centro de massa)
+	var dir0 := Vector2(cos(deg_to_rad(ang)) * fx, sin(deg_to_rad(ang)))
+	if _piv_ant != Vector2.ZERO:
+		var v := (piv - _piv_ant) / dt
+		_piv_a = _piv_a.lerp((v - _piv_v) / dt, 0.5)
+		_piv_v = v
+	_piv_ant = piv
+	var r_com := float(fe["comp"]) * _c2("com_ferr", 0.6)
+	var a_piv := _piv_a.limit_length(20000.0)
+	var alfa := (dir0.x * -a_piv.y - dir0.y * -a_piv.x) / maxf(r_com, 1.0)   # rad/s² no mundo
+	_impulso("desvio", rad_to_deg(alfa) * face * _c2("inercia_ferr", 0.05) * (1.0 - 0.7 * wg) * dt)
+	var desvio := clampf(_mola("desvio", 0.0, _c2("f_ferr", 3.0), _c2("z_ferr", 0.4), dt), -_c2("desvio_max", 20.0), _c2("desvio_max", 20.0))
+	ch["desvio"][0] = desvio
+	var a_rad := deg_to_rad(ang + desvio)
+	var dirf := Vector2(cos(a_rad) * fx, sin(a_rad))
+	# as duas mãos nas pegas: pega fora do alcance (ou perto demais) → o pivô se ajusta, nunca o braço estica
+	var alc_b := (_n("braco") + _n("antebraco")) * 0.97
+	var p1 := float(fe["pega1"])
+	var p2 := float(fe["pega2"])
+	for it in 3:
+		for k in 2:
+			var sh: Vector2 = ombro_t if k == 0 else ombro_f
+			var pg := piv + dirf * (p2 if k == 0 else p1)
+			var dd := pg - sh
+			if dd.length() > alc_b:
+				piv -= dd.normalized() * (dd.length() - alc_b)
+			elif dd.length() < 6.0:
+				piv += dd.normalized() * (6.0 - dd.length())
+	if _tremor != 0.0:
+		piv += Vector2(_tremor, 0)
+	J["ferr_piv"] = piv
+	J["ferr_dir"] = dirf
+	J["pega1"] = piv + dirf * p1
+	J["pega2"] = piv + dirf * p2
+	J["ferr_fim"] = piv + dirf * float(fe["comp"])
+	var com := piv + dirf * r_com
+	J["com_ferr"] = com
+	var rest_dx := piv_rig.x + cos(deg_to_rad(float(po["ang"]))) * r_com
+	J["com_dx"] = ((com.x - pel.x) * face - rest_dx) if wg < 0.999 else 0.0
+	# ---- BRAÇOS (IK com memória do lado do cotovelo, como no P1)
+	var bracos := [[ombro_t, J["pega2"]], [ombro_f, J["pega1"]]]
+	for k in 2:
+		var res: Array = ik2(bracos[k][0], bracos[k][1], _n("braco"), _n("antebraco"), _lado_junta(), _n("cotovelo_max"))
+		var rel: Vector2 = (res[0] as Vector2) - (bracos[k][0] as Vector2)
+		if J.has("cot_rel%d" % k) and absf(fx) >= 0.9 and golpe.is_empty():
+			var salto := rel.distance_to(J["cot_rel%d" % k])
+			m_cot_salto = maxf(m_cot_salto, salto)
+			if salto > 2.5 and _dbg:
+				print("RIGDBG2 cotovelo %d salto %.2f st %s vel %s acc %s desvio %.1f omb %s no_chao %s alvo_dist %.1f" % [k, salto, estados(), str(vel.round()), str(acc.round()), desvio, str(omb), str(no_chao), (bracos[k][1] as Vector2).distance_to(bracos[k][0])])
+		J["cot_rel%d" % k] = rel
+		J["sh%d" % k] = bracos[k][0]
+		J["cot%d" % k] = res[0]
+		J["mao%d" % k] = res[1]
+		if absf(fx) >= 0.9:
+			m_mao = maxf(m_mao, (res[1] as Vector2).distance_to(bracos[k][1]))
+	# ---- PERNAS (iguais ao P1)
+	for i in 2:
+		var pp: Dictionary = pernas[i]
+		var hip := _quadril(i)
+		var tor := _tornozelo_alvo(pp)
+		var res := ik2(hip, tor, _n("coxa"), _n("canela"), -_lado_junta(), _n("joelho_max"))
+		J["quadril%d" % i] = hip
+		J["joelho%d" % i] = res[0]
+		J["tornozelo%d" % i] = res[1]
+		J["tor_alvo%d" % i] = tor
+		var ang_p := _angulo_pe(pp)
+		var th := _n("tornozelo_h")
+		J["ponta%d" % i] = (res[1] as Vector2) + Vector2(_n("pe_frente") * _lado_junta(), th).rotated(ang_p)
+		J["calc%d" % i] = (res[1] as Vector2) + Vector2(-_n("pe_tras") * _lado_junta(), th).rotated(ang_p)
+	J["cm"] = pel * 0.3 + peito * 0.28 + (J["cabeca"] as Vector2) * 0.1 + com * (0.12 + _c2("massa_ferr", 0.1) * 0.3) \
+		+ (J["joelho0"] as Vector2) * 0.08 + (J["joelho1"] as Vector2) * 0.08
+	J["cm"] = (J["cm"] as Vector2) / (0.96 + _c2("massa_ferr", 0.1) * 0.3)
+	# ponta: salto por quadro fora de golpe (tremedeira/estalo de pose)
+	var ponta: Vector2 = J["ferr_fim"]
+	if golpe.is_empty() and _ponta_ant != Vector2.ZERO and absf(fx) >= 0.9:
+		var sp := (ponta - _ponta_ant) - (root - prev_root)
+		m_ponta_salto = maxf(m_ponta_salto, maxf(sp.length() - (vel.length() * 0.0), 0.0))
+	_ponta_ant = ponta
+	_golpe_acerto(A)
+	for im in impactos:
+		im[1] = float(im[1]) + dt
+	impactos = impactos.filter(func(im): return float(im[1]) < 0.25)
+
+# ------------------------------------------------------------------ P2: GOLPES (camada de ataque sobre a locomoção)
+## Golpe = chaves de pose em dados (`golpes` no JSON do robô), cada segmento com a SUA curva (lento, acelera, solta,
+## mola). O 1º segmento sai da pose atual da locomoção e o último volta para ela (peso da camada sobe/desce na curva):
+## sem estalo e sem atraso — a pose muda já no quadro do comando. Janela ATIVA e área na ponta da ferramenta (marreta:
+## cabeça; lança: ponta/gancho), testadas no MESMO quadro em que a pose é desenhada.
+func golpear(id: String) -> bool:
+	if not G.has(id):
+		return false
+	if not golpe.is_empty() and float(golpe["t"]) < float(golpe["def"].get("cancela", 9.0)):
+		return false
+	golpe = {"id": id, "def": G[id], "t": 0.0, "seg": -1, "acertou": false, "segura_t": 0.0, "preso": false}
+	return true
+
+func _curva(nome: String, u: float) -> float:
+	match nome:
+		"acelera":   # sai devagar e chega rápido (golpe)
+			return pow(u, 2.2)
+		"solta":     # sai rápido e assenta (continuação)
+			return 1.0 - pow(1.0 - u, 2.0)
+		"mola":      # passa do ponto e volta
+			var c := 1.70158
+			return 1.0 + (c + 1.0) * pow(u - 1.0, 3.0) + c * pow(u - 1.0, 2.0)
+		"linear":
+			return u
+	return u * u * (3.0 - 2.0 * u)
+
+func _golpe_quadro(dt: float) -> Dictionary:
+	if golpe.is_empty():
+		return {}
+	var g: Dictionary = golpe["def"]
+	var ks: Array = g["chaves"]
+	var tg := float(golpe["t"])
+	var seg_hold := int(g.get("segura_chave", -1))
+	if segurando and seg_hold >= 0 and tg >= float(ks[seg_hold]["t"]) and float(golpe["segura_t"]) < float(g.get("segura_max", 0.0)):
+		golpe["segura_t"] = float(golpe["segura_t"]) + dt   # CARGA: segura no fim da antecipação
+	else:
+		var esc := 1.0
+		if not no_chao and tg > float(g.get("cancela", 9.0)):
+			esc = 2.0   # saltou na recuperação: volta à pose de voo mais rápido
+		tg += dt * esc
+	golpe["t"] = tg
+	var t0 := 0.0
+	var i := 0
+	while i < ks.size() and tg > float(ks[i]["t"]):
+		t0 = float(ks[i]["t"])
+		i += 1
+	if i >= ks.size():
+		if _dbg:
+			print("RIGDBG fim golpe %s t=%.3f" % [golpe["id"], tg])
+		if bool(golpe.get("preso", false)) and alvo != null and is_instance_valid(alvo):
+			alvo.solta(0.0)
+		golpe = {}
+		return {}
+	var k1: Dictionary = ks[i]
+	var k0: Dictionary = ks[i - 1] if i > 0 else {}
+	var u := clampf((tg - t0) / maxf(float(k1["t"]) - t0, 0.001), 0.0, 1.0)
+	var e := _curva(String(k1.get("curva", "lento")), u)
+	if i != int(golpe["seg"]):
+		golpe["seg"] = i
+		if k1.has("pe") and no_chao:
+			_pede_passo(float(k1["pe"]), float(k1["t"]) - t0)
+	var wg := 1.0
+	if i == 0:
+		wg = e
+	elif i == ks.size() - 1:
+		wg = 1.0 - e
+	var at: Array = g.get("ativo", [9.0, 9.0])
+	return {"k0": k0, "k1": k1, "e": e, "wg": wg, "seg": i, "nome": String(k1.get("nome", "")),
+		"ativo": tg >= float(at[0]) and tg <= float(at[1]), "t": tg}
+
+## Valor de uma parte com a camada de ataque: chave sem o valor = pose da locomoção (base) daquele quadro.
+func _gv(A: Dictionary, k: String, base: float, mul := 1.0) -> float:
+	if A.is_empty():
+		return base
+	var k0: Dictionary = A["k0"]
+	var k1: Dictionary = A["k1"]
+	var a := float(k0[k]) * mul if k0.has(k) else base
+	var b := float(k1[k]) * mul if k1.has(k) else base
+	return lerpf(a, b, float(A["e"]))
+
+## O golpe planta (ou recua) o pé da FRENTE: passo com destino dado, na duração do segmento.
+func _pede_passo(dx: float, dur_s: float) -> void:
+	var ordem := _ordem_pes()
+	var pp: Dictionary = pernas[ordem[1] if dx >= 0.0 else ordem[0]]   # à frente: pé da frente; para trás: o de trás recua
+	if not _apoiado(pp):
+		return
+	var face := 1.0 if fx >= 0.0 else -1.0
+	pp["para_fixo"] = root.x + dx * face
+	pp["rol0"] = float(pp["rol"])
+	_comeca_passo(pp)
+	pp["dur"] = clampf(dur_s, 0.06, 0.12)   # passo de golpe: curto e rente (nada de pé pendurado no ar)
+	pp["alt"] = 2.5
+
+func _golpe_acerto(A: Dictionary) -> void:
+	if A.is_empty() or alvo == null or not is_instance_valid(alvo):
+		return
+	var g: Dictionary = golpe["def"]
+	var ponta: Vector2 = J["ferr_fim"]
+	var face := 1.0 if fx >= 0.0 else -1.0
+	if bool(A["ativo"]) and not bool(golpe["acertou"]):
+		var ant: Vector2 = golpe.get("ponta_ant", ponta)
+		if alvo.colide_seg(ant, ponta, float(g.get("raio", 10.0))):
+			golpe["acertou"] = true
+			if not bool(g.get("atravessa", false)):
+				var sg := signf(float(J.get("ang_plan", 0.0)) - float(golpe.get("ang_ant", J.get("ang_plan", 0.0))))
+				golpe["ang_contato"] = float(J.get("ang_plan", 0.0))
+				golpe["px_contato"] = float(J.get("px_plan", 0.0))
+				golpe["sentido"] = sg if sg != 0.0 else 1.0
+				_impulso("desvio", -float(golpe["sentido"]) * float(g.get("rebote", 260.0)))
+			hitstop = int(g.get("hitstop", 4))
+			var emp := _v(g.get("empurrao", [200, 0]))
+			if bool(g.get("puxa", false)):
+				golpe["preso"] = true
+				alvo.atinge(Vector2.ZERO, 0.0, hitstop)
+			else:
+				alvo.atinge(Vector2(emp.x * face, emp.y), float(g.get("giro", 1.0)) * face, hitstop)
+			impactos.append([ponta, 0.0])
+			acertos.append({"golpe": golpe["id"], "seg": A["nome"], "t": snappedf(float(A["t"]), 0.001), "ponto": ponta})
+			print("RIGHIT;%s;%s;%s;t=%.3f" % [modelo, golpe["id"], A["nome"], float(A["t"])])
+	golpe["ponta_ant"] = ponta
+	golpe["ang_ant"] = float(J.get("ang_plan", 0.0))
+	if bool(golpe["preso"]):
+		if String(A["nome"]) == "puxa":
+			alvo.puxa(ponta.x)
+		elif String(A["nome"]) != "engancha":
+			alvo.solta(-260.0 * face)
+			golpe["preso"] = false
+
 # ------------------------------------------------------------------ medições
 func _mede() -> void:
 	var virando := absf(fx) < 0.9
@@ -643,7 +1048,8 @@ func relatorio() -> Dictionary:
 	return {"seg_max_px": snappedf(m_seg, 0.001), "joelho_invertido_q": m_inv, "cotovelo_invertido_q": m_cot_inv, "cotovelo_salto_px": snappedf(m_cot_salto, 0.01),
 		"deslize_max_px": snappedf(m_desl_max, 0.01), "deslize_medio_px": snappedf(m_desl_soma / maxf(m_desl_n, 1.0), 0.001),
 		"tornozelo_gap_max_px": snappedf(m_gap, 0.01), "liberacoes": m_liber, "passos": m_passos, "virada_q": m_virada,
-		"ms_medio": snappedf(ms_soma / maxf(ms_n, 1.0), 0.001), "ms_max": snappedf(ms_max, 0.001)}
+		"ms_medio": snappedf(ms_soma / maxf(ms_n, 1.0), 0.001), "ms_max": snappedf(ms_max, 0.001),
+		"mao_pega_px": snappedf(m_mao, 0.01), "ponta_salto_px": snappedf(m_ponta_salto, 0.01), "acertos": acertos.size()}
 
 ## Assinatura da pose em relação à raiz (para medir quando a pose começa a reagir a um comando).
 func assinatura() -> PackedFloat32Array:
@@ -680,8 +1086,24 @@ func _draw() -> void:
 	_caps(J["cot0"], J["mao0"], 7.5 * s, C_TRAS)
 	var cin: Vector2 = J["cintura"]
 	var pei: Vector2 = J["peito"]
-	_caps(J["bacia"], cin, _n("cintura_w") * 0.75, C_TRONCO.darkened(0.14))
-	_caps(cin, pei, _n("peito_w") * 0.8, C_TRONCO)
+	if refino and J.has("meio"):   # peças SEPARADAS: bacia (gira) · lombar (junta estreita) · peito (bloco que gira)
+		var bac: float = J.get("bac_rot", 0.0)
+		var pel: Vector2 = J["bacia"]
+		var bw := _n("cintura_w") * 0.36
+		_caps(pel + Vector2(-bw, 1.0).rotated(bac), pel + Vector2(bw, 1.0).rotated(bac), _n("cintura_w") * 0.55, C_TRONCO.darkened(0.2))
+		var meio: Vector2 = J["meio"]
+		_caps(cin, meio, _n("cintura_w") * 0.42, C_JUNTA.lightened(0.35))
+		var pw := _n("peito_w")
+		var lp := cin.distance_to(pei) - cin.distance_to(meio)
+		draw_set_transform(meio - global_position, float(J["incl"]), Vector2.ONE)
+		draw_rect(Rect2(-pw * 0.42, -lp - 3.0, pw * 0.84, lp + 5.0), C_TRONCO)
+		draw_rect(Rect2(-pw * 0.42, -lp - 3.0, pw * 0.84, 4.0), C_TRONCO.lightened(0.25))
+		draw_rect(Rect2(-pw * 0.42 + (pw * 0.84 - 7.0 if fx >= 0.0 else 0.0), -lp + 1.0, 7.0, lp * 0.7), C_TRONCO.darkened(0.08))   # placa da frente
+		draw_set_transform(-global_position)
+		_caps(J["ombro_t"], J["ombro_f"], 7.0, C_FRENTE.darkened(0.12))   # cintura escapular
+	else:
+		_caps(J["bacia"], cin, _n("cintura_w") * 0.75, C_TRONCO.darkened(0.14))
+		_caps(cin, pei, _n("peito_w") * 0.8, C_TRONCO)
 	var ca: float = J["cabeca_a"]
 	var cs := _v(d["cabeca"])
 	var cab: Vector2 = J["cabeca"]
@@ -694,13 +1116,24 @@ func _draw() -> void:
 	_ferramenta()
 	_caps(J["ombro_f"], J["cot1"], 8.5 * s, C_FRENTE)
 	_caps(J["cot1"], J["mao1"], 7.5 * s, C_FRENTE)
-	for k in ["ombro_t", "cot0", "ombro_f", "cot1"]:
-		draw_circle(J[k], 2.6, C_JUNTA)
-	draw_circle(J["mao0"], 4.0, C_JUNTA)
-	draw_circle(J["mao1"], 4.0, C_JUNTA)
-	if debug:
-		_depuracao()
+	var cj := C_JUNTA.lightened(0.25) if refino else C_JUNTA
+	for k in ["cot0", "cot1"] if refino else ["ombro_t", "cot0", "ombro_f", "cot1"]:
+		draw_circle(J[k], 1.8 if refino else 2.6, cj)
+	draw_circle(J["mao0"], 3.4 if refino else 4.0, C_JUNTA)
+	draw_circle(J["mao1"], 3.4 if refino else 4.0, C_JUNTA)
+	for im in impactos:   # IMPACTO: estrela curta no ponto de contato (some em 0,25 s)
+		var k_im := 1.0 - float(im[1]) / 0.25
+		var c_im: Vector2 = im[0]
+		var pts := PackedVector2Array()
+		for q in 16:
+			var rr := (26.0 if q % 2 == 0 else 9.0) * (0.6 + 0.4 * k_im)
+			pts.append(c_im + Vector2(rr, 0).rotated(q * TAU / 16.0 + 0.2))
+		draw_colored_polygon(pts, Color(1.0, 0.86, 0.3, 0.85 * k_im))
+		draw_circle(c_im, 7.0 * k_im, Color(1, 1, 1, k_im))
 	draw_set_transform(Vector2.ZERO)
+	if dbg != null:
+		dbg.visible = debug
+		dbg.queue_redraw()
 	Perf.add("rig_novo", _pf)
 
 func _perna(i: int, c: Color, s: float) -> void:
@@ -709,8 +1142,8 @@ func _perna(i: int, c: Color, s: float) -> void:
 	var to: Vector2 = J["tornozelo%d" % i]
 	_caps(hip, jo, 10.5 * s, c)
 	_caps(jo, to, 9.0 * s, c)
-	draw_circle(hip, 2.8, C_JUNTA)
-	draw_circle(jo, 2.8, C_JUNTA)
+	draw_circle(hip, 1.8 if refino else 2.8, C_JUNTA.lightened(0.25) if refino else C_JUNTA)
+	draw_circle(jo, 1.8 if refino else 2.8, C_JUNTA.lightened(0.25) if refino else C_JUNTA)
 	var ponta: Vector2 = J["ponta%d" % i]
 	var calc: Vector2 = J["calc%d" % i]
 	var cor_pe := C_PE if i == 0 else C_PE.lightened(0.25)
@@ -745,25 +1178,47 @@ func _ferramenta() -> void:
 
 ## Depuração: ossos, juntas, alvos do IK, âncoras (cor = estado), trajetória e destino do passo, alcance, centro de massa
 ## e base de apoio. Verde APOIO · laranja SOLTURA · azul PASSO · rosa CONTATO · cinza AR · roxo = âncora numa PLATAFORMA.
+func _desenha_dbg() -> void:
+	if J.is_empty() or not J.has("ponta0") or not debug or (r != null and is_instance_valid(r) and (not r.alive or not r.visible)):
+		return
+	cv = dbg
+	cv.draw_set_transform(-global_position)
+	_depuracao()
+	if refino and J.has("meio"):   # coluna: bacia → lombar → peito, e a cintura escapular
+		cv.draw_line(J["bacia"], J["cintura"], Color(1, 1, 1, 0.95), 1.2)
+		cv.draw_line(J["cintura"], J["meio"], Color("#7fd3ff"), 1.5)
+		cv.draw_line(J["meio"], J["peito"], Color("#7fd3ff"), 1.5)
+		cv.draw_line(J["ombro_t"], J["ombro_f"], Color("#ffb347"), 1.5)
+		for k in ["cintura", "meio", "peito"]:
+			cv.draw_circle(J[k], 2.2, Color("#7fd3ff"))
+		cv.draw_circle(J["com_ferr"], 3.0, Color("#ff7f50"))   # centro de massa da ferramenta
+		if not golpe.is_empty():
+			var g: Dictionary = golpe["def"]
+			var at: Array = g.get("ativo", [9.0, 9.0])
+			var ativo := float(golpe["t"]) >= float(at[0]) and float(golpe["t"]) <= float(at[1])
+			cv.draw_arc(J["ferr_fim"], float(g.get("raio", 10.0)), 0, TAU, 20, Color("#ff2d2d") if ativo else Color(1, 0.3, 0.3, 0.35), 2.0 if ativo else 1.0)
+	cv.draw_set_transform(Vector2.ZERO)
+
+var cv: CanvasItem = self
 func _depuracao() -> void:
 	var osso := Color(1, 1, 1, 0.95)
 	var L := _perna_L()
 	for i in 2:
 		var hip: Vector2 = J["quadril%d" % i]
-		draw_line(hip, J["joelho%d" % i], osso, 1.0)
-		draw_line(J["joelho%d" % i], J["tornozelo%d" % i], osso, 1.0)
-		draw_arc(hip, L, 0, TAU, 40, Color(1, 1, 1, 0.16), 1.0)   # alcance da perna
+		cv.draw_line(hip, J["joelho%d" % i], osso, 1.0)
+		cv.draw_line(J["joelho%d" % i], J["tornozelo%d" % i], osso, 1.0)
+		cv.draw_arc(hip, L, 0, TAU, 40, Color(1, 1, 1, 0.16), 1.0)   # alcance da perna
 		var pp: Dictionary = pernas[i]
 		var st := int(pp["st"])
 		var cor: Color = COR_EST[st]
 		var alvo: Vector2 = J["tor_alvo%d" % i]
-		draw_arc(alvo, 2.5, 0, TAU, 10, Color("#ff2d95"), 1.2)   # alvo do IK do tornozelo
+		cv.draw_arc(alvo, 2.5, 0, TAU, 10, Color("#ff2d95"), 1.2)   # alvo do IK do tornozelo
 		if _apoiado(pp):
 			var an := _pos_ancora(pp)
-			draw_line(an, an + Vector2(0, 7), cor, 2.0)
-			draw_circle(an + Vector2(0, 7), 2.6, cor)
+			cv.draw_line(an, an + Vector2(0, 7), cor, 2.0)
+			cv.draw_circle(an + Vector2(0, 7), 2.6, cor)
 			if pp["obj"] != null:
-				draw_rect(Rect2(an + Vector2(-5, 10), Vector2(10, 2.5)), Color("#9b59b6"))
+				cv.draw_rect(Rect2(an + Vector2(-5, 10), Vector2(10, 2.5)), Color("#9b59b6"))
 		elif st == PASSO:
 			var de: Vector2 = pp["de"]
 			var pa: Vector2 = pp["para"]
@@ -773,30 +1228,30 @@ func _depuracao() -> void:
 				var sx := u * u * (3.0 - 2.0 * u)
 				var p := Vector2(lerpf(de.x, pa.x, sx), lerpf(de.y, pa.y, u) - float(pp["alt"]) * sin(PI * pow(u, 0.8)))
 				if k % 2 == 1:
-					draw_line(ant, p, cor, 1.2)
+					cv.draw_line(ant, p, cor, 1.2)
 				ant = p
-			draw_line(pa + Vector2(-3, -3), pa + Vector2(3, 3), Color("#ff2d95"), 1.5)
-			draw_line(pa + Vector2(-3, 3), pa + Vector2(3, -3), Color("#ff2d95"), 1.5)
-		draw_string(ThemeDB.fallback_font, (pp["pe"] as Vector2) + Vector2(-9, 19), NOME_EST[st].substr(0, 3).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, cor)
+			cv.draw_line(pa + Vector2(-3, -3), pa + Vector2(3, 3), Color("#ff2d95"), 1.5)
+			cv.draw_line(pa + Vector2(-3, 3), pa + Vector2(3, -3), Color("#ff2d95"), 1.5)
+		cv.draw_string(ThemeDB.fallback_font, (pp["pe"] as Vector2) + Vector2(-9, 19), NOME_EST[st].substr(0, 3).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, cor)
 	for k in ["quadril0", "joelho0", "tornozelo0", "quadril1", "joelho1", "tornozelo1", "ombro_t", "cot0", "ombro_f", "cot1"]:
-		draw_circle(J[k], 1.6, Color("#ffe14d"))
+		cv.draw_circle(J[k], 1.6, Color("#ffe14d"))
 	for k in 2:   # alvos do IK das mãos (pegas da ferramenta)
 		var pg: Vector2 = J["pega%d" % (k + 1)]
-		draw_arc(pg, 3.0, 0, TAU, 10, Color("#ff2d95"), 1.2)
-		draw_arc(J["ombro_t" if k == 0 else "ombro_f"], _n("braco") + _n("antebraco"), 0, TAU, 32, Color(1, 1, 1, 0.08), 1.0)
-	draw_line(J["bacia"], J["cintura"], osso, 1.0)
-	draw_line(J["cintura"], J["peito"], osso, 1.0)
-	draw_line(J["peito"], J["cabeca"], osso, 1.0)
+		cv.draw_arc(pg, 3.0, 0, TAU, 10, Color("#ff2d95"), 1.2)
+		cv.draw_arc(J["ombro_t" if k == 0 else "ombro_f"], _n("braco") + _n("antebraco"), 0, TAU, 32, Color(1, 1, 1, 0.08), 1.0)
+	cv.draw_line(J["bacia"], J["cintura"], osso, 1.0)
+	cv.draw_line(J["cintura"], J["peito"], osso, 1.0)
+	cv.draw_line(J["peito"], J["cabeca"], osso, 1.0)
 	# centro de massa (amarelo) com a projeção no chão, e base de apoio (faixa verde entre os pés apoiados)
 	var cm: Vector2 = J["cm"]
-	draw_circle(cm, 3.2, Color("#f1c40f"))
-	draw_line(cm, Vector2(cm.x, root.y), Color(0.95, 0.77, 0.06, 0.45), 1.0)
+	cv.draw_circle(cm, 3.2, Color("#f1c40f"))
+	cv.draw_line(cm, Vector2(cm.x, root.y), Color(0.95, 0.77, 0.06, 0.45), 1.0)
 	var xs := []
 	for i in 2:
 		if _apoiado(pernas[i]):
 			xs.append((J["ponta%d" % i] as Vector2).x)
 			xs.append((J["calc%d" % i] as Vector2).x)
 	if xs.size() > 0:
-		draw_line(Vector2(xs.min(), root.y + 3.0), Vector2(xs.max(), root.y + 3.0), Color(0.18, 0.8, 0.44, 0.8), 2.5)
-	draw_line(root + Vector2(-4, 0), root + Vector2(4, 0), Color("#e74c3c"), 1.5)   # raiz da física (pés do robô)
-	draw_line(root + Vector2(0, -4), root + Vector2(0, 4), Color("#e74c3c"), 1.5)
+		cv.draw_line(Vector2(xs.min(), root.y + 3.0), Vector2(xs.max(), root.y + 3.0), Color(0.18, 0.8, 0.44, 0.8), 2.5)
+	cv.draw_line(root + Vector2(-4, 0), root + Vector2(4, 0), Color("#e74c3c"), 1.5)   # raiz da física (pés do robô)
+	cv.draw_line(root + Vector2(0, -4), root + Vector2(0, 4), Color("#e74c3c"), 1.5)

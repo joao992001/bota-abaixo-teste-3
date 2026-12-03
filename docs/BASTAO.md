@@ -32,27 +32,28 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### RC03 · P1.1 (corpo e ferramenta) + P2 (primeiros golpes articulados) — ISOLADO do jogo
-- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-03 · HEAD a7adf72
-- Pedido do usuário (2026-12-03): P1 validado como INFRAESTRUTURA, reprovado como arte. Tronco rígido, ombros/braços pouco
-  participam, ferramenta presa a uma pose. P1.1: bacia/cintura/peito/ombros/pescoço/cabeça relacionados mas parcialmente
-  independentes (corrida: bacia acompanha a impulsão, tronco compensa, ombros reagem; frenagem sem parar tudo junto; virada
-  com transferência de peso e inércia em cima), sem exagero e sem atrasar o controle; PESO da ferramenta na postura/corrida/
-  parada (Marretão = marreta grande; Guindaste = lança comprida, equilíbrio diferente), duas mãos nas pegas respeitando os
-  limites dos braços — ferramenta como parte do corpo, não oscilação artificial. P2: Marretão golpe rápido + marretada pesada
-  completa; Guindaste estocada + puxada com o gancho; antecipação, transferência de peso, execução, contato, recuperação;
-  trajetória planejada da ferramenta; pose + área + reação sincronizadas no impacto; alvo simples no laboratório. Transições
-  (corrida→golpe, interromper, virar, saltar, voltar à guarda) por camadas e curvas, sem atraso artificial. Vídeos 60 fps e
-  lento: atual × P1 × P1.1, com juntas e LIMPO. Preservar pés/IK. NÃO migrar para outros robôs nem mexer no combate do jogo.
-- Arquivos reservados: `game/player/rig/`, `data/rigs/`, `levels/rig_lab.lvl`, funções `rig_*` no `game/tests/driver.gd`,
-  `--rig-lab` no `game/main.gd`. Só LEITURA: `robot.gd`, `robot_visual.gd`, `controller.json`, `modos.json`.
+### RC03 · ESQUELETO-MESTRE no MARRETÃO (P1.1 corpo + P2 golpes + reações) — ISOLADO do jogo
+- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-03
+- **Direção do usuário (2026-12-03, corrigida):** 100% no MARRETÃO, modelo de referência de um esqueleto-mestre
+  profissional, fluido, modular e em DADOS (proporções, juntas, limites, características de movimento), para depois servir
+  ao elenco. **Guindaste SUSPENSO** até aprovação específica (nada de animação/arte/alteração nele; `guindaste.json` como no
+  P1; fora do laboratório e dos testes). Aprovação depende da QUALIDADE VISUAL, não só das métricas. Metas: tronco/quadril/
+  ombros/braços/pernas articulados; peso, equilíbrio e inércia; corrida, frenagem, virada, salto; ferramenta com massa nas
+  pegas; transições fluidas; golpes rápido e pesado (preparo, execução, impacto, recuperação); REAÇÕES a golpe e arremesso.
+  Não migrar para outros robôs nem mexer no combate do jogo.
+- Arquivos reservados: `game/player/rig/` (rig_novo, rig_lab, alvo_treino), `data/rigs/marretao.json`, `levels/rig_lab.lvl`,
+  funções `rig_*` no `game/tests/driver.gd`, `--rig-lab` no `game/main.gd`. Só LEITURA: `robot.gd`, `robot_visual.gd`, `controller.json`.
 - Passos:
-  - [ ] 1. P1.1 corpo: cadeia bacia(giro)→lombar→peito→cintura escapular→pescoço→cabeça; ferramenta com massa (inércia do
-        pivô, contrapeso na postura); mãos presas às pegas com limite dos braços (métrica nova)
-  - [ ] 2. Laboratório 2×2 (atual · P1 · P1.1 com juntas · P1.1 limpo), mesmo robô físico, rigs em camadas de visibilidade
-  - [ ] 3. P2: golpes em dados (`golpes` no rig), camada de ataque sobre a locomoção, alvo de treino, hitstop/reação
-  - [ ] 4. Roteiro com golpes e transições; testes `--so=rig`; vídeos normal/lento (comparação + limpo); relatório
-- **Próximo passo exato:** passo 1 (código em `rig_novo.gd`, P1 preservado atrás de `refino=false` para a comparação).
+  - [x] 1. Corpo P1.1: bacia gira → lombar → peito (mais lento) → cintura escapular (inércia) → pescoço/cabeça; ferramenta
+        com massa (desvio pela aceleração das mãos, contrapeso); mãos sempre nas pegas (limite dos braços); P1 preservado (`refino=false`)
+  - [x] 2. Laboratório 2×2 (ATUAL · P1 · P1.1 juntas · P1.1 LIMPO; tecla 7 = tela GRANDE limpa), alvo de treino
+  - [~] 3. Golpes em dados (rápido, pesado com carga; contato com hitstop, trava/rebote, alvo reage) — funcionando, refinar
+  - [ ] 4. Refino de QUALIDADE da locomoção e do corpo (olhar quadros: corrida, freada, virada, salto)
+  - [ ] 5. Reações a golpe recebido e arremesso (no laboratório)
+  - [ ] 6. Vídeos (comparação 2×2 e GRANDE limpo, normal e ¼) + .bat + relatório
+- Atalhos de revisão: `RIG_SO=golpes RIG_MODELO=marretao godot --path game -- --rig-lab=DIR` (só golpes, ~1 min);
+  `RIG_LAYOUT=grande` (tela grande limpa); `--so=rig` (metas).
+- **Próximo passo exato:** passo 4 (locomoção) e 3 (golpes) olhando quadros do painel LIMPO; depois o 5.
 - Decisões pendentes do usuário: nenhuma até a entrega.
 
 ## AGUARDANDO USUÁRIO
