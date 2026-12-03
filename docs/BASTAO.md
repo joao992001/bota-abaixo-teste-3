@@ -43,8 +43,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [ ] 2. Conceito novo (identidade própria) → fotografia conceitual → aprovação do usuário
   - [ ] 3. Código (geometria, palco, peças, perigos) → captura comparando com a fotografia
 - Direção escolhida pelo usuário: **A — escavação a céu aberto** (2026-12-03, "A").
-  - [x] 2a. Fotografia conceitual `art/out/fase1/fundacao_v2.png` (fonte `art/src/cenarios/fase1_fundacao_v2.py`)
-- **Próximo passo exato:** AGUARDA aprovação da fotografia. Aprovada → passo 3: nova geometria da etapa 2 no
+  - [x] 2a. Fotografia conceitual `art/out/fase1/fundacao_v2.png` (fonte `art/src/cenarios/fase1_fundacao_v2.py`) — composição APROVADA (2026-12-03)
+  - [x] 2b. Acabamento visual (fundo pastel recuado como a ref5, plataformas saturadas com veios/parafusos/arame, plateia de
+        operários na borda, luz em camadas, concreto saindo do bocal): `fundacao_v2.png` (limpa) + `fundacao_v2_etiquetas.png`
+- **Próximo passo exato:** AGUARDA aprovação do acabamento. Aprovado → passo 3: nova geometria da etapa 2 no
   `levels/canteiro_obras.lvl` (blocos de coroamento nas colunas 3–10 / 16–24 / 30–37, vãos = KO), manifesto da cena 2
   (estroncas, fôrma+plataforma, passarelas, paletes, cavaletes, gaiola), arte do palco e das peças (como `f2_jogo.py` PECAS),
   mecanismo `concreto_fresco` (lento → endurece) e `desmorona`; tirar os perigos antigos (vagonete, gerador, água).

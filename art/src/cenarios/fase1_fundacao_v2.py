@@ -25,9 +25,34 @@ CONC, CONC_D = "#cfc8bc", "#9d968a"
 ACO, ACO_D = "#e0a83a", "#b07a1e"
 MAD, MAD_D = "#c98a4b", "#9a6a3a"
 FERR = "#a8582e"
-TERRA = ["#d9a066", "#c4864f", "#a86a3c", "#8a5232", "#6b3f28"]
+TERRA = ["#f3dcc0", "#ecd0b2", "#e3c3a3", "#d8b595", "#cca788"]   # FUNDO pastel (recua; o jogável salta)
 ESC = 6 * T          # linha das estroncas
 BLOCOS = [(3, 10, 14), (16, 24, 13), (30, 37, 14)]   # blocos de coroamento (FIXOS): coluna inicial, final, linha do topo
+
+
+def veios(x, y, w, h, cor=MAD_D, seed=1):
+    """Veios de madeira (giz) numa prancha."""
+    rnd = random.Random(seed)
+    o = ""
+    for k in range(max(1, int(h / 8))):
+        yy = y + 5 + k * 8
+        xa = x + rnd.uniform(6, 40)
+        o += f'<path d="M{xa:.0f},{yy:.0f} q{w * 0.25:.0f},{rnd.uniform(-3, 3):.1f} {w * rnd.uniform(0.4, 0.8):.0f},0" stroke="{cor}" stroke-width="2" fill="none" opacity="0.55"/>'
+    for k in range(int(w / 90)):   # pregos
+        o += f'<circle cx="{x + 30 + k * 90}" cy="{y + h / 2}" r="2.5" fill="#5a4a3a"/>'
+    return o
+
+
+def plateia():
+    """Operários olhando lá de cima, na borda do buraco (silhuetas pastel, como a plateia da ref. 1)."""
+    o = R(0, 132, W, 18, "#b8a68e", 0, 0.8)   # calçada/borda da rua
+    for k in range(8):   # tapume de obra na borda
+        o += R(15 * T + k * 120, 92, 110, 42, "#e7c9a0" if k % 2 else "#d9b88a", 2, 0.6)
+    rnd = random.Random(21)
+    for k in range(9):
+        x = 15.5 * T + k * 106 + rnd.uniform(-10, 10)
+        o += R(x - 18, 96, 36, 40, "#9fb2c2", 14, 0.6) + E(x, 86, 15, 15, "#9fb2c2", 0.4) + f'<path d="M{x - 17},{82} a17,15 0 0 1 34,0 Z" fill="#c9b27a"/>'
+    return o
 
 
 # ------------------------------------------------------------------ moldura: céu, borda do Térreo, paredes de terra
@@ -54,17 +79,24 @@ def paredes():
     rnd = random.Random(9)
     for _ in range(70):   # pedras e raízes na terra
         x, y = rnd.uniform(0, W), rnd.uniform(170, H - 60)
-        o += E(x, y, rnd.uniform(5, 14), rnd.uniform(4, 9), shade(TERRA[min(int((y - 150) / 220), 4)], -0.18), 0.6)
+        o += E(x, y, rnd.uniform(5, 14), rnd.uniform(4, 9), shade(TERRA[min(int((y - 150) / 220), 4)], -0.10), 0.6)
+    for _ in range(14):   # raízes finas e veios de giz na terra (textura, sem contraste)
+        x, y = rnd.uniform(80, W - 80), rnd.uniform(300, H - 200)
+        o += f'<path d="M{x:.0f},{y:.0f} q{rnd.uniform(-30, 30):.0f},{rnd.uniform(20, 50):.0f} {rnd.uniform(-20, 20):.0f},{rnd.uniform(60, 110):.0f}" stroke="#c9a888" stroke-width="3" fill="none" opacity="0.6"/>'
+    # escavadeira lá atrás, na borda oposta do buraco (silhueta pastel: profundidade)
+    o += R(26 * T, 230, 5 * T, 70, "#d8c8b8", 10, 1.0) + R(27 * T, 170, 2 * T, 70, "#d8c8b8", 6, 0.8)
+    o += f'<path d="M{29 * T},{200} L{31 * T + 30},{130} L{33 * T},{230}" stroke="#d8c8b8" stroke-width="22" fill="none" stroke-linecap="round"/>'
+
     # cortina de estacas-prancha (aço ondulado) no alto do buraco, presa por longarina com tirantes
-    o += R(0, 150, W, 2 * T + 20, "#8b939e", 0, 1.6, dark="#6b737e")
+    o += R(0, 150, W, 2 * T + 20, "#c9d2dc", 0, 1.6, dark="#b3bdc8")
     for x in range(0, W, 32):
-        o += f'<path d="M{x},{160} v{2 * T}" stroke="#6b737e" stroke-width="5"/>'
-    o += R(0, 4 * T + 6, W, 26, ACO_D, 2, 1.4) + "".join(E(120 + k * 260, 4 * T + 19, 12, 12, "#5a5f6a", 0.6) for k in range(10))
+        o += f'<path d="M{x},{160} v{2 * T}" stroke="#b3bdc8" stroke-width="5"/>'
+    o += R(0, 4 * T + 6, W, 26, "#e6c98e", 2, 1.4) + "".join(E(120 + k * 260, 4 * T + 19, 12, 12, "#a9b1bc", 0.6) for k in range(10))
     # laterais: cortina descendo até o fundo (a terra não desaba sobre o palco)
     for x0 in (0, W - 70):
-        o += R(x0, 150, 70, H - 150, "#7e8692", 0, 1.6, dark="#5f6672")
+        o += R(x0, 150, 70, H - 150, "#b9c2cd", 0, 1.6, dark="#a3adb9")
         for y in range(180, H, 90):
-            o += f'<path d="M{x0 + 8},{y} h54" stroke="#5f6672" stroke-width="4"/>'
+            o += f'<path d="M{x0 + 8},{y} h54" stroke="#a3adb9" stroke-width="4"/>'
     return o
 
 
@@ -80,6 +112,7 @@ def borda_terreo():
 # ------------------------------------------------------------------ base FIXA: blocos de coroamento sobre estacas
 def blocos():
     o = f'<rect x="0" y="{15 * T}" width="{W}" height="{H - 15 * T}" fill="url(#fvao)"/>'   # o vão escuro lá embaixo = KO
+    o += f'<rect x="0" y="{15 * T}" width="{W}" height="40" fill="#e8d6c0" opacity="0.18"/>'   # névoa de poeira na boca do vão
     for c0, c1, lin in BLOCOS:
         x0, x1, y = c0 * T, (c1 + 1) * T, lin * T
         for k in range(3):   # estacas descendo para o escuro
@@ -102,11 +135,17 @@ def estroncas():
     for x0, x1 in ((70, 16 * T + 38), (16 * T + 2, 24 * T + 62), (24 * T + 26, W - 70)):
         o += R(x0, ESC, x1 - x0, 30, ACO, 3, 1.8, dark=ACO_D) + R(x0, ESC + 22, x1 - x0, 8, ACO_D, 2, 0.6)
         o += zebra(x0 + 20, ESC - 8, 120, 8) + zebra(x1 - 140, ESC - 8, 120, 8)
+        o += f'<path d="M{x0 + 6},{ESC + 5} H{x1 - 6}" stroke="#ffe6a8" stroke-width="4" opacity="0.8"/>'   # brilho de um lado
+        for k in range(int((x1 - x0) / 110)):
+            o += f'<circle cx="{x0 + 60 + k * 110}" cy="{ESC + 15}" r="4" fill="{ACO_D}"/>'   # parafusos da emenda
     for x in (70, W - 70):   # consolo da estronca na cortina (cada ponta apoia em algo)
         o += PL([(x, ESC + 28), (x + (40 if x < W / 2 else -40), ESC + 28), (x, ESC + 80)], ACO_D, 1.0)
     # holofote preso na estronca, iluminando o fundo
     for x in (8 * T, 32 * T):
-        o += R(x - 6, ESC + 30, 12, 30, "#5a5f6a", 2, 0.6) + E(x, ESC + 70, 26, 18, "#fff4c8", 1.0)
+        o += R(x - 6, ESC + 30, 12, 30, "#5a5f6a", 2, 0.6)
+        for rr, a in ((90, 0.10), (60, 0.16), (40, 0.25)):   # brilho em camadas suaves
+            o += f'<circle cx="{x}" cy="{ESC + 70}" r="{rr}" fill="#fff4c8" opacity="{a}"/>'
+        o += E(x, ESC + 70, 26, 18, "#fff4c8", 1.0)
         o += f'<path d="M{x - 24},{ESC + 80} L{x - 160},{13 * T} L{x + 160},{13 * T} L{x + 24},{ESC + 80} Z" fill="#fff4c8" opacity="0.10"/>'
     return o
 
@@ -121,6 +160,7 @@ def forma_pilar():
     for x in (4 * T + 20, 10 * T - 20):   # escoras metálicas reguláveis (base no bloco, topo na plataforma)
         o += R(x - 6, 9 * T + 18, 12, y0 - 9 * T - 18, "#8a909a", 2, 1.0) + R(x - 16, y0 - 8, 32, 8, YEL, 2, 0.6) + R(x - 14, 9 * T + 18, 28, 8, YEL, 2, 0.6)
     o += R(4 * T - 10, 9 * T, 6 * T + 20, 20, MAD, 3, 1.4, dark=MAD_D) + R(4 * T - 10, 9 * T - 10, 6 * T + 20, 10, "#e9e2d2", 2, 0.6)   # pranchas + guarda-rodapé
+    o += veios(4 * T - 10, 9 * T, 6 * T + 20, 20, seed=2) + veios(6 * T + 10, 9 * T + 30, 84, 4 * T, seed=3)
     return o
 
 
@@ -129,14 +169,16 @@ def passarelas():
     o = ""
     for k in range(3):   # sacos de cimento empilhados no bloco da esquerda
         o += R(9 * T + 10 + (k % 2) * 30, 14 * T - (k + 1) * 22, 70, 22, "#e9e2d2", 6, 0.8, dark="#c9c2b2")
-    o += R(9 * T + 20, 13 * T - 2, 7 * T, 18, MAD, 3, 1.4, dark=MAD_D)
+    o += "".join(f'<text x="{9 * T + 45 + (k % 2) * 30}" y="{14 * T - k * 22 - 6}" font-family="Fredoka" font-weight="700" font-size="11" fill="#8a7f6c">CIMENTO</text>' for k in range(3))
+    o += R(9 * T + 20, 13 * T - 2, 7 * T, 18, MAD, 3, 1.4, dark=MAD_D) + veios(9 * T + 20, 13 * T - 2, 7 * T, 18, seed=4)
     for k in range(6):
         o += f'<path d="M{9 * T + 60 + k * 64},{13 * T + 2} v12" stroke="{MAD_D}" stroke-width="3"/>'
     for k in range(3):   # dormentes de madeira no bloco da direita
         o += R(30 * T + 10, 14 * T - (k + 1) * 22, 90, 22, "#8a5a3a", 3, 0.8)
-    o += R(24 * T + 60, 13 * T - 4, 6 * T + 40, 16, "#7a808c", 2, 1.6, dark="#5a606c")
+    o += R(24 * T + 60, 13 * T - 6, 6 * T + 40, 24, "#8f96a2", 2, 1.6, dark="#6a717d") + zebra(24 * T + 60, 13 * T - 14, 6 * T + 40, 8)
     for k in range(10):
-        o += f'<path d="M{24 * T + 80 + k * 40},{13 * T} l14,8" stroke="#5a606c" stroke-width="3"/>'   # chapa xadrez
+        o += f'<path d="M{24 * T + 80 + k * 40},{13 * T} l14,8" stroke="#6a717d" stroke-width="3"/>'   # chapa xadrez
+    o += f'<path d="M{24 * T + 64},{13 * T - 2} H{30 * T + 96}" stroke="#d9dee6" stroke-width="3" opacity="0.8"/>'
     return o
 
 
@@ -151,7 +193,7 @@ def direita():
             o += f'<path d="M{30 * T + 110},{y + 12 + k * 9} h{3 * T - 30}" stroke="#e9c9b0" stroke-width="2" opacity="0.7"/>'
     for x in (35 * T + 10, 37 * T + 10):   # cavaletes de madeira (pés abertos no bloco), à direita do palete
         o += f'<path d="M{x - 30},{14 * T} L{x},{11 * T + 20} L{x + 30},{14 * T}" stroke="{MAD_D}" stroke-width="10" fill="none" stroke-linecap="round"/>'
-    o += R(34 * T + 30, 11 * T, 3 * T + 50, 20, MAD, 3, 1.4, dark=MAD_D)
+    o += R(34 * T + 30, 11 * T, 3 * T + 50, 20, MAD, 3, 1.4, dark=MAD_D) + veios(34 * T + 30, 11 * T, 3 * T + 50, 20, seed=5)
     return o
 
 
@@ -167,6 +209,10 @@ def gaiola():
         o += f'<path d="M{x0 + k * 30},{y} v46" stroke="{FERR}" stroke-width="5"/>'
     for yy in (y, y + 22, y + 46):
         o += f'<path d="M{x0},{yy} H{x1}" stroke="{FERR}" stroke-width="6"/>'
+    for k in range(int((x1 - x0) / 30) + 1):   # arame de amarração nos cruzamentos
+        for yy in (y, y + 22, y + 46):
+            o += f'<circle cx="{x0 + k * 30}" cy="{yy}" r="3.5" fill="#d9d2c4"/>'
+    o += f'<path d="M{x0},{y} H{x1}" stroke="#e08a5a" stroke-width="2" opacity="0.8"/>'
     return o
 
 
@@ -187,8 +233,13 @@ def bomba():
 def concreto():
     """No bloco central: a poça de CONCRETO FRESCO (lento, borbulha) sob o mangote e, ao lado, um monte que já ENDURECEU."""
     y = 13 * T
-    o = f'<path d="M{18 * T},{y + 2} q40,-26 120,-24 q90,2 140,-6 q60,-4 90,30 Z" fill="#9a958c"/>'
-    o += f'<path d="M{18 * T + 20},{y - 6} q80,-18 160,-12 q70,4 120,-2" stroke="#c9c4ba" stroke-width="5" fill="none"/>'
+    o = f'<path d="M{17 * T + 30},{y + 2} q40,-34 150,-32 q110,2 170,-8 q70,-4 100,40 Z" fill="#8f8a82"/>'
+    o += f'<path d="M{17 * T + 60},{y - 10} q90,-22 190,-16 q80,4 130,-2" stroke="#d6d1c8" stroke-width="6" fill="none"/>'
+    o += E(18 * T + 60, y - 16, 40, 7, "#e8e4dc", 0.4)   # brilho molhado
+    bx, by = 17 * T + 70, y - 40   # ponta do mangote
+    o += R(bx - 20, by - 18, 40, 26, "#5a5f6a", 4, 0.6)   # bocal
+    for k in range(3):   # concreto caindo do bocal direto na poça
+        o += f'<path d="M{bx - 8 + k * 8},{by + 8} q{3 - k * 2},16 {k * 4 - 4},{30 - k * 4}" stroke="#9a958c" stroke-width="{10 - k * 2}" fill="none" opacity="0.95"/>'
     for k in range(5):
         o += f'<circle cx="{18 * T + 50 + k * 60}" cy="{y - 14 - (k % 2) * 6}" r="7" fill="none" stroke="#e8e4dc" stroke-width="3"/>'
     o += R(22 * T + 10, y - 50, 110, 50, "#b9b4aa", 10, 1.4, dark="#8f8a80")   # endureceu: vira plataforma
@@ -228,16 +279,17 @@ def etiquetas():
     return o
 
 
-def cena():
+def cena(com_etiquetas=True):
     defs = (fonte() + rough(seed=61, scale=0.8, freq=0.05) + grad("fceu", [(0, "#cfe6f2"), (0.25, "#f3e6c8"), (1, "#e8c9a0")])
-            + grad("fvao", [(0, "#3a2a22"), (0.6, "#1a120e"), (1, "#0a0605")]))
-    body = ceu() + paredes() + borda_terreo() + blocos() + estroncas() + forma_pilar() + passarelas() + direita() + gaiola() + bomba() + concreto() + desmorona() + atores() + etiquetas()
+            + grad("fvao", [(0, "#6a5444"), (0.5, "#3a2a22"), (1, "#1a120e")]))
+    body = ceu() + plateia() + paredes() + borda_terreo() + blocos() + estroncas() + forma_pilar() + passarelas() + direita() + gaiola() + bomba() + concreto() + desmorona() + atores() + (etiquetas() if com_etiquetas else "")
     return doc(W, H, f'<g filter="url(#rough)">{body}</g>', defs)
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    queue(cena(), os.path.join(HERE, "svg/fase1/fundacao_v2.svg"), os.path.join(OUT, "fundacao_v2.png"), W, H, 1)
+    queue(cena(False), os.path.join(HERE, "svg/fase1/fundacao_v2.svg"), os.path.join(OUT, "fundacao_v2.png"), W, H, 1)
+    queue(cena(True), os.path.join(HERE, "svg/fase1/fundacao_v2_etiquetas.svg"), os.path.join(OUT, "fundacao_v2_etiquetas.png"), W, H, 1)
     print("fundação v2:", render_all(), os.path.join(OUT, "fundacao_v2.png"))
 
 
