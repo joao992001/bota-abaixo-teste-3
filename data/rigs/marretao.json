@@ -158,7 +158,8 @@
      "agacha": 3,
      "ombro_x": 2,
      "ombro_y": 1,
-     "cab": 5
+     "cab": 5,
+     "curva_corpo": "solta"
     },
     {
      "nome": "contato",
@@ -226,7 +227,8 @@
      "bacia_x": 6,
      "agacha": 9,
      "ombro_y": 2,
-     "cab": 10
+     "cab": 10,
+     "curva_corpo": "solta"
     },
     {
      "nome": "contato",

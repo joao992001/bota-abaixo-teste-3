@@ -7999,6 +7999,7 @@ func rig_test() -> void:
 		# P1.1 / P2
 		check(float(rp["mao_pega_px"]) < 1.0, "%s: as duas mãos sempre na pega da ferramenta (fora máx %.2f px)" % [nome, rp["mao_pega_px"]])
 		check(int(rp["acertos"]) >= 5, "%s: golpes do roteiro acertam o alvo no contato (%d: %s)" % [nome, rp["acertos"], ", ".join(rp["acertos_lista"])])
+		check(int(rp.get("reacoes", 0)) >= 3, "%s: reações a golpe recebido e arremesso acontecem no roteiro (%d)" % [nome, int(rp.get("reacoes", 0))])
 		var resp: Array = rp["resposta_golpe_px"]
 		check(resp.size() >= 6 and resp.min() >= 0.8, "%s: o golpe começa a mudar a pose NO quadro do comando (ponta anda ≥ 0,8 px: %s)" % [nome, str(resp.map(func(x): return snappedf(x, 0.1)))])
 	lab.queue_free()

@@ -1067,6 +1067,8 @@ func _golpe_quadro(dt: float) -> Dictionary:
 	var k0: Dictionary = ks[i - 1] if i > 0 else {}
 	var u := clampf((tg - t0) / maxf(float(k1["t"]) - t0, 0.001), 0.0, 1.0)
 	var e := _curva(String(k1.get("curva", "lento")), u)
+	# o CORPO pode ter curva própria (ex.: bacia e tronco chegam antes, a ferramenta depois — quebra de juntas em sucessão)
+	var ec := _curva(String(k1.get("curva_corpo", k1.get("curva", "lento"))), u)
 	if i != int(golpe["seg"]):
 		golpe["seg"] = i
 		if k1.has("pe") and no_chao:
@@ -1077,10 +1079,11 @@ func _golpe_quadro(dt: float) -> Dictionary:
 	elif i == ks.size() - 1:
 		wg = 1.0 - e
 	var at: Array = g.get("ativo", [9.0, 9.0])
-	return {"k0": k0, "k1": k1, "e": e, "wg": wg, "seg": i, "nome": String(k1.get("nome", "")),
+	return {"k0": k0, "k1": k1, "e": e, "ec": ec, "wg": wg, "seg": i, "nome": String(k1.get("nome", "")),
 		"ativo": tg >= float(at[0]) and tg <= float(at[1]), "t": tg}
 
 ## Valor de uma parte com a camada de ataque: chave sem o valor = pose da locomoção (base) daquele quadro.
+const FERR_K := ["ferr", "piv_x", "piv_y"]
 func _gv(A: Dictionary, k: String, base: float, mul := 1.0) -> float:
 	if A.is_empty():
 		return base
@@ -1088,7 +1091,7 @@ func _gv(A: Dictionary, k: String, base: float, mul := 1.0) -> float:
 	var k1: Dictionary = A["k1"]
 	var a := float(k0[k]) * mul if k0.has(k) else base
 	var b := float(k1[k]) * mul if k1.has(k) else base
-	return lerpf(a, b, float(A["e"]))
+	return lerpf(a, b, float(A["e"]) if k in FERR_K else float(A.get("ec", A["e"])))
 
 ## O golpe planta (ou recua) o pé da FRENTE: passo com destino dado, na duração do segmento.
 func _pede_passo(dx: float, dur_s: float) -> void:

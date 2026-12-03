@@ -47,13 +47,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 1. Corpo P1.1: bacia gira → lombar → peito (mais lento) → cintura escapular (inércia) → pescoço/cabeça; ferramenta
         com massa (desvio pela aceleração das mãos, contrapeso); mãos sempre nas pegas (limite dos braços); P1 preservado (`refino=false`)
   - [x] 2. Laboratório 2×2 (ATUAL · P1 · P1.1 juntas · P1.1 LIMPO; tecla 7 = tela GRANDE limpa), alvo de treino
-  - [~] 3. Golpes em dados (rápido, pesado com carga; contato com hitstop, trava/rebote, alvo reage) — funcionando, refinar
-  - [ ] 4. Refino de QUALIDADE da locomoção e do corpo (olhar quadros: corrida, freada, virada, salto)
-  - [ ] 5. Reações a golpe recebido e arremesso (no laboratório)
+  - [x] 3. Golpes em dados (rápido, pesado com carga; contato com hitstop, trava/rebote, alvo reage; corpo lidera e a
+        ferramenta chega depois: `curva_corpo` por chave)
+  - [x] 4. Refino da locomoção (inércia da marreta na freada/virada mais forte) — 1ª rodada; o resto depende do olhar do usuário
+  - [x] 5. Reações em dados (`reacoes`): soco de frente/costas (tranco, cabeça chicoteia, passo de equilíbrio) e ARREMESSO
+        (corpo gira no ar, derrapa com a marreta de freio no chão e faíscas, volta à guarda). Lab: teclas 8/9 (socador do alvo)
   - [ ] 6. Vídeos (comparação 2×2 e GRANDE limpo, normal e ¼) + .bat + relatório
 - Atalhos de revisão: `RIG_SO=golpes RIG_MODELO=marretao godot --path game -- --rig-lab=DIR` (só golpes, ~1 min);
   `RIG_LAYOUT=grande` (tela grande limpa); `--so=rig` (metas).
-- **Próximo passo exato:** passo 4 (locomoção) e 3 (golpes) olhando quadros do painel LIMPO; depois o 5.
+- **Próximo passo exato:** passo 6 — gravar vídeos (2×2 e GRANDE, normal e ¼), exportar .exe + .bat, relatório; depois AGUARDAR o usuário.
 - Decisões pendentes do usuário: nenhuma até a entrega.
 
 ## AGUARDANDO USUÁRIO
