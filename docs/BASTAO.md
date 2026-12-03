@@ -33,6 +33,13 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 ## EM ANDAMENTO
 
 ## AGUARDANDO USUÁRIO
+- **RC02 · M0b — CONCEITO NOVO DE ARTE (2026-12-03):** o usuário REPROVOU o M0 ("não houve mudança significativa… a mudança
+  é mais radical: conceito de arte do personagem → movimentação e combate mais fluido e articulado"). Entregue: robôs
+  BLINDADOS ARTICULADOS (direção ref7, papel e giz), boneco novo `art/src/rc02/rig_v2.py` (segmentos + 8 juntas por lado,
+  pernas/braços por cinemática inversa, pé planta, 2 mãos na ferramenta, proporção heroica ~1/5), prancha
+  `art/out/rc02/m0b_conceito.png` (atual × proposto na mesma altura, juntas, 6 poses Marretão e Guindaste, 4 cores) e teste
+  de movimento `m0b_movimento.mp4`/`_lento.mp4` (fonte `art/src/rc02/m0b_conceito.py`). **Aguarda:** aprovar a direção de
+  arte (ou ajustes) antes de estender aos 5 robôs e de levar o boneco para o jogo (M2 em laboratório).
 - **RC02 · M0 ENTREGUE (2026-12-03, HEAD analisado 34ee171)** — documento `docs/revisoes/rc02/M0_auditoria_e_proposta.md`
   (9 achados medidos, o que aproveitar, núcleo comum + estilos + física, mecha/engenhocas, arquiteturas A/B, 5 decisões),
   linha de base `art/out/rc02/base_*` (captura de laboratório `--rc02-base=DIR`, `RC02_ATACANTE=1`), prancha
