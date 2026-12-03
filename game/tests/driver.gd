@@ -74,6 +74,13 @@ func _run() -> void:
 			await rc02_base_frames(a.trim_prefix("--rc02-base="))
 			get_tree().quit()
 			return
+		if a.begins_with("--rig-lab="):   # RC03 P1: quadros do laboratório do rig (roteiro gravado)
+			await rig_lab_frames(a.trim_prefix("--rig-lab="))
+			get_tree().quit()
+			return
+		if a == "--rig-lab":   # RC03 P1: demonstração CONTROLÁVEL (não fecha sozinha; ESC sai)
+			await rig_interativo()
+			return
 		if a.begins_with("--combate="):
 			await combate_frames(a.trim_prefix("--combate="))
 			get_tree().quit()
@@ -618,6 +625,7 @@ func demolicao_test() -> void:
 	await renascer_test()
 	await transicao_test()
 	await imagens_test()
+	await rig_test()
 
 func menus_test() -> void:
 	print("== Menus e pausa")
@@ -7794,3 +7802,139 @@ func cargueiro_video(dir: String) -> void:
 				i["s"]["t"] = -9999.0
 	main.hud.visible = true
 	print("video: ", n[0], " quadros")
+
+# ---------------------------------------------------------------- RC03 P1 · laboratório do rig articulado (ISOLADO)
+## Duas pistas iguais, mesmos comandos: em cima o visual atual, embaixo o rig novo (game/player/rig/). Nada do jogo muda.
+## Roteiro: [nome, duração, comandos, argumento]. Duração = quadros, ou uma condição lida da física do robô de cima
+## ("ate_x": até passar de x · "ate_plat": até a plataforma voltar ao começo · "ate_chao": até pousar). A condição só
+## decide QUANDO trocar o comando; o comando é o mesmo para as duas pistas.
+const RIG_ROTEIRO := [
+	["parado", 40, {}], ["corrida", 34, {"right": true}], ["parada brusca", 36, {}],
+	["corrida para trás", 30, {"left": true}], ["inversão correndo", 18, {"right": true}], ["inversão", 16, {"left": true}],
+	["inversão", 14, {"right": true}], ["solta", 26, {}],
+	["toques", 4, {"right": true}], ["toques", 9, {}], ["toques", 4, {"left": true}], ["toques", 9, {}],
+	["toques", 3, {"right": true}], ["toques", 3, {"left": true}], ["toques", 3, {"right": true}], ["solta", 30, {}],
+	["salto parado", 14, {"jump": true}], ["pouso", "ate_chao", {}], ["recupera", 24, {}],
+	["corrida ao degrau", "ate_x", {"right": true}, 600.0], ["salto ao degrau", 12, {"right": true, "jump": true}],
+	["salto ao degrau", 6, {"right": true}], ["pousa no degrau", "ate_chao", {}], ["recupera", 20, {}],
+	["anda no degrau", "ate_x", {"right": true}, 940.0], ["desce do degrau", "ate_chao", {"right": true}], ["freia", 30, {}],
+	["espera a plataforma", "ate_plat", {}], ["arranca", 6, {"right": true}], ["salto à plataforma", 14, {"right": true, "jump": true}],
+	["pousa na plataforma", "ate_chao", {"right": true}], ["fica na plataforma", 150, {}],
+	["passinho na plataforma", 6, {"left": true}], ["fica na plataforma", 60, {}],
+	["salta da plataforma", 14, {"right": true, "jump": true}], ["pousa", "ate_chao", {"right": true}], ["freia", 34, {}],
+	["corrida longa", 60, {"left": true}], ["mudanças inesperadas", 7, {"right": true}], ["mudanças inesperadas", 5, {"left": true, "jump": true}],
+	["mudanças inesperadas", 9, {"left": true}], ["mudanças inesperadas", 6, {}], ["mudanças inesperadas", 8, {"right": true}],
+	["solta", 50, {}],
+]
+
+func _rig_abre(modelo: int, inter: bool) -> Node:
+	if main.players.size() < 2:
+		PlayerInput.virtual = {"v0": {}, "v1": {}}
+		main.mode = "demolicao"
+		main.go_join()
+		await frames(2)
+		await tap("v0", "jump")
+		await tap("v1", "jump")
+	var lab: Node = load("res://player/rig/rig_lab.gd").new()
+	lab.setup(main, modelo, inter)
+	main.add_child(lab)
+	await frames(3)
+	return lab
+
+func _rig_plat_x() -> float:
+	if main.demo.fx == null or main.demo.fx.plats.is_empty():
+		return 0.0
+	return float(main.demo.fx.plats[0]["body"].position.x)
+
+## Roda o roteiro; com dir, grava um quadro por passo de física. Devolve as medições e a checagem de física idêntica.
+func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
+	var r0: CharacterBody2D = lab.r_atual
+	var r1: CharacterBody2D = lab.r_novo
+	var fisica_dif := 0.0
+	var plat_apoio := 0
+	var n_total := 0
+	for passo in RIG_ROTEIRO:
+		var nome: String = passo[0]
+		var dur = passo[1]
+		var cmd: Dictionary = passo[2]
+		var arg: float = float(passo[3]) if passo.size() > 3 else 0.0
+		var n := 0
+		var px_ant := _rig_plat_x()
+		while n < 600:
+			if dur is int and n >= int(dur):
+				break
+			if dur is String:
+				if dur == "ate_x" and r0.position.x >= arg:
+					break
+				if dur == "ate_chao" and n > 3 and r0.is_on_floor():
+					break
+				if dur == "ate_plat" and n > 0 and _rig_plat_x() > px_ant and _rig_plat_x() < 1290.0:
+					break
+			px_ant = _rig_plat_x()
+			PlayerInput.virtual = {"v0": cmd.duplicate(), "v1": cmd.duplicate()}
+			await frames(1)
+			lab.mede_quadro()
+			fisica_dif = maxf(fisica_dif, (r1.position - r0.position - Vector2(0, 576)).length())
+			if nome.contains("na plataforma"):
+				for pp in lab.rig.pernas:
+					if lab.rig._apoiado(pp) and pp["obj"] != null:
+						plat_apoio += 1
+			if dir != "":
+				lab.fase = nome
+				await RenderingServer.frame_post_draw
+				var img := get_viewport().get_texture().get_image()
+				img.resize(1600, 900, Image.INTERPOLATE_BILINEAR)
+				img.save_jpg(dir.path_join("%s_%04d.jpg" % [prefixo, n_total]), 0.9)
+			var cam: Vector2 = lab.cams[1].position
+			print("RIG;%s;%d;%s;%s;%.1f;%.1f;%s;%s;%.1f;%.1f" % [prefixo, n_total, nome, ",".join(cmd.keys()), r1.position.x, r1.position.y, lab.rig.estados(), str(r1.is_on_floor()), cam.x, cam.y])
+			n += 1
+			n_total += 1
+	PlayerInput.virtual = {"v0": {}, "v1": {}}
+	var rp: Dictionary = lab.rig.relatorio()
+	rp["fisica_dif_px"] = snappedf(fisica_dif, 0.001)
+	rp["quadros_pe_na_plataforma"] = plat_apoio
+	rp["quadros"] = n_total
+	rp.merge(lab.resumo_latencia())
+	return rp
+
+func rig_lab_frames(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_window().size = Vector2i(1920, 1080)
+	var lab: Node = await _rig_abre(0, false)
+	for k in 2:
+		if k > 0:
+			lab.mi = k
+			lab.partida()
+			await frames(3)
+		var rp := await _rig_roda(lab, dir, lab.MODELOS[k][0])
+		print("RIG_METRICAS;%s;%s" % [lab.MODELOS[k][0], JSON.stringify(rp)])
+
+func rig_interativo() -> void:
+	get_window().size = Vector2i(1920, 1080)
+	await _rig_abre(0, true)
+
+## --so=rig: as metas EXPERIMENTAIS do P1 (passar aqui NÃO prova qualidade artística; quem aprova é o usuário vendo).
+func rig_test() -> void:
+	print("== RC03 P1: rig articulado experimental (laboratório isolado)")
+	var lab: Node = await _rig_abre(0, false)
+	for k in 2:
+		if k > 0:
+			lab.mi = k
+			lab.partida()
+			await frames(3)
+		var nome: String = lab.MODELOS[k][0]
+		var rp := await _rig_roda(lab, "", nome)
+		print("RIG_METRICAS;%s;%s" % [nome, JSON.stringify(rp)])
+		check(float(rp["fisica_dif_px"]) < 0.01, "%s: a física do robô com o rig novo é IDÊNTICA à do robô atual (dif %.4f px)" % [nome, rp["fisica_dif_px"]])
+		check(float(rp["seg_max_px"]) < 0.05, "%s: comprimento dos segmentos preservado (erro máx %.3f px)" % [nome, rp["seg_max_px"]])
+		check(int(rp["joelho_invertido_q"]) == 0, "%s: joelho nunca dobra para trás (%d quadros)" % [nome, rp["joelho_invertido_q"]])
+		check(int(rp["cotovelo_invertido_q"]) == 0 and float(rp["cotovelo_salto_px"]) < 3.0, "%s: cotovelo sempre do lado anatômico, sem estalo (%d quadros; salto máx %.2f px)" % [nome, rp["cotovelo_invertido_q"], rp["cotovelo_salto_px"]])
+		check(float(rp["deslize_max_px"]) < 0.5, "%s: pé apoiado não desliza (máx %.2f px/quadro)" % [nome, rp["deslize_max_px"]])
+		check(float(rp["tornozelo_gap_max_px"]) < 1.0, "%s: perna sempre alcança o pé apoiado (folga máx %.2f px)" % [nome, rp["tornozelo_gap_max_px"]])
+		check(int(rp["quadros_pe_na_plataforma"]) > 100, "%s: pés ancorados NA plataforma móvel (%d quadros-pé)" % [nome, rp["quadros_pe_na_plataforma"]])
+		check(int(rp["novo_max_q"]) >= 0 and int(rp["novo_max_q"]) <= 1, "%s: pose reage em até 1 quadro depois da física (máx %d)" % [nome, rp["novo_max_q"]])
+		check(float(rp["ms_medio"]) < 0.25, "%s: custo do rig %.3f ms/quadro (máx %.3f)" % [nome, rp["ms_medio"], rp["ms_max"]])
+	lab.queue_free()
+	Engine.time_scale = 1.0
+	main.demo.cfg["arenas"] = main.demo.cfg["arenas"].filter(func(a): return a["id"] != "rig_lab")
+	await frames(2)

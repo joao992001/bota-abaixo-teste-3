@@ -1,0 +1,320 @@
+extends Node
+## RC03 · P1 — LABORATÓRIO DO RIG (isolado; fora dos menus; não mexe em data/modos.json nem nos robôs do jogo).
+## Duas pistas iguais (levels/rig_lab.lvl): em cima o visual ATUAL (robot_visual.gd), embaixo o RIG NOVO — os dois robôs
+## recebem os MESMOS comandos no MESMO quadro e têm a MESMA física. Tela dividida: uma câmera por pista.
+## Interativo (`-- --rig-lab`): teclado/controle do jogador comanda os dois robôs ao mesmo tempo.
+##   1/F1 depuração · 2/F2 câmera lenta (¼) · 3/F3 troca Marretão ↔ Guindaste · 4/F4 recomeça · 5/F5 pausa · 6/F6 avança 1 quadro · ESC sai
+
+const RigNovo := preload("res://player/rig/rig_novo.gd")
+const MODELOS := [["marretao", 0, "Marretão"], ["guindaste", 1, "Guindaste"]]
+const ZOOM := 2.4
+const CHAO := [512.0, 1088.0]       # topo do chão de cada pista (linhas 8 e 17)
+const X0 := 224.0                   # coluna 3
+const ACOES := ["left", "right", "up", "down", "jump", "hammer", "heavy", "dodge", "item"]
+
+var main: Node
+var interativo := false
+var mi := 0
+var rig: Node2D = null
+var r_atual: CharacterBody2D = null
+var r_novo: CharacterBody2D = null
+var cams: Array = []
+var hud: Control
+var lento := false
+var pausado := false
+var passo_q := 0
+var quadro := 0
+var _teclas := {}
+# latência visual: quadros do comando até a física reagir e até cada visual reagir (≥ 0,5 px)
+var lat: Array = []
+var _ev := {}
+var _ent_ant := {}
+var _sig_novo := PackedFloat32Array()
+var _sig_atual := PackedFloat32Array()
+var fase := ""            # nome do trecho do roteiro (vídeo)
+var _parado_ant := false
+
+func setup(m: Node, modelo_i: int, inter: bool) -> void:
+	main = m
+	mi = modelo_i
+	interativo = inter
+	process_physics_priority = -100   # espelha a entrada ANTES de o PlayerInput ler (sem quadro de atraso)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+func _ready() -> void:
+	_tela_dividida()
+	partida()
+
+## Monta a arena do laboratório e os dois robôs (mesmo modelo); o de baixo esconde o visual atual e ganha o rig novo.
+func partida() -> void:
+	var tem := false
+	for a in main.demo.cfg["arenas"]:
+		if a["id"] == "rig_lab":
+			tem = true
+	if not tem:   # arena só de laboratório: entra na lista em tempo de execução (modos.json intacto)
+		main.demo.cfg["arenas"].append({"id": "rig_lab", "nome": "Laboratório do rig (RC03 P1)", "dica": "Mesmos comandos nas duas pistas", "musica": "fabrica"})
+	for k in 2:
+		main.players[k]["model"] = int(MODELOS[mi][1])
+	main.game_mode = "derruba"
+	main.demo.lives_setting = 99
+	main.event_level = 0
+	main.arena_choice = "rig_lab"
+	main.start_match()
+	main.demo.start_round()
+	main.state = main.S.RUN
+	main.countdown = 0.0
+	main.timer = 99999.0
+	if main.demo.etapas != null:
+		main.demo.etapas.ativo = false
+	if main.demo.spells != null:
+		main.demo.spells.spawn_t = 99999.0
+		main.demo.spells.boxes.clear()
+	main.hud.visible = false
+	r_atual = main.robots[0]
+	r_novo = main.robots[1]
+	for k in 2:
+		var rb: CharacterBody2D = main.robots[k]
+		rb.active = true
+		rb.invuln = 0.0
+		rb.position = Vector2(X0, CHAO[k])
+		rb.velocity = Vector2.ZERO
+		rb.own_vx = 0.0
+		rb.facing = 1
+	r_novo.vis.visible = false
+	if rig != null and is_instance_valid(rig):
+		rig.queue_free()
+	rig = RigNovo.new()
+	rig.setup(r_novo, String(MODELOS[mi][0]))
+	main.world.add_child(rig)
+	for k in 2:
+		cams[k].position = Vector2(clampf(X0, 400.0, 1520.0), CHAO[k] - 86.0)
+		cams[k].reset_smoothing()
+	lat.clear()
+	_ev = {}
+	quadro = 0
+
+func recomeca() -> void:
+	for k in 2:
+		var rb: CharacterBody2D = main.robots[k]
+		rb.position = Vector2(X0, CHAO[k])
+		rb.velocity = Vector2.ZERO
+		rb.own_vx = 0.0
+		rb.facing = 1
+
+# ------------------------------------------------------------------ tela dividida
+func _tela_dividida() -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 60
+	add_child(camada)
+	for k in 2:
+		var cont := SubViewportContainer.new()
+		cont.stretch = true
+		cont.position = Vector2(0, 540 * k)
+		cont.size = Vector2(1920, 540)
+		camada.add_child(cont)
+		var sv := SubViewport.new()
+		sv.size = Vector2i(1920, 540)
+		sv.world_2d = main.get_viewport().world_2d   # o MESMO mundo; só a câmera muda
+		sv.handle_input_locally = false
+		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		cont.add_child(sv)
+		var fundo := CanvasLayer.new()   # papel quadriculado (64 px) que segue o mundo: deslize de pé aparece contra a grade
+		fundo.layer = -20
+		fundo.follow_viewport_enabled = true
+		sv.add_child(fundo)
+		var grade := Node2D.new()
+		grade.draw.connect(_desenha_grade.bind(grade, k))
+		fundo.add_child(grade)
+		var cam := Camera2D.new()
+		cam.zoom = Vector2(ZOOM, ZOOM)
+		sv.add_child(cam)
+		cam.make_current()
+		cams.append(cam)
+	hud = Control.new()
+	hud.size = Vector2(1920, 1080)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.draw.connect(_desenha_hud)
+	var topo := CanvasLayer.new()
+	topo.layer = 61
+	add_child(topo)
+	topo.add_child(hud)
+
+func _desenha_grade(g: Node2D, k: int) -> void:
+	var y0: float = CHAO[k] - 512.0
+	g.draw_rect(Rect2(0, y0 - 64, 1920, 640), Color("#eef1f4"))
+	for x in range(0, 1921, 32):
+		g.draw_line(Vector2(x, y0), Vector2(x, CHAO[k]), Color(0.55, 0.6, 0.68, 0.22 if x % 64 == 0 else 0.1), 1.0)
+	for y in range(int(y0), int(CHAO[k]) + 1, 32):
+		g.draw_line(Vector2(0, y), Vector2(1920, y), Color(0.55, 0.6, 0.68, 0.22 if (y - int(y0)) % 64 == 0 else 0.1), 1.0)
+
+# ------------------------------------------------------------------ entrada (interativo) e atalhos
+func _physics_process(_dt: float) -> void:
+	if interativo:
+		var s := {}
+		for dev in PlayerInput.all_devices():
+			if dev == "v0" or dev == "v1":
+				continue
+			var lido: Dictionary = PlayerInput._read(dev)   # leitura fresca deste quadro (sem atraso)
+			for a in ACOES:
+				if bool(lido.get(a, false)):
+					s[a] = true
+		PlayerInput.virtual["v0"] = s
+		PlayerInput.virtual["v1"] = s.duplicate()
+	if pausado and passo_q > 0:
+		passo_q -= 1
+		if passo_q == 0:
+			get_tree().paused = true
+
+func _tecla(nomes: Array) -> bool:
+	var agora := false
+	for k in nomes:
+		agora = agora or Input.is_physical_key_pressed(k)
+	var chave := str(nomes[0])
+	var antes: bool = _teclas.get(chave, false)
+	_teclas[chave] = agora
+	return agora and not antes
+
+func _process(_dt: float) -> void:
+	if r_novo == null or not is_instance_valid(r_novo) or not is_instance_valid(r_atual):
+		return
+	if interativo:
+		if _tecla([KEY_F1, KEY_1]):
+			rig.debug = not rig.debug
+		if _tecla([KEY_F2, KEY_2]):
+			lento = not lento
+			Engine.time_scale = 0.25 if lento else 1.0
+		if _tecla([KEY_F3, KEY_3]):
+			mi = (mi + 1) % MODELOS.size()
+			get_tree().paused = false
+			pausado = false
+			partida()
+			return
+		if _tecla([KEY_F4, KEY_4, KEY_R]):
+			recomeca()
+		if _tecla([KEY_F5, KEY_5]):
+			pausado = not pausado
+			get_tree().paused = pausado
+		if _tecla([KEY_F6, KEY_6]) and pausado:
+			passo_q = 1
+			get_tree().paused = false
+		if _tecla([KEY_ESCAPE]):
+			Engine.time_scale = 1.0
+			get_tree().quit()
+		if main.state != main.S.RUN or main.robots.size() < 2 or not r_novo.alive or not r_atual.alive:
+			partida()   # caiu/explodiu ou a rodada acabou: o laboratório recomeça sozinho
+			return
+	for k in 2:
+		var rb: CharacterBody2D = r_atual if k == 0 else r_novo
+		var alvo := Vector2(clampf(rb.position.x, 400.0, 1520.0), minf(CHAO[k] - 86.0, rb.position.y + 30.0))
+		cams[k].position = cams[k].position.lerp(alvo, 0.14)
+	hud.queue_redraw()
+
+# ------------------------------------------------------------------ latência visual (depois do rig no mesmo quadro)
+func mede_quadro() -> void:
+	quadro += 1
+	var ent: Dictionary = PlayerInput.virtual.get("v1", {})
+	var sig_n: PackedFloat32Array = rig.assinatura()
+	var sig_a := _assina_atual()
+	var mudou := ""
+	for a in ["left", "right", "jump"]:
+		if bool(ent.get(a, false)) != bool(_ent_ant.get(a, false)):
+			mudou += ("+" if ent.get(a, false) else "-") + a + " "
+	# só comandos dados com o robô PARADO no chão (arrancar, saltar): aí "a pose começou a reagir" é inequívoco
+	if mudou != "" and _ev.is_empty() and _parado_ant:
+		_ev = {"q": quadro, "cmd": mudou.strip_edges(), "v0": r_novo.velocity, "n0": _sig_novo, "a0": _sig_atual, "fis": -1, "novo": -1, "atual": -1}
+	if not _ev.is_empty():
+		var dq: int = quadro - int(_ev["q"])
+		if int(_ev["fis"]) < 0 and (r_novo.velocity - (_ev["v0"] as Vector2)).length() > 1.0:
+			_ev["fis"] = dq
+		if int(_ev["novo"]) < 0 and _dif(sig_n, _ev["n0"]) > 0.5:
+			_ev["novo"] = dq
+		if int(_ev["atual"]) < 0 and _dif(sig_a, _ev["a0"]) > 0.5:
+			_ev["atual"] = dq
+		if dq >= 20 or (int(_ev["fis"]) >= 0 and int(_ev["novo"]) >= 0 and int(_ev["atual"]) >= 0):
+			lat.append(_ev.duplicate())
+			_ev = {}
+	_ent_ant = ent.duplicate()
+	_parado_ant = r_novo.is_on_floor() and r_novo.velocity.length() < 1.0
+	_sig_novo = sig_n
+	_sig_atual = sig_a
+
+func _dif(a: PackedFloat32Array, b) -> float:
+	if not (b is PackedFloat32Array) or (b as PackedFloat32Array).size() != a.size():
+		return 999.0
+	var m := 0.0
+	for i in a.size():
+		m = maxf(m, absf(a[i] - b[i]))
+	return m
+
+## Assinatura da pose do visual ATUAL (números da pose atual, em px/graus aproximados).
+func _assina_atual() -> PackedFloat32Array:
+	var o := PackedFloat32Array()
+	var p: Dictionary = r_atual.vis.current_pose()
+	var ks := p.keys()
+	ks.sort()
+	for k in ks:
+		var v = p[k]
+		if v is float or v is int:
+			o.append(float(v) * (57.3 if String(k).contains("ang") or String(k) == "tool" or String(k) == "lean" else 1.0))
+		elif v is Vector2:
+			o.append((v as Vector2).x)
+			o.append((v as Vector2).y)
+		elif v is Array:
+			for e in v:
+				if e is Vector2:
+					o.append((e as Vector2).x)
+					o.append((e as Vector2).y)
+				elif e is float or e is int:
+					o.append(float(e))
+	return o
+
+func resumo_latencia() -> Dictionary:
+	var fis := []
+	var novo := []
+	var atual := []
+	for e in lat:
+		if int(e["fis"]) >= 0 and int(e["novo"]) >= 0:
+			fis.append(int(e["fis"]))
+			novo.append(int(e["novo"]) - int(e["fis"]))
+		if int(e["fis"]) >= 0 and int(e["atual"]) >= 0:
+			atual.append(int(e["atual"]) - int(e["fis"]))
+	return {"eventos": lat.size(), "novo_max_q": novo.max() if novo.size() > 0 else -1, "atual_max_q": atual.max() if atual.size() > 0 else -1,
+		"novo_medio_q": snappedf(_media(novo), 0.01), "atual_medio_q": snappedf(_media(atual), 0.01)}
+
+func _media(a: Array) -> float:
+	var s := 0.0
+	for x in a:
+		s += float(x)
+	return s / maxf(a.size(), 1.0)
+
+# ------------------------------------------------------------------ painel
+func _txt(p: Vector2, s: String, tam := 22, cor := Color("#20242c")) -> void:
+	hud.draw_string(ThemeDB.fallback_font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
+
+func _desenha_hud() -> void:
+	hud.draw_rect(Rect2(0, 537, 1920, 6), Color("#20242c"))
+	var nome: String = MODELOS[mi][2]
+	hud.draw_rect(Rect2(10, 8, 640, 34), Color(1, 1, 1, 0.85))
+	_txt(Vector2(20, 33), "ATUAL — %s (robot_visual.gd, o mesmo do jogo)" % nome, 21)
+	hud.draw_rect(Rect2(10, 548, 760, 34), Color(1, 1, 1, 0.85))
+	_txt(Vector2(20, 573), "RIG NOVO P1 — %s (experimental · peças neutras de teste)" % nome, 21, Color("#0b5e8a"))
+	# comandos deste quadro (os MESMOS nas duas pistas)
+	var ent: Dictionary = PlayerInput.virtual.get("v1", {})
+	var cmd := ""
+	for par in [["left", "←"], ["right", "→"], ["up", "↑"], ["down", "↓"], ["jump", "PULO"]]:
+		cmd += (par[1] + " ") if bool(ent.get(par[0], false)) else ""
+	hud.draw_rect(Rect2(1500, 8, 410, 34), Color(1, 1, 1, 0.85))
+	_txt(Vector2(1512, 33), "comando (2 pistas): " + (cmd if cmd != "" else "—"), 21)
+	if fase != "":
+		hud.draw_rect(Rect2(1500, 46, 410, 30), Color(1, 1, 1, 0.85))
+		_txt(Vector2(1512, 68), fase, 19, Color("#7a4a00"))
+	if rig != null and is_instance_valid(rig) and not rig.J.is_empty():
+		var rp: Dictionary = rig.relatorio()
+		hud.draw_rect(Rect2(1180, 548, 730, 62), Color(1, 1, 1, 0.85))
+		_txt(Vector2(1190, 571), "pernas: %s · passos %d · liberações %d · %.3f ms/quadro" % [rig.estados(), rp["passos"], rp["liberacoes"], rp["ms_medio"]], 18)
+		_txt(Vector2(1190, 598), "comprimento ±%.3f px · deslize máx %.2f px · joelho invertido %d" % [rp["seg_max_px"], rp["deslize_max_px"], rp["joelho_invertido_q"]], 18)
+	if interativo:
+		hud.draw_rect(Rect2(10, 1044, 1080, 30), Color(1, 1, 1, 0.85))
+		_txt(Vector2(20, 1066), "1 depuração · 2 lento ¼%s · 3 trocar robô · 4 recomeçar · 5 pausa · 6 quadro a quadro · ESC sai" % (" (LIGADO)" if lento else ""), 19)
+	if pausado:
+		_txt(Vector2(880, 300), "PAUSA", 48, Color("#c0392b"))

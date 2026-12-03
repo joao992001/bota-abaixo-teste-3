@@ -46,7 +46,9 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [ ] 2. Laboratório `--rig-lab` (2 pistas: atual em cima, novo embaixo, mesmos comandos; degrau, plataforma móvel), roteiro gravado
   - [ ] 3. Métricas (comprimento, inversões, deslize, latência, ms) + teste `--so=rig`
   - [ ] 4. Vídeos normal e ¼, folha de quadros, demonstração controlável (.bat no .exe), relatório
-- **Próximo passo exato:** passo 1 — criar `data/rigs/marretao.json`/`guindaste.json` e `game/player/rig/rig_novo.gd`.
+- **Próximo passo exato:** passo 1 em AJUSTE — núcleo `game/player/rig/rig_novo.gd` + laboratório `rig_lab.gd` já rodam
+  (`--rig-lab=DIR` grava, `--rig-lab` interativo, `--so=rig` mede). Falta: deslize do pé na corrida, salto do cotovelo,
+  medida de latência; depois olhar os quadros e afinar o movimento (qualidade > métrica).
 - Decisões pendentes do usuário: nenhuma até a entrega do P1.
 
 

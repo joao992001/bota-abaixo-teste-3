@@ -1,0 +1,79 @@
+{
+ "nota": "RC03 P1 — rig EXPERIMENTAL do Marretão (peças neutras de teste; só no laboratório --rig-lab). Comprimentos em px (robô ~85 px), ângulos em graus, tempos em s.",
+ "coxa": 18,
+ "canela": 18,
+ "tornozelo_h": 4,
+ "pe_frente": 14,
+ "pe_tras": 6,
+ "quadril_dx": 5,
+ "bacia_h": 36,
+ "tronco": 22,
+ "cintura_w": 24,
+ "peito_w": 32,
+ "pescoco": 3,
+ "cabeca": [
+  21,
+  17
+ ],
+ "ombro": [
+  3,
+  -22
+ ],
+ "ombro_tras": [
+  -5,
+  -23
+ ],
+ "braco": 13,
+ "antebraco": 13,
+ "joelho_max": 150,
+ "cotovelo_max": 155,
+ "ferramenta": {
+  "tipo": "marreta",
+  "comp": 60,
+  "pega1": 4,
+  "pega2": 14,
+  "cabeca": [
+   17,
+   22
+  ]
+ },
+ "porte": {
+  "pivo": [
+   14,
+   -6
+  ],
+  "ang": -145
+ },
+ "passo": {
+  "dur_min": 0.105,
+  "dur_max": 0.26,
+  "apoio_lento": 0.62,
+  "apoio_corrida": 0.36,
+  "altura_min": 4,
+  "altura_max": 12,
+  "passada": 40,
+  "limiar_parado": 7,
+  "largura_parado": 14,
+  "soltura_s": 0.05,
+  "contato_s": 0.07,
+  "rolagem_max": 0.55
+ },
+ "corpo": {
+  "agacha_corrida": 5,
+  "agacha_max": 12,
+  "incl_corrida": 12,
+  "incl_acel": 11,
+  "desloc_max": 6,
+  "peso": 1.15,
+  "f_bacia": 7.0,
+  "z_bacia": 0.55,
+  "f_tronco": 4.2,
+  "z_tronco": 0.5,
+  "f_cabeca": 3.2,
+  "z_cabeca": 0.45,
+  "f_ferr": 3.0,
+  "z_ferr": 0.42,
+  "inercia_ferr": 0.018,
+  "compressao": 0.022
+ }
+}

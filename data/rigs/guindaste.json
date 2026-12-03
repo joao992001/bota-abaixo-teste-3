@@ -1,0 +1,79 @@
+{
+ "nota": "RC03 P1 — rig EXPERIMENTAL do Guindaste (peças neutras de teste; só no laboratório --rig-lab). Mais alto e leve: molas mais lentas e menos amortecidas (molenga).",
+ "coxa": 21,
+ "canela": 21,
+ "tornozelo_h": 4,
+ "pe_frente": 13,
+ "pe_tras": 5,
+ "quadril_dx": 4,
+ "bacia_h": 42,
+ "tronco": 22,
+ "cintura_w": 16,
+ "peito_w": 22,
+ "pescoco": 6,
+ "cabeca": [
+  19,
+  15
+ ],
+ "ombro": [
+  2,
+  -20
+ ],
+ "ombro_tras": [
+  -4,
+  -21
+ ],
+ "braco": 16,
+ "antebraco": 16,
+ "joelho_max": 150,
+ "cotovelo_max": 160,
+ "ferramenta": {
+  "tipo": "lanca",
+  "comp": 86,
+  "pega1": 8,
+  "pega2": 22,
+  "cabeca": [
+   6,
+   6
+  ]
+ },
+ "porte": {
+  "pivo": [
+   6,
+   -8
+  ],
+  "ang": -40
+ },
+ "passo": {
+  "dur_min": 0.115,
+  "dur_max": 0.29,
+  "apoio_lento": 0.62,
+  "apoio_corrida": 0.34,
+  "altura_min": 5,
+  "altura_max": 15,
+  "passada": 44,
+  "limiar_parado": 8,
+  "largura_parado": 12,
+  "soltura_s": 0.06,
+  "contato_s": 0.08,
+  "rolagem_max": 0.6
+ },
+ "corpo": {
+  "agacha_corrida": 4,
+  "agacha_max": 14,
+  "incl_corrida": 9,
+  "incl_acel": 8,
+  "desloc_max": 5,
+  "peso": 0.85,
+  "f_bacia": 6.0,
+  "z_bacia": 0.5,
+  "f_tronco": 3.6,
+  "z_tronco": 0.45,
+  "f_cabeca": 2.6,
+  "z_cabeca": 0.38,
+  "f_ferr": 2.4,
+  "z_ferr": 0.35,
+  "inercia_ferr": 0.024,
+  "compressao": 0.02
+ }
+}
