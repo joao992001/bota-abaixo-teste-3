@@ -62,6 +62,10 @@ func _run() -> void:
 			await spells_frames(a.trim_prefix("--spells="))
 			get_tree().quit()
 			return
+		if a.begins_with("--manometro="):
+			await manometro_frames(a.trim_prefix("--manometro="))
+			get_tree().quit()
+			return
 		if a.begins_with("--hud="):
 			await hud_frames(a.trim_prefix("--hud="))
 			get_tree().quit()
@@ -4567,6 +4571,29 @@ func grab(dir: String, prefix: String) -> void:
 ## P2 Brutamontes (amassado): apanha, é arremessado girando e se recupera no ar. P3 Varapau: erra a marretada (fica cravada).
 ## Vitrine do HUD de cima vivo (prancha hud_topo aprovada 2026-11-27): P1 pega a engenhoca (maleta cai) e usa,
 ## P2 leva golpes (número pula, cartão pisca), P3 passa de 120% (perigo), P4 é eliminado (FORA). --hud=DIR
+## Capturas do manômetro da destruição (--manometro=DIR): a agulha em 20%, 55% e 80% (uma por faixa da regra).
+func manometro_frames(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_window().size = Vector2i(1920, 1080)
+	PlayerInput.virtual = {"v0": {}, "v1": {}}
+	main.mode = "demolicao"
+	main.go_join()
+	await frames(2)
+	await tap("v0", "jump")
+	await tap("v1", "jump")
+	main.game_mode = "derruba"
+	main.event_level = 0
+	main.arena_choice = "canteiro_obras"
+	main.start_match()
+	await demo_round()
+	var et = main.demo.etapas
+	et.ativo = false
+	et.state = "teste"   # congela: o manômetro mostra o valor posto aqui
+	for v in [0.2, 0.55, 0.8]:
+		et.progresso = v
+		await frames(90)
+		await snap(dir, "manometro_%d" % int(v * 100.0))
+
 func hud_frames(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	PlayerInput.virtual = {"v0": {}, "v1": {}, "v2": {}, "v3": {}}

@@ -59,31 +59,33 @@ const GAUGE_ARC := 240.0
 var gauge_v := 0.0      # valor mostrado pela agulha (0..1)
 var gauge_kick := 0.0   # tranco da agulha quando a destruição sobe
 
-## Manômetro circular da destruição da cena (Derruba v2, A6/A16/A18): mostrador de 10% a 90% em 6 zonas
-## (verde → vermelho); abaixo de 10% a agulha fica no começo, em 90% encosta no fim (= rota total); traço em 50%;
-## número embaixo da agulha.
+## Manômetro circular da destruição da cena (Derruba v2; recalibrado em 2026-12-03, usuário: "está descalibrado"):
+## escala LINEAR de 0 a 100% e as 3 FAIXAS DA REGRA (A56): verde = fica e luta (< limiar_moderada), amarelo = rota
+## moderada (até limiar_total), vermelho = rota total; traço forte em cada limiar; número embaixo da agulha.
 func draw_gauge(c: Vector2, r: float, v: float, kick := 0.0) -> void:
 	var dc: Dictionary = main.demo.etapas.dcfg if _etapas() != null else {}
-	var mm: Array = dc.get("mostrador", [0.1, 0.9])
-	var cols: Array = dc.get("zonas", ["#2e9e4f", "#8fd46a", "#f2d04b", "#f39a3a", "#ec6448", "#a8233a"])
+	var mm: Array = dc.get("mostrador", [0.0, 1.0])
+	var cols: Array = dc.get("zonas", ["#2e9e4f", "#f2c03a", "#d23a3a"])
 	var lo := float(mm[0])
 	var hi := float(mm[1])
 	var ang := func(p: float) -> float: return deg_to_rad(150.0 + GAUGE_ARC * (clampf(p, lo, hi) - lo) / (hi - lo))
+	var lm := float(dc.get("limiar_moderada", 0.35))
+	var lt := float(dc.get("limiar_total", 0.7))
 	draw_circle(c + Vector2(0, r * 0.12), r, Kit.INK)
 	draw_circle(c, r, Kit.CREAM)
 	var rm := r * 0.73
 	var wz := r * 0.26
-	for k in 6:
-		var a0: float = ang.call(lo + (hi - lo) * k / 6.0)
-		var a1: float = ang.call(lo + (hi - lo) * (k + 1) / 6.0)
-		draw_arc(c, rm, a0, a1, 10, Color(String(cols[k])), wz, true)
+	var faixas := [[lo, lm], [lm, lt], [lt, hi]]
+	for k in 3:
+		draw_arc(c, rm, ang.call(faixas[k][0]), ang.call(faixas[k][1]), 16, Color(String(cols[mini(k, cols.size() - 1)])), wz, true)
 	draw_arc(c, rm + wz * 0.5, ang.call(lo), ang.call(hi), 40, Kit.INK, maxf(2.0, r * 0.05), true)
 	draw_arc(c, rm - wz * 0.5, ang.call(lo), ang.call(hi), 40, Kit.INK, maxf(2.0, r * 0.05), true)
-	for k in 7:
-		var a: float = ang.call(lo + (hi - lo) * k / 6.0)
-		draw_line(c + Vector2.from_angle(a) * (rm - wz * 0.5), c + Vector2.from_angle(a) * (rm + wz * 0.5), Kit.INK, maxf(2.0, r * 0.04), true)
-	var a50: float = ang.call(float(dc.get("limiar_moderada", 0.5)))
-	draw_line(c + Vector2.from_angle(a50) * (rm - wz * 0.7), c + Vector2.from_angle(a50) * (rm + wz * 0.85), Kit.INK, maxf(3.0, r * 0.08), true)
+	for k in 5:   # marcas finas a cada 25%
+		var a: float = ang.call(lo + (hi - lo) * k / 4.0)
+		draw_line(c + Vector2.from_angle(a) * (rm + wz * 0.1), c + Vector2.from_angle(a) * (rm + wz * 0.5), Kit.INK, maxf(1.5, r * 0.03), true)
+	for lim in [lm, lt]:   # os limiares da regra: traço forte atravessando a faixa
+		var al: float = ang.call(lim)
+		draw_line(c + Vector2.from_angle(al) * (rm - wz * 0.7), c + Vector2.from_angle(al) * (rm + wz * 0.85), Kit.INK, maxf(3.0, r * 0.08), true)
 	draw_arc(c, r, 0.0, TAU, 48, Kit.INK, maxf(3.0, r * 0.08), true)
 	var an: float = ang.call(v) + sin(t * 40.0) * 0.07 * kick
 	var tip := c + Vector2.from_angle(an) * r * 0.72
