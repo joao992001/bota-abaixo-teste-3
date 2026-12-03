@@ -85,6 +85,18 @@ var faiscas: Array = []        # [pos, vel, idade, poeira?] — faíscas da marr
 var reacoes_n := 0
 var _ultima_pose := {}         # valores da camada de ataque no último quadro (para sair/emendar sem estalo)
 var _ferr_frente := true       # a marreta de freio desce na FRENTE (quem bateu está à frente) ou atrás — fixo até ela voltar
+# ---- RC04 · RELÓGIO DO MOTOR: o robô golpeia de verdade (robot.gd/demolicao.gd intocados); o rig só LÊ atk, atk_t,
+# atk_hit, atk_landed, hitstop e heavy_charge. A pose do quadro do `try_attack` é a do contato; o hitstop do robô congela a
+# pose; estrela e reação do alvo nascem nesse quadro. Desligado = laboratório RC03 (o rig golpeia pelo próprio relógio).
+var relogio_motor := false
+var _m_atk := ""
+var _m_t := 0.0
+var _m_hit := false
+var _m_hs := 0.0
+var _m_congela := false        # o robô está congelado (hitstop) neste quadro: a pose também
+var _m_acerto := 0             # neste quadro o motor chamou try_attack: 1 = acertou, 2 = errou
+var q_rig := 0                 # quadros vistos pelo rig (telemetria)
+var tel := {}                  # telemetria do quadro (RC04): fase da trilha, face, distância ao alvo…
 
 func setup(robo: CharacterBody2D, id: String, arquivo := "") -> void:
 	r = robo
@@ -170,7 +182,14 @@ func _physics_process(dt: float) -> void:
 
 func _atualiza(dt: float) -> void:
 	root = r.global_position
-	if hitstop > 0 and _ok and root.distance_to(prev_root) < 3.0:   # IMPACTO: a pose congela (o corpo "sente" o contato)
+	q_rig += 1
+	if relogio_motor:
+		_motor_le()
+		if _m_congela and _ok:   # hitstop do MOTOR: a pose do contato fica parada enquanto a física do robô está parada
+			tel["congelado"] = true
+			return
+		tel["congelado"] = false
+	elif hitstop > 0 and _ok and root.distance_to(prev_root) < 3.0:   # IMPACTO: a pose congela (o corpo "sente" o contato)
 		hitstop -= 1
 		_tremor = (1.0 if hitstop % 2 == 0 else -1.0) * 1.5
 		return
@@ -1068,6 +1087,55 @@ func golpear(id: String) -> bool:
 		golpe["k_ini"] = ini
 	return true
 
+## RC04 · lê o golpe do MOTOR (antes de montar a pose). Golpe novo (ou encadeado) → começa a camada de ataque; golpe
+## cancelado antes do impacto (esquiva, atordoado) → sai da pose atual por mistura; quadro do try_attack → acerto/erro.
+func _motor_le() -> void:
+	var hs := float(r.hitstop)
+	_m_congela = _m_hs > 0.0 and hs < _m_hs - 0.00001   # o hitstop do robô desceu: a física dele não andou neste quadro
+	_m_hs = hs
+	_m_acerto = 0
+	if _m_congela:
+		return
+	var a := String(r.atk)
+	var at := float(r.atk_t)
+	if a != "" and (a != _m_atk or at < _m_t - 0.00001):
+		_motor_comeca(a)
+	elif a == "" and _m_atk != "" and not _m_hit and not golpe.is_empty() and bool(golpe.get("motor", false)):
+		_sai_golpe(0.12)
+	if a != "" and bool(r.atk_hit) and not _m_hit:
+		_m_acerto = 1 if bool(r.atk_landed) else 2
+		if not golpe.is_empty():
+			golpe["t_hit"] = at
+			golpe["q_hit"] = q_rig
+	_m_hit = a != "" and bool(r.atk_hit)
+	_m_atk = a
+	_m_t = at
+
+func _motor_comeca(a: String) -> void:
+	_m_hit = false
+	if not G.has(a):
+		return
+	var ini := _ultima_pose.duplicate() if not golpe.is_empty() and bool(C2.get("emenda", false)) else {}
+	golpe = {"id": a, "def": G[a], "t": 0.0, "seg": -1, "acertou": false, "segura_t": 0.0, "preso": false, "motor": true,
+		"q0": q_rig}
+	if not ini.is_empty():
+		golpe["k_ini"] = ini
+	if String(G[a].get("modo", "")) == "trilha":
+		_trilha_comeca()
+
+## RC04 · impacto confirmado pelo motor: estrela no ponto de contato, alvo congela o MESMO número de quadros que o robô.
+func _motor_impacto(ponto: Vector2, nome_seg: String) -> void:
+	golpe["acertou"] = true
+	var g: Dictionary = golpe["def"]
+	var face := 1.0 if fx >= 0.0 else -1.0
+	var q := int(ceil(float(r.hitstop) * 60.0 - 0.001))
+	var emp := _v(g.get("empurrao", [200, 0]))
+	if alvo != null and is_instance_valid(alvo):
+		alvo.atinge(Vector2(emp.x * face, emp.y), float(g.get("giro", 1.0)) * face, q)
+	impactos.append([ponto, 0.0])
+	acertos.append({"golpe": golpe["id"], "seg": nome_seg, "t": snappedf(float(r.atk_t), 0.001), "ponto": ponto, "congela_q": q})
+	print("RIGHIT;%s;%s;%s;t=%.3f;motor;q=%d;congela=%d" % [modelo, golpe["id"], nome_seg, float(r.atk_t), q_rig, q])
+
 const CANAIS := ["ferr", "piv_x", "piv_y", "incl", "lombar", "peito", "giro", "bacia_x", "bacia_giro", "agacha", "ombro_x", "ombro_y", "cab"]
 ## Pose da camada de ataque neste quadro (valores de dado, sem o lado): base para emendar ou sair por mistura.
 func _pose_golpe(A: Dictionary) -> Dictionary:
@@ -1111,7 +1179,9 @@ func _golpe_quadro(dt: float) -> Dictionary:
 	var ks: Array = g["chaves"]
 	var tg := float(golpe["t"])
 	var seg_hold := int(g.get("segura_chave", -1))
-	if segurando and seg_hold >= 0 and tg >= float(ks[seg_hold]["t"]) and float(golpe["segura_t"]) < float(g.get("segura_max", 0.0)):
+	if bool(golpe.get("motor", false)) and String(r.atk) == String(golpe["id"]):
+		tg = float(r.atk_t)   # RC04: o tempo do golpe É o do motor (carga = atk_t preso; hitstop = atk_t parado)
+	elif segurando and seg_hold >= 0 and tg >= float(ks[seg_hold]["t"]) and float(golpe["segura_t"]) < float(g.get("segura_max", 0.0)):
 		golpe["segura_t"] = float(golpe["segura_t"]) + dt   # CARGA: segura no fim da antecipação
 	else:
 		var esc := 1.0
@@ -1178,6 +1248,10 @@ func _pede_passo(dx: float, dur_s: float) -> void:
 	pp["alt"] = 2.5
 
 func _golpe_acerto(A: Dictionary) -> void:
+	if relogio_motor:   # RC04: quem decide o acerto é o motor (try_attack); a estrela nasce na ponta (RC03b)
+		if _m_acerto == 1 and not golpe.is_empty() and not A.is_empty():
+			_motor_impacto(J["ferr_fim"], String(A.get("nome", "")))
+		return
 	if A.is_empty() or alvo == null or not is_instance_valid(alvo):
 		return
 	var g: Dictionary = golpe["def"]
@@ -1492,3 +1566,7 @@ func _depuracao() -> void:
 		cv.draw_line(Vector2(xs.min(), root.y + 3.0), Vector2(xs.max(), root.y + 3.0), Color(0.18, 0.8, 0.44, 0.8), 2.5)
 	cv.draw_line(root + Vector2(-4, 0), root + Vector2(4, 0), Color("#e74c3c"), 1.5)   # raiz da física (pés do robô)
 	cv.draw_line(root + Vector2(0, -4), root + Vector2(0, 4), Color("#e74c3c"), 1.5)
+
+# ------------------------------------------------------------------ RC04 · TRILHA (pose por quadro no espaço visível)
+func _trilha_comeca() -> void:
+	pass

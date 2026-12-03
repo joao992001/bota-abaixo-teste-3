@@ -54,6 +54,14 @@ var _vel_ant := Vector2.ZERO
 var _pos_ant := Vector2.ZERO
 var _sig_novo2 := PackedFloat32Array()
 var _sig_atual2 := PackedFloat32Array()
+# ---- RC04 · experimento A×C da marretada pesada: os DOIS rigs leem o relógio do golpe do MOTOR (o robô de baixo golpeia
+# de verdade num BONECO do jogo, invisível, no lugar do alvo de treino). A = RC03b (`marretao.json`, intocado),
+# C = RC04 (`marretao_rc04.json`). Nada do jogo muda: robot.gd, demolicao.gd e controller.json só são lidos.
+var rc04 := false
+var boneco: CharacterBody2D = null   # robô-alvo do jogo (main.sandbox_add): o try_attack de verdade acerta nele
+var alvo_erro := false               # condição "errando": o boneco fica invulnerável e o alvo de treino sai de cena
+var alvo_ativo := true
+var _alvo_i := 0
 
 func setup(m: Node, modelo_i: int, inter: bool) -> void:
 	main = m
@@ -106,12 +114,14 @@ func partida() -> void:
 		if n != null and is_instance_valid(n):
 			n.queue_free()
 	rig_ant = RigNovo.new()
-	rig_ant.setup(r_novo, String(MODELOS[mi][0]), String(MODELOS[mi][0]) + "_rc03a")
+	rig_ant.setup(r_novo, String(MODELOS[mi][0]), String(MODELOS[mi][0]) + ("" if rc04 else "_rc03a"))
 	rig_ant.visibility_layer = 2
 	rig_ant.dbg.visibility_layer = 16
 	main.world.add_child(rig_ant)
 	rig = RigNovo.new()
-	rig.setup(r_novo, String(MODELOS[mi][0]))
+	rig.setup(r_novo, String(MODELOS[mi][0]), String(MODELOS[mi][0]) + ("_rc04" if rc04 else ""))
+	rig.relogio_motor = rc04
+	rig_ant.relogio_motor = rc04
 	rig.visibility_layer = 4
 	rig.dbg.visibility_layer = 8
 	main.world.add_child(rig)
@@ -126,6 +136,12 @@ func partida() -> void:
 	alvo_ant.coloca(Vector2(alvo_x, CHAO[1] + main.world.position.y))
 	rig.alvo = alvo
 	rig_ant.alvo = alvo_ant
+	boneco = null
+	if rc04:   # o alvo que o MOTOR enxerga: um boneco do Laboratório do jogo (apanha e congela como um robô)
+		main.sandbox_add("boneco")
+		boneco = main.robots[main.robots.size() - 1]
+		boneco.vis.visible = false
+		_prende_boneco()
 	for k in cams.size():
 		cams[k].position = Vector2(clampf(X0, 400.0, 1520.0), CHAO[_pista(k)] - 86.0 + main.world.position.y)
 		cams[k].reset_smoothing()
@@ -149,12 +165,14 @@ const PAINEIS := {
 		[1, 1 | 2 | 16, "ANTERIOR — juntas"], [1, 1 | 4 | 8, "NOVO — juntas"]],
 	"lado": [[1, 1 | 2, "ANTERIOR (avaliado)"], [1, 1 | 4, "NOVO"]],
 	"grande": [[1, 1 | 4, "NOVO — limpo"]],
+	"ac": [[1, 1 | 2, "A"], [1, 1 | 4, "C"]],                     # RC04: A (RC03b) × C (RC04), sem legendas
+	"ac_juntas": [[1, 1 | 2 | 16, "A"], [1, 1 | 4 | 8, "C"]],     # RC04: depuração (juntas, contatos, área de acerto)
 }
 const LAYOUTS := ["2x2", "lado", "grande"]
 ## Painel k → [posição, tamanho, zoom].
 func _geo(k: int) -> Array:
 	match layout:
-		"lado":
+		"lado", "ac", "ac_juntas":
 			return [Vector2(k * 960, 0), Vector2(960, 1080), 3.0]
 		"grande":
 			return [Vector2.ZERO, Vector2(1920, 1080), 3.4]
@@ -236,13 +254,38 @@ func prepara_golpes() -> void:
 	alvo_x = X_GOLPES + float(rig.d.get("alvo_dist", 70.0))
 	alvo.coloca(Vector2(alvo_x, CHAO[1] + main.world.position.y))
 	alvo_ant.coloca(Vector2(alvo_x, CHAO[1] + main.world.position.y))
+	_prende_boneco()
+
+## RC04: alvo a `dist` px do robô (ou fora de cena, `erro`); o boneco do jogo vai junto.
+func poe_alvo(dist: float, erro := false) -> void:
+	alvo_erro = erro
+	alvo_x = r_novo.position.x + dist * float(r_novo.facing)
+	var y: float = CHAO[1] + main.world.position.y
+	for a in [alvo, alvo_ant]:
+		a.coloca(Vector2(alvo_x, y))
+		a.visible = not erro
+	_prende_boneco()
+
+## O boneco fica parado no lugar do alvo de treino, sem dano acumulado (hitstop sempre o mesmo) e sem ser arremessado.
+func _prende_boneco() -> void:
+	if boneco == null or not is_instance_valid(boneco):
+		return
+	boneco.position = Vector2(alvo_x, CHAO[1]) if not alvo_erro else Vector2(alvo_x, CHAO[1])
+	boneco.velocity = Vector2.ZERO
+	boneco.own_vx = 0.0
+	boneco.dmg = 0.0
+	boneco.stun_t = 0.0
+	boneco.recover_t = 0.0
+	boneco.invuln = 9999.0 if alvo_erro else 0.0
+	boneco.facing = -1
+	boneco.active = true
 
 # ------------------------------------------------------------------ entrada (interativo) e atalhos
 ## Os botões de golpe saem da entrada do robô de baixo (a física dele fica só com o movimento) e disparam o golpe do
 ## rig no MESMO quadro (o lab roda antes da física e o rig depois: resposta no quadro do comando).
 func _golpes_para_o_rig() -> void:
 	var v1: Dictionary = PlayerInput.virtual.get("v1", {})
-	if rig == null or not is_instance_valid(rig):
+	if rig == null or not is_instance_valid(rig) or rc04:   # RC04: o golpe é do MOTOR (o robô golpeia de verdade)
 		return
 	var bot: Dictionary = rig.G.get("botoes", {})
 	var seg := false
@@ -272,6 +315,7 @@ func _physics_process(_dt: float) -> void:
 		PlayerInput.virtual["v0"] = s
 		PlayerInput.virtual["v1"] = s.duplicate()
 	_golpes_para_o_rig()
+	_prende_boneco()
 	_soco_quadro()
 	if pausado and passo_q > 0:
 		passo_q -= 1
@@ -352,6 +396,14 @@ func _process(_dt: float) -> void:
 		if main.state != main.S.RUN or main.robots.size() < 2 or not r_novo.alive or not r_atual.alive:
 			partida()   # caiu/explodiu ou a rodada acabou: o laboratório recomeça sozinho
 			return
+	if rc04:   # efeitos genéricos do jogo (estrela no centro do alvo, texto, faíscas) ficam fora do teste de animação
+		main.sparks.clear()
+		main.impacts.clear()
+		main.floaters.clear()
+		if interativo and _tecla([KEY_0]):
+			var ciclo := [[62.0, false], [44.0, false], [62.0, true]]
+			_alvo_i = (_alvo_i + 1) % ciclo.size()
+			poe_alvo(float(ciclo[_alvo_i][0]), bool(ciclo[_alvo_i][1]))
 	for k in cams.size():
 		var pista := _pista(k)
 		var rb: CharacterBody2D = r_atual if pista == 0 else r_novo
@@ -461,6 +513,17 @@ func _txt(p: Vector2, s: String, tam := 22, cor := Color("#20242c")) -> void:
 func _desenha_hud() -> void:
 	var nome: String = MODELOS[mi][2]
 	var lista: Array = PAINEIS[layout]
+	if rc04:   # RC04: só a letra de cada versão (o vídeo vai para avaliação sem legendas)
+		hud.draw_rect(Rect2(957, 0, 6, 1080), Color("#20242c"))
+		for k in lista.size():
+			var o: Vector2 = _geo(k)[0]
+			_txt(o + Vector2(20, 44), String(lista[k][2]), 34, Color("#20242c"))
+		if interativo:
+			hud.draw_rect(Rect2(10, 1044, 1480, 28), Color(1, 1, 1, 0.85))
+			_txt(Vector2(20, 1064), "MARRETA golpe · PESADO (segura = carga) · 1 juntas · 2 lento ¼%s · 4 recomeça · 5 pausa · 6 quadro · 0 alvo perto/longe/sem · ESC" % (" (LIGADO)" if lento else ""), 17)
+		if pausado:
+			_txt(Vector2(880, 300), "PAUSA", 48, Color("#c0392b"))
+		return
 	if layout == "2x2":
 		hud.draw_rect(Rect2(0, 537, 1920, 6), Color("#20242c"))
 	if layout != "grande":

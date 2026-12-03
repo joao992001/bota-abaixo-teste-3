@@ -81,6 +81,13 @@ func _run() -> void:
 		if a == "--rig-lab":   # RC03 P1: demonstração CONTROLÁVEL (não fecha sozinha; ESC sai)
 			await rig_interativo()
 			return
+		if a.begins_with("--rig04="):   # RC04: experimento A×C da marretada pesada (relógio do motor), quadros + telemetria
+			await rig04_frames(a.trim_prefix("--rig04="))
+			get_tree().quit()
+			return
+		if a == "--rig04":   # RC04: A×C CONTROLÁVEL (o robô golpeia de verdade; 0 troca o alvo)
+			await rig04_interativo()
+			return
 		if a.begins_with("--combate="):
 			await combate_frames(a.trim_prefix("--combate="))
 			get_tree().quit()
@@ -7849,7 +7856,7 @@ const RIG_ROTEIRO := [
 	["R: guarda", 30, {}],
 ]
 
-func _rig_abre(modelo: int, inter: bool) -> Node:
+func _rig_abre(modelo: int, inter: bool, rc04 := false) -> Node:
 	if main.players.size() < 2:
 		PlayerInput.virtual = {"v0": {}, "v1": {}}
 		main.mode = "demolicao"
@@ -7864,6 +7871,9 @@ func _rig_abre(modelo: int, inter: bool) -> Node:
 		return null
 	var lab: Node = scr.new()
 	lab.setup(main, modelo, inter)
+	lab.rc04 = rc04
+	if rc04:
+		lab.layout = "ac"
 	main.add_child(lab)
 	await frames(3)
 	return lab
@@ -7874,7 +7884,7 @@ func _rig_plat_x() -> float:
 	return float(main.demo.fx.plats[0]["body"].position.x)
 
 ## Roda o roteiro; com dir, grava um quadro por passo de física. Devolve as medições e a checagem de física idêntica.
-func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
+func _rig_roda(lab: Node, dir: String, prefixo: String, roteiro: Array = RIG_ROTEIRO) -> Dictionary:
 	var r0: CharacterBody2D = lab.r_atual
 	var r1: CharacterBody2D = lab.r_novo
 	var fisica_dif := 0.0
@@ -7884,7 +7894,7 @@ func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
 	var resp_golpe: Array = []   # deslocamento da ponta da ferramenta (px, relativo à raiz) no quadro do comando de golpe
 	var ponta_ant := Vector2.ZERO
 	var so_golpes := OS.get_environment("RIG_SO") == "golpes"   # revisão rápida: pula a locomoção (só gravação)
-	for passo in RIG_ROTEIRO:
+	for passo in roteiro:
 		if so_golpes and not em_golpes and String(passo[0]) != "prepara golpes":
 			continue
 		if OS.get_environment("RIG_SO") == "locomocao" and String(passo[0]) == "prepara golpes":
@@ -7901,6 +7911,13 @@ func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
 		if dur is String and dur == "prepara":
 			lab.prepara_golpes()
 			em_golpes = true
+			await frames(2)
+			continue
+		if dur is String and dur in ["alvo", "alvo_erro"]:   # RC04: alvo a `arg` px à frente (ou fora de cena: errar)
+			lab.poe_alvo(arg, dur == "alvo_erro")
+			continue
+		if dur is String and dur == "pos":   # RC04: os robôs voltam para x = arg, de frente para a direita
+			lab.recomeca(arg)
 			await frames(2)
 			continue
 		while n < 600:
@@ -7942,6 +7959,8 @@ func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
 				var img := get_viewport().get_texture().get_image()
 				img.resize(1600, 900, Image.INTERPOLATE_BILINEAR)
 				img.save_jpg(dir.path_join("%s_%04d.jpg" % [prefixo, n_total]), 0.9)
+			if lab.rc04:
+				_rig04_tel(lab, nome, cmd)
 			var cam: Vector2 = lab.cams[mini(1, lab.cams.size() - 1)].position
 			print("RIG;%s;%d;%s;%s;%.1f;%.1f;%s;%s;%.1f;%.1f" % [prefixo, n_total, nome, ",".join(cmd.keys()), r1.position.x, r1.position.y, lab.rig.estados(), str(r1.is_on_floor()), cam.x, cam.y])
 			n += 1
@@ -7975,6 +7994,77 @@ func rig_lab_frames(dir: String) -> void:
 			await frames(3)
 		var rp := await _rig_roda(lab, dir, lab.MODELOS[k][0])
 		print("RIG_METRICAS;%s;%s" % [lab.MODELOS[k][0], JSON.stringify(rp)])
+
+# ---------------------------------------------------------------- RC04 · experimento A×C (só a marretada PESADA)
+## Mesmo roteiro, mesmo alvo, mesma câmera; o robô de baixo golpeia DE VERDADE (relógio do motor) e os dois rigs só leem.
+const RIG04_ROTEIRO := [
+	["prepara", "prepara", {}], ["guarda", 30, {}],
+	["pesado parado (acerta)", 2, {"heavy": true}], ["pesado parado (acerta)", 70, {}],
+	["alvo perto", "alvo", {}, 44.0], ["guarda", 50, {}],
+	["pesado alvo perto", 2, {"heavy": true}], ["pesado alvo perto", 70, {}],
+	["sem alvo", "alvo_erro", {}, 62.0], ["guarda", 50, {}],
+	["pesado no ar (erra)", 2, {"heavy": true}], ["pesado no ar (erra)", 90, {}],
+	["alvo", "alvo", {}, 62.0], ["guarda", 30, {}],
+	["pesado carregado", 44, {"heavy": true}], ["pesado carregado", 70, {}],
+	["volta", "pos", {}, 300.0], ["guarda", 40, {}],
+	["corrida → pesado", "ate_alvo", {"right": true}, 24.0], ["corrida → pesado", 2, {"heavy": true}], ["corrida → pesado", 70, {}],
+	["volta", "pos", {}, 520.0], ["guarda", 50, {}],
+	["virada → pesado", 3, {"left": true}], ["virada → pesado", 2, {"right": true, "heavy": true}], ["virada → pesado", 70, {}],
+	["volta", "pos", {}, 520.0], ["guarda", 50, {}],
+	["pesado cancelado pela esquiva", 2, {"heavy": true}], ["pesado cancelado pela esquiva", 8, {}],
+	["pesado cancelado pela esquiva", 2, {"dodge": true}], ["pesado cancelado pela esquiva", 50, {}],
+	["guarda", 30, {}],
+]
+var _tel04: Array = []
+## Telemetria RC04 por quadro (CSV): motor (botão, atk_t, try_attack, congelamento, carga) e, para A e C, ponto de contato
+## (C: face; A: centro da cabeça), distância ao alvo, mão fora da pega e deslize de pé.
+func _rig04_tel(lab: Node, nome: String, cmd: Dictionary) -> void:
+	var rb: CharacterBody2D = lab.r_novo
+	var lin := [str(lab.rig.q_rig), nome.replace(";", ","), "+".join(cmd.keys()), rb.atk, "%.4f" % rb.atk_t, str(int(rb.atk_hit)),
+		str(lab.rig._m_acerto), str(int(bool(lab.rig.tel.get("congelado", false)))), "%.4f" % rb.hitstop, "%.3f" % rb.heavy_charge,
+		"%.1f" % rb.position.x, "%.1f" % rb.position.y]
+	for rg in [lab.rig_ant, lab.rig]:
+		var Jr: Dictionary = rg.J
+		var pc: Vector2 = Jr.get("face", Jr.get("ferr_fim", Vector2.ZERO))
+		var dist := 9999.0
+		if lab.alvo.visible:
+			dist = _dist_alvo(pc, lab.alvo)
+		var ang := rad_to_deg((Jr.get("ferr_dir", Vector2.RIGHT) as Vector2).angle())
+		lin.append_array([str(rg.tel.get("fase", "")), "%.2f" % (pc.x - rb.global_position.x), "%.2f" % (pc.y - rb.global_position.y), "%.1f" % ang, "%.2f" % dist,
+			"%.3f" % rg.m_mao, "%.3f" % rg.m_desl_max])
+	_tel04.append(";".join(lin))
+
+## Distância (px) do ponto ao contorno do alvo de treino (negativa = dentro).
+func _dist_alvo(p: Vector2, alvo: Node2D) -> float:
+	var q: Vector2 = (p - ((alvo.base as Vector2) + Vector2(float(alvo.dx), 0))).rotated(-float(alvo.ang))
+	var hx := float(alvo.LARG) * 0.5
+	var cx := clampf(q.x, -hx, hx)
+	var cy := clampf(q.y, -float(alvo.ALT), 0.0)
+	var fora := Vector2(q.x - cx, q.y - cy).length()
+	if fora > 0.0:
+		return fora
+	return -minf(minf(hx - absf(q.x), q.y + float(alvo.ALT)), -q.y)
+
+func rig04_frames(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_window().size = Vector2i(1920, 1080)
+	var lab: Node = await _rig_abre(0, false, true)
+	if OS.get_environment("RIG_LAYOUT") != "":
+		lab.troca_layout(OS.get_environment("RIG_LAYOUT"))
+	for rg in [lab.rig, lab.rig_ant]:
+		rg.debug = lab.layout == "ac_juntas"
+	_tel04 = ["q;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;congelado;hitstop;carga;x;y;A_fase;A_px;A_py;A_ang;A_dist;A_mao;A_desl;C_fase;C_px;C_py;C_ang;C_dist;C_mao;C_desl"]
+	var rp := await _rig_roda(lab, dir if OS.get_environment("RIG_SEM_QUADROS") == "" else "", "rc04", RIG04_ROTEIRO)
+	var f := FileAccess.open(dir.path_join("telemetria.csv"), FileAccess.WRITE)
+	f.store_string("\n".join(_tel04) + "\n")
+	f.close()
+	print("RIG04_METRICAS;%s" % JSON.stringify(rp))
+	for rg in [lab.rig_ant, lab.rig]:
+		print("RIG04_ACERTOS;%s" % str(rg.acertos.map(func(a): return "%s@%.3f congela %d" % [a["golpe"], a["t"], a.get("congela_q", -1)])))
+
+func rig04_interativo() -> void:
+	get_window().size = Vector2i(1920, 1080)
+	await _rig_abre(0, true, true)
 
 func rig_interativo() -> void:
 	get_window().size = Vector2i(1920, 1080)
