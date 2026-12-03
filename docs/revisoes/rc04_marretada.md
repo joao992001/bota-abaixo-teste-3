@@ -34,7 +34,7 @@ Botão em N → `try_attack` em **N+24** (carga: presa em N+20, soltura acerta 3
 
 Mão fora da pega 0,00 px (A e C) · pé deslizando 0,007 px · acertos no quadro do motor (N+24; carregado: 3 quadros após soltar)
 · cancelamento pela esquiva: sai em 7 quadros, maior salto da face 10 px/q (A: 18) · velocidade da face no parado,
-N+21→N+24: A 17 · 34 · 56 · 52 (freia no contato), C 3 · 34 · 43 · 56 (acelera até o contato) · erro de C: 40 · 75 · 44 · 0
+N+21→N+24: A 17 · 34 · 56 · 52 (freia no contato), C 4 · 33 · 41 · 52 (acelera até o contato) · erro de C: 40 · 75 · 44 · 0
 (bate no chão) · custo do rig: média 0,18 ms, pico 0,9 ms (antes da otimização da busca do IK: 3,2 ms).
 
 ## Critérios de rejeição (contrato F0 §8)
@@ -42,10 +42,19 @@ Face fora do alvo: não · quadro ≠ motor: não · pé > 1 px: não · mão > 
 como estalo (saída de 7 q) · custo: dentro (pico < 2 ms; só existe no laboratório) · **C perde de A em 2 eixos: falta a
 nota do usuário.**
 
-## Entregas (fora do git, `out/`)
+## Entregas (`out/`; os vídeos são versionados)
 `out/videos/rc04_AxC{,_lento}.mp4` (60 e 15 q/s, sem legendas) · `out/videos/rc04_AxC_depuracao{,_lento}.mp4` ·
 `out/estudos/rc04/rc04_quadros_AxC.png` (9 quadros) · `rc04_curva_face.png` · `rc04_telemetria.csv` ·
 `out/build/windows/Bota-Abaixo-RC04-Marretao.zip` (`RC04-Marretada-AxC.bat` = `-- --rig04`, controlável).
+
+## Revisão independente (agente `revisor`, regras do `revisor-animacao`, só PNG + CSV, sem vídeo)
+A/C: Intenção 3/3 · Apoio 2/3 · Corpo inteiro 2/3 · Inércia 2/3 (provisório) · Contato 2/3 · Legibilidade 2/3 ·
+Recuperação 1/2 · Responsividade 2/2 · Continuidade 2/2 · Qualidade visual 2/3. C não perde de A em nenhum eixo.
+Defeitos que ele aponta em C: (1) pausa N+16–N+20 (pose armada presa) e descida concentrada em 3 quadros ("mola");
+(2) clarão do acerto cobre marreta e alvo; (3) N+44: robô ereto com a marreta vertical lê como novo preparo.
+Responsividade 2 = o tempo do motor (24 quadros), que a animação não muda por contrato. Uma afirmação não confere
+(rastro depois da esquiva na folha 7: não há). Próximo experimento mínimo sugerido: C2 = descida em 5–6 quadros sem a
+pausa, N+24 igual.
 
 ## Limites e propostas separadas
 - **Referência de corpo inteiro:** as placas de Muybridge (374–379) não baixaram (Wikimedia respondeu 429 várias vezes);
