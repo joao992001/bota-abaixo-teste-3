@@ -39,10 +39,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Arquivos reservados: `levels/canteiro_obras.lvl` (etapa2), `data/mapas/derruba/canteiro_obras.json` (cena 2),
   `art/src/cenarios/fase1_*` (Fundação), `game/modes/cena.gd` (_draw_e2)
 - Passos (método `docs/manuais/derruba/mapa.md`):
-  - [ ] 1. Auditoria: capturas da cena atual + lista do que não faz sentido (relatório curto)
+  - [x] 1. Auditoria: `art/out/fase1/auditoria/fundacao_atual.png` + 8 problemas em `docs/fases/derruba/f1_canteiro/cenas/fundacao.md`
   - [ ] 2. Conceito novo (identidade própria) → fotografia conceitual → aprovação do usuário
   - [ ] 3. Código (geometria, palco, peças, perigos) → captura comparando com a fotografia
-- **Próximo passo exato:** passo 1 — capturar a Fundação (rota total) e listar os problemas.
+- **Próximo passo exato:** AGUARDA o usuário escolher a direção (A Escavação a céu aberto · B Túnel do metrô com tatuzão · C Garagem em concretagem) e confirmar que é a Fundação; depois prancha conceitual (fotografia) da direção escolhida.
 - Decisões pendentes do usuário: confirmar que é a Fundação (e não a Fachada).
 
 ## AGUARDANDO USUÁRIO
