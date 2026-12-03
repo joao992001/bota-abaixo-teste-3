@@ -32,22 +32,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### RC02 · M0 — auditoria do combate + proposta conceitual (SEM mudar o jogo)
-- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-03 · HEAD analisado: 34ee171
-- Pedido do usuário: diretriz RC02 (reformulação do combate); executar SÓ o Marco M0 (diagnóstico, arquitetura, 2 pilotos,
-  pranchas/storyboard), parar na aprovação. Não mexer no combate, nos robôs aprovados, na Fundação (pausada) nem no Cargueiro.
-- Arquivos reservados: `docs/revisoes/rc02/` (novo), `art/src/rc02/` (novo, pranchas), saídas em `art/out/rc02/`.
-  Leitura (não editar): `game/player/robot.gd`, `robot_visual.gd`, `game/modes/demolicao.gd`, `spells.gd`, `data/controller.json`.
-- Passos:
-  - [x] 1. Auditoria do código real + medições (9 achados)
-  - [x] 2. Capturas baseline: `--rc02-base=DIR` (só laboratório; `RC02_ATACANTE=1`), folhas e logs em `art/out/rc02/base_*`
-  - [x] 3. Documento `docs/revisoes/rc02/M0_auditoria_e_proposta.md` (8 seções do §16)
-  - [ ] 4. Pranchas/storyboard dos 2 pilotos (`art/out/rc02/`)
-- **Próximo passo exato:** passo 4 — `art/src/rc02/m0_pilotos.py` (prancha: atual × proposto, silhuetas, 5 poses, storyboard de 2 golpes por piloto Marretão × Guindaste, usando `elenco.draw` com poses novas) + animatic `m0_animatic.mp4` (interpolação das poses, normal e ¼).
-- Decisões pendentes do usuário: aprovação do M0 (no fim).
-
-
 ## AGUARDANDO USUÁRIO
+- **RC02 · M0 ENTREGUE (2026-12-03, HEAD analisado 34ee171)** — documento `docs/revisoes/rc02/M0_auditoria_e_proposta.md`
+  (9 achados medidos, o que aproveitar, núcleo comum + estilos + física, mecha/engenhocas, arquiteturas A/B, 5 decisões),
+  linha de base `art/out/rc02/base_*` (captura de laboratório `--rc02-base=DIR`, `RC02_ATACANTE=1`), prancha
+  `art/out/rc02/m0_pilotos.png` e animatic `m0_animatic.mp4`/`_lento.mp4` (fonte `art/src/rc02/m0_pilotos.py`).
+  **Aguarda o usuário decidir:** 1 arquitetura (A recomendada) · 2 pilotos (Marretão × Guindaste) · 3 substituir a regra
+  "valores iguais" do `personagem.md` · 4 sequência de 3 do leve (sai) · 5 agarrar/puxar só no Guindaste.
+  Aprovado → M1 (registrar contrato e decisões; manual) e M2 (protótipo em laboratório isolado, interruptor baseline × RC02).
+  Combate do jogo NÃO foi alterado.
 - **A64 vida das peças (2026-12-02)**: vida_mult 2 + dano_critico 4 em `data/modos.json` (bloco canteiro); .exe `Bota-Abaixo-A64.zip` enviado; o usuário vai jogar e dizer se ficou equilibrado. Ajuste fino = só mudar esses 2 números (estudo: `--estudo-destruicao=8 --estudo-arena=ID --estudo-vida=V --estudo-critico=N --estudo-semente=S`, com `--fixed-fps 60`). Se o Cargueiro seguir destrutivo: vida por mapa.
 - **A63 engenhocas/eventos do Cargueiro (2026-12-02)**: prancha `art/out/fase2/elementos_tema.png` reenviada; falta aprovar e dar a ordem. O A64 (pedido jogando) passou na frente. Bloco antigo: passos 1 [x], 2 aguarda aprovação, 3 implementar um por vez; reservados `eventos.gd` (G15–G19), `spells.gd` (A09,A10,C06,C07,C08,D07,T08), `f2_elementos.py`.
 - **Cargueiro jogável + .exe (2026-11-29)**: o usuário vai TESTAR o mapa no .exe enviado e avaliar o A62 (combate menos destrutivo) jogando.

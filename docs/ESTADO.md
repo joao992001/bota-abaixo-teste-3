@@ -6,6 +6,9 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 
 ## ▶ Retomar aqui (sessão nova) — atualizado 2026-11-28 (sessão 7, cont. 6)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-03) RC02 — reformulação do combate (PRIORIDADE do usuário): M0 entregue, aguardando decisões** — ver AGUARDANDO
+USUÁRIO no `docs/BASTAO.md` e `docs/revisoes/rc02/M0_auditoria_e_proposta.md`. Diretriz completa enviada pelo usuário (RC02):
+não mexer no combate antes da aprovação; M2 só em laboratório isolado.
 **▶ (2026-12-03, sessão 017desNJ…) Fundação do Canteiro REFEITA — conceito APROVADO, implementação PAUSADA** a pedido do
 usuário (vem uma mudança mais importante). Tudo no item PAUSADO da FILA do `docs/BASTAO.md` (fotografia
 `art/out/fase1/fundacao_v2.png`, conteúdo aprovado e próximo passo exato). Também hoje: manômetro recalibrado (0–100%, 3 faixas
