@@ -33,6 +33,10 @@ var _sig_novo := PackedFloat32Array()
 var _sig_atual := PackedFloat32Array()
 var fase := ""            # nome do trecho do roteiro (vídeo)
 var _parado_ant := false
+var _vel_ant := Vector2.ZERO
+var _pos_ant := Vector2.ZERO
+var _sig_novo2 := PackedFloat32Array()
+var _sig_atual2 := PackedFloat32Array()
 
 func setup(m: Node, modelo_i: int, inter: bool) -> void:
 	main = m
@@ -221,22 +225,37 @@ func mede_quadro() -> void:
 			mudou += ("+" if ent.get(a, false) else "-") + a + " "
 	# só comandos dados com o robô PARADO no chão (arrancar, saltar): aí "a pose começou a reagir" é inequívoco
 	if mudou != "" and _ev.is_empty() and _parado_ant:
-		_ev = {"q": quadro, "cmd": mudou.strip_edges(), "v0": r_novo.velocity, "n0": _sig_novo, "a0": _sig_atual, "fis": -1, "novo": -1, "atual": -1}
+		# referência = o quadro ANTERIOR ao comando; a pose "sem comando" é extrapolada do balanço de parado
+		_ev = {"q": quadro, "cmd": mudou.strip_edges(), "v0": _vel_ant, "p0": _pos_ant, "n0": _sig_novo, "n1": _sig_novo2,
+			"a0": _sig_atual, "a1": _sig_atual2, "fis": -1, "novo": -1, "atual": -1}
 	if not _ev.is_empty():
 		var dq: int = quadro - int(_ev["q"])
-		if int(_ev["fis"]) < 0 and (r_novo.velocity - (_ev["v0"] as Vector2)).length() > 1.0:
+		if int(_ev["fis"]) < 0 and ((r_novo.velocity - (_ev["v0"] as Vector2)).length() > 1.0 or r_novo.position.distance_to(_ev["p0"]) > 0.05):
 			_ev["fis"] = dq
-		if int(_ev["novo"]) < 0 and _dif(sig_n, _ev["n0"]) > 0.5:
+		if int(_ev["novo"]) < 0 and _dif_prev(sig_n, _ev["n0"], _ev["n1"], dq + 1) > 0.5:
 			_ev["novo"] = dq
-		if int(_ev["atual"]) < 0 and _dif(sig_a, _ev["a0"]) > 0.5:
+		if int(_ev["atual"]) < 0 and _dif_prev(sig_a, _ev["a0"], _ev["a1"], dq + 1) > 0.5:
 			_ev["atual"] = dq
 		if dq >= 20 or (int(_ev["fis"]) >= 0 and int(_ev["novo"]) >= 0 and int(_ev["atual"]) >= 0):
 			lat.append(_ev.duplicate())
 			_ev = {}
 	_ent_ant = ent.duplicate()
 	_parado_ant = r_novo.is_on_floor() and r_novo.velocity.length() < 1.0
+	_vel_ant = r_novo.velocity
+	_pos_ant = r_novo.position
+	_sig_novo2 = _sig_novo
+	_sig_atual2 = _sig_atual
 	_sig_novo = sig_n
 	_sig_atual = sig_a
+
+## Diferença entre a pose agora e a pose "sem comando" (extrapolada dos 2 quadros antes do comando, n passos adiante).
+func _dif_prev(a: PackedFloat32Array, b0, b1, n: int) -> float:
+	if not (b0 is PackedFloat32Array) or not (b1 is PackedFloat32Array) or (b0 as PackedFloat32Array).size() != a.size() or (b1 as PackedFloat32Array).size() != a.size():
+		return 0.0
+	var m := 0.0
+	for i in a.size():
+		m = maxf(m, absf(a[i] - (b0[i] + (b0[i] - b1[i]) * n)))
+	return m
 
 func _dif(a: PackedFloat32Array, b) -> float:
 	if not (b is PackedFloat32Array) or (b as PackedFloat32Array).size() != a.size():

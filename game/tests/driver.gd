@@ -7835,7 +7835,12 @@ func _rig_abre(modelo: int, inter: bool) -> Node:
 		await frames(2)
 		await tap("v0", "jump")
 		await tap("v1", "jump")
-	var lab: Node = load("res://player/rig/rig_lab.gd").new()
+	var scr: GDScript = load("res://player/rig/rig_lab.gd")
+	var scr2: GDScript = load("res://player/rig/rig_novo.gd")
+	if scr == null or not scr.can_instantiate() or scr2 == null or not scr2.can_instantiate():
+		check(false, "rig: os scripts do laboratório/rig compilam")
+		return null
+	var lab: Node = scr.new()
 	lab.setup(main, modelo, inter)
 	main.add_child(lab)
 	await frames(3)
@@ -7895,6 +7900,8 @@ func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
 	rp["quadros_pe_na_plataforma"] = plat_apoio
 	rp["quadros"] = n_total
 	rp.merge(lab.resumo_latencia())
+	for e in lab.lat:
+		print("RIGLAT;%s;q%d;%s;fis %d;novo %d;atual %d" % [prefixo, e["q"], e["cmd"], e["fis"], e["novo"], e["atual"]])
 	return rp
 
 func rig_lab_frames(dir: String) -> void:
@@ -7917,6 +7924,8 @@ func rig_interativo() -> void:
 func rig_test() -> void:
 	print("== RC03 P1: rig articulado experimental (laboratório isolado)")
 	var lab: Node = await _rig_abre(0, false)
+	if lab == null:
+		return
 	for k in 2:
 		if k > 0:
 			lab.mi = k

@@ -85,8 +85,9 @@ func _c(k: String) -> float:
 func _mola(nome: String, alvo: float, freq: float, z: float, dt: float) -> float:
 	var s: Array = ch.get(nome, [alvo, 0.0])
 	var w := TAU * freq
-	s[1] += (w * w * (alvo - s[0]) - 2.0 * z * w * s[1]) * dt
-	s[0] += s[1] * dt
+	# Euler IMPLÍCITO: estável em qualquer frequência (o explícito "pulava" o alvo em 1 quadro nas molas rápidas)
+	s[1] = (float(s[1]) + dt * w * w * (alvo - float(s[0]))) / (1.0 + dt * 2.0 * z * w + dt * dt * w * w)
+	s[0] = float(s[0]) + dt * float(s[1])
 	ch[nome] = s
 	return s[0]
 
@@ -200,6 +201,12 @@ func _quadril(i: int) -> Vector2:
 	var pel: Vector2 = J.get("bacia", root + Vector2(0, -_n("bacia_h")))
 	return pel + Vector2((-1.0 if i == 0 else 1.0) * _n("quadril_dx") * fx, 3.0)
 
+## Alcance horizontal da perna com a bacia na altura normal (px).
+func _alcance_h() -> float:
+	var L := _perna_L()
+	var h := _n("bacia_h") - 3.0 - _n("tornozelo_h")
+	return sqrt(maxf(L * L - h * h, 0.0))
+
 func _perna_L() -> float:
 	return _n("coxa") + _n("canela")
 
@@ -211,10 +218,10 @@ func _tornozelo_alvo(pp: Dictionary) -> Vector2:
 		var base := _pos_ancora(pp)
 		var rol := float(pp["rol"])
 		if rol >= 0.0:
-			var ponta := base + Vector2(_n("pe_frente") * fx, 0)
-			return ponta + (Vector2(0, -th) - Vector2(_n("pe_frente") * fx, 0)).rotated(rol * lado)
-		var calc := base + Vector2(-_n("pe_tras") * fx, 0)
-		return calc + (Vector2(0, -th) - Vector2(-_n("pe_tras") * fx, 0)).rotated(rol * lado)
+			var ponta := base + Vector2(_n("pe_frente") * _lado_junta(), 0)
+			return ponta + (Vector2(0, -th) - Vector2(_n("pe_frente") * _lado_junta(), 0)).rotated(rol * lado)
+		var calc := base + Vector2(-_n("pe_tras") * _lado_junta(), 0)
+		return calc + (Vector2(0, -th) - Vector2(-_n("pe_tras") * _lado_junta(), 0)).rotated(rol * lado)
 	return (pp["pe"] as Vector2) + Vector2(0, -th)
 
 ## Lado da dobra (joelho/cotovelo): ±1 fora da virada (comprimentos exatos); durante a virada encolhe (escorço do recorte).
@@ -233,7 +240,7 @@ func _pernas(dt: float, nk: float) -> void:
 	var face := 1.0 if fx >= 0.0 else -1.0
 	if not no_chao_ant:   # POUSO: os dois pés tocam onde estão (projetados no chão); o peso cai na bacia
 		for pp in pernas:
-			var x: float = clampf(float(pp["pe"].x), root.x - _p("passada") * 0.6, root.x + _p("passada") * 0.6)
+			var x: float = clampf(float(pp["pe"].x), root.x - _alcance_h() * 0.6, root.x + _alcance_h() * 0.6)
 			var hit := _chao(x, root.y - 12.0, root.y + 30.0)
 			if hit.is_empty():
 				x = root.x
@@ -265,7 +272,7 @@ func _pernas(dt: float, nk: float) -> void:
 				pp["pe"] = _pos_ancora(pp)
 				var k_sol := clampf(float(pp["tm"]) / maxf(float(pp["dur_sol"]), 0.001), 0.0, 1.0)
 				pp["rol"] = lerpf(float(pp["rol0"]), _p("rolagem_max"), k_sol)
-				if k_sol >= 1.0:
+				if k_sol >= 1.0 or _sem_alcance(pp, ordem[k], dt):   # o corpo foi embora antes: sai já
 					_comeca_passo(pp)
 			PASSO:
 				pp["de"] = (pp["de"] as Vector2) + plat_v * dt   # o passo acontece no referencial da plataforma
@@ -284,18 +291,12 @@ func _pernas(dt: float, nk: float) -> void:
 	var pior := 0.0
 	var liberar := false
 	var L := _perna_L()
-	var y_bacia_min := root.y - _n("bacia_h") + _c("agacha_max") + 3.0   # o mais baixo que o quadril pode ir
 	for i in 2:
 		var pp: Dictionary = pernas[i]
 		var st := int(pp["st"])
 		if st != APOIO and st != CONTATO:
 			continue
-		# fora de alcance JÁ no próximo quadro (quadril previsto), mesmo com a bacia no mais baixo permitido?
-		var tor := _tornozelo_alvo(pp)
-		var hip_x := _quadril(i).x + vel.x * dt * 1.5
-		var dy := maxf(tor.y - y_bacia_min, 0.0)
-		var alc_h := sqrt(maxf(L * L * 0.97 - dy * dy, 0.0))
-		var fora := absf(tor.x - hip_x) > alc_h
+		var fora := _sem_alcance(pp, i, dt)
 		if (st == CONTATO or float(pp["t_ap"]) < 0.035) and not fora:
 			continue
 		var outro: Dictionary = pernas[1 - i]
@@ -332,6 +333,20 @@ func _pernas(dt: float, nk: float) -> void:
 				pp["dur_sol"] = sol
 			else:
 				_comeca_passo(pp)
+
+## O pé apoiado fica fora do alcance nos próximos 2 quadros (quadril previsto com velocidade E aceleração),
+## mesmo com a bacia no mais baixo permitido?
+func _sem_alcance(pp: Dictionary, i: int, dt: float) -> bool:
+	var L := _perna_L()
+	var tor := _tornozelo_alvo(pp)
+	var avanco := (vel.x + acc.x * dt * 2.0) * dt * 2.0
+	# o quadril de agora e o de depois da virada (na virada os quadris trocam de lado): vale o pior
+	var hx0 := _quadril(i).x + avanco
+	var hx1 := float(J.get("bacia", root).x) + (-1.0 if i == 0 else 1.0) * _n("quadril_dx") * float(r.facing) + avanco
+	var y_bacia_min := root.y - _n("bacia_h") + _c("agacha_max") + 3.0
+	var dy := maxf(tor.y - y_bacia_min, 0.0)
+	var alc := sqrt(maxf(L * L * 0.96 - dy * dy, 0.0))
+	return maxf(absf(tor.x - hx0), absf(tor.x - hx1)) > alc
 
 func _ordem_pes() -> Array:
 	var face := 1.0 if fx >= 0.0 else -1.0
@@ -419,7 +434,7 @@ func _pernas_ar(dt: float) -> void:
 		var pe: Vector2 = pp["pe"]
 		var vv: Vector2 = pp["ar_v"]
 		var w := TAU * 6.5
-		vv += (w * w * (alvo - pe) - 2.0 * 0.8 * w * vv) * dt
+		vv = (vv + dt * w * w * (alvo - pe)) / (1.0 + dt * 2.0 * 0.8 * w + dt * dt * w * w)
 		pe += vv * dt
 		var tor := pe + Vector2(0, -_n("tornozelo_h"))
 		if tor.distance_to(hip) > L * 0.999:   # a mola nunca leva o pé além do alcance (a perna não estica)
@@ -462,6 +477,17 @@ func _corpo(dt: float, nk: float) -> void:
 			if y_ok > pel.y:
 				pel.y = minf(y_ok, y_lim)
 				baixa = y_ok >= y_lim - 0.5 or baixa
+	# ...e se ainda faltar, o peso (bacia) vai na direção do pé que sustenta, até desloc_max: postura antes de esticar
+	for i in 2:
+		var pp: Dictionary = pernas[i]
+		if _apoiado(pp):
+			var tor := _tornozelo_alvo(pp)
+			var hx := pel.x + (-1.0 if i == 0 else 1.0) * _n("quadril_dx") * fx
+			var dy := tor.y - (pel.y + 3.0)
+			var alc := sqrt(maxf(L * L - dy * dy, 0.0))
+			var falta := absf(tor.x - hx) - alc
+			if falta > 0.0:
+				pel.x = clampf(pel.x + signf(tor.x - hx) * falta, root.x - _c("desloc_max") * 1.5, root.x + _c("desloc_max") * 1.5)
 	J["bacia_baixa"] = baixa
 	J["bacia"] = pel
 	# TRONCO: aceleração e velocidade (mola mais lenta que a bacia = atraso NATURAL da massa de cima)
@@ -517,7 +543,10 @@ func _corpo(dt: float, nk: float) -> void:
 		var res: Array = ik2(bracos[k][0], bracos[k][1], _n("braco"), _n("antebraco"), _lado_junta(), _n("cotovelo_max"))
 		var rel: Vector2 = (res[0] as Vector2) - (bracos[k][0] as Vector2)   # cotovelo em relação ao ombro
 		if J.has("cot_rel%d" % k) and absf(fx) >= 0.9:
-			m_cot_salto = maxf(m_cot_salto, rel.distance_to(J["cot_rel%d" % k]))
+			var salto := rel.distance_to(J["cot_rel%d" % k])
+			m_cot_salto = maxf(m_cot_salto, salto)
+			if salto > 3.0 and _dbg:
+				print("RIGDBG cotovelo %d salto %.1f fx %.2f alvo_dist %.1f st %s" % [k, salto, fx, (bracos[k][1] as Vector2).distance_to(bracos[k][0]), estados()])
 		J["cot_rel%d" % k] = rel
 		J["sh%d" % k] = bracos[k][0]
 		J["cot%d" % k] = res[0]
@@ -535,8 +564,8 @@ func _corpo(dt: float, nk: float) -> void:
 		# pé rígido preso ao tornozelo ALCANÇADO (se a perna não alcança, isso aparece e é medido)
 		var ang := _angulo_pe(pp)
 		var th := _n("tornozelo_h")
-		J["ponta%d" % i] = (res[1] as Vector2) + Vector2(_n("pe_frente") * fx, th).rotated(ang)
-		J["calc%d" % i] = (res[1] as Vector2) + Vector2(-_n("pe_tras") * fx, th).rotated(ang)
+		J["ponta%d" % i] = (res[1] as Vector2) + Vector2(_n("pe_frente") * _lado_junta(), th).rotated(ang)
+		J["calc%d" % i] = (res[1] as Vector2) + Vector2(-_n("pe_tras") * _lado_junta(), th).rotated(ang)
 	# centro de massa aproximado (peso por parte)
 	J["cm"] = pel * 0.32 + peito * 0.3 + (J["cabeca"] as Vector2) * 0.1 + (piv + dirf * float(fe["comp"]) * 0.6) * 0.12 \
 		+ (J["joelho0"] as Vector2) * 0.08 + (J["joelho1"] as Vector2) * 0.08
@@ -564,13 +593,18 @@ func _mede() -> void:
 			var rel_p: Vector2 = (J["ponta%d" % i] as Vector2) - ref
 			var rel_c: Vector2 = (J["calc%d" % i] as Vector2) - ref
 			var ant = pp.get("desl_ant")
-			if ant != null:   # rolando, um dos dois fica parado; o deslize é o MENOR movimento dos dois
-				var dsl := minf((rel_p - (ant[0] as Vector2)).length(), (rel_c - (ant[1] as Vector2)).length())
+			if ant != null:   # ponto da sola (ponta/calcanhar) que está NO CHÃO nos dois quadros não pode andar
+				var dsl := 0.0
+				for par in [[rel_p, ant[0]], [rel_c, ant[1]]]:
+					var a: Vector2 = par[0]
+					var b: Vector2 = par[1]
+					if absf(a.y) < 0.6 and absf(b.y) < 0.6:
+						dsl = maxf(dsl, absf(a.x - b.x))
 				m_desl_max = maxf(m_desl_max, dsl)
 				m_desl_soma += dsl
 				m_desl_n += 1
 				if dsl > 0.5 and _dbg:
-					print("RIGDBG deslize %.2f perna %d st %s rol %.2f" % [dsl, i, NOME_EST[int(pp["st"])], float(pp["rol"])])
+					print("RIGDBG deslize %.2f perna %d st %s rol %.2f fx %.3f anc %s ponta %s calc %s tor %s alvo %s" % [dsl, i, NOME_EST[int(pp["st"])], float(pp["rol"]), fx, str(ref), str(J["ponta%d" % i]), str(J["calc%d" % i]), str(to), str(J["tor_alvo%d" % i])])
 			pp["desl_ant"] = [rel_p, rel_c]
 			var gap := (J["tor_alvo%d" % i] as Vector2).distance_to(to)
 			if gap > 1.0 and _dbg:
