@@ -4,15 +4,13 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-03 (RC03b Marretão)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-03 (RC03c Marretão)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
-**▶ (2026-12-03, sessão 018QUPBQ…) RC03b — DIREÇÃO DE ANIMAÇÃO do MARRETÃO (só ele; Guindaste SUSPENSO) ENTREGUE para
-avaliação visual:** plano aprovado (`docs/revisoes/rc03_marretao_plano_animacao.md`, seção Resultado) implementado em
-`data/rigs/marretao.json` (tronco em cadeia de verdade, peso na freada/passo/pouso, marreta quica, virada sem atraso, PESADO
-com arco e corpo liderando a pancada, rápido com quadril e passo). Versão avaliada guardada em `marretao_rc03a.json`; o lab
-mostra ANTERIOR × NOVO (`-- --rig-lab`, tecla 7 troca 2×2/lado/grande; 8/9 soco/arremesso). Vídeos
-`out/videos/rc03b_marretao_{lado,2x2}{,_lento}.mp4`, prancha `art/out/rc03/rc03b_pesado_anterior_x_novo.png`. Aguarda o
-usuário. Combate do jogo NÃO mudou. Ponto fraco conhecido: pernas no salto.
+**▶ (2026-12-03, sessão 018QUPBQ…) RC03c — DIREÇÃO DE ANIMAÇÃO do MARRETÃO por POSES-CHAVE, aguardando aprovação.** A RC03b
+(`data/rigs/marretao_rc03b.json`) não foi aprovada ("rígido no tronco, ombros e marreta"). Entregues pranchas
+`art/out/rc03/direcao_{pesado,rapido,loco}.png` + animatic `out/videos/rc03c_animatic{,_lento}.mp4`; resumo em
+`docs/revisoes/rc03c_direcao_poses.md`. Nada mudou em dados/código; só implementar no rig depois do OK. Guindaste SUSPENSO;
+Marretão NÃO é esqueleto-mestre ainda. Combate do jogo NÃO mudou.
 **▶ (2026-12-03) RC02 — reformulação do combate (PRIORIDADE do usuário): M0 entregue, aguardando decisões** — ver AGUARDANDO
 USUÁRIO no `docs/BASTAO.md` e `docs/revisoes/rc02/M0_auditoria_e_proposta.md`. Diretriz completa enviada pelo usuário (RC02):
 não mexer no combate antes da aprovação; M2 só em laboratório isolado.

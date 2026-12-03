@@ -72,12 +72,14 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         e no jeito de carregar a marreta"). Nova abordagem: POSES-CHAVE, silhueta, transferência de peso, trajetória da
         ferramenta e espaçamento — o rig executa, não cria. 3 sequências: corrida/freada/virada · PESADO (referência; conferir
         sincronia cabeça da marreta × alvo × hitbox × efeito) · rápido. RC03b guardada em `data/rigs/marretao_rc03b.json`.
-  - [~] 8. PRANCHA de direção de animação (antes de mexer em dados/código): poses desenhadas por script com o MESMO boneco
-        (proporções do `marretao.json`), silhuetas, linha de ação, peso/apoio, arco da cabeça da marreta, tabela de tempo.
-        Fonte `art/src/rc03/poses_marretao.py` → `art/out/rc03/direcao_*.png`.
-- **Próximo passo exato:** terminar e enviar a prancha; AGUARDAR aprovação da direção. Só depois reproduzir no rig (dados),
-  comparar com a RC03b. NÃO registrar como esqueleto-mestre.
-- Decisões pendentes do usuário: nenhuma até a entrega.
+  - [x] 8. PRANCHA de direção ENTREGUE (2026-12-03): `art/out/rc03/direcao_{pesado,rapido,loco}.png` (fonte
+        `art/src/rc03/{boneco_rig,poses_marretao,prancha_direcao}.py`) + animatic `out/videos/rc03c_animatic{,_lento}.mp4`
+        (`animatic.py`). Resumo e regras: `docs/revisoes/rc03c_direcao_poses.md`. Nada mudou em dados/código.
+  - [ ] 9. (SÓ APÓS APROVAÇÃO) reproduzir as poses no rig existente (dados em `marretao.json`; acerto pela face), lab
+        ANTERIOR (RC03b) × NOVO, vídeos normal+lento.
+- **Próximo passo exato:** AGUARDAR o usuário aprovar a direção (pranchas + animatic). Aprovada → passo 9. NÃO registrar
+  como esqueleto-mestre.
+- Decisões pendentes do usuário: aprovar a direção RC03c (poses-chave, tempos, sincronia pela face).
 
 ## AGUARDANDO USUÁRIO
 - **RC02 · M0b — CONCEITO NOVO DE ARTE (2026-12-03):** o usuário REPROVOU o M0 ("não houve mudança significativa… a mudança
