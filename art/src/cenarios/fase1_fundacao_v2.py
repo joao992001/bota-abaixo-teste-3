@@ -91,7 +91,7 @@ def paredes():
     o += R(0, 150, W, 2 * T + 20, "#c9d2dc", 0, 1.6, dark="#b3bdc8")
     for x in range(0, W, 32):
         o += f'<path d="M{x},{160} v{2 * T}" stroke="#b3bdc8" stroke-width="5"/>'
-    o += R(0, 4 * T + 6, W, 26, "#e6c98e", 2, 1.4) + "".join(E(120 + k * 260, 4 * T + 19, 12, 12, "#a9b1bc", 0.6) for k in range(10))
+    o += R(0, 4 * T + 6, W, 26, "#b8c0ca", 2, 1.4) + "".join(E(120 + k * 260, 4 * T + 19, 12, 12, "#a9b1bc", 0.6) for k in range(10))
     # laterais: cortina descendo até o fundo (a terra não desaba sobre o palco)
     for x0 in (0, W - 70):
         o += R(x0, 150, 70, H - 150, "#b9c2cd", 0, 1.6, dark="#a3adb9")
@@ -126,27 +126,48 @@ def blocos():
 
 
 # ------------------------------------------------------------------ estroncas de aço (QUEBRAM) e pilares de apoio (FIXOS)
+def _estronca(x0, x1, y):
+    o = R(x0, y, x1 - x0, 30, ACO, 3, 1.8, dark=ACO_D) + R(x0, y + 22, x1 - x0, 8, ACO_D, 2, 0.6)
+    o += zebra(x0 + 20, y - 8, 100, 8) + zebra(x1 - 120, y - 8, 100, 8)
+    o += f'<path d="M{x0 + 6},{y + 5} H{x1 - 6}" stroke="#ffe6a8" stroke-width="4" opacity="0.8"/>'   # brilho de um lado
+    for k in range(int((x1 - x0) / 110)):
+        o += f'<circle cx="{x0 + 60 + k * 110}" cy="{y + 15}" r="4" fill="{ACO_D}"/>'   # parafusos da emenda
+    return o
+
+
+def _pilar_h(x, y_top, y_bot):
+    """Pilar de apoio (perfil H cravado no bloco), com mão-francesa segurando a estronca."""
+    o = R(x - 18, y_top, 36, y_bot - y_top, "#7a808c", 2, 1.4, dark="#5a606c")
+    for y in range(int(y_top) + 40, int(y_bot), 70):
+        o += f'<path d="M{x - 18},{y} h36" stroke="#5a606c" stroke-width="3"/>'
+    return o
+
+
+# Estroncas SEPARADAS, em alturas diferentes (usuário 2026-12-03: "muito plana e contínua"): cada uma da parede até um
+# pilar cravado no bloco do seu lado; o meio fica aberto (viga içada + gaiola fazem os degraus da travessia).
+EST_E = (70, 10 * T + 40, 6 * T)          # esquerda: da parede ao pilar no bloco da esquerda (linha 6)
+EST_D = (30 * T + 20, W - 70, 5 * T)      # direita: do pilar no bloco da direita à parede (linha 5, mais alta)
+
+
 def estroncas():
     o = ""
-    for x in (16 * T + 20, 24 * T + 44):   # pilares de apoio (perfil H) do bloco central até as estroncas
-        o += R(x - 18, ESC + 30, 36, 13 * T - ESC - 30, "#7a808c", 2, 1.4, dark="#5a606c")
-        for y in range(ESC + 60, 13 * T, 70):
-            o += f'<path d="M{x - 18},{y} h36" stroke="#5a606c" stroke-width="3"/>'
-    for x0, x1 in ((70, 16 * T + 38), (16 * T + 2, 24 * T + 62), (24 * T + 26, W - 70)):
-        o += R(x0, ESC, x1 - x0, 30, ACO, 3, 1.8, dark=ACO_D) + R(x0, ESC + 22, x1 - x0, 8, ACO_D, 2, 0.6)
-        o += zebra(x0 + 20, ESC - 8, 120, 8) + zebra(x1 - 140, ESC - 8, 120, 8)
-        o += f'<path d="M{x0 + 6},{ESC + 5} H{x1 - 6}" stroke="#ffe6a8" stroke-width="4" opacity="0.8"/>'   # brilho de um lado
-        for k in range(int((x1 - x0) / 110)):
-            o += f'<circle cx="{x0 + 60 + k * 110}" cy="{ESC + 15}" r="4" fill="{ACO_D}"/>'   # parafusos da emenda
-    for x in (70, W - 70):   # consolo da estronca na cortina (cada ponta apoia em algo)
-        o += PL([(x, ESC + 28), (x + (40 if x < W / 2 else -40), ESC + 28), (x, ESC + 80)], ACO_D, 1.0)
-    # holofote preso na estronca, iluminando o fundo
-    for x in (8 * T, 32 * T):
-        o += R(x - 6, ESC + 30, 12, 30, "#5a5f6a", 2, 0.6)
+    xe, xd = EST_E[1] - 20, EST_D[0] + 20
+    o += _pilar_h(xe, EST_E[2] + 30, 14 * T) + _pilar_h(xd, EST_D[2] + 30, 14 * T)
+    o += f'<path d="M{xe},{EST_E[2] + 120} L{xe - 110},{EST_E[2] + 30}" stroke="#7a808c" stroke-width="12" stroke-linecap="round"/>'   # mãos-francesas
+    o += f'<path d="M{xd},{EST_D[2] + 120} L{xd + 110},{EST_D[2] + 30}" stroke="#7a808c" stroke-width="12" stroke-linecap="round"/>'
+    o += _estronca(*EST_E) + _estronca(*EST_D)
+    for x, y in ((70, EST_E[2]), (W - 70, EST_D[2])):   # consolo da estronca na cortina (cada ponta apoia em algo)
+        o += PL([(x, y + 28), (x + (40 if x < W / 2 else -40), y + 28), (x, y + 80)], ACO_D, 1.0)
+    # viga içada no meio (degrau entre a estronca da esquerda e a gaiola): dois cabos verticais até a lança da grua
+    vx0, vx1, vy = 12 * T + 20, 16 * T + 10, 7 * T + 30   # degrau entre a estronca (linha 6) e a gaiola (linha 8)
+    o += fp.pendurada(vx0, vx1, vy, 52, 52) + R(vx0, vy, vx1 - vx0, 26, "#7a808c", 2, 1.6, dark="#5a606c") + R(vx0, vy + 18, vx1 - vx0, 8, "#5a606c", 2, 0.6)
+    # holofotes presos nas estroncas, iluminando o fundo
+    for x, y in ((6 * T, EST_E[2]), (35 * T, EST_D[2])):
+        o += R(x - 6, y + 30, 12, 30, "#5a5f6a", 2, 0.6)
         for rr, a in ((90, 0.10), (60, 0.16), (40, 0.25)):   # brilho em camadas suaves
-            o += f'<circle cx="{x}" cy="{ESC + 70}" r="{rr}" fill="#fff4c8" opacity="{a}"/>'
-        o += E(x, ESC + 70, 26, 18, "#fff4c8", 1.0)
-        o += f'<path d="M{x - 24},{ESC + 80} L{x - 160},{13 * T} L{x + 160},{13 * T} L{x + 24},{ESC + 80} Z" fill="#fff4c8" opacity="0.10"/>'
+            o += f'<circle cx="{x}" cy="{y + 70}" r="{rr}" fill="#fff4c8" opacity="{a}"/>'
+        o += E(x, y + 70, 26, 18, "#fff4c8", 1.0)
+        o += f'<path d="M{x - 24},{y + 80} L{x - 160},{13 * T} L{x + 160},{13 * T} L{x + 24},{y + 80} Z" fill="#fff4c8" opacity="0.10"/>'
     return o
 
 
@@ -253,13 +274,13 @@ def desmorona():
     rnd = random.Random(3)
     for _ in range(8):   # torrões se soltando da terra
         o += E(33 * T + rnd.uniform(-20, 140), 8 * T + rnd.uniform(40, 200), rnd.uniform(8, 16), rnd.uniform(6, 12), TERRA[3], 0.6)
-    o += sign(W - 70 - 300, 4 * T + 50, "RISCO DE DESMORONAMENTO", 300, "#f2c84b")   # pregada na longarina
+    o += sign(W - 70 - 300, 3 * T, "RISCO DE DESMORONAMENTO", 300, "#f2c84b")   # pregada na cortina
     return o
 
 
 def atores():
     o = robot("marretao", "pesado_prep", el.COLORS[0], 6 * T, 9 * T - 10)
-    o += robot("picareta", "rapido", el.COLORS[1], 12 * T, ESC, flip=True)
+    o += robot("picareta", "rapido", el.COLORS[1], 14 * T, 7 * T + 30, flip=True)
     o += robot("chave", "parado", el.COLORS[2], 22 * T, 8 * T)
     o += robot("britadeira", "parado", el.COLORS[3], 19 * T, 13 * T - 18, flip=True)
     return o
@@ -267,7 +288,8 @@ def atores():
 
 def etiquetas():
     o = tag(10 * T, 2 * T + 30, "LAJE DO TÉRREO QUE CEDEU (MOLDURA)") + tag(29 * T, 3 * T + 40, "ESTACAS-PRANCHA + TIRANTES (MOLDURA)")
-    o += tag(9 * T, ESC + 50, "ESTRONCA DE AÇO (QUEBRA)") + tag(20 * T, ESC - 40, "ESTRONCA") + tag(31 * T, ESC + 50, "ESTRONCA")
+    o += tag(5 * T, 6 * T + 50, "ESTRONCA DE AÇO (QUEBRA)") + tag(35 * T, 5 * T + 50, "ESTRONCA (mais alta)") + tag(14 * T + 20, 8 * T + 40, "VIGA IÇADA")
+    o += tag(10 * T + 20, 12 * T - 20, "PILAR DE APOIO (FIXO)")
     o += tag(22 * T, 7 * T + 20, "GAIOLA DE FERRAGEM NO GANCHO") + tag(15 * T, 10 * T + 40, "BOMBA DE CONCRETO")
     o += tag(6 * T + 50, 11 * T + 30, "FÔRMA DE PILAR + ESCORAS") + tag(7 * T, 8 * T + 30, "PLATAFORMA DE TRABALHO")
     o += tag(12 * T + 40, 12 * T + 30, "PASSARELA") + tag(27 * T + 40, 12 * T + 40, "CHAPA DE AÇO")

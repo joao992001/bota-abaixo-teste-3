@@ -46,6 +46,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 2a. Fotografia conceitual `art/out/fase1/fundacao_v2.png` (fonte `art/src/cenarios/fase1_fundacao_v2.py`) — composição APROVADA (2026-12-03)
   - [x] 2b. Acabamento visual (fundo pastel recuado como a ref5, plataformas saturadas com veios/parafusos/arame, plateia de
         operários na borda, luz em camadas, concreto saindo do bocal): `fundacao_v2.png` (limpa) + `fundacao_v2_etiquetas.png`
+  - [x] 2c. Usuário: estronca "muito plana e contínua" → estroncas SEPARADAS em alturas diferentes (esq. linha 6 até pilar no bloco esq.; dir. linha 5 do pilar no bloco dir.), viga içada (linha 7,5) como degrau no meio; longarina do fundo cinza-pastel
 - **Próximo passo exato:** AGUARDA aprovação do acabamento. Aprovado → passo 3: nova geometria da etapa 2 no
   `levels/canteiro_obras.lvl` (blocos de coroamento nas colunas 3–10 / 16–24 / 30–37, vãos = KO), manifesto da cena 2
   (estroncas, fôrma+plataforma, passarelas, paletes, cavaletes, gaiola), arte do palco e das peças (como `f2_jogo.py` PECAS),
