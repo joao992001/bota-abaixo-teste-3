@@ -7935,7 +7935,7 @@ func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
 				var img := get_viewport().get_texture().get_image()
 				img.resize(1600, 900, Image.INTERPOLATE_BILINEAR)
 				img.save_jpg(dir.path_join("%s_%04d.jpg" % [prefixo, n_total]), 0.9)
-			var cam: Vector2 = lab.cams[1].position
+			var cam: Vector2 = lab.cams[mini(1, lab.cams.size() - 1)].position
 			print("RIG;%s;%d;%s;%s;%.1f;%.1f;%s;%s;%.1f;%.1f" % [prefixo, n_total, nome, ",".join(cmd.keys()), r1.position.x, r1.position.y, lab.rig.estados(), str(r1.is_on_floor()), cam.x, cam.y])
 			n += 1
 			n_total += 1
