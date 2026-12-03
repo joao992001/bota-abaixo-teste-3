@@ -7832,7 +7832,7 @@ const RIG_ROTEIRO := [
 	["G: pesado (segura = carga)", 24, {"heavy": true}], ["G: pesado", 64, {}],
 	["G: recua", 20, {"left": true}], ["G: freia", 14, {}],
 	["G: corrida → pesado", "ate_alvo", {"right": true}, 36.0], ["G: corrida → pesado", 2, {"heavy": true}], ["G: corrida → pesado", 70, {}],
-	["G: aproxima", "ate_alvo", {"right": true}, -26.0],
+	["G: aproxima", "ate_alvo", {"right": true}, -12.0],
 	["G: vira de costas", 6, {"left": true}], ["G: vira e golpeia", 2, {"right": true, "hammer": true}], ["G: vira e golpeia", 44, {}],
 	["G: aproxima", "ate_alvo", {"right": true}, 44.0], ["G: salta", 12, {"jump": true}], ["G: pousa", "ate_chao", {}], ["G: volta à guarda", 10, {}],
 	["G: golpe rápido", 2, {"hammer": true}], ["G: golpe rápido", 36, {}],
