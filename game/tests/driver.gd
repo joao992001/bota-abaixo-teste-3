@@ -7838,6 +7838,15 @@ const RIG_ROTEIRO := [
 	["G: golpe rápido", 2, {"hammer": true}], ["G: golpe rápido", 36, {}],
 	["G: anda, para e golpeia o ar", 8, {"left": true}], ["G: anda, para e golpeia o ar", 2, {"heavy": true}], ["G: anda, para e golpeia o ar", 70, {}],
 	["G: guarda", 40, {}],
+	# ---- RC03 reações: o socador do alvo bate (golpe recebido e arremesso); a física dos dois robôs recebe o mesmo empurrão
+	["R: aproxima", "ate_alvo", {"right": true}, 0.0], ["R: guarda", 12, {}],
+	["R: leva soco de frente", "soco", {}, 0.0], ["R: leva soco de frente", 50, {}],
+	["R: aproxima", "ate_alvo", {"right": true}, 0.0], ["R: vira de costas", 4, {"left": true}], ["R: vira de costas", 10, {}],
+	["R: leva soco nas costas", "soco", {}, 0.0], ["R: leva soco nas costas", 50, {}],
+	["R: aproxima", "ate_alvo", {"right": true}, 0.0], ["R: guarda", 12, {}],
+	["R: ARREMESSADO", "soco", {}, 1.0], ["R: ARREMESSADO", 90, {}],
+	["R: volta e golpeia", "ate_alvo", {"right": true}, 0.0], ["R: volta e golpeia", 2, {"hammer": true}], ["R: volta e golpeia", 34, {}],
+	["R: guarda", 30, {}],
 ]
 
 func _rig_abre(modelo: int, inter: bool) -> Node:
@@ -7878,12 +7887,17 @@ func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
 	for passo in RIG_ROTEIRO:
 		if so_golpes and not em_golpes and String(passo[0]) != "prepara golpes":
 			continue
+		if OS.get_environment("RIG_SO") == "locomocao" and String(passo[0]) == "prepara golpes":
+			break
 		var nome: String = passo[0]
 		var dur = passo[1]
 		var cmd: Dictionary = passo[2]
 		var arg: float = float(passo[3]) if passo.size() > 3 else 0.0
 		var n := 0
 		var px_ant := _rig_plat_x()
+		if dur is String and dur == "soco":   # o socador do alvo bate (0 = soco, 1 = arremesso); o contato vem 3 quadros depois
+			lab.soca("arremesso" if arg > 0.5 else "leve")
+			continue
 		if dur is String and dur == "prepara":
 			lab.prepara_golpes()
 			em_golpes = true

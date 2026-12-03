@@ -4,6 +4,7 @@ extends Node
 ## recebem os MESMOS comandos no MESMO quadro e têm a MESMA física. Tela dividida: uma câmera por pista.
 ## Interativo (`-- --rig-lab`): teclado/controle do jogador comanda os dois robôs ao mesmo tempo.
 ##   1/F1 depuração · 2/F2 câmera lenta (¼) · 3/F3 troca Marretão ↔ Guindaste · 4/F4 recomeça · 5/F5 pausa · 6/F6 avança 1 quadro · ESC sai
+##   8/F8 o socador do alvo dá um SOCO (golpe recebido) · 9/F9 PANCADA FORTE (arremesso)
 ##   7/F7 troca a tela: 2×2 (ATUAL · P1 · P1.1 com juntas · P1.1 limpo) ↔ GRANDE (só o P1.1 limpo, para julgar a arte)
 ## RC03 P1.1/P2: o robô de baixo tem DOIS rigs (P1 entregue e P1.1 com golpes) lendo a MESMA física; cada painel mostra um
 ## (camadas de visibilidade: 1 mundo · 2 rig P1 · 4 rig P1.1 · 8 juntas do P1.1 · 16 juntas do P1). Golpe (marreta = rápido/
@@ -30,6 +31,7 @@ var alvo_x := 0.0
 var layout := "2x2"
 var paineis: Array = []             # [container, subviewport]
 var _golpe_ant := {}
+var _soco := {}                     # soco do socador em curso: {"q": quadros até o contato, "tipo"}
 var r_atual: CharacterBody2D = null
 var r_novo: CharacterBody2D = null
 var cams: Array = []
@@ -246,10 +248,38 @@ func _physics_process(_dt: float) -> void:
 		PlayerInput.virtual["v0"] = s
 		PlayerInput.virtual["v1"] = s.duplicate()
 	_golpes_para_o_rig()
+	_soco_quadro()
 	if pausado and passo_q > 0:
 		passo_q -= 1
 		if passo_q == 0:
 			get_tree().paused = true
+
+## REAÇÕES: o socador do alvo bate no robô de baixo; no quadro do contato os DOIS robôs recebem o mesmo empurrão
+## (física do jogo, `knock`) e o rig P1.1 recebe a reação. Para onde empurra = para longe do alvo.
+func soca(tipo: String) -> void:
+	if rig == null or not is_instance_valid(rig) or not _soco.is_empty():
+		return
+	var R: Dictionary = rig.d.get("reacoes", {}).get(tipo, {})
+	if R.is_empty():
+		return
+	alvo.soca(Vector2(r_novo.position.x, r_novo.position.y - 50.0), tipo == "arremesso")
+	_soco = {"q": 3, "tipo": tipo}
+
+func _soco_quadro() -> void:
+	if _soco.is_empty():
+		return
+	_soco["q"] = int(_soco["q"]) - 1
+	if int(_soco["q"]) > 0:
+		return
+	var tipo: String = _soco["tipo"]
+	_soco = {}
+	var R: Dictionary = rig.d["reacoes"][tipo]
+	var dirp := 1 if r_novo.position.x >= alvo.base.x else -1
+	var e: Array = R["empurrao"]
+	for rb in [r_atual, r_novo]:
+		rb.invuln = 0.0
+		rb.knock(dirp, float(e[0]), float(e[1]), float(R["stun"]))
+	rig.reagir(tipo, float(dirp), Vector2(r_novo.position.x - dirp * 10.0, r_novo.position.y - 50.0))
 
 func _tecla(nomes: Array) -> bool:
 	var agora := false
@@ -267,6 +297,10 @@ func _process(_dt: float) -> void:
 		if _tecla([KEY_F1, KEY_1]):
 			rig.debug = not rig.debug
 			rig_p1.debug = rig.debug
+		if _tecla([KEY_F8, KEY_8]):
+			soca("leve")
+		if _tecla([KEY_F9, KEY_9]):
+			soca("arremesso")
 		if _tecla([KEY_F7, KEY_7]):
 			troca_layout("grande" if layout == "2x2" else "2x2")
 		if _tecla([KEY_F2, KEY_2]):
@@ -428,6 +462,6 @@ func _desenha_hud() -> void:
 		_txt(Vector2(20, 1040), "comprimento ±%.3f px · deslize máx %.2f px · mão fora da pega %.2f px · acertos %d" % [rp["seg_max_px"], rp["deslize_max_px"], rp["mao_pega_px"], rig.acertos.size()], 17)
 	if interativo:
 		hud.draw_rect(Rect2(10, 1052 if layout == "2x2" else 1044, 1480, 28), Color(1, 1, 1, 0.85))
-		_txt(Vector2(20, 1072 if layout == "2x2" else 1064), "MARRETA golpe · PESADO (segura = carga) · 1 juntas · 2 lento ¼%s · 3 robô · 4 recomeça · 5 pausa · 6 quadro · 7 tela · ESC" % (" (LIGADO)" if lento else ""), 17)
+		_txt(Vector2(20, 1072 if layout == "2x2" else 1064), "MARRETA golpe · PESADO (segura = carga) · 8 leva soco · 9 arremesso · 1 juntas · 2 lento ¼%s · 4 recomeça · 5 pausa · 6 quadro · 7 tela · ESC" % (" (LIGADO)" if lento else ""), 17)
 	if pausado:
 		_txt(Vector2(880, 300), "PAUSA", 48, Color("#c0392b"))

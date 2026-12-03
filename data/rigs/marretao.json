@@ -101,13 +101,13 @@
   "torcao": 3.2,
   "f_torcao": 5.5,
   "cabeca_inercia": 0.0004,
-  "segue_peito": 0.85,
+  "segue_peito": 0.6,
   "massa_ferr": 0.4,
   "com_ferr": 0.85,
-  "inercia_ferr": 0.06,
-  "f_ferr": 2.8,
-  "z_ferr": 0.38,
-  "desvio_max": 22,
+  "inercia_ferr": 1.4,
+  "f_ferr": 2.4,
+  "z_ferr": 0.36,
+  "desvio_max": 24,
   "contrapeso_tronco": 0.22,
   "contrapeso_bacia": 0.05,
   "contrapeso_pivo": 0.0
@@ -265,5 +265,74 @@
    "atravessa": true
   }
  },
- "alvo_dist": 62
+ "alvo_dist": 62,
+ "reacoes": {
+  "nota": "RC03 reações. dir = para onde o golpe EMPURRA; impulsos (graus/s ou px/s) com sinal do empurrão: tronco/lombar = o peito vai com o golpe; cabeca negativo = a cabeça fica e chicoteia; giro = corpo inteiro (arremesso). pose = alvo somado às molas (incl/cab/bacia_x com o sinal do empurrão; agacha/ombro_y em px). Fases do arremesso: golpe → ar → derrapa (pés escorregam, marreta de freio no chão do lado de quem bateu) → volta. empurrao/stun = só o laboratório (no jogo vem do combate).",
+  "leve": {
+   "empurrao": [
+    300,
+    160
+   ],
+   "stun": 0.16,
+   "tremor": 4,
+   "dur": 0.42,
+   "tronco": 380,
+   "lombar": 160,
+   "cabeca": -520,
+   "bacia": 90,
+   "agacha": 70,
+   "pe": 14,
+   "pe_s": 0.1,
+   "pose": {
+    "incl": 9,
+    "agacha": 4,
+    "cab": -6,
+    "ombro_y": 1.5,
+    "bacia_x": 2
+   }
+  },
+  "arremesso": {
+   "empurrao": [
+    820,
+    720
+   ],
+   "stun": 0.32,
+   "tremor": 6,
+   "dur": 0.4,
+   "tronco": 500,
+   "lombar": 220,
+   "cabeca": -700,
+   "agacha": 60,
+   "giro": 900,
+   "f_giro": 2.4,
+   "z_giro": 0.55,
+   "giro_max": 70,
+   "pose": {
+    "incl": 12,
+    "cab": -8,
+    "agacha": 3
+   },
+   "ar": {
+    "incl": 10,
+    "cab": -10,
+    "pernas_x": 10,
+    "encolhe": 0.8,
+    "desvio_max": 50,
+    "ombro_y": -2
+   },
+   "pouso_agacha": 40,
+   "pouso_tronco": 300,
+   "derrapa": {
+    "agacha": 8,
+    "incl": -14,
+    "cab": 6,
+    "bacia_x": 3,
+    "ferr_chao": true,
+    "ombro_y": 2,
+    "desvio_max": 30
+   },
+   "derrapa_v": 150,
+   "volta_s": 0.45
+  }
+ }
 }

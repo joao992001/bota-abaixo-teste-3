@@ -17,6 +17,13 @@ var pend := {}
 var preso := false
 var preso_x := 0.0
 var t := 0.0
+# SOCADOR de treino (RC03 reações): braço de mola que sai do poste e acerta o robô (o laboratório aplica o empurrão)
+const SOCO_IDA := 0.067         # 4 quadros até o contato
+const SOCO_FICA := 0.08
+const SOCO_VOLTA := 0.22
+var soco_t := -1.0
+var soco_p := Vector2.ZERO      # ponto de contato (peito do robô)
+var soco_forte := false
 
 func _ready() -> void:
 	process_physics_priority = 110   # depois do rig (que testa o contato), no mesmo quadro
@@ -52,6 +59,20 @@ func atinge(imp: Vector2, giro: float, congela: int) -> void:
 	pend = {"v": imp, "a": giro}
 	flash = 1.0
 
+func soca(p: Vector2, forte: bool) -> void:
+	soco_t = 0.0
+	soco_p = p
+	soco_forte = forte
+
+func _soco_ext() -> float:
+	if soco_t < 0.0:
+		return 0.0
+	if soco_t < SOCO_IDA:
+		return pow(soco_t / SOCO_IDA, 2.0)   # acelera até o contato
+	if soco_t < SOCO_IDA + SOCO_FICA:
+		return 1.0
+	return 1.0 - smoothstep(0.0, SOCO_VOLTA, soco_t - SOCO_IDA - SOCO_FICA)
+
 func puxa(x: float) -> void:
 	preso = true
 	preso_x = x
@@ -63,6 +84,10 @@ func solta(v: float) -> void:
 
 func _physics_process(dt: float) -> void:
 	t += dt
+	if soco_t >= 0.0:
+		soco_t += dt
+		if soco_t > SOCO_IDA + SOCO_FICA + SOCO_VOLTA:
+			soco_t = -1.0
 	if congelado > 0:
 		congelado -= 1
 		queue_redraw()
@@ -106,4 +131,16 @@ func _draw() -> void:
 	draw_rect(Rect2(-w * 0.5, -ALT, w, h), c)                       # saco
 	draw_rect(Rect2(-w * 0.5, -ALT, w, 5), c.lightened(0.2))
 	draw_rect(Rect2(-w * 0.5, -ALT + h * 0.45, w, 6), Color("#b5413a").lerp(Color.WHITE, flash * 0.8))   # faixa-alvo
+	draw_set_transform(-global_position)
+	var ext := _soco_ext()
+	if ext > 0.0:   # socador: caixa no poste, haste telescópica e luva (vermelha = forte/arremesso)
+		var lado := signf(soco_p.x - pe.x)
+		var y := soco_p.y
+		var x0 := pe.x + lado * 10.0
+		var x1 := lerpf(x0 + lado * 8.0, soco_p.x - lado * 9.0, ext)
+		draw_rect(Rect2(minf(x0, x0 + lado * 14.0), y - 7.0, 14.0, 14.0), Color("#4a505c"))
+		draw_line(Vector2(x0 + lado * 12.0, y), Vector2(x1, y), Color("#9aa1ac"), 4.0)
+		var luva := Color("#d0473c") if soco_forte else Color("#e0a83a")
+		var lw := 14.0 if soco_forte else 11.0
+		draw_rect(Rect2(x1 - (lw if lado > 0.0 else 0.0), y - lw * 0.75, lw, lw * 1.5), luva)
 	draw_set_transform(Vector2.ZERO)

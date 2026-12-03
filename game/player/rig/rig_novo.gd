@@ -76,6 +76,14 @@ var impactos: Array = []       # [ponto, idade]
 var m_mao := 0.0               # maior distância mão ↔ pega da ferramenta (px): as duas mãos SEMPRE no cabo
 var acertos: Array = []        # registro dos contatos (golpe, segmento, quadro do golpe, ponto)
 var m_ponta_salto := 0.0       # maior salto da ponta da ferramenta num quadro FORA de golpe (px) — tremedeira/estalo
+# RC03 · REAÇÕES (golpe recebido e arremesso) — camada sobre a locomoção, em dados (`reacoes` no JSON do robô)
+var reacao := {}               # {"tipo","def","dir" (para onde o golpe EMPURRA: ±1),"t","fase","t_fase","pose"}
+var treme := 0                 # quadros de tremor do impacto recebido (o corpo treme; a física não para)
+var flash := 0.0               # clarão do impacto recebido
+var _base := Transform2D()     # transformação de desenho: giro do corpo inteiro (arremesso) + tremor
+var faiscas: Array = []        # [pos, vel, idade, poeira?] — faíscas da marreta raspando o chão e poeira dos pés
+var reacoes_n := 0
+var _ferr_frente := true       # a marreta de freio desce na FRENTE (quem bateu está à frente) ou atrás — fixo até ela voltar
 
 func setup(robo: CharacterBody2D, id: String) -> void:
 	r = robo
@@ -179,6 +187,7 @@ func _atualiza(dt: float) -> void:
 		fx = float(r.facing)
 		ch["fx"] = [fx, 0.0]
 		_inicia_pes()
+		_ponta_ant = Vector2.ZERO
 		_ok = true
 	var v_nova := (root - prev_root) / dt - plat_v
 	acc = acc.lerp((v_nova - vel) / dt, 0.5)
@@ -191,6 +200,7 @@ func _atualiza(dt: float) -> void:
 	dur = lerpf(_p("dur_max"), _p("dur_min"), nk)
 	beta = lerpf(_p("apoio_lento"), _p("apoio_corrida"), nk)
 	meio = clampf(absf(vel.x) * dur * beta / (1.0 - beta) * 0.5, _p("limiar_parado"), _p("passada") * 0.5)
+	_reacao_atualiza(dt)
 	_pernas(dt, nk)
 	_corpo(dt, nk)
 	_mede()
@@ -283,6 +293,20 @@ func _pernas(dt: float, nk: float) -> void:
 			pp["rol"] = clampf(float(pp["pitch"]), -0.35, 0.2)
 			_ancora(pp, p, hit, CONTATO)
 		_impulso("comp", minf(land_vy, 1500.0) * _c("compressao"))
+	if _derrapando():   # DERRAPAGEM (arremessado, no chão, sem controle): os pés apoiados escorregam com o corpo
+		for pp in pernas:
+			if _apoiado(pp):
+				var px_ := _pos_ancora(pp).x + vel.x * dt
+				var h := _chao(px_, root.y - 12.0, root.y + 26.0)
+				var pf := Vector2(px_, h["position"].y if not h.is_empty() else root.y)
+				_ancora(pp, pf, h, int(pp["st"]))
+				pp["pe"] = pf
+				pp["rol"] = lerpf(float(pp["rol"]), 0.0, 0.3)
+				if randf() < 0.35:
+					faiscas.append([pf + Vector2(randf_range(-6, 6), -2), Vector2(-vel.x * randf_range(0.05, 0.2), randf_range(-40, -10)), 0.0, true])
+			elif int(pp["st"]) == PASSO:
+				_anda_passo(pp, dt)
+		return
 	var dirm := 0.0 if absf(vel.x) < 30.0 else signf(vel.x)
 	var parando: bool = dirm != 0.0 and signf(acc.x) == -dirm and absf(acc.x) > 1500.0
 	var w := _p("largura_parado") * (1.0 - nk)
@@ -486,6 +510,11 @@ func _pernas_ar(dt: float) -> void:
 		var alvo := Vector2(frente * lerpf(4.0, 9.0, sobe) - vel.x * 0.008, (L + _n("tornozelo_h")) * encolhe)
 		alvo.y = lerpf(alvo.y, (L + _n("tornozelo_h")) * 0.97, desce)
 		alvo.y += clampf(-vel.y * 0.008, 0.0, 6.0)   # na arrancada os pés "ficam" um pouco (inércia), sem esticar além do alcance
+		if not reacao.is_empty() and reacao["pose"].has("pernas_x"):   # ARREMESSADO: pernas encolhem e ficam para trás
+			var Rp: Dictionary = reacao["pose"]
+			var wr := _reacao_peso()
+			alvo.x += -float(reacao["dir"]) * float(Rp["pernas_x"]) * (1.0 if i == 1 else 0.6) * wr
+			alvo.y = lerpf(alvo.y, (L + _n("tornozelo_h")) * float(Rp.get("encolhe", 0.8)) * (1.0 if i == 1 else 1.08), wr * (1.0 - desce))
 		# a mola trabalha RELATIVA ao quadril: o corpo subindo/descendo rápido não arrasta os pés (antes: pernas retas
 		# na subida e encolhidas na descida, por atraso da mola em coordenadas do mundo)
 		var rel: Vector2 = pp.get("ar_rel", alvo)
@@ -653,6 +682,11 @@ func _corpo2(dt: float, nk: float) -> void:
 	if not no_chao:
 		comp_alvo = -2.5 if vel.y < 0.0 else 0.0
 	comp_alvo = _gv(A, "agacha", comp_alvo)
+	# camada de REAÇÃO (golpe recebido / arremesso): soma à pose; sinais relativos a para onde o golpe EMPURRA
+	var wr := _reacao_peso()
+	var Rp: Dictionary = reacao.get("pose", {})
+	var rdir: float = reacao.get("dir", 0.0)
+	comp_alvo += float(Rp.get("agacha", 0.0)) * wr
 	var comp := _mola("comp", comp_alvo, _c("f_bacia"), _c("z_bacia"), dt)
 	var desl_alvo := clampf(acc.x * 0.0012 * _c("peso"), -dmax, dmax)
 	var n_ap := 0
@@ -665,7 +699,7 @@ func _corpo2(dt: float, nk: float) -> void:
 		desl_alvo += clampf((apoio_x - root.x) * 0.25, -3.0, 3.0) * (1.0 - nk * 2.0)
 	var com_d := float(J.get("com_dx", 0.0))   # contrapeso: a ferramenta foi para a frente → a bacia vai para trás
 	desl_alvo -= com_d * _c2("contrapeso_bacia") * face * (1.0 - wg)
-	desl_alvo = _gv(A, "bacia_x", desl_alvo, face)
+	desl_alvo = _gv(A, "bacia_x", desl_alvo, face) + rdir * float(Rp.get("bacia_x", 0.0)) * wr
 	var desl := _mola("desl", desl_alvo, _c("f_bacia") * 0.8, 0.7, dt)
 	var pel := root + Vector2(desl, -_n("bacia_h") + comp)
 	var L := _perna_L() * 0.985
@@ -711,7 +745,7 @@ func _corpo2(dt: float, nk: float) -> void:
 	if not no_chao:
 		incl_alvo = signf(vel.x) * nk * _c2("incl_corrida", _c("incl_corrida")) * 0.6 + clampf(vel.y / 1100.0, -1.0, 1.0) * 5.0 * face
 	incl_alvo -= com_d * _c2("contrapeso_tronco") * face * (1.0 - wg)
-	incl_alvo = _gv(A, "incl", incl_alvo, face)
+	incl_alvo = _gv(A, "incl", incl_alvo, face) + rdir * float(Rp.get("incl", 0.0)) * wr
 	# a LOMBAR leva metade e desfaz parte do giro da bacia; o PEITO completa (mola mais lenta = chega depois)
 	var bac_g := rad_to_deg(bac)
 	var lomb := _mola("lombar", incl_alvo * 0.45 - bac_g * 0.6, _c2("f_lombar", 5.5), _c2("z_lombar", 0.6), dt)
@@ -739,7 +773,7 @@ func _corpo2(dt: float, nk: float) -> void:
 	var ox_alvo := carga.x * face - pa.x * _c2("ombro_inercia")
 	var oy_alvo := carga.y - pa.y * _c2("ombro_inercia")
 	ox_alvo = _gv(A, "ombro_x", ox_alvo, face)
-	oy_alvo = _gv(A, "ombro_y", oy_alvo)
+	oy_alvo = _gv(A, "ombro_y", oy_alvo) + float(Rp.get("ombro_y", 0.0)) * wr
 	var omb := Vector2(_mola("omb_x", clampf(ox_alvo, -5.0, 5.0), _c2("f_ombro", 5.0), _c2("z_ombro", 0.45), dt),
 		_mola("omb_y", clampf(oy_alvo, -4.0, 5.0), _c2("f_ombro", 5.0), _c2("z_ombro", 0.45), dt))
 	var tor_alvo := fase_t * clampf(nk * 1.5, 0.0, 1.0) * _c2("torcao", 2.5)
@@ -755,7 +789,7 @@ func _corpo2(dt: float, nk: float) -> void:
 	# ---- PESCOÇO e CABEÇA: estabiliza o olhar; balança um pouco depois do peito (mola de posição)
 	var dir_p := Vector2(sin(peito_w), -cos(peito_w))
 	var cab_alvo := -rad_to_deg(peito_w) * 0.6 + clampf(vel.y / 1200.0, -1.0, 1.0) * 5.0 * face
-	cab_alvo = _gv(A, "cab", cab_alvo, face)
+	cab_alvo = _gv(A, "cab", cab_alvo, face) + rdir * float(Rp.get("cab", 0.0)) * wr
 	var cab := deg_to_rad(_mola("cabeca", cab_alvo, _c("f_cabeca"), _c("z_cabeca"), dt))
 	var cab_y := _mola("cab_y", clampf(-pa.y * _c2("cabeca_inercia", 0.0004), -2.0, 2.0), 6.0, 0.4, dt)
 	J["pescoco"] = peito + dir_p * 2.0
@@ -782,6 +816,14 @@ func _corpo2(dt: float, nk: float) -> void:
 		var ac := float(golpe["ang_contato"])
 		var sg := float(golpe["sentido"])
 		ang = ac + sg * minf((ang - ac) * sg, 4.0 + 360.0 * solta_trava)
+	# reação: a marreta vira FREIO — a cabeça desce até o chão do lado de quem bateu (por cima: nunca pelas pernas)
+	var w_chao := _mola("w_ferr_chao", wr if bool(Rp.get("ferr_chao", false)) else 0.0, 2.6, 0.75, dt)
+	if w_chao > 0.001:
+		var alt := clampf((root.y - 9.0 - piv.y) / float(fe["comp"]), -1.0, 1.0)
+		var th := rad_to_deg(asin(alt))
+		var ac_ := th if _ferr_frente else -180.0 - th   # quem bateu está à frente: cabeça na frente; atrás: atrás
+		ang = lerpf(ang, ac_, clampf(w_chao, 0.0, 1.0))
+	J["w_ferr_chao"] = w_chao
 	J["ang_plan"] = ang
 	# inércia: a aceleração do pivô gira a ferramenta em torno das mãos (α = (dir × −a) / r do centro de massa)
 	var dir0 := Vector2(cos(deg_to_rad(ang)) * fx, sin(deg_to_rad(ang)))
@@ -794,7 +836,8 @@ func _corpo2(dt: float, nk: float) -> void:
 	var a_piv := _piv_a.limit_length(20000.0)
 	var alfa := (dir0.x * -a_piv.y - dir0.y * -a_piv.x) / maxf(r_com, 1.0)   # rad/s² no mundo
 	_impulso("desvio", rad_to_deg(alfa) * face * _c2("inercia_ferr", 0.05) * (1.0 - 0.7 * wg) * dt)
-	var desvio := clampf(_mola("desvio", 0.0, _c2("f_ferr", 3.0), _c2("z_ferr", 0.4), dt), -_c2("desvio_max", 20.0), _c2("desvio_max", 20.0))
+	var dmx := lerpf(_c2("desvio_max", 20.0), float(Rp.get("desvio_max", _c2("desvio_max", 20.0))), wr)
+	var desvio := clampf(_mola("desvio", 0.0, _c2("f_ferr", 3.0), _c2("z_ferr", 0.4), dt), -dmx, dmx)
 	ch["desvio"][0] = desvio
 	var a_rad := deg_to_rad(ang + desvio)
 	var dirf := Vector2(cos(a_rad) * fx, sin(a_rad))
@@ -827,7 +870,7 @@ func _corpo2(dt: float, nk: float) -> void:
 	for k in 2:
 		var res: Array = ik2(bracos[k][0], bracos[k][1], _n("braco"), _n("antebraco"), _lado_junta(), _n("cotovelo_max"))
 		var rel: Vector2 = (res[0] as Vector2) - (bracos[k][0] as Vector2)
-		if J.has("cot_rel%d" % k) and absf(fx) >= 0.9 and golpe.is_empty():
+		if J.has("cot_rel%d" % k) and absf(fx) >= 0.9 and golpe.is_empty() and reacao.is_empty():
 			var salto := rel.distance_to(J["cot_rel%d" % k])
 			m_cot_salto = maxf(m_cot_salto, salto)
 			if salto > 2.5 and _dbg:
@@ -857,14 +900,113 @@ func _corpo2(dt: float, nk: float) -> void:
 	J["cm"] = (J["cm"] as Vector2) / (0.96 + _c2("massa_ferr", 0.1) * 0.3)
 	# ponta: salto por quadro fora de golpe (tremedeira/estalo de pose)
 	var ponta: Vector2 = J["ferr_fim"]
-	if golpe.is_empty() and _ponta_ant != Vector2.ZERO and absf(fx) >= 0.9:
+	if golpe.is_empty() and reacao.is_empty() and _ponta_ant != Vector2.ZERO and absf(fx) >= 0.9:
 		var sp := (ponta - _ponta_ant) - (root - prev_root)
 		m_ponta_salto = maxf(m_ponta_salto, maxf(sp.length() - (vel.length() * 0.0), 0.0))
 	_ponta_ant = ponta
+	if w_chao > 0.6 and no_chao and absf(vel.x) > 120.0 and (J["ferr_fim"] as Vector2).y > root.y - 16.0:
+		for q in 2:
+			faiscas.append([(J["ferr_fim"] as Vector2) + Vector2(0, 8), Vector2(-vel.x * randf_range(0.2, 0.6), randf_range(-260, -60)), 0.0, false])
+	for f in faiscas:
+		f[1] = (f[1] as Vector2) + Vector2(0, 900.0 if not bool(f[3]) else -30.0) * dt
+		f[0] = (f[0] as Vector2) + (f[1] as Vector2) * dt
+		f[2] = float(f[2]) + dt
+	faiscas = faiscas.filter(func(f): return float(f[2]) < (0.22 if not bool(f[3]) else 0.45))
 	_golpe_acerto(A)
 	for im in impactos:
 		im[1] = float(im[1]) + dt
 	impactos = impactos.filter(func(im): return float(im[1]) < 0.25)
+
+# ------------------------------------------------------------------ REAÇÕES: golpe recebido e arremesso
+## Golpe RECEBIDO. dirp = para onde o golpe empurra (±1, mundo); a física do robô recebe o empurrão de quem bateu (o rig
+## só lê). Tranco = impulsos nas molas (o peito vai com o golpe, a cabeça fica e chicoteia, a bacia cede, a ferramenta
+## segue pela inércia das mãos); pose = alvo somado às molas com envelope; fases do arremesso: ar → derrapa → volta.
+func reagir(tipo: String, dirp: float, ponto := Vector2.ZERO) -> bool:
+	var R: Dictionary = d.get("reacoes", {}).get(tipo, {}) if refino else {}
+	if R.is_empty():
+		return false
+	if bool(golpe.get("preso", false)) and alvo != null and is_instance_valid(alvo):
+		alvo.solta(0.0)
+	golpe = {}
+	segurando = false
+	reacao = {"tipo": tipo, "def": R, "dir": dirp, "t": 0.0, "fase": "golpe", "t_fase": 0.0, "pose": R.get("pose", {})}
+	_ferr_frente = -dirp == (1.0 if fx >= 0.0 else -1.0)
+	treme = int(R.get("tremor", 3))
+	flash = 1.0
+	reacoes_n += 1
+	for par in [["peito_rel", "tronco", 1.0], ["lombar", "lombar", 1.0], ["cabeca", "cabeca", 1.0], ["desl", "bacia", 1.0],
+			["giro_corpo", "giro", 1.0], ["desvio", "ferr", 1.0]]:
+		if R.has(par[1]):
+			if not ch.has(par[0]):
+				ch[par[0]] = [0.0, 0.0]
+			ch[par[0]][1] += dirp * float(R[par[1]])
+	_impulso("comp", float(R.get("agacha", 0.0)))
+	if ponto != Vector2.ZERO:
+		impactos.append([ponto, 0.0])
+	if R.has("pe") and no_chao:   # passo de equilíbrio: o pé do lado do empurrão recua/avança para segurar o corpo
+		var face := 1.0 if fx >= 0.0 else -1.0
+		_pede_passo(float(R["pe"]) * rdir_rel(dirp, face), float(R.get("pe_s", 0.1)))
+	return true
+
+## +1 se o empurrão é para a frente do robô, −1 se é para trás.
+func rdir_rel(dirp: float, face: float) -> float:
+	return 1.0 if dirp == face else -1.0
+
+func _derrapando() -> bool:
+	return not reacao.is_empty() and String(reacao["fase"]) == "derrapa" and no_chao
+
+## Peso da camada de reação neste quadro (0 = locomoção pura).
+func _reacao_peso() -> float:
+	if reacao.is_empty():
+		return 0.0
+	var R: Dictionary = reacao["def"]
+	var tt := float(reacao["t"])
+	match String(reacao["fase"]):
+		"golpe":
+			var dd := float(R.get("dur", 0.3))
+			return smoothstep(0.0, 0.035, tt) * (1.0 - smoothstep(dd * 0.35, dd, tt))
+		"volta":
+			return 1.0 - smoothstep(0.0, float(R.get("volta_s", 0.35)), float(reacao["t_fase"]))
+	return smoothstep(0.0, 0.05, tt)
+
+func _reacao_fase(f: String) -> void:
+	reacao["fase"] = f
+	reacao["t_fase"] = 0.0
+	var R: Dictionary = reacao["def"]
+	if R.has(f):
+		reacao["pose"] = R[f]
+
+func _reacao_atualiza(dt: float) -> void:
+	treme = maxi(treme - 1, 0)
+	flash = maxf(flash - dt * 9.0, 0.0)
+	var R: Dictionary = reacao.get("def", {})
+	var g_ := 0.0
+	if ch.has("giro_corpo"):   # giro do corpo inteiro (arremesso): mola em graus, volta ao prumo antes do pouso
+		g_ = clampf(_mola("giro_corpo", 0.0, float(R.get("f_giro", 3.0)), float(R.get("z_giro", 0.6)), dt), -float(R.get("giro_max", 80.0)), float(R.get("giro_max", 80.0)))
+		ch["giro_corpo"][0] = g_
+	J["giro_corpo"] = deg_to_rad(g_)
+	if reacao.is_empty():
+		return
+	reacao["t"] = float(reacao["t"]) + dt
+	reacao["t_fase"] = float(reacao["t_fase"]) + dt
+	var atordoado: bool = float(r.get("stun_t")) > 0.0
+	match String(reacao["fase"]):
+		"golpe":
+			if R.has("ar") and not no_chao and float(reacao["t"]) > 0.02:
+				_reacao_fase("ar")
+			elif float(reacao["t"]) >= float(R.get("dur", 0.3)) and no_chao:
+				reacao = {}
+		"ar":
+			if no_chao:
+				_reacao_fase("derrapa")
+				_impulso("comp", float(R.get("pouso_agacha", 0.0)))
+				_impulso("peito_rel", float(reacao["dir"]) * float(R.get("pouso_tronco", 0.0)))   # os pés freiam, o tronco segue
+		"derrapa":
+			if (not atordoado and absf(vel.x) < float(R.get("derrapa_v", 120.0))) or float(reacao["t_fase"]) > 1.5 or not no_chao:
+				_reacao_fase("volta")
+		"volta":
+			if float(reacao["t_fase"]) >= float(R.get("volta_s", 0.35)):
+				reacao = {}
 
 # ------------------------------------------------------------------ P2: GOLPES (camada de ataque sobre a locomoção)
 ## Golpe = chaves de pose em dados (`golpes` no JSON do robô), cada segmento com a SUA curva (lento, acelera, solta,
@@ -873,6 +1015,8 @@ func _corpo2(dt: float, nk: float) -> void:
 ## cabeça; lança: ponta/gancho), testadas no MESMO quadro em que a pose é desenhada.
 func golpear(id: String) -> bool:
 	if not G.has(id):
+		return false
+	if not reacao.is_empty() and String(reacao["fase"]) != "volta":   # atordoado: não golpeia
 		return false
 	if not golpe.is_empty() and float(golpe["t"]) < float(golpe["def"].get("cancela", 9.0)):
 		return false
@@ -1010,7 +1154,7 @@ func _mede() -> void:
 			if signf(cr) * signf(fx) > 0.0 and absf(cr) > 6.0:
 				m_inv += 1
 		var pp: Dictionary = pernas[i]
-		if _apoiado(pp) and not virando:
+		if _apoiado(pp) and not virando and not _derrapando():
 			m_gap = maxf(m_gap, (J["tor_alvo%d" % i] as Vector2).distance_to(to))
 			# deslize: a ponta (rolagem ≥ 0) ou o calcanhar (< 0) apoiado não pode andar no referencial da superfície
 			var ref := _pos_ancora(pp)
@@ -1049,7 +1193,7 @@ func relatorio() -> Dictionary:
 		"deslize_max_px": snappedf(m_desl_max, 0.01), "deslize_medio_px": snappedf(m_desl_soma / maxf(m_desl_n, 1.0), 0.001),
 		"tornozelo_gap_max_px": snappedf(m_gap, 0.01), "liberacoes": m_liber, "passos": m_passos, "virada_q": m_virada,
 		"ms_medio": snappedf(ms_soma / maxf(ms_n, 1.0), 0.001), "ms_max": snappedf(ms_max, 0.001),
-		"mao_pega_px": snappedf(m_mao, 0.01), "ponta_salto_px": snappedf(m_ponta_salto, 0.01), "acertos": acertos.size()}
+		"mao_pega_px": snappedf(m_mao, 0.01), "ponta_salto_px": snappedf(m_ponta_salto, 0.01), "acertos": acertos.size(), "reacoes": reacoes_n}
 
 ## Assinatura da pose em relação à raiz (para medir quando a pose começa a reagir a um comando).
 func assinatura() -> PackedFloat32Array:
@@ -1079,7 +1223,13 @@ func _draw() -> void:
 	if J.is_empty() or not J.has("ponta0") or (r != null and is_instance_valid(r) and (not r.alive or not r.visible)):
 		return
 	var _pf := Perf.t0()
-	draw_set_transform(-global_position)   # coordenadas do MUNDO (as âncoras são do mundo)
+	# coordenadas do MUNDO (as âncoras são do mundo) · giro do corpo inteiro em torno da bacia (arremesso) · tremor
+	var gc: float = J.get("giro_corpo", 0.0)
+	var cg: Vector2 = J["bacia"]
+	var tr := Vector2((2.0 if treme % 2 == 0 else -2.0) if treme > 0 else 0.0, 0.0)
+	_base = Transform2D(0.0, -global_position) * Transform2D(gc, cg - cg.rotated(gc) + tr)
+	modulate = Color(1, 1, 1).lerp(Color(1.7, 1.7, 1.6), flash)
+	_xf()
 	var s := 1.0 if modelo == "marretao" else 0.8
 	_perna(0, C_TRAS, s)
 	_caps(J["ombro_t"], J["cot0"], 8.5 * s, C_TRAS)
@@ -1095,11 +1245,11 @@ func _draw() -> void:
 		_caps(cin, meio, _n("cintura_w") * 0.42, C_JUNTA.lightened(0.35))
 		var pw := _n("peito_w")
 		var lp := cin.distance_to(pei) - cin.distance_to(meio)
-		draw_set_transform(meio - global_position, float(J["incl"]), Vector2.ONE)
+		_xf(meio, float(J["incl"]))
 		draw_rect(Rect2(-pw * 0.42, -lp - 3.0, pw * 0.84, lp + 5.0), C_TRONCO)
 		draw_rect(Rect2(-pw * 0.42, -lp - 3.0, pw * 0.84, 4.0), C_TRONCO.lightened(0.25))
 		draw_rect(Rect2(-pw * 0.42 + (pw * 0.84 - 7.0 if fx >= 0.0 else 0.0), -lp + 1.0, 7.0, lp * 0.7), C_TRONCO.darkened(0.08))   # placa da frente
-		draw_set_transform(-global_position)
+		_xf()
 		_caps(J["ombro_t"], J["ombro_f"], 7.0, C_FRENTE.darkened(0.12))   # cintura escapular
 	else:
 		_caps(J["bacia"], cin, _n("cintura_w") * 0.75, C_TRONCO.darkened(0.14))
@@ -1107,11 +1257,11 @@ func _draw() -> void:
 	var ca: float = J["cabeca_a"]
 	var cs := _v(d["cabeca"])
 	var cab: Vector2 = J["cabeca"]
-	draw_set_transform(cab - global_position, ca, Vector2(maxf(absf(fx), 0.25), 1.0))   # cabeça "gira" no papel
+	_xf(cab, ca, Vector2(maxf(absf(fx), 0.25), 1.0))   # cabeça "gira" no papel
 	draw_rect(Rect2(-cs.x * 0.5, -cs.y, cs.x, cs.y), C_FRENTE.lightened(0.2))
 	var lado := 1.0 if fx >= 0.0 else -1.0
 	draw_rect(Rect2((cs.x * 0.05 if lado > 0.0 else -cs.x * 0.5), -cs.y * 0.72, cs.x * 0.45, cs.y * 0.28), Color("#262b35"))   # viseira: para onde olha
-	draw_set_transform(-global_position)
+	_xf()
 	_perna(1, C_FRENTE, s)
 	_ferramenta()
 	_caps(J["ombro_f"], J["cot1"], 8.5 * s, C_FRENTE)
@@ -1130,11 +1280,23 @@ func _draw() -> void:
 			pts.append(c_im + Vector2(rr, 0).rotated(q * TAU / 16.0 + 0.2))
 		draw_colored_polygon(pts, Color(1.0, 0.86, 0.3, 0.85 * k_im))
 		draw_circle(c_im, 7.0 * k_im, Color(1, 1, 1, k_im))
+	draw_set_transform(-global_position)
+	for f in faiscas:   # faíscas (marreta raspando) e poeira (pés derrapando) — no mundo, sem o giro do corpo
+		var p0: Vector2 = f[0]
+		var k_f := float(f[2])
+		if bool(f[3]):
+			draw_circle(p0, 3.0 + k_f * 12.0, Color(0.85, 0.78, 0.66, 0.5 * (1.0 - k_f / 0.45)))
+		else:
+			draw_line(p0, p0 - (f[1] as Vector2) * 0.018, Color(1.0, 0.85, 0.35, 1.0 - k_f / 0.22), 2.0)
 	draw_set_transform(Vector2.ZERO)
 	if dbg != null:
 		dbg.visible = debug
 		dbg.queue_redraw()
 	Perf.add("rig_novo", _pf)
+
+## Desenho no referencial do corpo (com o giro/tremor de _base): pos/ang/esc locais da peça.
+func _xf(pos := Vector2.ZERO, ang := 0.0, esc := Vector2.ONE) -> void:
+	draw_set_transform_matrix(_base * Transform2D(ang, esc, 0.0, pos))
 
 func _perna(i: int, c: Color, s: float) -> void:
 	var hip: Vector2 = J["quadril%d" % i]
@@ -1159,10 +1321,10 @@ func _ferramenta() -> void:
 	if String(fe["tipo"]) == "marreta":
 		draw_line(piv - dirf * 4.0, fim, Color("#8a5a3a"), 4.5)
 		var cab := _v(fe["cabeca"])
-		draw_set_transform(fim - global_position, dirf.angle(), Vector2(1.0, maxf(absf(fx), 0.3)))
+		_xf(fim, dirf.angle(), Vector2(1.0, maxf(absf(fx), 0.3)))
 		draw_rect(Rect2(-cab.x * 0.5, -cab.y * 0.5, cab.x, cab.y), Color("#9aa1ac"))
 		draw_rect(Rect2(-cab.x * 0.5, -cab.y * 0.5, cab.x * 0.28, cab.y), Color("#767d89"))
-		draw_set_transform(-global_position)
+		_xf()
 	else:
 		draw_line(piv - dirf * 4.0, fim, Color("#e0a83a"), 5.5)
 		var n := 8
@@ -1182,7 +1344,7 @@ func _desenha_dbg() -> void:
 	if J.is_empty() or not J.has("ponta0") or not debug or (r != null and is_instance_valid(r) and (not r.alive or not r.visible)):
 		return
 	cv = dbg
-	cv.draw_set_transform(-global_position)
+	cv.draw_set_transform_matrix(_base)
 	_depuracao()
 	if refino and J.has("meio"):   # coluna: bacia → lombar → peito, e a cintura escapular
 		cv.draw_line(J["bacia"], J["cintura"], Color(1, 1, 1, 0.95), 1.2)
