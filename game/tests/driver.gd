@@ -7919,6 +7919,13 @@ func _rig_roda(lab: Node, dir: String, prefixo: String) -> Dictionary:
 			PlayerInput.virtual = {"v0": cmd.duplicate(), "v1": cmd.duplicate()}
 			await frames(1)
 			lab.mede_quadro()
+			if OS.get_environment("RIG_ANG") != "":   # ângulos das juntas (graus) dos dois rigs, para afinar a direção de animação
+				var lin := "ANG;%d" % n_total
+				for rg in [lab.rig_ant, lab.rig]:
+					var Jr: Dictionary = rg.J
+					if Jr.has("incl"):
+						lin += ";bac %.1f lomb %.1f peito %.1f cab %.1f ferr %.1f desv %.1f comp %.1f omb %s" % [rad_to_deg(float(Jr.get("bac_rot", 0.0))), rad_to_deg(float(Jr["lomb_a"])) - rad_to_deg(float(Jr.get("bac_rot", 0.0))), rad_to_deg(float(Jr["incl"])) - rad_to_deg(float(Jr["lomb_a"])), rad_to_deg(float(Jr["cabeca_a"]) - float(Jr["incl"])), rad_to_deg((Jr["ferr_dir"] as Vector2).angle()), float(rg.ch.get("desvio", [0.0])[0]), float(rg.ch.get("comp", [0.0])[0]), str((rg.ch.get("omb_y", [0.0])[0] as float)).pad_decimals(1)]
+				print(lin)
 			if not em_golpes:
 				fisica_dif = maxf(fisica_dif, (r1.position - r0.position - Vector2(0, 576)).length())
 			var pt: Vector2 = (lab.rig.J.get("ferr_fim", r1.global_position) as Vector2) - r1.global_position
@@ -7956,8 +7963,8 @@ func rig_lab_frames(dir: String) -> void:
 	get_window().size = Vector2i(1920, 1080)
 	var lab: Node = await _rig_abre(0, false)
 	var so_modelo := OS.get_environment("RIG_MODELO")   # "marretao"/"guindaste": grava só um (revisão rápida)
-	if OS.get_environment("RIG_LAYOUT") == "grande":
-		lab.troca_layout("grande")
+	if OS.get_environment("RIG_LAYOUT") in ["grande", "lado"]:
+		lab.troca_layout(OS.get_environment("RIG_LAYOUT"))
 		lab.rig.debug = false
 	for k in lab.MODELOS.size():
 		if so_modelo != "" and lab.MODELOS[k][0] != so_modelo:

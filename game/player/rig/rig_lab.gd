@@ -25,7 +25,8 @@ var main: Node
 var interativo := false
 var mi := 0
 var rig: Node2D = null              # P1.1 + P2 (o avaliado)
-var rig_p1: Node2D = null           # P1 entregue (comparação)
+var rig_ant: Node2D = null          # versão AVALIADA (data/rigs/<robô>_rc03a.json): comparação com o mesmo roteiro
+var alvo_ant: Node2D = null         # alvo da versão anterior (camada 2: só aparece nos painéis dela)
 var alvo: Node2D = null
 var alvo_x := 0.0
 var layout := "2x2"
@@ -101,25 +102,30 @@ func partida() -> void:
 		rb.own_vx = 0.0
 		rb.facing = 1
 	r_novo.vis.visible = false
-	for n in [rig, rig_p1, alvo]:
+	for n in [rig, rig_ant, alvo, alvo_ant]:
 		if n != null and is_instance_valid(n):
 			n.queue_free()
-	rig_p1 = RigNovo.new()
-	rig_p1.refino = false
-	rig_p1.setup(r_novo, String(MODELOS[mi][0]))
-	rig_p1.visibility_layer = 2
-	rig_p1.dbg.visibility_layer = 16
-	main.world.add_child(rig_p1)
+	rig_ant = RigNovo.new()
+	rig_ant.setup(r_novo, String(MODELOS[mi][0]), String(MODELOS[mi][0]) + "_rc03a")
+	rig_ant.visibility_layer = 2
+	rig_ant.dbg.visibility_layer = 16
+	main.world.add_child(rig_ant)
 	rig = RigNovo.new()
 	rig.setup(r_novo, String(MODELOS[mi][0]))
 	rig.visibility_layer = 4
 	rig.dbg.visibility_layer = 8
 	main.world.add_child(rig)
 	alvo = AlvoTreino.new()
+	alvo.visibility_layer = 4
 	main.world.add_child(alvo)
+	alvo_ant = AlvoTreino.new()
+	alvo_ant.visibility_layer = 2
+	main.world.add_child(alvo_ant)
 	alvo_x = X0 + 300.0 if interativo else 1800.0   # interativo: à frente; roteiro: fora do caminho até os golpes
 	alvo.coloca(Vector2(alvo_x, CHAO[1]))
+	alvo_ant.coloca(Vector2(alvo_x, CHAO[1]))
 	rig.alvo = alvo
+	rig_ant.alvo = alvo_ant
 	for k in cams.size():
 		cams[k].position = Vector2(clampf(X0, 400.0, 1520.0), CHAO[_pista(k)] - 86.0 + main.world.position.y)
 		cams[k].reset_smoothing()
@@ -137,12 +143,25 @@ func recomeca(x := X0) -> void:
 
 # ------------------------------------------------------------------ tela: 2×2 ou GRANDE
 ## Painel → [pista seguida, máscara de camadas, título]. 2×2: ATUAL · P1 (juntas) / P1.1 (juntas) · P1.1 LIMPO.
-const PAINEIS_2X2 := [[0, 1, "ATUAL (robot_visual.gd, o do jogo)"], [1, 1 | 2 | 16, "P1 entregue (com juntas)"],
-	[1, 1 | 4 | 8, "P1.1 + P2 (com juntas)"], [1, 1 | 4, "P1.1 + P2 — LIMPO"]]
-const PAINEIS_GRANDE := [[1, 1 | 4, "P1.1 + P2 — LIMPO"]]
+## RC03 direção de animação: ANTERIOR (versão avaliada) × NOVO, mesmo robô, mesma física, mesmo roteiro.
+const PAINEIS := {
+	"2x2": [[1, 1 | 2, "ANTERIOR (avaliado) — limpo"], [1, 1 | 4, "NOVO — limpo"],
+		[1, 1 | 2 | 16, "ANTERIOR — juntas"], [1, 1 | 4 | 8, "NOVO — juntas"]],
+	"lado": [[1, 1 | 2, "ANTERIOR (avaliado)"], [1, 1 | 4, "NOVO"]],
+	"grande": [[1, 1 | 4, "NOVO — limpo"]],
+}
+const LAYOUTS := ["2x2", "lado", "grande"]
+## Painel k → [posição, tamanho, zoom].
+func _geo(k: int) -> Array:
+	match layout:
+		"lado":
+			return [Vector2(k * 960, 0), Vector2(960, 1080), 3.0]
+		"grande":
+			return [Vector2.ZERO, Vector2(1920, 1080), 3.4]
+	return [Vector2((k % 2) * 960, (k / 2) * 540), Vector2(960, 540), ZOOM]
 
 func _pista(k: int) -> int:
-	var lista: Array = PAINEIS_2X2 if layout == "2x2" else PAINEIS_GRANDE
+	var lista: Array = PAINEIS[layout]
 	return int(lista[mini(k, lista.size() - 1)][0])
 
 func _tela_dividida() -> void:
@@ -156,12 +175,12 @@ func _tela_dividida() -> void:
 		camada.name = "telas"
 		camada.layer = 60
 		add_child(camada)
-	var lista: Array = PAINEIS_2X2 if layout == "2x2" else PAINEIS_GRANDE
+	var lista: Array = PAINEIS[layout]
 	for k in lista.size():
 		var cont := SubViewportContainer.new()
 		cont.stretch = true
-		var tam := Vector2(960, 540) if layout == "2x2" else Vector2(1920, 1080)
-		cont.position = Vector2((k % 2) * 960, (k / 2) * 540) if layout == "2x2" else Vector2.ZERO
+		var tam: Vector2 = _geo(k)[1]
+		cont.position = _geo(k)[0]
 		cont.size = tam
 		camada.add_child(cont)
 		var sv := SubViewport.new()
@@ -179,7 +198,7 @@ func _tela_dividida() -> void:
 		grade.draw.connect(_desenha_grade.bind(grade, int(lista[k][0])))
 		fundo.add_child(grade)
 		var cam := Camera2D.new()
-		cam.zoom = Vector2(ZOOM, ZOOM) if layout == "2x2" else Vector2(3.4, 3.4)
+		cam.zoom = Vector2.ONE * float(_geo(k)[2])
 		sv.add_child(cam)
 		cam.make_current()
 		cams.append(cam)
@@ -216,6 +235,7 @@ func prepara_golpes() -> void:
 	recomeca(X_GOLPES)
 	alvo_x = X_GOLPES + float(rig.d.get("alvo_dist", 70.0))
 	alvo.coloca(Vector2(alvo_x, CHAO[1]))
+	alvo_ant.coloca(Vector2(alvo_x, CHAO[1]))
 
 # ------------------------------------------------------------------ entrada (interativo) e atalhos
 ## Os botões de golpe saem da entrada do robô de baixo (a física dele fica só com o movimento) e disparam o golpe do
@@ -230,11 +250,15 @@ func _golpes_para_o_rig() -> void:
 		var agora := bool(v1.get(b, false))
 		if agora and not bool(_golpe_ant.get(b, false)) and bot.has(b):
 			rig.golpear(String(bot[b]))
+			if rig_ant != null and is_instance_valid(rig_ant):
+				rig_ant.golpear(String(bot[b]))
 		if agora and b == "heavy":
 			seg = true
 		_golpe_ant[b] = agora
 		v1.erase(b)
 	rig.segurando = seg
+	if rig_ant != null and is_instance_valid(rig_ant):
+		rig_ant.segurando = seg
 func _physics_process(_dt: float) -> void:
 	if interativo:
 		var s := {}
@@ -263,6 +287,7 @@ func soca(tipo: String) -> void:
 	if R.is_empty():
 		return
 	alvo.soca(Vector2(r_novo.position.x, r_novo.position.y - 50.0), tipo == "arremesso")
+	alvo_ant.soca(Vector2(r_novo.position.x, r_novo.position.y - 50.0), tipo == "arremesso")
 	_soco = {"q": 3, "tipo": tipo}
 
 func _soco_quadro() -> void:
@@ -280,6 +305,7 @@ func _soco_quadro() -> void:
 		rb.invuln = 0.0
 		rb.knock(dirp, float(e[0]), float(e[1]), float(R["stun"]))
 	rig.reagir(tipo, float(dirp), Vector2(r_novo.position.x - dirp * 10.0, r_novo.position.y - 50.0))
+	rig_ant.reagir(tipo, float(dirp), Vector2(r_novo.position.x - dirp * 10.0, r_novo.position.y - 50.0))
 
 func _tecla(nomes: Array) -> bool:
 	var agora := false
@@ -296,13 +322,13 @@ func _process(_dt: float) -> void:
 	if interativo:
 		if _tecla([KEY_F1, KEY_1]):
 			rig.debug = not rig.debug
-			rig_p1.debug = rig.debug
+			rig_ant.debug = rig.debug
 		if _tecla([KEY_F8, KEY_8]):
 			soca("leve")
 		if _tecla([KEY_F9, KEY_9]):
 			soca("arremesso")
 		if _tecla([KEY_F7, KEY_7]):
-			troca_layout("grande" if layout == "2x2" else "2x2")
+			troca_layout(LAYOUTS[(LAYOUTS.find(layout) + 1) % LAYOUTS.size()])
 		if _tecla([KEY_F2, KEY_2]):
 			lento = not lento
 			Engine.time_scale = 0.25 if lento else 1.0
@@ -434,15 +460,16 @@ func _txt(p: Vector2, s: String, tam := 22, cor := Color("#20242c")) -> void:
 
 func _desenha_hud() -> void:
 	var nome: String = MODELOS[mi][2]
-	var lista: Array = PAINEIS_2X2 if layout == "2x2" else PAINEIS_GRANDE
+	var lista: Array = PAINEIS[layout]
 	if layout == "2x2":
 		hud.draw_rect(Rect2(0, 537, 1920, 6), Color("#20242c"))
+	if layout != "grande":
 		hud.draw_rect(Rect2(957, 0, 6, 1080), Color("#20242c"))
 	for k in lista.size():
-		var o := Vector2((k % 2) * 960, (k / 2) * 540) if layout == "2x2" else Vector2.ZERO
+		var o: Vector2 = _geo(k)[0]
 		var tit := "%s · %s" % [lista[k][2], nome]
 		hud.draw_rect(Rect2(o + Vector2(8, 8), Vector2(tit.length() * 10.5 + 20, 30)), Color(1, 1, 1, 0.85))
-		_txt(o + Vector2(18, 30), tit, 19, Color("#20242c") if k == 0 else Color("#0b5e8a"))
+		_txt(o + Vector2(18, 30), tit, 19, Color("#20242c") if k % 2 == 0 else Color("#0b5e8a"))
 	# comandos deste quadro (os MESMOS nas duas pistas) e trecho do roteiro
 	var ent: Dictionary = PlayerInput.virtual.get("v0", {})
 	var cmd := ""
