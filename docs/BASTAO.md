@@ -39,11 +39,11 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Arquivos reservados: `docs/revisoes/rc02/` (novo), `art/src/rc02/` (novo, pranchas), saídas em `art/out/rc02/`.
   Leitura (não editar): `game/player/robot.gd`, `robot_visual.gd`, `game/modes/demolicao.gd`, `spells.gd`, `data/controller.json`.
 - Passos:
-  - [ ] 1. Auditoria do código real (estados, tempos, hitbox × pose, reação, identidade, mechas, engenhocas) + medições
-  - [ ] 2. Capturas baseline (quadro a quadro de golpes, com hitbox) 
-  - [ ] 3. Documento `docs/revisoes/rc02/M0_auditoria_e_proposta.md` (8 seções do §16)
+  - [x] 1. Auditoria do código real + medições (9 achados)
+  - [x] 2. Capturas baseline: `--rc02-base=DIR` (só laboratório; `RC02_ATACANTE=1`), folhas e logs em `art/out/rc02/base_*`
+  - [x] 3. Documento `docs/revisoes/rc02/M0_auditoria_e_proposta.md` (8 seções do §16)
   - [ ] 4. Pranchas/storyboard dos 2 pilotos (`art/out/rc02/`)
-- **Próximo passo exato:** passo 1 — ler `robot.gd` (estados/ataques), `demolicao.gd` (resolve hit) e `controller.json`.
+- **Próximo passo exato:** passo 4 — `art/src/rc02/m0_pilotos.py` (prancha: atual × proposto, silhuetas, 5 poses, storyboard de 2 golpes por piloto Marretão × Guindaste, usando `elenco.draw` com poses novas) + animatic `m0_animatic.mp4` (interpolação das poses, normal e ¼).
 - Decisões pendentes do usuário: aprovação do M0 (no fim).
 
 

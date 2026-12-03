@@ -70,6 +70,10 @@ func _run() -> void:
 			await hud_frames(a.trim_prefix("--hud="))
 			get_tree().quit()
 			return
+		if a.begins_with("--rc02-base="):
+			await rc02_base_frames(a.trim_prefix("--rc02-base="))
+			get_tree().quit()
+			return
 		if a.begins_with("--combate="):
 			await combate_frames(a.trim_prefix("--combate="))
 			get_tree().quit()
@@ -4643,6 +4647,103 @@ func hud_frames(dir: String) -> void:
 		if f % 2 == 0:
 			await grab(dir, "hud")
 	print("quadros: ", _frame_no)
+
+## RC02 · M0 — LINHA DE BASE do combate (só laboratório; NÃO muda o jogo): 2 robôs (Marretão × Picareta) na arena neutra,
+## sem engenhocas/eventos/mechas. Roteiro: rápido, sequência de 3, pesado, pesado carregado, esquiva. Grava cada quadro com
+## a ÁREA DE ACERTO real (a mesma fórmula do demolicao.attack) e os corpos desenhados por cima, e imprime o estado por quadro
+## (RC02;quadro;entrada;atk;atk_t;atk_hit;acertou;dmg do alvo;x do alvo) para medir latência, janela ativa e reação.
+var _rc02_hit := {}
+func rc02_base_frames(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_window().size = Vector2i(1920, 1080)
+	PlayerInput.virtual = {"v0": {}, "v1": {}}
+	main.mode = "demolicao"
+	main.go_join()
+	await frames(2)
+	await tap("v0", "jump")
+	await tap("v1", "jump")
+	var atacante := int(OS.get_environment("RC02_ATACANTE")) if OS.get_environment("RC02_ATACANTE") != "" else 0   # modelo do atacante
+	main.players[0]["model"] = atacante
+	main.players[1]["model"] = 1 if atacante == 0 else 0
+	main.game_mode = "derruba"
+	main.demo.lives_setting = 9
+	main.event_level = 0
+	main.arena_choice = "demolicao"
+	main.start_match()
+	await demo_round()
+	main.demo.spells.spawn_t = 999.0
+	main.demo.spells.boxes.clear()
+	main.hud.visible = false
+	var r0 = main.robots[0]
+	var r1 = main.robots[1]
+	var ov := Node2D.new()   # sobreposição de laboratório: corpos (verde) e área de acerto no quadro do impacto (vermelho)
+	ov.z_index = 50
+	main.world.add_child(ov)
+	ov.draw.connect(func():
+		for r in main.robots:
+			ov.draw_rect(r.rect(), Color(0.2, 0.9, 0.3, 0.9), false, 3.0)
+		for k in _rc02_hit:
+			var hr: Rect2 = _rc02_hit[k]
+			ov.draw_rect(hr, Color(1, 0.1, 0.1, 0.25), true)
+			ov.draw_rect(hr, Color(1, 0.1, 0.1, 0.95), false, 3.0))
+	var cenas := [["rapido", 30, ["hammer"]], ["seq3", 70, ["hammer", "hammer", "hammer"]], ["pesado", 60, ["heavy"]],
+		["pesado_carregado", 90, ["heavy_hold"]], ["esquiva", 30, ["dodge"]]]
+	for cena in cenas:
+		main.start_match()   # partida nova a cada situação (o pesado quebra o chão da arena de teste)
+		await demo_round()
+		main.demo.spells.spawn_t = 999.0
+		main.demo.spells.boxes.clear()
+		main.hud.visible = false
+		r0 = main.robots[0]
+		r1 = main.robots[1]
+		put(r0, Vector2(col_x(12), 576))
+		put(r1, Vector2(col_x(13) + 40, 576))
+		r0.facing = 1
+		r1.facing = -1
+		r0.dmg = 0.0
+		r1.dmg = 60.0
+		r1.velocity = Vector2.ZERO
+		r1.own_vx = 0.0
+		r0.atk_cd = 0.0
+		r0.heavy_cd = 0.0
+		r0.dodge_cd = 0.0
+		main.cam_lock = [2.2, Vector2(col_x(13), 520)]
+		await frames(20)
+		_frame_no = 0
+		var nome: String = cena[0]
+		var acoes: Array = cena[2]
+		var prox := 2
+		var ai := 0
+		for f in int(cena[1]):
+			var a := {"v0": {}, "v1": {}}
+			var entrada := ""
+			if ai < acoes.size() and f == prox:
+				var ac: String = acoes[ai]
+				entrada = ac
+				if ac == "heavy_hold":
+					entrada = "heavy(segura 48q)"
+				ai += 1
+				prox = f + 9
+			if nome == "pesado_carregado" and f >= 2 and f < 50:
+				a["v0"]["heavy"] = true
+			elif entrada != "":
+				a["v0"][entrada] = true
+			PlayerInput.virtual = a
+			var antes: bool = r0.atk_hit
+			await frames(1)
+			if r0.atk_hit and not antes:
+				var rr: Rect2 = r0.rect()
+				var ac2: Dictionary = r0.c["ataque_pesado"] if r0.atk == "pesado" else r0.c["ataque_rapido"]
+				var w := float(ac2["alcance_px"]) + rr.size.x / 2.0
+				var cx: float = rr.get_center().x
+				_rc02_hit[0] = Rect2(cx if r0.facing > 0 else cx - w, rr.position.y - (10.0 if r0.atk == "pesado" else 0.0), w, rr.size.y + (10.0 if r0.atk == "pesado" else 0.0))
+			elif f % 6 == 0:
+				_rc02_hit.clear()
+			ov.queue_redraw()
+			print("RC02;%s;%d;%s;%s;%.3f;%s;%s;%.0f;%.0f;%.0f;%.2f;%.2f" % [nome, f, entrada, r0.atk, r0.atk_t, str(r0.atk_hit), str(r0.atk_landed), r1.dmg, r1.position.x, r0.position.x, r1.stun_t, r1.recover_t])
+			await grab(dir, nome)
+		_rc02_hit.clear()
+	ov.queue_free()
 
 func combate_frames(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
