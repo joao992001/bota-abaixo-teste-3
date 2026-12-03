@@ -42,8 +42,13 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 1. Auditoria: `art/out/fase1/auditoria/fundacao_atual.png` + 8 problemas em `docs/fases/derruba/f1_canteiro/cenas/fundacao.md`
   - [ ] 2. Conceito novo (identidade própria) → fotografia conceitual → aprovação do usuário
   - [ ] 3. Código (geometria, palco, peças, perigos) → captura comparando com a fotografia
-- **Próximo passo exato:** AGUARDA o usuário escolher a direção (A Escavação a céu aberto · B Túnel do metrô com tatuzão · C Garagem em concretagem) e confirmar que é a Fundação; depois prancha conceitual (fotografia) da direção escolhida.
-- Decisões pendentes do usuário: confirmar que é a Fundação (e não a Fachada).
+- Direção escolhida pelo usuário: **A — escavação a céu aberto** (2026-12-03, "A").
+  - [x] 2a. Fotografia conceitual `art/out/fase1/fundacao_v2.png` (fonte `art/src/cenarios/fase1_fundacao_v2.py`)
+- **Próximo passo exato:** AGUARDA aprovação da fotografia. Aprovada → passo 3: nova geometria da etapa 2 no
+  `levels/canteiro_obras.lvl` (blocos de coroamento nas colunas 3–10 / 16–24 / 30–37, vãos = KO), manifesto da cena 2
+  (estroncas, fôrma+plataforma, passarelas, paletes, cavaletes, gaiola), arte do palco e das peças (como `f2_jogo.py` PECAS),
+  mecanismo `concreto_fresco` (lento → endurece) e `desmorona`; tirar os perigos antigos (vagonete, gerador, água).
+- Decisões pendentes do usuário: aprovar a fotografia (e os perigos: concreto fresco, terra desmorona, gaiola no gancho).
 
 ## AGUARDANDO USUÁRIO
 - **A64 vida das peças (2026-12-02)**: vida_mult 2 + dano_critico 4 em `data/modos.json` (bloco canteiro); .exe `Bota-Abaixo-A64.zip` enviado; o usuário vai jogar e dizer se ficou equilibrado. Ajuste fino = só mudar esses 2 números (estudo: `--estudo-destruicao=8 --estudo-arena=ID --estudo-vida=V --estudo-critico=N --estudo-semente=S`, com `--fixed-fps 60`). Se o Cargueiro seguir destrutivo: vida por mapa.
