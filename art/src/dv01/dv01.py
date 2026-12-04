@@ -685,7 +685,7 @@ AJUSTE = {
           'corrida': {'mao': (0.5, 95.0), 'cabo': -165.0, 'pegas': (7.0, 1.0)},
           'golpe': {}, 'reacao': {}},
     # B: encurvado, apoiado na marreta como numa bengala; corre arrastando a marreta no chão
-    'B': {'guarda': {'tronco': 16.0, 'cab': 8.0, 'agacha': 3.0, 'mao': (0.62, 40.0), 'cabo': 66.0, 'pegas': (3.0, 9.0),
+    'B': {'guarda': {'tronco': 16.0, 'cab': 8.0, 'agacha': 3.0, 'mao': (0.62, 35.0), 'cabo': 54.0, 'pegas': (3.0, 9.0),
                      'expr': 'normal'},
           'corrida': {'tronco': 26.0, 'mao': (0.8, 118.0), 'cabo': 152.0, 'pegas': (3.0, 10.0), 'marreta_atras': True},
           'golpe': {}, 'reacao': {}},
