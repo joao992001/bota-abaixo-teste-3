@@ -78,7 +78,7 @@ def volta_e01(q8, k=None):
     return [(t[0], _res(reb)), (t[1], _res(pux)), (t[2], _res(cai)), (t[3], _res(baixa)), (t[4], _res(pas))]
 
 
-VOLTA = {'reb': [34.6, -35.0, -53.7], 'reb_tronco': -10.9, 'pux': [-4.5, -44.9, -49.9], 'pux_bacia': [-8.9, -38], 'pux_tronco': -7.8, 'cai': [-16.0, -59.1, 16.8], 'cai_bacia': [-10.2, -39], 'baixa': [10.6, -64.5, 84.2], 'baixa_bacia': [9.2, -39], 'pas': [21.0, -61.5, 150.0], 'tempos': ['+2', '+4', '+7', '+10', '+12']}   # E01: k0 de e01.json (tempos B)
+VOLTA = {'reb': [34.6, -35.0, -53.7], 'reb_tronco': -10.9, 'pux': [-4.5, -44.9, -49.9], 'pux_bacia': [-8.9, -38], 'pux_tronco': -7.8, 'cai': [-16.0, -59.1, 16.8], 'cai_bacia': [-10.2, -39], 'baixa': [10.6, -64.5, 84.2], 'baixa_bacia': [9.2, -39], 'pas': [21.0, -61.5, 150.0], 'tempos': ['+2', '+4', '+7', '+10', '+13']}   # E01: k0 de e01.json (tempos B; F1.4 no motor: passagem em +13)
 
 
 def T_mix(a, b, u):
@@ -86,8 +86,49 @@ def T_mix(a, b, u):
 
 
 CURVAS_P04 = dict(M.CURVAS)
-CURVAS_E01 = {('+0', '+2'): ('solta', 'solta'), ('+2', '+4'): ('suave', 'suave'), ('+4', '+6'): ('suave', 'acelera_leve'),
-              ('+6', '+9'): ('solta', 'solta'), ('+9', '+12'): ('suave', 'suave'), ('+12', '+16'): ('suave', 'solta')}
+PUXA = {'piv_a': 2.0, 'giro_b': 0.8}   # F1.4 no motor: curva do trecho topo (+4) → cai (+7)
+CURVAS_E01 = {('+0', '+2'): ('solta', 'solta'), ('+2', '+4'): ('suave', 'suave')}   # rebote e topo; de +4 à guarda: fluxo()
+
+
+def _desenrola(a0, a1):
+    while a1 - a0 > math.pi:
+        a1 -= 2 * math.pi
+    while a1 - a0 < -math.pi:
+        a1 += 2 * math.pi
+    return a1
+
+
+def fluxo(tempos, Ps, v0=0.0, v1=0.0):
+    """Curvas Hermite 'h:a:b' (corpo, ferramenta) para uma cadeia de chaves SEM parar nas chaves do meio: a velocidade
+    em cada chave interna é a média harmônica ponderada dos trechos vizinhos (Fritsch–Carlson: monótona, sem passar da
+    chave) e zero onde o movimento inverte; v0/v1 = velocidades nas pontas (0 = parte/chega parado).
+    Medidas: corpo = deslocamento da bacia (vetor, inversão pelo produto escalar); ferramenta = ângulo do cabo."""
+    n = len(Ps) - 1
+    h = [float(tempos[i + 1] - tempos[i]) for i in range(n)]
+    out = [['', ''] for _ in range(n)]
+    for parte in (0, 1):
+        if parte == 0:
+            dv = [Ps[i + 1]['pel'] - Ps[i]['pel'] for i in range(n)]
+            m = [abs(v) for v in dv]
+            inverte = [(dv[i - 1].real * dv[i].real + dv[i - 1].imag * dv[i].imag) < 0 for i in range(1, n)]
+        else:
+            da = [_desenrola(Ps[i]['ang'], Ps[i + 1]['ang']) - Ps[i]['ang'] for i in range(n)]
+            m = [abs(v) for v in da]
+            inverte = [da[i - 1] * da[i] < 0 for i in range(1, n)]
+        d = [m[i] / h[i] for i in range(n)]
+        v = [v0] + [0.0] * (n - 1) + [v1]
+        for k in range(1, n):
+            if inverte[k - 1] or d[k - 1] < 1e-6 or d[k] < 1e-6:
+                continue
+            w1, w2 = 2 * h[k] + h[k - 1], h[k] + 2 * h[k - 1]
+            v[k] = (w1 + w2) / (w1 / d[k - 1] + w2 / d[k])
+        for i in range(n):
+            if d[i] < 1e-6:
+                out[i][parte] = 'suave'
+                continue
+            a, b = min(v[i] / d[i], 3.0), min(v[i + 1] / d[i], 3.0)
+            out[i][parte] = 'h:%.3f:%.3f' % (a, b)
+    return [tuple(c) for c in out]
 
 
 class Seq(M.Proposta):
@@ -127,6 +168,18 @@ def sequencia(v_imp=V_ALTO, e01=True, e03=True, k=None):
     if e03:
         curvas[('N+16', 'N+20')] = RAMPA['curva16']
     sq = Seq('C3', ch, curvas, extra)
+    if e01:   # da volta (topo do rebote, +4) até a guarda: velocidade contínua nas chaves
+        rv = ['+4'] + VOLTA['tempos'][2:] + ['+16']
+        cad = [(t, P) for t, r, P in sq.Ps if r in rv]
+        for (r0, r1), cv in zip(zip(rv, rv[1:]), fluxo([t for t, _ in cad], [P for _, P in cad])):
+            sq.curvas[(r0, r1)] = cv
+        # topo → cai: as mãos PUXAM o cabo logo no topo (pivô sai rápido) e a cabeça cai girando (giro parte do zero);
+        # sem isso a cabeça passa rente demais e entra 2,3 px no alvo imóvel em +6. A chave +7 mantém a velocidade do giro.
+        r0, r1, r2 = rv[0], rv[1], rv[2]
+        cb = sq.curvas[(r0, r1)][0]
+        sq.curvas[(r0, r1)] = (cb, 'h:%.2f:%.2f' % (PUXA['piv_a'], PUXA['giro_b']), 'h:0:%.2f' % PUXA['giro_b'])
+        cb2, cf2 = sq.curvas[(r1, r2)][:2]
+        sq.curvas[(r1, r2)] = (cb2, 'h:%.2f:%s' % (PUXA['giro_b'], cf2.split(':')[2]))
     if e01 and e03:
         pes_preparo(sq)
     if e03:

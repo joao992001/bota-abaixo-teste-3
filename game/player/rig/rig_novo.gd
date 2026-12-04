@@ -2014,6 +2014,11 @@ func _ch_P(src: Dictionary) -> Dictionary:
 
 func _ch_curva(nome: String, u: float) -> float:
 	u = clampf(u, 0.0, 1.0)
+	if nome.begins_with("h:"):   # Hermite: velocidade no início/fim = a/b × a média do trecho (volta sem trepidar)
+		var ab := nome.substr(2).split(":")
+		var a := float(ab[0])
+		var b := float(ab[1])
+		return (a + b - 2.0) * u * u * u + (3.0 - 2.0 * a - b) * u * u + a * u
 	match nome:
 		"acelera":
 			return pow(u, 2.2)
@@ -2062,6 +2067,18 @@ func _ch_soma(P: Dictionary, Pc: Dictionary, Pk: Dictionary, r_: float) -> Dicti
 	return o
 
 ## Quanto do avanço do motor o corpo ainda segura no quadro j do ramo (1 = todo; 0 = já devolvido).
+## Alvo perto: recua sx px no sentido do olhar — uma parte o corpo inteiro (a perna da frente ainda alcança o pé) e o
+## resto só a ferramenta com as mãos (os braços dobram; mais que isso o alcance mínimo do braço empurraria o cabo de volta).
+func _ch_recua_ferr(P: Dictionary, sx: float) -> Dictionary:
+	if sx == 0.0:
+		return P
+	# a partir de +7 a bacia avança (a perna da frente folga) e as mãos passam rente ao ombro: o recuo passa para o corpo
+	var u := clampf((float(golpe.get("j", 0)) - 7.0) / 3.0, 0.0, 1.0)
+	var parte := lerpf(float(golpe["def"].get("perto_corpo", 0.35)), 1.0, u * u * (3.0 - 2.0 * u))
+	var Q := _trilha_desloca(P, sx * parte).duplicate()
+	Q["piv"] = (Q["piv"] as Vector2) + Vector2(sx * (1.0 - parte) * (1.0 if fx >= 0.0 else -1.0), 0.0)
+	return Q
+
 func _ch_w(ramo: String, j: float) -> float:
 	var av: Array = golpe["def"].get("avanco", {}).get(ramo, [0, 0])
 	var a := float(av[0])
@@ -2086,6 +2103,19 @@ func _ch_pes(qq: float, ramo: String, L: float, dt: float) -> void:
 	var br: Dictionary = pc.get(ramo if ramo != "" else "acerto", {})
 	var arco := float(pc.get("arco", 4.0))
 	var feitos: Dictionary = golpe["feitos"]
+	# pé real longe da chave (chegou correndo, virou): no 1º quadro depois do congelamento ele dá um passo curto até a
+	# chave; sem isso a perna deixa de alcançar no rebote e a locomoção o "libera" num passo lento e flutuante
+	if ramo != "" and qq >= 25.0:
+		var face := 1.0 if fx >= 0.0 else -1.0
+		for i_ in 2:
+			var qual_ := "t" if i_ == 0 else "f"
+			var pp_: Dictionary = pernas[i_]
+			if feitos.has("acerta_" + qual_) or (not _apoiado(pp_) and qq < 32.0):
+				continue   # o pé ainda no ar (passo do IK, virada): confere quando assentar
+			feitos["acerta_" + qual_] = true
+			var alvo_x := _ch_pe_x(br.get(qual_, []), qq + 4.0) - L * _ch_w(ramo, qq + 4.0 - 24.0)
+			if _apoiado(pp_) and absf(((pp_["pe"] as Vector2).x - root.x) * face - alvo_x) > 6.0:
+				_passo_de(pp_, alvo_x, 4.0 * dt, arco + 2.0)
 	for qual in ["t", "f"]:
 		var lst: Array = br.get(qual, [])
 		# o pé de TRÁS é o do quadril de trás (pernas[0]), mesmo que a virada tenha deixado as pernas cruzadas: o preparo
@@ -2107,6 +2137,19 @@ func _ch_pes(qq: float, ramo: String, L: float, dt: float) -> void:
 			elif int(pp["st"]) == APOIO:
 				pp["rol"] = deg_to_rad(lerpf(float(k0[2]), float(k1[2]), (qq - q0) / maxf(q1 - q0, 0.0001)))
 			break
+
+## x da chave de pé no tempo q (interpolação linear entre as chaves [q, x, rol, alt, contato]).
+func _ch_pe_x(lst: Array, q: float) -> float:
+	if lst.is_empty():
+		return 0.0
+	if q <= float(lst[0][0]):
+		return float(lst[0][1])
+	for i in range(lst.size() - 1):
+		var q0 := float(lst[i][0])
+		var q1 := float(lst[i + 1][0])
+		if q <= q1:
+			return lerpf(float(lst[i][1]), float(lst[i + 1][1]), (q - q0) / maxf(q1 - q0, 0.0001))
+	return float(lst[-1][1])
 
 ## P (lado atual) → dados olhando para a direita (inverso de _ch_P com |fx| = 1).
 func _ch_dados(P: Dictionary) -> Dictionary:
@@ -2222,6 +2265,16 @@ func _chaves_quadro(dt: float) -> void:
 			if ramo == "acerto":
 				golpe["ik"] = _trilha_ik(Pc, cx, golpe.get("ik"))
 				P = _trilha_gira(Pc, golpe["ik"])
+				# alvo real MAIS PERTO que o de projeto (alvo perto, chegou correndo): a volta foi desenhada para a borda do
+				# projeto; as mãos trazem a marreta para perto do corpo a diferença (sem isso ela cai DENTRO de um alvo imóvel;
+				# recuar o corpo todo esticaria a perna da frente e a bacia afundaria)
+				golpe["perto"] = 0.0
+				if cx.size != Vector2.ZERO and g.has("alvo_borda"):
+					var x0 := float(golpe.get("x_ref", root.x))
+					var borda := (cx.position.x - x0) if face > 0.0 else (x0 - cx.end.x)
+					golpe["perto"] = minf(0.0, borda - float(g["alvo_borda"]))
+					if float(golpe["perto"]) < 0.0:   # folga: braços e bacia não seguem o recuo ao pixel
+						golpe["perto"] = float(golpe["perto"]) - float(g.get("perto_folga", 3.0))
 			else:
 				P = Pc
 			qq = 24.0
@@ -2235,9 +2288,13 @@ func _chaves_quadro(dt: float) -> void:
 			L = (root.x - float(golpe.get("x_ref", root.x))) * face
 			P = _trilha_desloca(_ch_aval(lista, g["curvas_" + fase], j, Pg), -L * _ch_w(fase, j))
 			var ns := float(g.get("ik_solta", 3))
-			if fase == "acerto" and j < ns and golpe.has("ik"):   # solta a correção do contato
+			var perto := float(golpe.get("perto", 0.0)) * _ch_w(fase, j) if fase == "acerto" else 0.0
+			if fase == "acerto" and j < ns and golpe.has("ik"):   # solta a correção do contato (e passa para o recuo do alvo perto)
 				var e := 1.0 - j / ns
-				P = _trilha_gira(P, golpe["ik"], e * e * (3.0 - 2.0 * e))
+				var es := e * e * (3.0 - 2.0 * e)
+				P = _trilha_gira(_ch_recua_ferr(P, perto * (1.0 - es)), golpe["ik"], es)
+			elif perto != 0.0:
+				P = _ch_recua_ferr(P, perto)
 			qq = 24.0 + j
 			rot = "%s +%d" % [fase, int(j)]
 			# o MOTOR manda: andou (com o controle), pulou ou esquivou → a volta cede numa mistura curta
@@ -2255,6 +2312,7 @@ func _chaves_quadro(dt: float) -> void:
 	golpe["P"] = P
 	tel["fase"] = rot
 	tel["avanco"] = L
+	tel["perto"] = float(golpe.get("perto", 0.0))
 	_trilha_monta(P)
 
 ## P (relativo à raiz) → juntas. MESMA conta de trilha.py:monta (o teste de igualdade compara as duas).

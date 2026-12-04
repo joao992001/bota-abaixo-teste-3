@@ -72,6 +72,9 @@ def mistura(A, B, u):
 
 def curva(nome, u):
     u = min(max(u, 0.0), 1.0)
+    if nome.startswith('h:'):   # Hermite: velocidade no início/fim = a/b × a média do trecho (F1.4: volta sem trepidar)
+        a, b = (float(x) for x in nome[2:].split(':'))
+        return (a + b - 2) * u ** 3 + (3 - 2 * a - b) * u ** 2 + a * u
     if nome == 'acelera':
         return u ** 2.2
     if nome == 'solta':

@@ -77,8 +77,9 @@ def erro_c3(q8):
     baixa, pas = v[c3.VOLTA['tempos'][3]], v[c3.VOLTA['tempos'][4]]
     ch = [(0, 'contato', q8), (2, 'chao', c3._res(chao)), (10, 'cravada', c3._res(cravada)),
           (20, 'alavanca', c3._res(alavanca)), (25, 'baixa', baixa), (29, 'passa', pas), (34, 'guarda', c3.GUARDA)]
-    curvas = [['linear', 'linear', ''], ['solta', 'solta', ''], ['suave', 'suave', ''], ['suave', 'acelera_leve', ''],
-              ['suave', 'suave', ''], ['suave', 'solta', '']]
+    curvas = [['linear', 'linear', ''], ['solta', 'solta', ''], ['suave', 'suave', '']]
+    # da alavanca à guarda: velocidade contínua nas chaves (mesma regra da volta do acerto)
+    curvas += [[cb, cf, ''] for cb, cf in c3.fluxo([q for q, _, _ in ch[3:]], [M._P(p) for _, _, p in ch[3:]])]
     pes_extra = {'f': [(29, 12.0, 0.0, 0.0), (32, 9.0, 0.0, 0.0), (34, 9.0, 0.0, 0.0)]}
     return ch, curvas, pes_extra
 
@@ -235,6 +236,7 @@ if __name__ == '__main__':
         'carga': {'P': Pj(m['carga']), 'q': 20, 'tremor': 0.9, 'residuo': [0.6, 0.3, 0.1]},
         'avanco': AVANCO,
         'ik_solta': 3,
+        'alvo_borda': E.ALVO[0],   # borda do alvo de PROJETO (px à frente da raiz): alvo real mais perto → o corpo recua a diferença na volta
         'saida_controle': 5,
     }
     base['golpes']['pesado'] = g

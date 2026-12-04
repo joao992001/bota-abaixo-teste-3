@@ -641,8 +641,8 @@
      }
     ],
     [
-     12,
-     "+12",
+     13,
+     "+13",
      {
       "pel": [
        4.6,
@@ -707,23 +707,23 @@
      ""
     ],
     [
-     "suave",
-     "suave",
+     "h:0.000:0.000",
+     "h:2.00:0.80",
+     "h:0:0.80"
+    ],
+    [
+     "h:0.000:0.000",
+     "h:0.80:0.988",
      ""
     ],
     [
-     "suave",
-     "suave",
+     "h:0.000:0.866",
+     "h:1.012:0.994",
      ""
     ],
     [
-     "suave",
-     "suave",
-     ""
-    ],
-    [
-     "suave",
-     "solta",
+     "h:1.134:0.000",
+     "h:1.006:0.000",
      ""
     ]
    ],
@@ -935,18 +935,18 @@
      ""
     ],
     [
-     "suave",
-     "acelera_leve",
+     "h:0.000:0.000",
+     "h:0.000:1.677",
      ""
     ],
     [
-     "suave",
-     "suave",
+     "h:0.000:0.765",
+     "h:0.371:0.887",
      ""
     ],
     [
-     "suave",
-     "solta",
+     "h:1.253:0.000",
+     "h:1.122:0.000",
      ""
     ]
    ],
@@ -1038,7 +1038,7 @@
        true
       ],
       [
-       36,
+       37,
        -9,
        0,
        0,
@@ -1132,13 +1132,6 @@
       ],
       [
        34,
-       12,
-       0,
-       0,
-       true
-      ],
-      [
-       36,
        12,
        0,
        0,
@@ -1414,6 +1407,7 @@
     ]
    },
    "ik_solta": 3,
+   "alvo_borda": 49.0,
    "saida_controle": 5
   },
   "nota_rc03b": "RC03 direção de animação (2026-12-03): chaves por JUNTA — bacia_giro (inclinação da bacia), lombar (rel. à bacia), peito (rel. à lombar), giro (torção ombro×quadril), cab (rel. ao peito), piv_x/piv_y (mãos no referencial do peito), ferr (ângulo da marreta). curva = marreta; curva_corpo = corpo (o corpo lidera, a marreta chega depois). estrela = a cabeça bateu no chão."

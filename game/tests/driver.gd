@@ -8053,6 +8053,7 @@ func _rig04_tel(lab: Node, nome: String, cmd: Dictionary, quadro: int) -> void:
 	var lin := [str(quadro), nome.replace(";", ","), "+".join(cmd.keys()), rb.atk, "%.4f" % rb.atk_t, str(int(rb.atk_hit)),
 		str(lab.rig._m_acerto), str(int(bool(lab.rig.tel.get("congelado", false)))), "%.4f" % rb.hitstop, "%.3f" % rb.heavy_charge,
 		"%.1f" % rb.position.x, "%.1f" % rb.position.y]
+	var pen_juntas := []
 	for rg in [lab.rig_ant, lab.rig]:
 		var Jr: Dictionary = rg.J
 		var pc: Vector2 = Jr.get("face", Jr.get("ferr_fim", Vector2.ZERO))
@@ -8062,11 +8063,14 @@ func _rig04_tel(lab: Node, nome: String, cmd: Dictionary, quadro: int) -> void:
 		var ang := rad_to_deg((Jr.get("ferr_dir", Vector2.RIGHT) as Vector2).angle())
 		lin.append_array([str(rg.tel.get("fase", "")), "%.2f" % (pc.x - rb.global_position.x), "%.2f" % (pc.y - rb.global_position.y), "%.1f" % ang, "%.2f" % dist,
 			"%.3f" % rg.m_mao, "%.3f" % rg.m_desl_max])
+		pen_juntas.append(_rig04_pen(lab, rg, rb))
 	# F1.4: avanço do motor que o corpo da C ainda segura (px) e os pés (x em relação à raiz, estado, rolagem em graus)
 	var pes_c := []
 	for pp in lab.rig.pernas:
 		pes_c.append("%.1f/%d/%.0f" % [(pp["pe"] as Vector2).x - rb.global_position.x, int(pp["st"]), rad_to_deg(float(pp["rol"]))])
 	lin.append_array(["%.2f" % float(lab.rig.tel.get("avanco", 0.0)) if lab.rig._trilha_ativa() else "0", " ".join(pes_c)])
+	for pj in pen_juntas:
+		lin.append_array(pj)
 	_tel04.append(";".join(lin))
 	if OS.get_environment("RIG_J") != "":   # juntas do C (relativas à raiz) para o teste de igualdade réplica Python × motor
 		var Jc: Dictionary = lab.rig.J
@@ -8085,6 +8089,31 @@ func _rig04_tel(lab: Node, nome: String, cmd: Dictionary, quadro: int) -> void:
 		o.append("raiz=%.3f,%.3f" % [raiz.x, raiz.y])
 		o.append("fx=%.4f" % float(lab.rig.fx))
 		print("RIGJ;%d;%s;%s" % [quadro, JSON.stringify(Pd), ";".join(o)])
+
+## F1.4 (critérios de rejeição): [atravessamento da CABEÇA da marreta (cantos e bordas), atravessamento das juntas do
+## corpo (px; negativo = dentro do alvo; 9999 sem alvo), juntas do corpo e ponta da ferramenta relativas ao robô "x,y|…"].
+const RIG04_JUNTAS := ["cabeca", "pescoco", "peito", "bacia", "ombro_f", "ombro_t", "cot0", "cot1", "mao0", "mao1",
+	"joelho0", "joelho1", "tornozelo0", "tornozelo1", "ponta0", "ponta1", "calc0", "calc1", "ferr_fim"]
+func _rig04_pen(lab: Node, rg: Node, rb: Node2D) -> Array:
+	var Jr: Dictionary = rg.J
+	var pen_f := 9999.0
+	var pen_c := 9999.0
+	if (rg.alvo as Node2D).visible and Jr.has("ferr_fim") and Jr.has("ferr_dir"):
+		var cab: Array = rg.d["ferramenta"]["cabeca"]
+		var dirf: Vector2 = Jr["ferr_dir"]
+		var nrm := Vector2(-dirf.y, dirf.x)
+		for i in 5:
+			for sy in [-1.0, 1.0]:
+				var p: Vector2 = (Jr["ferr_fim"] as Vector2) + dirf * float(cab[0]) * (i / 4.0 - 0.5) + nrm * sy * float(cab[1]) * 0.5
+				pen_f = minf(pen_f, _dist_alvo(p, rg.alvo))
+		for k in RIG04_JUNTAS:
+			if k != "ferr_fim" and Jr.has(k):
+				pen_c = minf(pen_c, _dist_alvo(Jr[k], rg.alvo))
+	var pos := []
+	for k in RIG04_JUNTAS:
+		var v: Vector2 = (Jr.get(k, rb.global_position) as Vector2) - rb.global_position
+		pos.append("%.1f,%.1f" % [v.x, v.y])
+	return ["%.2f" % pen_f, "%.2f" % pen_c, "|".join(pos)]
 
 ## Distância (px) do ponto ao contorno do alvo de treino (negativa = dentro).
 func _dist_alvo(p: Vector2, alvo: Node2D) -> float:
@@ -8105,7 +8134,7 @@ func rig04_frames(dir: String) -> void:
 		lab.troca_layout(OS.get_environment("RIG_LAYOUT"))
 	for rg in [lab.rig, lab.rig_ant]:
 		rg.debug = lab.layout == "ac_juntas"
-	_tel04 = ["quadro;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;congelado;hitstop;carga;x;y;A_fase;A_px;A_py;A_ang;A_dist;A_mao;A_desl;C_fase;C_px;C_py;C_ang;C_dist;C_mao;C_desl;C_avanco;C_pes"]
+	_tel04 = ["quadro;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;congelado;hitstop;carga;x;y;A_fase;A_px;A_py;A_ang;A_dist;A_mao;A_desl;C_fase;C_px;C_py;C_ang;C_dist;C_mao;C_desl;C_avanco;C_pes;A_pen_ferr;A_pen_corpo;A_juntas;C_pen_ferr;C_pen_corpo;C_juntas"]
 	var rot04: Array = RIG04_ROTEIRO_F14 if OS.get_environment("RIG04_ROTEIRO") == "f14" else RIG04_ROTEIRO
 	var rp := await _rig_roda(lab, dir if OS.get_environment("RIG_SEM_QUADROS") == "" else "", "rc04", rot04)
 	var f := FileAccess.open(dir.path_join("telemetria.csv"), FileAccess.WRITE)
