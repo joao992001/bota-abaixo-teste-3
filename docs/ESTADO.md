@@ -4,8 +4,14 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F1.5 Marretão)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F2 — retrospectiva)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 1 ENCERRADA; transição para a FASE 2 (metodologia).** A direção selecionou
+a C3.1 como referência experimental do pesado (aprovação provisória; sem C3.2; oficial NÃO substituída). Entregue a
+retrospectiva com princípios universais × soluções do Marretão × hipóteses, auditoria das ferramentas, fluxo
+simplificado, inventário das animações do Marretão, cronograma F2 e recomendação: `docs/revisoes/rc04_f2_retrospectiva.md`.
+Pendências D1–D10 + método: `docs/pendencias_animacao.md`. **Não produzir animação nem refatorar antes da avaliação da
+direção.**
 **▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 1.5 — C3.1 ENTREGUE; rodada isolada do pesado ENCERRADA (desenvolvimento
 interrompido por pedido do usuário), aguardando a avaliação prática da direção.** C3.1 = C3 com rebote espalhado em +1…+3
 (E01), volta R02 (E02/E03) e saída para o controle no espaço da TELA (E04: sem molinete, pico ≤ 25°/q); impacto, tempos e

@@ -138,15 +138,16 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         golpe/robô, combate/hitbox/controller/tempos, geometria, esqueleto-mestre, substituir a oficial; A/C/C2/C3/P01–P04
         preservados (C3.1 em arquivo próprio). Reservados a mais: `art/src/rc04/f15/`, `art/out/rc04/f15/`,
         `data/rigs/marretao_rc04c31.json`, `out/videos/rc04_f15_*`, `docs/revisoes/rc04_f15_c31.md`.
-- **Próximo passo exato:** NENHUM — passo 17 ENTREGUE e a rodada isolada do pesado ENCERRADA (pedido do usuário: "após a
-  entrega, interrompa o desenvolvimento"). C3.1 = `data/rigs/marretao_rc04c31.json` (rebote +1…+3, volta R02, saída na tela;
-  impacto idêntico à C3). Bateria 716 ok/0 falhas; telemetria f15 do binário Linux = editor (byte a byte); .exe não
-  executado (sem Windows). Revisor: "precisa de outra rodada; não é regressão" (Legibilidade/Qualidade visual 2).
-  Hipótese "limite de aceleração do cabo na saída" REJEITADA (em +7 a cabeça entra no alvo). Registro completo, defeitos
-  D1–D10 e próximo experimento mínimo: `docs/revisoes/rc04_f15_c31.md`. Build: `out/build/windows/Bota-Abaixo-RC04-F15-Marretao.zip`
-  (`RC04-F15-C3xC31.bat`). Retomar SÓ com nova ordem da direção.
-- Decisões pendentes do usuário: avaliar a C3.1 da F1.5 (vídeos, .exe, parecer, defeitos D1–D10) e decidir se há nova
-  rodada (o revisor sugere mexer só em +5…+9 da volta e proibir o setor frente-cima na saída). Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
+  - [x] 18. RC04 FASE 1 ENCERRADA pela direção (2026-12-04): C3.1 SELECIONADA como referência experimental do pesado
+        (aprovação provisória, ressalvas D1–D10; sem C3.2; oficial NÃO substituída). Transição para a FASE 2: retrospectiva
+        técnica/artística/metodológica ENTREGUE (`docs/revisoes/rc04_f2_retrospectiva.md`) + registro de pendências
+        (`docs/pendencias_animacao.md`). Só documentos: nada de código, animação, combate ou outros robôs.
+- **Próximo passo exato:** NENHUM até a direção avaliar a retrospectiva. Recomendado nela: F2.0 = ferramentas mínimas
+  (uma ferramenta de medição/folhas/vídeos `tools/anim.py`, roteiro genérico por ação, regressão das versões RC04 na
+  bateria com telemetria de referência, modelos de revisão/registro, .bat a partir de lista), SEM mexer em `rig_novo.gd`
+  nem em animação; depois F2.1 = piloto do fluxo simplificado no golpe RÁPIDO do Marretão.
+- Decisões pendentes do usuário: avaliar a retrospectiva da RC04 F1 e aprovar (ou não) a F2.0 de ferramentas e o
+  piloto do golpe rápido; julgar a locomoção RC03b no .bat (nunca avaliada formalmente). Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
   I01-alto, rampa em N+20) só se a direção pedir;
   extensão de pés da trilha (§6); M2 (área de acerto × alcance visível) é proposta separada de combate.
