@@ -33,7 +33,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 ## EM ANDAMENTO
 
 ### RC03 · ESQUELETO-MESTRE no MARRETÃO (P1.1 corpo + P2 golpes + reações) — ISOLADO do jogo
-- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-03
+- Quem: sessão 017desNJLabnbh98EwrZ9vQj (assumiu em 2026-12-04 para a F1.4; antes 018QUPBQj4sLX3w64QQJCiVt) · Desde: 2026-12-03
 - **Direção do usuário (2026-12-03, corrigida):** 100% no MARRETÃO, modelo de referência de um esqueleto-mestre
   profissional, fluido, modular e em DADOS (proporções, juntas, limites, características de movimento), para depois servir
   ao elenco. **Guindaste SUSPENSO** até aprovação específica (nada de animação/arte/alteração nele; `guindaste.json` como no
@@ -109,8 +109,17 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         `docs/revisoes/rc04_f13_sintese.md`.
         ENTREGUE (d8ca0b6, db274c7, 1007671, 0d4187b + parecer): registro, recomendação para a C3 e parecer do revisor em
         `docs/revisoes/rc04_f13_sintese.md`; pranchas `art/out/rc04/f13/`; vídeos `out/videos/rc04_f13_T0{1,2,3}*.mp4`.
-- **Próximo passo exato:** NADA até a avaliação da direção sobre a F1.3 (fase encerrada pelo pedido). NÃO registrar como
-  esqueleto-mestre; NÃO começar C3.
+  - [ ] 16. RC04 F1.4 (pedido do usuário 2026-12-04): decisões — P04 = base da C3; geometria oficial; I01 (face −17,5°)
+        = impacto; pesado PARADO = variante "apoios" (dois pés); "P04 desliza" rejeitada; braço/cabo/pegas NÃO mudam; mãos
+        reposicionadas pela viseira aprovadas; a volta tem de funcionar contra alvo IMÓVEL. Fazer: E01 rebote · E02 I01-alto ·
+        E03 rampa N+20→N+21 (laboratório Python) → se bons, C3 EXPERIMENTAL no laboratório Godot (trilha por chaves com
+        alt/rol/contato dos pés, compatível com A/C/C2), 9 situações C2×C3, controle devolvido pelo motor interrompe a volta,
+        vídeos (C2×C3 60 q/s limpo, C3 escala do jogo, sem/com efeitos, lento), .exe controlável, telemetria, revisor-animacao,
+        registro `docs/revisoes/rc04_f14_c3.md`. NÃO: M2, outro golpe/robô, combate/hitbox/controller/tempos, esqueleto-mestre.
+        Reservados a mais: `art/src/rc04/f14/`, `art/out/rc04/f14/`, `data/rigs/marretao_rc04c3.json`, `out/videos/rc04_f14_*`,
+        `docs/revisoes/rc04_f14_c3.md`.
+- **Próximo passo exato:** F1.4 passo 1 — experimentos E01/E02/E03 em `art/src/rc04/f14/` sobre a P04 "apoios"
+  (base: `art/src/rc04/f13/microtestes.py` + `p04.py`).
 - Decisões pendentes do usuário: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
   I01-alto, rampa em N+20) só se a direção pedir;
