@@ -67,6 +67,20 @@
     "controle do jogador 1: andar, pular, MARRETA (rapido), PESADO (segure = carga), esquiva; 8 leva soco, 9 arremesso; 0 troca o alvo",
     "2 lento, 4 recomeca, 5 pausa, 6 quadro a quadro, 7 troca a tela (A x C, depuracao, so C, oficial x C), V efeitos do jogo, ESC sai"
    ]
+  },
+  {
+   "arquivo": "RC04-F22-Rapido-Oficial-C31-R1.bat",
+   "args": "--rig04",
+   "env": {
+    "RIG04_A": "marretao_rc04c31",
+    "RIG04_C": "marretao_rc04r1",
+    "RIG_LAYOUT": "tres"
+   },
+   "comentario": [
+    "RC04 F2.2 golpe RAPIDO: JOGO OFICIAL (esquerda) x C3.1 rapido anterior (meio) x R1 rapido novo (direita), escala do jogo.",
+    "controle do jogador 1: andar, pular, MARRETA (rapido; 3 seguidos = combo), PESADO, esquiva; 0 troca o alvo (distancia / sem alvo)",
+    "2 lento, 4 recomeca, 5 pausa, 6 quadro a quadro, 7 troca a tela (A x C, depuracao, so C, oficial x C, tres), ESC sai"
+   ]
   }
  ]
 }

@@ -27,6 +27,7 @@ Saída em dois tempos (`saida_tela`: resolve o molinete mas gera D2/D5/D9); rebo
 - `rodar` (telemetria ~11 s; `--quadros --so "<situações>"` = captura curta para o blocking; captura completa só para a candidata), `medir`, `comparar`, `folhas`, `videos` (`--lento`, `--jogo`), `revisao` (pacote do revisor), `auditoria` (vídeo e folhas OFICIAL × LAB por trecho, roteiro `f21`, `RIG_LAYOUT=oficial`), `lancadores` + `ZIP=` no `tools/exportar.sh`, `binario` (binário Linux × editor; o `.exe` NÃO é executado aqui: diga isso).
 - A réplica Python (`art/src/rc04/trilha.py`) e os scripts da F1 estão **congelados**: não use para decidir; só para reproduzir estudos antigos.
 - Formato de ação (preliminar, MET03): `docs/revisoes/rc04_f20_infraestrutura.md` §7. Pendências: `docs/pendencias_animacao.md`.
+- **Formato de ação implementado (F2.2, piloto = golpe rápido):** `modo: "acao"` no `rig_novo.gd` (`_acao_quadro`, `_acao_ik` pela face inteira, `_acao_alcance`, chave `inicio`, `sem_recuo`); poses geradas por `art/src/rc04/poses_rapido.py` (o gerador espelha a correção de alcance do rig). Critérios por situação: `anim.py rapido DIR [--csv]`. Três telas: `--layout tres` + `auditoria --paineis OFICIAL:0,C3.1:640,R1:1280 --larg 640 --todos` (`--recorte`, `--lento`). Registro: `docs/revisoes/rc04_f22_ataque_rapido.md`.
 
 ## Procedimento
 1. Verifique o escopo aprovado, a branch e as tarefas reservadas do `docs/BASTAO.md`. Não modifique outros robôs sem aprovação; hoje **somente Marretão**.

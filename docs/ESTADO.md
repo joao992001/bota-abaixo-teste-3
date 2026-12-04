@@ -4,8 +4,14 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F2.1 — auditoria visual)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F2.2 — ataque rápido, piloto do formato de ação)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 2.2 — ATAQUE RÁPIDO (piloto do formato de ação) ENTREGUE, aguardando a
+direção.** R1 = `data/rigs/marretao_rc04r1.json` (C3.1 + rápido novo, `modo: "acao"`, caminho isolado no `rig_novo.gd`;
+combate intacto). Face no alvo a 0,00 px em N+2 de 40 a 108 px, andando, investida, virada e combo; volta à guarda no
+quadro em que o motor devolve o controle. Vídeos `out/videos/rc04_f22_*.mp4`, folhas `art/out/rc04/f22/`, .bat
+`RC04-F22-Rapido-Oficial-C31-R1.bat`, regressão `C31xR1`. Limitações e sequência proposta:
+`docs/revisoes/rc04_f22_ataque_rapido.md` §7–§8. Não seguir sem avaliação.
 **▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 2.1 — AUDITORIA VISUAL DO MARRETÃO ENTREGUE, atividade ENCERRADA.** Só
 diagnóstico: vídeo 60 fps OFICIAL × LAB C3.1 (`out/videos/rc04_f21_auditoria_60fps.mp4`), inventário A/B/C, A–E,
 identidade, ficha do rápido, pendências, parecer do revisor: `docs/revisoes/rc04_f21_auditoria_visual.md`. Maiores

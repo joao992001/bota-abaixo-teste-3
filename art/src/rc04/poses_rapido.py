@@ -91,27 +91,33 @@ def variante(v):
                 [1, 'arranque', pose((2, -40.5), 3, 3, 4, -2, (11, -64), -118)],
                 [2, 'passagem', pose((5, -39.5), 5, 8, 14, -8, (17, -67), -60)],
                 [3, 'contato', cont]]
+        # R1 (refino 1): a volta passa a vertical em 1 quadro e com as mãos baixas (sem "mastro"); o corpo assenta antes.
+        # As duas voltas terminam em +12 = o quadro em que o MOTOR devolve o controle (acerto: N+17; erro: N+14)
         acerto = [[0, 'contato', cont],
                   [2, 'rebote', pose((6.5, -38.8), 5, 10, 19, -12, (18, -66), -32)],
-                  [5, 'passa', pose((3, -40.3), 2, 4, 7, -3, (8, -62), -100)],
-                  [8, 'ombro', pose((0.8, -41), 0.5, 1, 1.5, 0, (5, -55), -140)],
-                  [14, 'guarda', None]]
+                  [4, 'solta', pose((4, -40), 3, 5, 9, -5, (10, -60), -78)],
+                  [6, 'passa', pose((2, -40.6), 1.5, 2.5, 4, -2, (6, -57), -122)],
+                  [8, 'ombro', pose((0.6, -41), 0.5, 1, 1.5, 0, (5, -54), -141)],
+                  [12, 'guarda', None]]
         erro = [[0, 'contato', cont],
-                [2, 'embalo', pose((9, -37.5), 7, 15, 28, -16, (20, -56), 38)],
-                [5, 'baixo', pose((6, -38.5), 5, 9, 15, -7, (13, -54), 88)],
-                [8, 'atras', pose((2, -40.3), 1, 3, 4, -1, (3, -52), 150)],
-                [11, 'sobe', pose((0.5, -41), 0, 0.5, 1, 0, (4, -52), -160)],
-                [14, 'guarda', None]]
+                [2, 'embalo', pose((9, -37.5), 7, 15, 28, -16, (20, -58), 38)],
+                [4, 'baixo', pose((6, -38.5), 5, 9, 15, -7, (13, -62), 88)],
+                [7, 'atras', pose((2, -40.3), 1, 3, 4, -1, (3, -55), 150)],
+                [10, 'sobe', pose((0.5, -41), 0, 0.5, 1, 0, (4, -53), -160)],
+                [12, 'guarda', None]]
     # curvas por componente [corpo, pivô (mãos), ângulo]: o preparo ACELERA a cabeça (sai da pose sem recuo e chega rápido);
     # o corpo chega antes (sucessão: bacia/tronco puxam, a ferramenta vem depois)
     c_prep = [['solta', 'acelera_leve', 'acelera_leve'], ['solta', 'linear', 'linear'], ['solta', 'solta', 'linear']]
-    c_acerto = [['solta', 'solta', 'solta'], ['suave', 'suave', 'suave'], ['solta', 'solta', 'solta'], ['suave', 'segura', 'segura']]
+    c_acerto = ([['solta', 'solta', 'solta'], ['suave', 'suave', 'suave'], ['solta', 'solta', 'solta'], ['suave', 'segura', 'segura']]
+                if v == 'A' else
+                [['solta', 'solta', 'solta'], ['suave', 'acelera_leve', 'acelera_leve'], ['solta', 'linear', 'linear'],
+                 ['suave', 'solta', 'solta'], ['suave', 'segura', 'segura']])
     c_erro = [['solta', 'solta', 'solta'], ['suave', 'linear', 'linear'], ['linear', 'linear', 'linear'], ['suave', 'solta', 'solta'],
               ['suave', 'segura', 'segura']]
     return {
         'modo': 'acao', 'versao': 'rc04r1' + v.lower(), 'relogio': 'motor',
         'nota': 'F2.2 piloto do formato de ação: golpe rápido frontal (variante %s). Fonte: art/src/rc04/poses_rapido.py' % v,
-        'trechos': {'preparo': {'ancora': 'N', 'chaves': prep, 'curvas': c_prep},
+        'trechos': {'preparo': {'ancora': 'N', 'chaves': prep, 'curvas': c_prep, 'sem_recuo': True},
                     'acerto': {'ancora': 'acerto', 'chaves': acerto, 'curvas': c_acerto},
                     'erro': {'ancora': 'acerto', 'chaves': erro, 'curvas': c_erro}},
         'eventos': {'contato': {'quadro': 'acerto', 'fracao': [0.0, 0.34, 0.67, 1.0], 'solta_q': 3}},
@@ -133,7 +139,7 @@ def main():
     o['golpes']['rapido'] = variante(a.variante.upper())
     o['nota_rc04r1'] = ('F2.2: C3.1 + golpe rápido no formato de ação (variante %s). Locomoção, pesado e reações = C3.1.'
                         % a.variante.upper())
-    saida = Path(a.saida) if a.saida else RAIZ / ('data/rigs/marretao_rc04r1%s.json' % a.variante.lower())
+    saida = (RAIZ / a.saida if not Path(a.saida).is_absolute() else Path(a.saida)) if a.saida else RAIZ / ('data/rigs/marretao_rc04r1%s.json' % a.variante.lower())
     saida.write_text(json.dumps(o, ensure_ascii=False, indent=1) + '\n')
     print('ok', saida.relative_to(RAIZ))
 

@@ -151,11 +151,12 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         (`out/videos/rc04_f21_auditoria_60fps.mp4`, blocos A/B/C), folhas `art/out/rc04/f21/`, layout `oficial` no lab
         (tecla 7) + `RC04-F21-Oficial-x-C31.bat`, `anim.py auditoria`, roteiro `f21`. Inventário, A–E, ficha do rápido,
         parecer do revisor: `docs/revisoes/rc04_f21_auditoria_visual.md`. Nada de animação mudou; regressão OK.
-  - [ ] 21. RC04 F2.2 ATAQUE RÁPIDO — piloto do formato de ação (aprovado 2026-12-04; sessão 018QUPBQ… EM ANDAMENTO).
-        Versão nova = `data/rigs/marretao_rc04r1.json` (C3.1 + rápido novo, `modo: "acao"`); caminho isolado no
-        `rig_novo.gd`; roteiro `f22`; registro `docs/revisoes/rc04_f22_ataque_rapido.md`. Preservar A/C/C2/C3/C3.1.
-- **Próximo passo exato:** contrato do rápido medido → viabilidade do contato em N+2 → executor `acao` → blockings.
-- Decisões pendentes do usuário: avaliar a F2.1 (auditoria) e aprovar (ou não) o piloto do golpe rápido; julgar a locomoção RC03b no .bat (nunca avaliada formalmente). Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
+  - [x] 21. RC04 F2.2 ATAQUE RÁPIDO — piloto do formato de ação ENTREGUE (2026-12-04, sessão 018QUPBQ…), aguardando a direção.
+        R1 = `data/rigs/marretao_rc04r1.json` (C3.1 + rápido `modo: "acao"`); contato da face 0,00 px em N+2 de 40 a 108 px,
+        investida, virada e combo; abaixo de ~38 px não alcança. Caso de regressão `C31xR1`. Registro, critérios, parecer e
+        limitações: `docs/revisoes/rc04_f22_ataque_rapido.md`. Vídeos `out/videos/rc04_f22_*.mp4`; .bat `RC04-F22-Rapido-Oficial-C31-R1.bat`.
+- **Próximo passo exato:** nada até a avaliação da direção. Proposta (uma de cada vez): investida/golpe colado → alternância do combo → cima/baixo → esquiva própria.
+- Decisões pendentes do usuário: avaliar o R1 (F2.2) — contato colado "por cima" (§7), erro ~300°, saída para a esquiva; julgar a locomoção RC03b no .bat (nunca avaliada formalmente). Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
   I01-alto, rampa em N+20) só se a direção pedir;
   extensão de pés da trilha (§6); M2 (área de acerto × alcance visível) é proposta separada de combate.

@@ -182,6 +182,7 @@ const PAINEIS := {
 	"ac_juntas": [[1, 1 | 2 | 16, "A"], [1, 1 | 4 | 8, "C"]],     # RC04: depuração (juntas, contatos, área de acerto)
 	"c_jogo": [[1, 1 | 4, "C"]],                                  # F1.4: só a C, na ESCALA DO JOGO (zoom 1)
 	"oficial": [[0, 1, "OFICIAL"], [1, 1 | 4, "C"]],              # F2.1: jogo oficial × laboratório, escala do jogo
+	"tres": [[0, 1, "OFICIAL"], [1, 1 | 2, "A"], [1, 1 | 4, "C"]],  # F2.2: oficial × A (C3.1) × C (rápido novo), escala do jogo
 }
 const LAYOUTS := ["2x2", "lado", "grande"]
 ## Painel k → [posição, tamanho, zoom].
@@ -193,6 +194,8 @@ func _geo(k: int) -> Array:
 			return [Vector2.ZERO, Vector2(1920, 1080), 3.4]
 		"c_jogo":
 			return [Vector2.ZERO, Vector2(1920, 1080), 1.0]
+		"tres":
+			return [Vector2(k * 640, 0), Vector2(640, 1080), float(OS.get_environment("RIG_ZOOM")) if OS.get_environment("RIG_ZOOM") != "" else 1.0]
 		"oficial":
 			return [Vector2(k * 960, 0), Vector2(960, 1080), float(OS.get_environment("RIG_ZOOM")) if OS.get_environment("RIG_ZOOM") != "" else 1.0]
 	return [Vector2((k % 2) * 960, (k / 2) * 540), Vector2(960, 540), ZOOM]
@@ -255,7 +258,7 @@ func _tela_dividida() -> void:
 			cams[k].position = rb.position + Vector2(0, -86.0 + main.world.position.y)
 
 func _rotulo_c() -> String:
-	return {"_rc04c2": "C2", "_rc04c3": "C3", "_rc04c31": "C3.1"}.get(c_sufixo, "C")
+	return {"_rc04c2": "C2", "_rc04c3": "C3", "_rc04c31": "C3.1", "_rc04r1": "R1", "_rc04r1a": "R1A"}.get(c_sufixo, "C")
 
 func _rotulo_a() -> String:
 	return {"_rc04c2": "C2", "_rc04c3": "C3", "_rc04c31": "C3.1"}.get(a_sufixo, "A")
@@ -269,13 +272,13 @@ func troca_layout(novo: String) -> void:
 func _oficial() -> void:
 	if r_atual == null or not is_instance_valid(r_atual):
 		return
-	r_atual.vis.visible = not rc04 or layout == "oficial"
-	if rc04 and layout == "oficial" and (boneco0 == null or not is_instance_valid(boneco0)):
+	r_atual.vis.visible = not rc04 or layout in ["oficial", "tres"]
+	if rc04 and layout in ["oficial", "tres"] and (boneco0 == null or not is_instance_valid(boneco0)):
 		main.sandbox_add("boneco")
 		boneco0 = main.robots[main.robots.size() - 1]
 	if boneco0 != null and is_instance_valid(boneco0):
 		boneco0.vis.visible = false
-	if rc04 and layout == "oficial" and (alvo0 == null or not is_instance_valid(alvo0)):
+	if rc04 and layout in ["oficial", "tres"] and (alvo0 == null or not is_instance_valid(alvo0)):
 		alvo0 = AlvoTreino.new()
 		alvo0.visibility_layer = 1
 		main.world.add_child(alvo0)
@@ -330,7 +333,7 @@ func _prende_boneco() -> void:
 	boneco.invuln = 9999.0 if alvo_erro else 0.0
 	boneco.facing = -1
 	boneco.active = true
-	if layout == "oficial" and r_atual != null and is_instance_valid(r_atual) and r_atual.stun_t <= 0.0:
+	if layout in ["oficial", "tres"] and r_atual != null and is_instance_valid(r_atual) and r_atual.stun_t <= 0.0:
 		r_atual.invuln = 0.0   # F2.1: sem o pisca-pisca de invulnerabilidade do jogo (atrapalha ver a animação)
 		r_novo.invuln = 0.0
 	if boneco0 != null and is_instance_valid(boneco0):   # F2.1: o mesmo, na pista oficial (fora de cena quando "erro")
@@ -439,7 +442,7 @@ func _process(_dt: float) -> void:
 			soca("arremesso")
 		if _tecla([KEY_F7, KEY_7]):
 			if rc04:   # RC04: limpo ↔ depuração (juntas, contatos)
-				troca_layout({"ac": "ac_juntas", "ac_juntas": "c_jogo", "c_jogo": "oficial"}.get(layout, "ac"))
+				troca_layout({"ac": "ac_juntas", "ac_juntas": "c_jogo", "c_jogo": "oficial", "oficial": "tres"}.get(layout, "ac"))
 			else:
 				troca_layout(LAYOUTS[(LAYOUTS.find(layout) + 1) % LAYOUTS.size()])
 		if _tecla([KEY_F2, KEY_2]):
@@ -589,8 +592,8 @@ func _desenha_hud() -> void:
 	var nome: String = MODELOS[mi][2]
 	var lista: Array = PAINEIS[layout]
 	if rc04:   # RC04: só a letra de cada versão (o vídeo vai para avaliação sem legendas)
-		if lista.size() > 1:
-			hud.draw_rect(Rect2(957, 0, 6, 1080), Color("#20242c"))
+		for k in range(1, lista.size()):
+			hud.draw_rect(Rect2(_geo(k)[0].x - 3, 0, 6, 1080), Color("#20242c"))
 		for k in lista.size():
 			var o: Vector2 = _geo(k)[0]
 			_txt(o + Vector2(20, 44), _rotulo_c() if String(lista[k][2]) == "C" else (_rotulo_a() if String(lista[k][2]) == "A" else String(lista[k][2])), 34, Color("#20242c"))

@@ -1144,6 +1144,8 @@ func _motor_comeca(a: String) -> void:
 		_trilha_comeca()
 		golpe["acao"] = true
 		golpe["P_ini"] = P_ini
+		if P_ini.has("ang"):
+			golpe["ang_prev"] = float(P_ini["ang"])
 		return
 	if String(G[a].get("modo", "")) in ["trilha", "chaves"]:
 		_trilha_comeca()
@@ -2677,6 +2679,14 @@ func _acao_quadro(dt: float) -> void:
 				golpe["ik"] = _acao_ik(_acao_aval(tr["preparo"], qc, Pg), cx)
 				var fr: Array = ct.get("fracao", [0.0, 0.34, 0.67, 1.0])
 				P = _trilha_gira(P, golpe["ik"], float(fr[clampi(int(q), 0, fr.size() - 1)]))
+			# sem recuo: a cabeça da marreta nunca volta para trás no preparo (combo a partir da recuperação, chegada da
+			# locomoção com a marreta já à frente): se a pose de dados ficaria atrás da exibida, segura o ângulo exibido
+			if bool(tr["preparo"].get("sem_recuo", false)) and golpe.has("ang_prev"):
+				var sg := 1.0 if fx >= 0.0 else -1.0
+				var da := wrapf(float(P["ang"]) - float(golpe["ang_prev"]), -PI, PI) * sg
+				if da < 0.0:
+					P = _ch_cabo_nas_maos(P, float(golpe["ang_prev"]))
+			golpe["ang_prev"] = float(P["ang"])
 			if q >= float(g.get("borrao_q", 2)):
 				golpe["fase"] = "chicote"   # borrão da cabeça nos quadros rápidos
 			rot = "preparo q%d" % int(q)

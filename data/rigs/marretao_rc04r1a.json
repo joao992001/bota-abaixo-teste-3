@@ -260,7 +260,8 @@
        "solta",
        "linear"
       ]
-     ]
+     ],
+     "sem_recuo": true
     },
     "acerto": {
      "ancora": "acerto",

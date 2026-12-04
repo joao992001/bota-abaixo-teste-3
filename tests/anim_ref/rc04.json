@@ -20,6 +20,10 @@
   "C3.1": {
    "arquivo": "data/rigs/marretao_rc04c31.json",
    "sha256": "2ac6638ebf336b89b9fdccdb6867ef2ee51507e3057c38c531b337917803aab1"
+  },
+  "R1": {
+   "arquivo": "data/rigs/marretao_rc04r1.json",
+   "sha256": "20be9e4e136264b8d721f131a7344427bc60cb89cd745015e27c715300b575fd"
   }
  },
  "casos": [
@@ -55,6 +59,17 @@
    "roteiro": "f15",
    "sha256": "2f6201c49c710d321f3e9fcedce14c841603d010070922ba861ec138fd8f1824",
    "quadros": 4191
+  },
+  {
+   "id": "C31xR1",
+   "descricao": "C3.1 (F1.5) × R1 (F2.2, rápido no formato de ação)",
+   "a": "marretao_rc04c31",
+   "c": "marretao_rc04r1",
+   "rotulo_a": "C3.1",
+   "rotulo_c": "R1",
+   "roteiro": "f22",
+   "sha256": "e08a8c73a567393eeed8e109f29b9237a4698cffb5d6244bbd6c248192c1fd3f",
+   "quadros": 1226
   }
  ],
  "defeitos": [
