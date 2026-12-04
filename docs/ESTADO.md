@@ -4,8 +4,15 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F1.4 Marretão)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F1.5 Marretão)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 1.5 — C3.1 ENTREGUE; rodada isolada do pesado ENCERRADA (desenvolvimento
+interrompido por pedido do usuário), aguardando a avaliação prática da direção.** C3.1 = C3 com rebote espalhado em +1…+3
+(E01), volta R02 (E02/E03) e saída para o controle no espaço da TELA (E04: sem molinete, pico ≤ 25°/q); impacto, tempos e
+combate idênticos. `data/rigs/marretao_rc04c31.json` (fonte `art/src/rc04/f15/`), vídeos `out/videos/rc04_f15_*.mp4`,
+folhas `art/out/rc04/f15/quadros/`, .exe `RC04-F15-C3xC31.bat` (`tools/exportar.sh`; zip em `out/build/windows/`).
+Registro, validação (11 situações + 20 interrupções, bateria, editor × binário), defeitos D1–D10 e parecer do revisor
+("precisa de outra rodada; não é regressão"): `docs/revisoes/rc04_f15_c31.md`. Nada no jogo; sem M2; C3.1 não substitui a oficial.
 **▶ (2026-12-04, sessão 017desNJ…) RC04 FASE 1.4 — C3 EXPERIMENTAL NO MOTOR ENTREGUE, fase ENCERRADA, aguardando a
 avaliação do usuário.** C3 = P04 + I01 + apoios, E01 (volta contra alvo IMÓVEL), E02 (I01-alto), E03 (rampa N+17→N+24),
 pés alt/rol/contato na trilha por chaves (isolado do RC04; A/C/C2 iguais), saída quando o motor devolve o controle.

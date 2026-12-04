@@ -38,6 +38,11 @@ def desenrola(lst):
     return out
 
 
+def _passos(tr, v):
+    a = desenrola([float(x[v + '_ang']) for x in tr])
+    return [a[i] - a[i - 1] for i in range(1, len(a))]
+
+
 def _reversoes(ds, lim=3.0):
     """Trocas de sentido do giro na tela (só passos > lim °/q contam)."""
     sg = [1 if x > 0 else -1 for x in ds if abs(x) > lim]
@@ -57,6 +62,13 @@ def _corrido(ds, lim=3.0):
         sg = s_
         best = max(best, cur)
     return best
+
+
+def _acel(ds, lim=3.0):
+    """(maior |Δω| em °/q², maior |Δω| numa troca de sentido): parada seca ou inversão num quadro."""
+    dw = [abs(b - a) for a, b in zip(ds, ds[1:])]
+    inv = [abs(b - a) for a, b in zip(ds, ds[1:]) if a * b < 0 and max(abs(a), abs(b)) > lim]
+    return (max(dw) if dw else 0.0), (max(inv) if inv else 0.0)
 
 
 def saidas(d, v='C', so=None):
@@ -87,7 +99,9 @@ def saidas(d, v='C', so=None):
                         pico_tela=max(dt) if dt else 0, pico_local=max([x for x in dl if x is not None] or [0]),
                         percurso=sum(dt), reversoes=_reversoes([tela[i] - tela[i - 1] for i in range(1, len(tr))]),
                         corrido=_corrido([tela[i] - tela[i - 1] for i in range(1, len(tr))]),
-                        pen_min=min(float(x[v + '_pen_ferr']) for x in tr)))
+                        pen_min=min(float(x[v + '_pen_ferr']) for x in tr),
+                        # Δω desde o giro que a volta trazia (2 quadros antes do "cede") até o fim da saída
+                        acel=_acel(_passos(sel[max(i0 - 2, 0):i1 + 1], v))))
     return res
 
 

@@ -127,7 +127,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         .exe controlável (`RC04-F14-C2xC3.bat`, não versionado). Registro `docs/revisoes/rc04_f14_c3.md`.
         Passo 5 feito (92c27d8 + entrega): parecer do `revisor-animacao` (NÃO APROVA; N+0→contato da C3 melhor que a C2,
         volta com defeitos) e correção do molinete ao ceder o controle com virada (só C3). Bateria OK. ENTREGUE.
-  - [ ] 17. RC04 F1.5 · C3.1 (pedido do usuário 2026-12-04; F1.4 aprovada como etapa experimental; C3 = base, NÃO
+  - [x] 17. RC04 F1.5 · C3.1 (pedido do usuário 2026-12-04; F1.4 aprovada como etapa experimental; C3 = base, NÃO
         substitui a oficial). Última rodada isolada do pesado. E01 saída do congelamento (tranco +1, rebote +1…+3, soltura
         do IK, hipótese IK ≤ 12° + corpo; prioridade alvo perto e corrida) · E02 volta R01 (mesmo caminho, velocidade de
         peso) × R02 (caminho econômico, menos giro, sem atravessar nem repetir a antecipação) · E03 cotovelo de trás +8…+10
@@ -138,15 +138,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         golpe/robô, combate/hitbox/controller/tempos, geometria, esqueleto-mestre, substituir a oficial; A/C/C2/C3/P01–P04
         preservados (C3.1 em arquivo próprio). Reservados a mais: `art/src/rc04/f15/`, `art/out/rc04/f15/`,
         `data/rigs/marretao_rc04c31.json`, `out/videos/rc04_f15_*`, `docs/revisoes/rc04_f15_c31.md`.
-- **Próximo passo exato:** passo 17 — C3.1 EXPORTADA (`python3 art/src/rc04/f15/exporta31.py R02` →
-  `data/rigs/marretao_rc04c31.json`; volta R02 escolhida na réplica, R01 fica como alternativa em `busca31_R01.json`) e
-  saída na TELA no rig (`saida_tela`, só C3.1; C3 idêntica — provado: `criterios31.py` mede a C3 igual nas duas rodadas).
-  E04 resolvido (pico ≤ 25°/q na tela nas 20 interrupções; giro com virada 70–190° × 244–324° da C3). E01: IK ≤ 12°
-  REJEITADO (piora o impacto) e recuo em ease-out REJEITADO; mordida +1 alvo perto/corrida −4,4/−4,5 px (C3 −5,3/−7,2).
-  Próximo: quadros (xvfb, sem RIG_SEM_QUADROS) das rodadas C2×C3 e C3×C3.1 → vídeos `out/videos/rc04_f15_*`; bateria;
-  .bat F15 em `tools/exportar.sh`; editor × binário; revisor-animacao; `docs/revisoes/rc04_f15_c31.md`.
-- Decisões pendentes do usuário: avaliar a C3 da F1.4 (vídeos, .exe e parecer); escolher o próximo experimento (rebote,
-  volta-pêndulo, mãos em "baixa"), se houver. Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
+- **Próximo passo exato:** NENHUM — passo 17 ENTREGUE e a rodada isolada do pesado ENCERRADA (pedido do usuário: "após a
+  entrega, interrompa o desenvolvimento"). C3.1 = `data/rigs/marretao_rc04c31.json` (rebote +1…+3, volta R02, saída na tela;
+  impacto idêntico à C3). Bateria 716 ok/0 falhas; telemetria f15 do binário Linux = editor (byte a byte); .exe não
+  executado (sem Windows). Revisor: "precisa de outra rodada; não é regressão" (Legibilidade/Qualidade visual 2).
+  Hipótese "limite de aceleração do cabo na saída" REJEITADA (em +7 a cabeça entra no alvo). Registro completo, defeitos
+  D1–D10 e próximo experimento mínimo: `docs/revisoes/rc04_f15_c31.md`. Build: `out/build/windows/Bota-Abaixo-RC04-F15-Marretao.zip`
+  (`RC04-F15-C3xC31.bat`). Retomar SÓ com nova ordem da direção.
+- Decisões pendentes do usuário: avaliar a C3.1 da F1.5 (vídeos, .exe, parecer, defeitos D1–D10) e decidir se há nova
+  rodada (o revisor sugere mexer só em +5…+9 da volta e proibir o setor frente-cima na saída). Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
   I01-alto, rampa em N+20) só se a direção pedir;
   extensão de pés da trilha (§6); M2 (área de acerto × alcance visível) é proposta separada de combate.

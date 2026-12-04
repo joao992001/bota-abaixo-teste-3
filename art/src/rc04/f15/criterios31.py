@@ -74,25 +74,26 @@ def main(d1, d2):
         for r in e04.saidas(d2, v, so=['I ', '8 controle']):
             inter.append(dict(situacao=r['situacao'], versao=nome, inicio=r['inicio'], quadros=r['quadros'],
                               pico_tela=round(r['pico_tela'], 1), giro_tela=round(r['giro_tela']),
-                              percurso=round(r['percurso']), corrido=round(r['corrido']), reversoes=r['reversoes'], cabeca_alvo=round(r['pen_min'], 1)))
+                              percurso=round(r['percurso']), corrido=round(r['corrido']), reversoes=r['reversoes'],
+                              acel=round(r['acel'][0], 1), inversao=round(r['acel'][1], 1), cabeca_alvo=round(r['pen_min'], 1)))
     with open(os.path.join(OUT, 'C3xC31_interrupcoes.csv'), 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(inter[0]), delimiter=';')
         w.writeheader()
         for t in inter:
             w.writerow(t)
     print()
-    print('| situação | C3 pico °/q | C3 percurso ° | C3 contínuo ° | C3 cabeça–alvo px | C3.1 pico °/q | C3.1 percurso ° | '
-          'C3.1 contínuo ° | C3.1 cabeça–alvo px | C3.1 quadros |')
-    print('|---|---|---|---|---|---|---|---|---|---|')
+    print('| situação | C3 pico °/q | C3 percurso ° | C3 contínuo ° | C3 Δω inv. °/q² | C3 cabeça–alvo px | C3.1 pico °/q | '
+          'C3.1 percurso ° | C3.1 contínuo ° | C3.1 Δω máx / inv. °/q² | C3.1 cabeça–alvo px | C3 / C3.1 quadros |')
+    print('|---|---|---|---|---|---|---|---|---|---|---|---|')
     por = {}
     for t in inter:
         por.setdefault(t['situacao'], {})[t['versao']] = t
     for s, dd in por.items():
         a, c = dd.get('C3', {}), dd.get('C3.1', {})
-        print('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (
-            s, a.get('pico_tela', '—'), a.get('percurso', '—'), a.get('corrido', '—'), a.get('cabeca_alvo', '—'),
-            c.get('pico_tela', '—'), c.get('percurso', '—'), c.get('corrido', '—'), c.get('cabeca_alvo', '—'),
-            c.get('quadros', '—')))
+        print('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s / %s | %s | %s / %s |' % (
+            s, a.get('pico_tela', '—'), a.get('percurso', '—'), a.get('corrido', '—'), a.get('inversao', '—'),
+            a.get('cabeca_alvo', '—'), c.get('pico_tela', '—'), c.get('percurso', '—'), c.get('corrido', '—'),
+            c.get('acel', '—'), c.get('inversao', '—'), c.get('cabeca_alvo', '—'), a.get('quadros', '—'), c.get('quadros', '—')))
 
 
 if __name__ == '__main__':

@@ -9,6 +9,10 @@ do contato) e uma chave de comportamento do rig:
   (E01, hipótese REJEITADA: ik_contato.max_graus 12 — o corpo não completa o contato a tempo e a face entra no alvo no
    quadro congelado; alvo perto/corrida: face −1,2/−3,6 px, mordida −9,6/−11,0 px contra −8,3/−9,2 da C3. Para refazer o
    teste: python3 art/src/rc04/f15/exporta31.py R02 --ik12)
+  (E04, hipótese REJEITADA: limitar a ACELERAÇÃO do cabo na tela na saída (12/16/20°/q², com e sem exceção "o alvo
+   para a marreta" e só longe do alvo) para tirar a inversão seca de ~30°/q² nas interrupções em +7/+13. Nos +13/+10 fica
+   suave, mas em +7 o cabo embalado entra no alvo: vira +7 −11,5/−8,7/−3,1 px (era +0,8), esquiva +7 −2,8 px (era +6,2).
+   Ver docs/revisoes/rc04_f15_c31.md, "Defeitos restantes".)
 O preparo, a carga, o erro, o avanço do motor, a soltura do IK e o resto do arquivo são os da C3 (verificado abaixo).
 
   python3 art/src/rc04/f15/exporta31.py [R01|R02]     (padrão: R02, a escolhida)
