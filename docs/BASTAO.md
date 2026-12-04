@@ -118,8 +118,11 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         registro `docs/revisoes/rc04_f14_c3.md`. NÃO: M2, outro golpe/robô, combate/hitbox/controller/tempos, esqueleto-mestre.
         Reservados a mais: `art/src/rc04/f14/`, `art/out/rc04/f14/`, `data/rigs/marretao_rc04c3.json`, `out/videos/rc04_f14_*`,
         `docs/revisoes/rc04_f14_c3.md`.
-- **Próximo passo exato:** F1.4 passo 1 — experimentos E01/E02/E03 em `art/src/rc04/f14/` sobre a P04 "apoios"
-  (base: `art/src/rc04/f13/microtestes.py` + `p04.py`).
+        Passo 1 feito (E01–E03 na réplica Python, `art/src/rc04/f14/c3.py`; tiras/telemetria em `art/out/rc04/f14/`):
+        E02 I01-alto (mãos 11,5 px abaixo do topo da cabeça) · E01 rebote+volta k0 sem entrar no alvo imóvel (1 quadro de
+        cabo horizontal à frente em +6, limite geométrico) · E03 rampa 0,8·2,7·4,8·7,4·11,8·18,5·27,1·38,9 px/quadro.
+- **Próximo passo exato:** F1.4 passo 2 — exportar C3 para `data/rigs/marretao_rc04c3.json` (modo "chaves") e executar no
+  `rig_novo.gd` (pés alt/rol/contato; carga presa no N+20; saída quando o motor devolve o controle); laboratório C2×C3.
 - Decisões pendentes do usuário: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
   I01-alto, rampa em N+20) só se a direção pedir;
