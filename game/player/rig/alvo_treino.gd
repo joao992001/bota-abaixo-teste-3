@@ -24,6 +24,7 @@ const SOCO_VOLTA := 0.22
 var soco_t := -1.0
 var soco_p := Vector2.ZERO      # ponto de contato (peito do robô)
 var soco_forte := false
+var modo := "reage"             # RC04 F1.4: "reage" (empurrado e balança) · "imovel" (só pisca/amassa) · "quebra" (some)
 
 func _ready() -> void:
 	process_physics_priority = 110   # depois do rig (que testa o contato), no mesmo quadro
@@ -93,8 +94,11 @@ func _physics_process(dt: float) -> void:
 		queue_redraw()
 		return
 	if not pend.is_empty():
-		vx += float((pend["v"] as Vector2).x)
-		va += float(pend["a"])
+		if modo == "reage":
+			vx += float((pend["v"] as Vector2).x)
+			va += float(pend["a"])
+		elif modo == "quebra":
+			visible = false   # destruído no fim do congelamento: nada à frente na volta
 		amassa = 1.0
 		pend = {}
 	if preso:

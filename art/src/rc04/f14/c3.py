@@ -127,8 +127,19 @@ def sequencia(v_imp=V_ALTO, e01=True, e03=True, k=None):
     if e03:
         curvas[('N+16', 'N+20')] = RAMPA['curva16']
     sq = Seq('C3', ch, curvas, extra)
+    if e01 and e03:
+        pes_preparo(sq)
     if e03:
         rampa(sq)
+    return sq
+
+
+def pes_preparo(sq):
+    """C3 (motor, F1.4): na P04 os DOIS pés mudavam de lugar no N+0→N+3 (os dois no ar = pulinho). Agora um de cada
+    vez: o de trás recua N+0→N+6 (−9 → −17) e só então o da frente ajusta N+6→N+10 (9 → 12)."""
+    for k, novo in (('t', [(0, -9.0, 0.0, 0.0), (6, -17.0, 0.0, 0.0), (10, -17.0, 0.0, 0.0)]),
+                    ('f', [(0, 9.0, 0.0, 0.0), (6, 9.0, 0.0, 0.0), (10, 12.0, 0.0, 0.0)])):
+        sq.pes[k] = novo + [e for e in sq.pes[k] if e[0] > 10]
     return sq
 
 

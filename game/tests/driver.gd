@@ -7916,6 +7916,9 @@ func _rig_roda(lab: Node, dir: String, prefixo: String, roteiro: Array = RIG_ROT
 		if dur is String and dur in ["alvo", "alvo_erro"]:   # RC04: alvo a `arg` px à frente (ou fora de cena: errar)
 			lab.poe_alvo(arg, dur == "alvo_erro")
 			continue
+		if dur is String and dur in ["alvo_imovel", "alvo_reage", "alvo_quebra"]:   # F1.4: como o alvo reage ao golpe
+			lab.poe_alvo(arg, false, String(dur).trim_prefix("alvo_"))
+			continue
 		if dur is String and dur == "pos":   # RC04: os robôs voltam para x = arg, de frente para a direita
 			lab.recomeca(arg)
 			await frames(2)
@@ -8015,6 +8018,33 @@ const RIG04_ROTEIRO := [
 	["pesado cancelado pela esquiva", 2, {"dodge": true}], ["pesado cancelado pela esquiva", 50, {}],
 	["guarda", 30, {}],
 ]
+## RC04 F1.4 — C2 × C3 nas 9 situações (env RIG04_ROTEIRO=f14). Alvo IMÓVEL (controle) salvo em 9a (recua) e 9b (quebra).
+const RIG04_ROTEIRO_F14 := [
+	["prepara", "prepara", {}], ["guarda", 30, {}],
+	["1 parado", "alvo_imovel", {}, 62.0], ["guarda", 20, {}],
+	["1 parado", 2, {"heavy": true}], ["1 parado", 70, {}],
+	["2 alvo perto", "alvo_imovel", {}, 44.0], ["guarda", 40, {}],
+	["2 alvo perto", 2, {"heavy": true}], ["2 alvo perto", 70, {}],
+	["3 carregado", "alvo_imovel", {}, 62.0], ["guarda", 30, {}],
+	["3 carregado", 44, {"heavy": true}], ["3 carregado", 70, {}],
+	["volta", "pos", {}, 300.0], ["guarda", 40, {}],
+	["4 corrida", "ate_alvo", {"right": true}, 24.0], ["4 corrida", 2, {"heavy": true}], ["4 corrida", 70, {}],
+	["volta", "pos", {}, 520.0], ["guarda", 50, {}],
+	["5 virada", 3, {"left": true}], ["5 virada", 2, {"right": true, "heavy": true}], ["5 virada", 70, {}],
+	["volta", "pos", {}, 520.0], ["6 erro", "alvo_erro", {}, 62.0], ["guarda", 50, {}],
+	["6 erro", 2, {"heavy": true}], ["6 erro", 90, {}],
+	["7 esquiva", "alvo_imovel", {}, 62.0], ["guarda", 30, {}],
+	["7 esquiva", 2, {"heavy": true}], ["7 esquiva", 8, {}], ["7 esquiva", 2, {"dodge": true}], ["7 esquiva", 50, {}],
+	["volta", "pos", {}, 520.0], ["8 controle", "alvo_imovel", {}, 62.0], ["guarda", 40, {}],
+	["8 controle", 2, {"heavy": true}], ["8 controle", 42, {}], ["8 controle", 24, {"left": true}], ["8 controle", 40, {}],
+	["volta", "pos", {}, 520.0], ["8b golpe rápido", "alvo_imovel", {}, 62.0], ["guarda", 40, {}],
+	["8b golpe rápido", 2, {"heavy": true}], ["8b golpe rápido", 50, {}], ["8b golpe rápido", 3, {"hammer": true}], ["8b golpe rápido", 50, {}],
+	["volta", "pos", {}, 520.0], ["9a alvo recua", "alvo_reage", {}, 62.0], ["guarda", 40, {}],
+	["9a alvo recua", 2, {"heavy": true}], ["9a alvo recua", 70, {}],
+	["9b alvo destruído", "alvo_quebra", {}, 62.0], ["guarda", 40, {}],
+	["9b alvo destruído", 2, {"heavy": true}], ["9b alvo destruído", 70, {}],
+	["guarda", 30, {}],
+]
 var _tel04: Array = []
 ## Telemetria RC04 por quadro (CSV): motor (botão, atk_t, try_attack, congelamento, carga) e, para A e C, ponto de contato
 ## (C: face; A: centro da cabeça), distância ao alvo, mão fora da pega e deslize de pé.
@@ -8032,6 +8062,11 @@ func _rig04_tel(lab: Node, nome: String, cmd: Dictionary, quadro: int) -> void:
 		var ang := rad_to_deg((Jr.get("ferr_dir", Vector2.RIGHT) as Vector2).angle())
 		lin.append_array([str(rg.tel.get("fase", "")), "%.2f" % (pc.x - rb.global_position.x), "%.2f" % (pc.y - rb.global_position.y), "%.1f" % ang, "%.2f" % dist,
 			"%.3f" % rg.m_mao, "%.3f" % rg.m_desl_max])
+	# F1.4: avanço do motor que o corpo da C ainda segura (px) e os pés (x em relação à raiz, estado, rolagem em graus)
+	var pes_c := []
+	for pp in lab.rig.pernas:
+		pes_c.append("%.1f/%d/%.0f" % [(pp["pe"] as Vector2).x - rb.global_position.x, int(pp["st"]), rad_to_deg(float(pp["rol"]))])
+	lin.append_array(["%.2f" % float(lab.rig.tel.get("avanco", 0.0)) if lab.rig._trilha_ativa() else "0", " ".join(pes_c)])
 	_tel04.append(";".join(lin))
 	if OS.get_environment("RIG_J") != "":   # juntas do C (relativas à raiz) para o teste de igualdade réplica Python × motor
 		var Jc: Dictionary = lab.rig.J
@@ -8070,8 +8105,9 @@ func rig04_frames(dir: String) -> void:
 		lab.troca_layout(OS.get_environment("RIG_LAYOUT"))
 	for rg in [lab.rig, lab.rig_ant]:
 		rg.debug = lab.layout == "ac_juntas"
-	_tel04 = ["quadro;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;congelado;hitstop;carga;x;y;A_fase;A_px;A_py;A_ang;A_dist;A_mao;A_desl;C_fase;C_px;C_py;C_ang;C_dist;C_mao;C_desl"]
-	var rp := await _rig_roda(lab, dir if OS.get_environment("RIG_SEM_QUADROS") == "" else "", "rc04", RIG04_ROTEIRO)
+	_tel04 = ["quadro;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;congelado;hitstop;carga;x;y;A_fase;A_px;A_py;A_ang;A_dist;A_mao;A_desl;C_fase;C_px;C_py;C_ang;C_dist;C_mao;C_desl;C_avanco;C_pes"]
+	var rot04: Array = RIG04_ROTEIRO_F14 if OS.get_environment("RIG04_ROTEIRO") == "f14" else RIG04_ROTEIRO
+	var rp := await _rig_roda(lab, dir if OS.get_environment("RIG_SEM_QUADROS") == "" else "", "rc04", rot04)
 	var f := FileAccess.open(dir.path_join("telemetria.csv"), FileAccess.WRITE)
 	f.store_string("\n".join(_tel04) + "\n")
 	f.close()

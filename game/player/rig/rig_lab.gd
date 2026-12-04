@@ -60,6 +60,10 @@ var _sig_atual2 := PackedFloat32Array()
 var rc04 := false
 # C2 (RC04 F1.1): a pista C pode carregar outra versão (env RIG04_C=marretao_rc04c2 nos vídeos; tecla 3 no teste)
 var c_sufixo := "_rc04" if OS.get_environment("RIG04_C") == "" else OS.get_environment("RIG04_C").trim_prefix("marretao")
+# C3 (RC04 F1.4): a pista A pode carregar outra versão (env RIG04_A=marretao_rc04c2: C2 × C3); vazio = RC03b (como antes)
+var a_sufixo := OS.get_environment("RIG04_A").trim_prefix("marretao")
+var vfx := OS.get_environment("RIG04_VFX") != ""   # efeitos genéricos do jogo (faíscas, impactos, textos) ligados
+var alvo_modo := "reage"             # alvo de treino: "reage" (empurrado), "imovel" (não se mexe) ou "quebra" (some)
 var boneco: CharacterBody2D = null   # robô-alvo do jogo (main.sandbox_add): o try_attack de verdade acerta nele
 var alvo_erro := false               # condição "errando": o boneco fica invulnerável e o alvo de treino sai de cena
 var alvo_ativo := true
@@ -112,11 +116,12 @@ func partida() -> void:
 		rb.own_vx = 0.0
 		rb.facing = 1
 	r_novo.vis.visible = false
+	r_atual.vis.visible = not rc04   # RC04: as duas pistas são do robô de baixo (A e C no mesmo corpo)
 	for n in [rig, rig_ant, alvo, alvo_ant]:
 		if n != null and is_instance_valid(n):
 			n.queue_free()
 	rig_ant = RigNovo.new()
-	rig_ant.setup(r_novo, String(MODELOS[mi][0]), String(MODELOS[mi][0]) + ("" if rc04 else "_rc03a"))
+	rig_ant.setup(r_novo, String(MODELOS[mi][0]), String(MODELOS[mi][0]) + (a_sufixo if rc04 else "_rc03a"))
 	rig_ant.visibility_layer = 2
 	rig_ant.dbg.visibility_layer = 16
 	main.world.add_child(rig_ant)
@@ -169,6 +174,7 @@ const PAINEIS := {
 	"grande": [[1, 1 | 4, "NOVO — limpo"]],
 	"ac": [[1, 1 | 2, "A"], [1, 1 | 4, "C"]],                     # RC04: A (RC03b) × C (RC04), sem legendas
 	"ac_juntas": [[1, 1 | 2 | 16, "A"], [1, 1 | 4 | 8, "C"]],     # RC04: depuração (juntas, contatos, área de acerto)
+	"c_jogo": [[1, 1 | 4, "C"]],                                  # F1.4: só a C, na ESCALA DO JOGO (zoom 1)
 }
 const LAYOUTS := ["2x2", "lado", "grande"]
 ## Painel k → [posição, tamanho, zoom].
@@ -178,6 +184,8 @@ func _geo(k: int) -> Array:
 			return [Vector2(k * 960, 0), Vector2(960, 1080), 3.0]
 		"grande":
 			return [Vector2.ZERO, Vector2(1920, 1080), 3.4]
+		"c_jogo":
+			return [Vector2.ZERO, Vector2(1920, 1080), 1.0]
 	return [Vector2((k % 2) * 960, (k / 2) * 540), Vector2(960, 540), ZOOM]
 
 func _pista(k: int) -> int:
@@ -238,7 +246,10 @@ func _tela_dividida() -> void:
 			cams[k].position = rb.position + Vector2(0, -86.0 + main.world.position.y)
 
 func _rotulo_c() -> String:
-	return "C2" if c_sufixo == "_rc04c2" else "C"
+	return {"_rc04c2": "C2", "_rc04c3": "C3"}.get(c_sufixo, "C")
+
+func _rotulo_a() -> String:
+	return {"_rc04c2": "C2", "_rc04c3": "C3"}.get(a_sufixo, "A")
 
 func troca_layout(novo: String) -> void:
 	layout = novo
@@ -262,13 +273,16 @@ func prepara_golpes() -> void:
 	_prende_boneco()
 
 ## RC04: alvo a `dist` px do robô (ou fora de cena, `erro`); o boneco do jogo vai junto.
-func poe_alvo(dist: float, erro := false) -> void:
+func poe_alvo(dist: float, erro := false, modo := "") -> void:
 	alvo_erro = erro
+	if modo != "" and modo != "erro":
+		alvo_modo = modo
 	alvo_x = r_novo.position.x + dist * float(r_novo.facing)
 	var y: float = CHAO[1] + main.world.position.y
 	for a in [alvo, alvo_ant]:
 		a.coloca(Vector2(alvo_x, y))
 		a.visible = not erro
+		a.modo = alvo_modo
 	_prende_boneco()
 
 ## O boneco fica parado no lugar do alvo de treino, sem dano acumulado (hitstop sempre o mesmo) e sem ser arremessado.
@@ -378,7 +392,7 @@ func _process(_dt: float) -> void:
 			soca("arremesso")
 		if _tecla([KEY_F7, KEY_7]):
 			if rc04:   # RC04: limpo ↔ depuração (juntas, contatos)
-				troca_layout("ac_juntas" if layout == "ac" else "ac")
+				troca_layout({"ac": "ac_juntas", "ac_juntas": "c_jogo"}.get(layout, "ac"))
 			else:
 				troca_layout(LAYOUTS[(LAYOUTS.find(layout) + 1) % LAYOUTS.size()])
 		if _tecla([KEY_F2, KEY_2]):
@@ -386,7 +400,8 @@ func _process(_dt: float) -> void:
 			Engine.time_scale = 0.25 if lento else 1.0
 		if _tecla([KEY_F3, KEY_3]):
 			if rc04:   # C ↔ C2 na pista da direita
-				c_sufixo = "_rc04c2" if c_sufixo == "_rc04" else "_rc04"
+				var cic := ["_rc04", "_rc04c2", "_rc04c3"]
+				c_sufixo = cic[(cic.find(c_sufixo) + 1) % cic.size()]
 			mi = (mi + 1) % MODELOS.size()
 			get_tree().paused = false
 			pausado = false
@@ -407,13 +422,16 @@ func _process(_dt: float) -> void:
 			partida()   # caiu/explodiu ou a rodada acabou: o laboratório recomeça sozinho
 			return
 	if rc04:   # efeitos genéricos do jogo (estrela no centro do alvo, texto, faíscas) ficam fora do teste de animação
-		main.sparks.clear()
-		main.impacts.clear()
-		main.floaters.clear()
+		if interativo and _tecla([KEY_V]):
+			vfx = not vfx
+		if not vfx:
+			main.sparks.clear()
+			main.impacts.clear()
+			main.floaters.clear()
 		if interativo and _tecla([KEY_0]):
-			var ciclo := [[62.0, false], [44.0, false], [62.0, true]]
+			var ciclo := [[62.0, "imovel"], [44.0, "imovel"], [62.0, "reage"], [62.0, "quebra"], [62.0, "erro"]]
 			_alvo_i = (_alvo_i + 1) % ciclo.size()
-			poe_alvo(float(ciclo[_alvo_i][0]), bool(ciclo[_alvo_i][1]))
+			poe_alvo(float(ciclo[_alvo_i][0]), String(ciclo[_alvo_i][1]) == "erro", String(ciclo[_alvo_i][1]))
 	for k in cams.size():
 		var pista := _pista(k)
 		var rb: CharacterBody2D = r_atual if pista == 0 else r_novo
@@ -524,13 +542,14 @@ func _desenha_hud() -> void:
 	var nome: String = MODELOS[mi][2]
 	var lista: Array = PAINEIS[layout]
 	if rc04:   # RC04: só a letra de cada versão (o vídeo vai para avaliação sem legendas)
-		hud.draw_rect(Rect2(957, 0, 6, 1080), Color("#20242c"))
+		if lista.size() > 1:
+			hud.draw_rect(Rect2(957, 0, 6, 1080), Color("#20242c"))
 		for k in lista.size():
 			var o: Vector2 = _geo(k)[0]
-			_txt(o + Vector2(20, 44), _rotulo_c() if String(lista[k][2]) == "C" else String(lista[k][2]), 34, Color("#20242c"))
+			_txt(o + Vector2(20, 44), _rotulo_c() if String(lista[k][2]) == "C" else (_rotulo_a() if String(lista[k][2]) == "A" else String(lista[k][2])), 34, Color("#20242c"))
 		if interativo:
 			hud.draw_rect(Rect2(10, 1044, 1480, 28), Color(1, 1, 1, 0.85))
-			_txt(Vector2(20, 1064), "MARRETA golpe · PESADO (segura = carga) · 2 lento ¼%s · 3 C/C2 · 4 recomeça · 5 pausa · 6 quadro · 7 depuração · 0 alvo 62/44/sem acerto · ESC" % (" (LIGADO)" if lento else ""), 17)
+			_txt(Vector2(20, 1064), "MARRETA golpe · PESADO (segura = carga) · 2 lento ¼%s · 3 C/C2/C3 · 4 recomeça · 5 pausa · 6 quadro · 7 tela · 0 alvo (%s) · V efeitos · ESC" % [" (LIGADO)" if lento else "", "sem alvo" if alvo_erro else ("%d %s" % [int(absf(alvo_x - r_novo.position.x)), alvo_modo])], 17)
 		if pausado:
 			_txt(Vector2(880, 300), "PAUSA", 48, Color("#c0392b"))
 		return

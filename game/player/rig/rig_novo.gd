@@ -393,6 +393,8 @@ func _pernas(dt: float, nk: float) -> void:
 			continue
 		if not golpe.is_empty() and not fora and dirm == 0.0:   # golpeando parado: a base fica plantada
 			continue
+		if _chaves_ativo() and not fora and (dirm == 0.0 or not String(golpe["fase"]) in ["preparo", "chicote"]):
+			continue   # C3: os pés seguem as CHAVES (o avanço do motor depois do acerto não arrasta passos)
 		var outro: Dictionary = pernas[1 - i]
 		var ost := int(outro["st"])
 		var u_lib := 1.0 / (2.0 * (1.0 - beta)) - 0.05
@@ -1130,12 +1132,18 @@ func _motor_comeca(a: String) -> void:
 	if not G.has(a):
 		return
 	var ini := _ultima_pose.duplicate() if not golpe.is_empty() and bool(C2.get("emenda", false)) else {}
+	var P_de = golpe.get("P") if _trilha_ativa() and golpe.has("P") else null   # C3: golpe novo sai da pose atual
 	golpe = {"id": a, "def": G[a], "t": 0.0, "seg": -1, "acertou": false, "segura_t": 0.0, "preso": false, "motor": true,
 		"q0": q_rig}
 	if not ini.is_empty():
 		golpe["k_ini"] = ini
-	if String(G[a].get("modo", "")) == "trilha":
+	if String(G[a].get("modo", "")) in ["trilha", "chaves"]:
 		_trilha_comeca()
+		if String(G[a].get("modo", "")) == "chaves":
+			golpe["chaves"] = true
+			if P_de is Dictionary:
+				golpe["P_de"] = P_de
+				golpe["n_de"] = 0
 
 ## RC04 · impacto confirmado pelo motor: estrela no ponto de contato, alvo congela o MESMO número de quadros que o robô.
 func _motor_impacto(ponto: Vector2, nome_seg: String) -> void:
@@ -1808,9 +1816,12 @@ func _trilha_gira(P: Dictionary, ik: Vector2, f := 1.0) -> Dictionary:
 	Q["piv"] = _tr_face(Q0, d_, mid)[1]
 	return Q
 
-func _trilha_passo(qual: String, dx: float, dur_s: float) -> void:
+func _trilha_passo(qual: String, dx: float, dur_s: float, alt := 2.5) -> void:
 	var ordem := _ordem_pes()
-	var pp: Dictionary = pernas[ordem[0] if qual == "t" else ordem[1]]
+	_passo_de(pernas[ordem[0] if qual == "t" else ordem[1]], dx, dur_s, alt)
+
+## Passo de um pé dado (destino dx em relação à raiz, no sentido do olhar).
+func _passo_de(pp: Dictionary, dx: float, dur_s: float, alt := 2.5) -> void:
 	if not _apoiado(pp) or not no_chao:
 		return
 	var face := 1.0 if fx >= 0.0 else -1.0
@@ -1818,10 +1829,13 @@ func _trilha_passo(qual: String, dx: float, dur_s: float) -> void:
 	pp["rol0"] = float(pp["rol"])
 	_comeca_passo(pp)
 	pp["dur"] = clampf(dur_s, 0.05, 0.2)
-	pp["alt"] = 2.5
+	pp["alt"] = alt
 
 ## Quadro da trilha (depois da locomoção montar J): fase pelo relógio do motor, pose, passos, IK de contato e montagem.
 func _trilha_quadro(dt: float) -> void:
+	if bool(golpe.get("chaves", false)):
+		_chaves_quadro(dt)
+		return
 	var g: Dictionary = golpe["def"]
 	var ac: Dictionary = r.c["ataque_pesado"]
 	var Pg := _trilha_de_J()
@@ -1971,6 +1985,276 @@ func _trilha_quadro_saida(Pg: Dictionary) -> void:
 	var e := float(j) / n
 	var P := _trilha_mistura(golpe["P_saida"], Pg, e * e * (3.0 - 2.0 * e))
 	tel["fase"] = "saida %d/%d" % [j, n]
+	_trilha_monta(P)
+
+# ------------------------------------------------------------------ RC04 F1.4 · C3: golpe por CHAVES (espaço P)
+## Golpe "chaves" (C3 experimental): as poses vêm PRONTAS no espaço P (olhando para a direita) da réplica Python
+## (art/src/rc04/f14/exporta.py → golpes.pesado de marretao_rc04c3.json); aqui só se interpola e espelha. Relógio do
+## MOTOR: preparo q = 0…24 (N+q), depois q = 24 + j (j = quadros DEPOIS do congelamento). Curvas por parte (corpo,
+## ferramenta, giro do cabo). Pés por chave [q, x, rol, alt, contato]. Carga: presa no q da carga, misturada com a pose de
+## carga; na soltura o desvio some em 3 quadros. Avanço do motor depois do acerto: o corpo fica (alvo imóvel) e devolve
+## depois. A volta CEDE quando o jogador age (o motor já devolveu o controle): o combate manda, a animação obedece.
+func _chaves_ativo() -> bool:
+	return _trilha_ativa() and bool(golpe.get("chaves", false)) and String(golpe.get("fase", "")) != "saida"
+
+## P dos dados (olhando para a direita) → lado atual (fx; frações na virada como _trilha_P).
+func _ch_P(src: Dictionary) -> Dictionary:
+	var face := 1.0 if fx >= 0.0 else -1.0
+	var a := float(src["ang"])
+	var ang := atan2(sin(a), cos(a) * fx)
+	var comp := float(d["ferramenta"]["comp"])
+	var fim: Vector2 = _v(src["piv"]) + Vector2(cos(a), sin(a)) * comp
+	fim.x *= fx
+	var sf := _v(src["sf"])
+	var st := _v(src["st"])
+	return {"pel": Vector2(float(src["pel"][0]) * fx, float(src["pel"][1])), "bac": float(src["bac"]) * face,
+		"lomb": float(src["lomb"]) * face, "peito": float(src["peito"]) * face, "cab": float(src["cab"]) * face,
+		"sf": Vector2(sf.x * fx, sf.y), "st": Vector2(st.x * fx, st.y), "piv": fim - Vector2(cos(ang), sin(ang)) * comp,
+		"ang": ang}
+
+func _ch_curva(nome: String, u: float) -> float:
+	u = clampf(u, 0.0, 1.0)
+	match nome:
+		"acelera":
+			return pow(u, 2.2)
+		"acelera_leve":
+			return pow(u, 1.35)
+		"solta":
+			return 1.0 - pow(1.0 - u, 2.0)
+		"segura":
+			return 1.0 - pow(1.0 - u, 3.0)
+		"linear":
+			return u
+	return u * u * (3.0 - 2.0 * u)
+
+## Pose das chaves no tempo q (mesma conta de exporta.py:aval). Chave "guarda" = pose viva da locomoção (Pg).
+func _ch_aval(lista: Array, curvas: Array, q: float, Pg := {}) -> Dictionary:
+	if q <= float(lista[0][0]):
+		return _ch_chave(lista[0], Pg)
+	for i in range(lista.size() - 1):
+		var q0 := float(lista[i][0])
+		var q1 := float(lista[i + 1][0])
+		if q >= q0 and q <= q1 and q1 > q0:
+			var u := (q - q0) / (q1 - q0)
+			var A := _ch_chave(lista[i], Pg)
+			var B := _ch_chave(lista[i + 1], Pg)
+			var cv: Array = curvas[i]
+			var P := _trilha_mistura(A, B, _ch_curva(String(cv[0]), u))
+			var Pf := _trilha_mistura(A, B, _ch_curva(String(cv[1]), u))
+			P["piv"] = Pf["piv"]
+			P["ang"] = Pf["ang"]
+			if String(cv[2]) != "":
+				P["ang"] = _trilha_mistura(A, B, _ch_curva(String(cv[2]), u))["ang"]
+			return P
+	return _ch_chave(lista[-1], Pg)
+
+func _ch_chave(k: Array, Pg: Dictionary) -> Dictionary:
+	return Pg if String(k[1]) == "guarda" and not Pg.is_empty() else _ch_P(k[2])
+
+## P + r × (Pc − Pk): leva o desvio de uma pose (carga) para outra e o deixa sumir.
+func _ch_soma(P: Dictionary, Pc: Dictionary, Pk: Dictionary, r_: float) -> Dictionary:
+	var o := {}
+	for k in P:
+		if k in TR_ANG:
+			o[k] = float(P[k]) + wrapf(float(Pc[k]) - float(Pk[k]), -PI, PI) * r_
+		else:
+			o[k] = (P[k] as Vector2) + ((Pc[k] as Vector2) - (Pk[k] as Vector2)) * r_
+	return o
+
+## Quanto do avanço do motor o corpo ainda segura no quadro j do ramo (1 = todo; 0 = já devolvido).
+func _ch_w(ramo: String, j: float) -> float:
+	var av: Array = golpe["def"].get("avanco", {}).get(ramo, [0, 0])
+	var a := float(av[0])
+	var b := float(av[1])
+	if b <= a:
+		return 0.0
+	if j <= a:
+		return 1.0
+	if j >= b:
+		return 0.0
+	var u := (j - a) / (b - a)
+	return 1.0 - u * u * (3.0 - 2.0 * u)
+
+## Pés por CHAVE [q, x, rol, alt, contato]. x muda (> 1,5 px) ou chave sem contato = PASSO: sai na chave de antes e pousa
+## na de depois, no x pedido em relação à raiz (menos o avanço ainda segurado), arco = alt + "arco". Pé plantado: a rolagem
+## (graus; > 0 calcanhar sobe girando na ponta, < 0 ponta sobe girando no calcanhar) segue as chaves sobre a âncora (sem
+## deslizar). Sem "pes_chaves" nos dados, nada muda.
+func _ch_pes(qq: float, ramo: String, L: float, dt: float) -> void:
+	var pc: Dictionary = golpe["def"].get("pes_chaves", {})
+	if pc.is_empty() or not no_chao:
+		return
+	var br: Dictionary = pc.get(ramo if ramo != "" else "acerto", {})
+	var arco := float(pc.get("arco", 4.0))
+	var feitos: Dictionary = golpe["feitos"]
+	for qual in ["t", "f"]:
+		var lst: Array = br.get(qual, [])
+		# o pé de TRÁS é o do quadril de trás (pernas[0]), mesmo que a virada tenha deixado as pernas cruzadas: o preparo
+		# descruza (o pé que estava na frente passa para trás) em vez de esticar a perna além do alcance
+		var pp: Dictionary = pernas[0 if qual == "t" else 1]
+		for i in range(lst.size() - 1):
+			var k0: Array = lst[i]
+			var k1: Array = lst[i + 1]
+			var q0 := float(k0[0])
+			var q1 := float(k1[0])
+			if qq < q0 or qq > q1:
+				continue
+			if absf(float(k1[1]) - float(k0[1])) > 1.5 or not bool(k0[4]):
+				var chave := "pe%s%d" % [qual, int(q0)]
+				if qq < q1 and not feitos.has(chave):
+					feitos[chave] = true
+					var w1 := _ch_w(ramo, q1 - 24.0) if q1 > 24.0 and ramo != "" else 0.0
+					_passo_de(pp, float(k1[1]) - L * w1, (q1 - q0) * dt, maxf(float(k0[3]), float(k1[3])) + arco)
+			elif int(pp["st"]) == APOIO:
+				pp["rol"] = deg_to_rad(lerpf(float(k0[2]), float(k1[2]), (qq - q0) / maxf(q1 - q0, 0.0001)))
+			break
+
+## P (lado atual) → dados olhando para a direita (inverso de _ch_P com |fx| = 1).
+func _ch_dados(P: Dictionary) -> Dictionary:
+	var face := 1.0 if fx >= 0.0 else -1.0
+	var comp := float(d["ferramenta"]["comp"])
+	var a := float(P["ang"])
+	var fim: Vector2 = (P["piv"] as Vector2) + Vector2(cos(a), sin(a)) * comp
+	fim.x *= face
+	var ar := atan2(sin(a), cos(a) * face)
+	var piv := fim - Vector2(cos(ar), sin(ar)) * comp
+	var pel: Vector2 = P["pel"]
+	var sf: Vector2 = P["sf"]
+	var st: Vector2 = P["st"]
+	return {"pel": [pel.x * face, pel.y], "bac": float(P["bac"]) * face, "lomb": float(P["lomb"]) * face,
+		"peito": float(P["peito"]) * face, "cab": float(P["cab"]) * face, "sf": [sf.x * face, sf.y],
+		"st": [st.x * face, st.y], "piv": [piv.x, piv.y], "ang": ar}
+
+## Saída por mistura (cancelado, ou cedeu ao controle): a pose de onde sai VIRA com o corpo (se o jogador virou, a
+## marreta não varre a frente pelo caminho).
+func _ch_saida(Pg: Dictionary) -> void:
+	if not golpe.has("P_saida_dados"):
+		golpe["P_saida_dados"] = _ch_dados(golpe["P_saida"])
+	var n := int(golpe.get("n_saida", 7))
+	var j := int(golpe["j"])
+	if j >= n:
+		golpe = {}
+		return
+	var e := float(j) / n
+	var A := _ch_P(golpe["P_saida_dados"])
+	var es := e * e * (3.0 - 2.0 * e)
+	var P := _trilha_mistura(A, Pg, es)
+	# o cabo gira SEMPRE no sentido escolhido no 1º quadro: na virada o "caminho mais curto" troca de lado no meio da
+	# mistura e a marreta pularia para o outro lado (atravessando o que estiver à frente)
+	var da := wrapf(float(Pg["ang"]) - float(A["ang"]), -PI, PI)
+	if not golpe.has("saida_sent"):
+		golpe["saida_sent"] = signf(da) if da != 0.0 else 1.0
+	var sg := float(golpe["saida_sent"])
+	if signf(da) != sg and absf(da) > PI * 0.5:
+		da += TAU * sg
+	P["ang"] = float(A["ang"]) + da * es
+	tel["fase"] = "saida %d/%d" % [j, n]
+	golpe["P"] = P
+	_trilha_monta(P)
+
+func _chaves_quadro(dt: float) -> void:
+	var g: Dictionary = golpe["def"]
+	var ac: Dictionary = r.c["ataque_pesado"]
+	var Pg := _trilha_de_J()
+	var fase := String(golpe["fase"])
+	var no_motor: bool = String(r.atk) == String(golpe["id"])
+	var face := 1.0 if fx >= 0.0 else -1.0
+	if fase in ["preparo", "chicote"] and _m_acerto != 0:
+		fase = "contato"
+		golpe["ramo"] = "acerto" if _m_acerto == 1 else "erro"
+	elif fase == "contato":
+		fase = String(golpe["ramo"])
+		golpe["j"] = 0
+	if fase in ["acerto", "erro", "saida"]:
+		golpe["j"] = int(golpe["j"]) + 1
+	golpe["fase"] = fase
+	var cx := _alvo_caixa()
+	var fr: Array = g.get("ik_contato", {}).get("fracao", [0.0, 0.35, 0.7, 1.0])
+	var P := {}
+	var qq := 0.0
+	var rot := ""
+	var L := 0.0
+	match fase:
+		"preparo", "chicote":
+			if not no_motor:
+				_trilha_sai()
+				_ch_saida(Pg)
+				return
+			var ftg := int(floor((float(ac["preparo"]) - float(r.atk_t)) / dt + 0.000001)) + 1
+			var k_tot := int(round(float(ac["preparo"]) / dt))
+			qq = clampf(float(k_tot - ftg), 0.0, float(k_tot))
+			golpe["x_ref"] = root.x
+			P = _ch_aval(g["preparo"], g["curvas_preparo"], qq, Pg)
+			var cg: Dictionary = g.get("carga", {})
+			var cq := float(cg.get("q", 20))
+			if float(r.heavy_charge) > 0.0 and not cg.is_empty() and qq <= cq:   # CARGA: segura e afunda com a carga do motor
+				var u := clampf(float(r.heavy_charge) / float(ac["carga_max_s"]), 0.0, 1.0)
+				P = _trilha_mistura(P, _ch_P(cg["P"]), 1.0 - pow(1.0 - u, 2.0))
+				var tm := float(cg.get("tremor", 0.0)) * u * (1.0 if q_rig % 2 == 0 else -1.0)
+				P["piv"] = (P["piv"] as Vector2) + Vector2(tm, 0.0)
+				P["pel"] = (P["pel"] as Vector2) + Vector2(tm * 0.4, 0.0)
+				golpe["P_carga"] = P
+			elif golpe.has("P_carga") and qq > cq:   # soltou: o desvio da carga some em poucos quadros (sem estalo)
+				var res: Array = cg.get("residuo", [0.6, 0.3, 0.1])
+				var i_ := int(qq - cq) - 1
+				if i_ >= 0 and i_ < res.size():
+					P = _ch_soma(P, golpe["P_carga"], _ch_aval(g["preparo"], g["curvas_preparo"], cq, Pg), float(res[i_]))
+			if ftg <= 3:   # chicote N+21…N+23: a face vai sendo levada ao alvo (IK só para o contato)
+				fase = "chicote"
+				golpe["fase"] = fase
+				golpe["ik"] = _trilha_ik(_ch_aval(g["preparo"], g["curvas_preparo"], float(k_tot)), cx, null if ftg == 3 else golpe.get("ik"))
+				var lim_passo := float(g.get("ik_contato", {}).get("passo_se_avanco", 6.0))
+				if ftg == 3 and (golpe["ik"] as Vector2).y > lim_passo and not golpe["feitos"].has("ik_passo"):
+					golpe["feitos"]["ik_passo"] = true
+					var x_f := ((pernas[1]["pe"] as Vector2).x - root.x) * face
+					_passo_de(pernas[1], x_f + (golpe["ik"] as Vector2).y, 3.0 * dt)
+				P = _trilha_gira(P, golpe["ik"], float(fr[clampi(4 - ftg, 0, 3)]))
+			if golpe.has("P_de"):   # golpe emendado: sai da pose em que o anterior estava
+				golpe["n_de"] = int(golpe["n_de"]) + 1
+				var e := clampf(float(golpe["n_de"]) / 4.0, 0.0, 1.0)
+				P = _trilha_mistura(golpe["P_de"], P, e * e * (3.0 - 2.0 * e))
+				if e >= 1.0:
+					golpe.erase("P_de")
+			rot = "%s q%d%s" % [fase, int(qq), " carga" if float(r.heavy_charge) > 0.0 else ""]
+		"contato":
+			var ramo := String(golpe["ramo"])
+			L = (root.x - float(golpe.get("x_ref", root.x))) * face
+			var Pc := _trilha_desloca(_ch_aval(g[ramo], g["curvas_" + ramo], 0.0, Pg), -L * _ch_w(ramo, 0.0))
+			if ramo == "acerto":
+				golpe["ik"] = _trilha_ik(Pc, cx, golpe.get("ik"))
+				P = _trilha_gira(Pc, golpe["ik"])
+			else:
+				P = Pc
+			qq = 24.0
+			rot = "contato " + ramo
+		"acerto", "erro":
+			var lista: Array = g[fase]
+			var j := float(golpe["j"])
+			if j > float(lista[-1][0]):
+				golpe = {}
+				return
+			L = (root.x - float(golpe.get("x_ref", root.x))) * face
+			P = _trilha_desloca(_ch_aval(lista, g["curvas_" + fase], j, Pg), -L * _ch_w(fase, j))
+			var ns := float(g.get("ik_solta", 3))
+			if fase == "acerto" and j < ns and golpe.has("ik"):   # solta a correção do contato
+				var e := 1.0 - j / ns
+				P = _trilha_gira(P, golpe["ik"], e * e * (3.0 - 2.0 * e))
+			qq = 24.0 + j
+			rot = "%s +%d" % [fase, int(j)]
+			# o MOTOR manda: andou (com o controle), pulou ou esquivou → a volta cede numa mistura curta
+			var ix := float(r.call("_ix")) if r.has_method("_ix") else 0.0
+			if not no_chao or float(r.dodge_t) > 0.0 or (ix != 0.0 and absf(vel.x) > 30.0 and signf(vel.x) == signf(ix)):
+				golpe["P"] = P
+				_trilha_sai(int(g.get("saida_controle", 5)))
+				_ch_saida(Pg)
+				tel["fase"] = "cede ao controle +%d" % int(j)
+				return
+		"saida":
+			_ch_saida(Pg)
+			return
+	_ch_pes(qq, String(golpe.get("ramo", "")), L, dt)
+	golpe["P"] = P
+	tel["fase"] = rot
+	tel["avanco"] = L
 	_trilha_monta(P)
 
 ## P (relativo à raiz) → juntas. MESMA conta de trilha.py:monta (o teste de igualdade compara as duas).
