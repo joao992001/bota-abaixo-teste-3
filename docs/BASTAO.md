@@ -32,6 +32,24 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
+### DV01 · DIREÇÃO VISUAL DO MARRETÃO — 3 conceitos, 2 demos, 1 recomendação (SÓ PROPOSTA, sem integrar)
+- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04
+- Pedido do usuário (dossiê DV01, `docs/revisoes/dv01/`): "um robô divertido, lutando e articulado". A direção NÃO
+  aprovou o design nem a movimentação da RC05; integração e produção em série SUSPENSAS até aprovar a direção visual.
+  Três direções (silhueta + guarda colorida + corrida/golpe/reação, ampliado e a 1× na arena), comparativo atual ×
+  propostas sem VFX, demo animada curta das 2 melhores (guarda → corrida → golpe → esquiva/dano) no rig real ou cópia,
+  prova de recorte/pivôs/sobreposição da recomendada, recomendação + fontes + limitações. Sem mexer em motor, hitbox,
+  regras, controller; sem nova infraestrutura; A/C/C2/C3/C3.1/R1/RC05 preservadas.
+- Arquivos reservados: `art/src/dv01/`, `art/out/dv01/`, `data/rigs/marretao_dv01_*.json`, `docs/revisoes/dv01*`.
+- Passos:
+  - [ ] 1. Dossiê no repo + referências externas (abrir o que der, registrar o que não deu, trechos usados)
+  - [ ] 2. Três conceitos: silhueta, guarda colorida, corrida/golpe/reação (ampliado + 1× na arena)
+  - [ ] 3. Comparativo atual (oficial, RC05) × propostas, sem VFX, mesma cor/escala
+  - [ ] 4. Demo animada das 2 melhores no rig (cópia experimental), com e sem efeitos, 1× e ampliada
+  - [ ] 5. Prova de recorte/pivôs/sobreposição da recomendada + rubrica 0–4 + registro + envio
+- **Próximo passo exato:** passo 1.
+- Decisões pendentes do usuário: escolha da direção (ao fim do passo 5).
+
 ### RC05 · PRIMEIRO PERSONAGEM COMPLETO E INTEGRADO — Marretão articulado no Derruba (EXPERIMENTAL, reversível)
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04 · **Direção:** fim do refino isolado da RC04 (R1 e C3.1 =
   referências provisórias). Unidade de progresso = funcionalidade JOGÁVEL. P1 identidade visual (arte oficial no rig),
@@ -45,7 +63,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 3. Esquiva própria (1ª versão)
   - [x] 4. Vídeo de gameplay real + comparação com o oficial + .bat
   - [x] 5. Testes (`--so=rc05`), regressão, bateria (734 ok / 0 falhas), registro `docs/revisoes/rc05_marretao_integrado.md`
-- **Próximo passo exato:** RC05 entregue; nada até a avaliação do usuário. Proposta: R1 (proporção do articulado mais perto do oficial), depois R6/R2/R3 (registro §4).
+- **Próximo passo exato:** RC05 entregue e NÃO aprovada pela direção (design e movimentação, 2026-12-04). Fica como base técnica, atrás da flag `--rc05`. Integração suspensa: ver DV01.
 
 ### RC03 · ESQUELETO-MESTRE no MARRETÃO (P1.1 corpo + P2 golpes + reações) — ISOLADO do jogo
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt (reassumiu em 2026-12-04 para a F1.5; a F1.4 foi da 017desNJLabnbh98EwrZ9vQj) · Desde: 2026-12-03
