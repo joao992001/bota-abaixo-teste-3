@@ -2172,6 +2172,10 @@ func _ch_dados(P: Dictionary) -> Dictionary:
 func _ch_saida(Pg: Dictionary) -> void:
 	if not golpe.has("P_saida_dados"):
 		golpe["P_saida_dados"] = _ch_dados(golpe["P_saida"])
+	var giro_max := deg_to_rad(float(golpe["def"].get("saida_giro_max", 0.0)))
+	if giro_max > 0.0:
+		_ch_saida_giro(Pg, giro_max)
+		return
 	var n := int(golpe.get("n_saida", 7))
 	var j := int(golpe["j"])
 	if j >= n:
@@ -2190,6 +2194,51 @@ func _ch_saida(Pg: Dictionary) -> void:
 	if signf(da) != sg and absf(da) > PI * 0.5:
 		da += TAU * sg
 	P["ang"] = float(A["ang"]) + da * es
+	tel["fase"] = "saida %d/%d" % [j, n]
+	golpe["P"] = P
+	_trilha_monta(P)
+
+## Saída da C3 (só com "saida_giro_max" no rig; A/C/C2 seguem a de cima). Revisor F1.4: ao ceder com virada a marreta dava
+## um molinete de ~270° (sentido fixo na TELA; o espelho da virada inverte o giro). Aqui o cabo gira no espaço do ROBÔ e só
+## depois é projetado no lado atual (fx), como o resto da pose; o sentido é o que NÃO passa a marreta na horizontal do
+## lado do alvo (virou de costas para ele → ergue pela frente e passa por cima da cabeça; não virou → passa por trás);
+## a saída dura o necessário para o cabo não passar de giro_max por quadro (pico da mistura suave = 1,5 × a média).
+func _ch_saida_giro(Pg: Dictionary, giro_max: float) -> void:
+	var a0 := float(golpe["P_saida_dados"]["ang"])
+	var ga := float(Pg["ang"])
+	if absf(fx) >= 0.25 or not golpe.has("saida_g"):   # guarda de destino no espaço do robô (desfaz o achatamento do fx)
+		var fxs := (signf(fx) if fx != 0.0 else 1.0) * maxf(absf(fx), 0.25)
+		golpe["saida_g"] = atan2(sin(ga), cos(ga) / fxs)
+	var da := wrapf(float(golpe["saida_g"]) - a0, -PI, PI)
+	if not golpe.has("saida_sent"):
+		var sg0 := signf(da) if da != 0.0 else 1.0
+		var cx := _alvo_caixa()
+		if absf(da) > PI / 3.0 and cx.size != Vector2.ZERO:
+			var ix := float(r.call("_ix")) if r.has_method("_ix") else 0.0
+			var face_fim := signf(ix) if ix != 0.0 else (1.0 if fx >= 0.0 else -1.0)
+			var lado_alvo := signf(cx.get_center().x - root.x)
+			var a_alvo := 0.0 if lado_alvo == face_fim else PI   # horizontal do lado do alvo, no espaço do robô no fim
+			var t := wrapf(a_alvo - a0, -PI, PI)
+			if signf(t) != sg0:
+				t += TAU * sg0
+			if absf(t) < absf(da):   # o caminho curto passa pelo alvo → vai pelo outro lado
+				sg0 = -sg0
+		golpe["saida_sent"] = sg0
+		var da0 := da if signf(da) == sg0 else da + TAU * sg0
+		golpe["n_saida"] = maxi(int(golpe.get("n_saida", 7)), ceili(1.5 * absf(da0) / giro_max))
+	var sg := float(golpe["saida_sent"])
+	if signf(da) != sg and absf(da) > PI * 0.25:
+		da += TAU * sg
+	var n := int(golpe["n_saida"])
+	var j := int(golpe["j"])
+	if j >= n:
+		golpe = {}
+		return
+	var e := float(j) / n
+	var es := e * e * (3.0 - 2.0 * e)
+	var P := _trilha_mistura(_ch_P(golpe["P_saida_dados"]), Pg, es)
+	var ad := a0 + da * es
+	P["ang"] = atan2(sin(ad), cos(ad) * fx)
 	tel["fase"] = "saida %d/%d" % [j, n]
 	golpe["P"] = P
 	_trilha_monta(P)

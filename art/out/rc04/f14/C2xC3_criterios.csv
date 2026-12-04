@@ -14,7 +14,7 @@ situacao;versao;N+0;solta;acerto_N+;cong;face_px;anim_fim;motor_livre;marreta_co
 7 esquiva;C2;812;2;—;—;;+16;+10;;;;32.8 ();9.1 ();4.1 (saida 1/7);0.0;0.01;0;6
 7 esquiva;C3;812;2;—;0;;+16;+10;;;;26.4 (saida 4/7);21.4 (saida 4/7);4.1 ();0.0;0.01;0;6
 8 controle;C2;914;2;24;—;-0.0;+28;+24;-3.0;4.9 (acerto +1);8.8 (acerto +5);22.9 ();44.0 (contato acerto);9.6 (descida s=0.63 q23);0.0;0.01;8;8
-8 controle;C3;914;2;24;11;-0.05;+25;+24;-2.2;0.0 (acerto +6);23.0 (acerto +1);36.7 (saida 1/5);67.7 (saida 4/5);32.1 ();0.0;0.01;0;5
+8 controle;C3;914;2;24;11;-0.05;+33;+24;-2.2;0.0 (acerto +6);23.0 (acerto +1);32.5 (saida 1/13);36.3 (contato acerto);27.9 (acerto +1);0.0;0.01;0;13
 8b golpe rápido;C2;1062;2;24;—;-0.0;+28;+24;-3.0;-0.4 ();8.8 (acerto +5);13.7 (contato acerto);44.0 (contato acerto);13.3 ();0.0;0.01;;
 8b golpe rápido;C3;1062;2;24;14;-0.05;+28;+24;-2.2;-1.9 ();9.2 ();26.2 (acerto +1);36.3 (contato acerto);27.9 (acerto +1);0.0;0.01;;
 9a alvo recua;C2;1207;2;24;—;-0.0;+28;+24;-3.5;5.0 (acerto +1);17.6 ();18.0 (contato acerto);44.0 (contato acerto);9.6 (descida s=0.63 q23);0.0;0.01;;

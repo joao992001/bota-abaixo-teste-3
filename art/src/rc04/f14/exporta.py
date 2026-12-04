@@ -238,6 +238,7 @@ if __name__ == '__main__':
         'ik_solta': 3,
         'alvo_borda': E.ALVO[0],   # borda do alvo de PROJETO (px à frente da raiz): alvo real mais perto → o corpo recua a diferença na volta
         'saida_controle': 5,
+        'saida_giro_max': 25.0,   # °/quadro: teto do giro do cabo na saída para o controle (revisor F1.4: molinete na virada)
     }
     base['golpes']['pesado'] = g
     base['nota_rc04'] = ('RC04 F1.4 — C3 EXPERIMENTAL (laboratório). Igual à C2 exceto golpes.pesado (modo "chaves"). '

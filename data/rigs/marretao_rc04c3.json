@@ -1408,7 +1408,8 @@
    },
    "ik_solta": 3,
    "alvo_borda": 49.0,
-   "saida_controle": 5
+   "saida_controle": 5,
+   "saida_giro_max": 25.0
   },
   "nota_rc03b": "RC03 direção de animação (2026-12-03): chaves por JUNTA — bacia_giro (inclinação da bacia), lombar (rel. à bacia), peito (rel. à lombar), giro (torção ombro×quadril), cab (rel. ao peito), piv_x/piv_y (mãos no referencial do peito), ferr (ângulo da marreta). curva = marreta; curva_corpo = corpo (o corpo lidera, a marreta chega depois). estrela = a cabeça bateu no chão."
  },
