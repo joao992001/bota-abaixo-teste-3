@@ -1,0 +1,23 @@
+situacao;versao;N+0;solta;acerto_N+;cong;face_px;anim_fim;motor_livre;marreta_cong;marreta_volta;corpo_volta;acel_corpo;acel_ponta;ferr_ang;mao_px;pe_desl_px;cede_q;livre_q
+1 parado;C2;50;2;24;—;-0.0;+28;+24;-3.0;4.9 (acerto +1);8.0 ();13.7 (contato acerto);44.0 (contato acerto);9.6 (descida s=0.63 q23);0.0;0.01;;
+1 parado;C3;50;2;24;11;-0.05;+28;+24;-2.2;0.0 (acerto +6);8.0 ();26.2 (acerto +1);36.3 (contato acerto);27.9 (acerto +1);0.0;0.01;;
+2 alvo perto;C2;162;2;24;—;0.0;+23;+19;-8.5;-2.8 (acerto +1);-4.2 (acerto +8);20.3 (contato acerto);50.2 (contato acerto);11.8 (descida s=0.63 q23);0.0;0.01;;
+2 alvo perto;C3;162;2;24;6;-0.0;+23;+19;-8.3;-5.3 (acerto +1);-1.3 ();30.4 (acerto +2);35.7 (contato acerto);34.6 (acerto +1);0.0;0.01;;
+3 carregado;C2;264;44;47;—;-0.0;+28;+25;-3.0;4.9 (acerto +1);8.8 (acerto +5);17.9 (contato acerto);48.8 (contato acerto);10.7 (descida s=0.28 q22);0.0;0.01;;
+3 carregado;C3;264;44;47;11;-0.05;+28;+25;-2.2;0.0 (acerto +6);16.7 ();26.2 (acerto +1);37.7 (contato acerto);27.9 (acerto +1);0.0;0.01;;
+4 corrida;C2;443;2;24;—;-0.0;+23;+19;-8.5;-3.2 (acerto +1);1.6 (acerto +5);19.7 (contato acerto);50.4 (contato acerto);11.8 (descida s=0.63 q23);0.0;0.01;;
+4 corrida;C3;443;2;24;6;-0.82;+23;+19;-9.2;-7.2 (acerto +1);6.8 ();25.7 (acerto +1);36.1 (contato acerto);34.6 (acerto +1);0.0;0.01;;
+5 virada;C2;568;2;24;—;-0.0;+28;+24;-0.0;7.1 (acerto +1);36.2 (acerto +1);15.6 (contato acerto);44.9 (contato acerto);11.3 (preparo q3);0.0;0.01;51;51
+5 virada;C3;568;2;24;11;-0.05;+28;+24;-0.1;12.8 (acerto +1);44.2 (acerto +1);29.2 (acerto +1);36.2 (contato acerto);27.9 (acerto +1);0.0;0.01;51;51
+6 erro;C2;690;2;—;—;;+61;+58;;;;20.1 (erro +2);49.0 (contato erro);40.8 (contato erro);0.0;0.01;;
+6 erro;C3;690;2;—;0;;+59;+58;;;;12.7 (erro +3);33.5 (erro +3);27.8 (erro +3);0.0;0.01;;
+7 esquiva;C2;812;2;—;—;;+16;+10;;;;32.8 ();9.1 ();4.1 (saida 1/7);0.0;0.01;0;6
+7 esquiva;C3;812;2;—;0;;+16;+10;;;;26.4 (saida 4/7);21.4 (saida 4/7);4.1 ();0.0;0.01;0;6
+8 controle;C2;914;2;24;—;-0.0;+28;+24;-3.0;4.9 (acerto +1);8.8 (acerto +5);22.9 ();44.0 (contato acerto);9.6 (descida s=0.63 q23);0.0;0.01;8;8
+8 controle;C3;914;2;24;11;-0.05;+25;+24;-2.2;0.0 (acerto +6);23.0 (acerto +1);36.7 (saida 1/5);67.7 (saida 4/5);32.1 ();0.0;0.01;0;5
+8b golpe rápido;C2;1062;2;24;—;-0.0;+28;+24;-3.0;-0.4 ();8.8 (acerto +5);13.7 (contato acerto);44.0 (contato acerto);13.3 ();0.0;0.01;;
+8b golpe rápido;C3;1062;2;24;14;-0.05;+28;+24;-2.2;-1.9 ();9.2 ();26.2 (acerto +1);36.3 (contato acerto);27.9 (acerto +1);0.0;0.01;;
+9a alvo recua;C2;1207;2;24;—;-0.0;+28;+24;-3.5;5.0 (acerto +1);17.6 ();18.0 (contato acerto);44.0 (contato acerto);9.6 (descida s=0.63 q23);0.0;0.01;;
+9a alvo recua;C3;1207;2;24;11;-0.05;+28;+24;-2.2;10.0 (acerto +1);17.6 ();26.2 (acerto +1);36.3 (contato acerto);27.9 (acerto +1);0.0;0.01;;
+9b alvo destruído;C2;1319;2;24;—;-0.0;+28;+24;-3.0;sem alvo;sem alvo;13.7 (contato acerto);43.9 (contato acerto);9.6 (descida s=0.63 q23);0.0;0.01;;
+9b alvo destruído;C3;1319;2;24;11;-0.05;+28;+24;-2.2;sem alvo;sem alvo;26.2 (acerto +1);36.2 (contato acerto);27.9 (acerto +1);0.0;0.01;;
