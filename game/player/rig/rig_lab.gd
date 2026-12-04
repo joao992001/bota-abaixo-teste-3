@@ -68,6 +68,10 @@ var boneco: CharacterBody2D = null   # robô-alvo do jogo (main.sandbox_add): o 
 var alvo_erro := false               # condição "errando": o boneco fica invulnerável e o alvo de treino sai de cena
 var alvo_ativo := true
 var _alvo_i := 0
+# F2.1 auditoria: layout "oficial" = visual do JOGO (robot_visual, pista de cima) × rig do laboratório (pista de baixo), na
+# escala do jogo (zoom 1). A pista oficial ganha o seu próprio boneco-alvo do jogo (visível), para o golpe acertar igual.
+var boneco0: CharacterBody2D = null
+var alvo0: Node2D = null   # alvo de treino da pista oficial (o boneco0 fica invisível, só como corpo do acerto)
 
 func setup(m: Node, modelo_i: int, inter: bool) -> void:
 	main = m
@@ -117,7 +121,7 @@ func partida() -> void:
 		rb.facing = 1
 	r_novo.vis.visible = false
 	r_atual.vis.visible = not rc04   # RC04: as duas pistas são do robô de baixo (A e C no mesmo corpo)
-	for n in [rig, rig_ant, alvo, alvo_ant]:
+	for n in [rig, rig_ant, alvo, alvo_ant, alvo0]:
 		if n != null and is_instance_valid(n):
 			n.queue_free()
 	rig_ant = RigNovo.new()
@@ -144,11 +148,13 @@ func partida() -> void:
 	rig.alvo = alvo
 	rig_ant.alvo = alvo_ant
 	boneco = null
+	boneco0 = null
 	if rc04:   # o alvo que o MOTOR enxerga: um boneco do Laboratório do jogo (apanha e congela como um robô)
 		main.sandbox_add("boneco")
 		boneco = main.robots[main.robots.size() - 1]
 		boneco.vis.visible = false
 		_prende_boneco()
+	_oficial()
 	for k in cams.size():
 		cams[k].position = Vector2(clampf(X0, 400.0, 1520.0), CHAO[_pista(k)] - 86.0 + main.world.position.y)
 		cams[k].reset_smoothing()
@@ -175,6 +181,7 @@ const PAINEIS := {
 	"ac": [[1, 1 | 2, "A"], [1, 1 | 4, "C"]],                     # RC04: A (RC03b) × C (RC04), sem legendas
 	"ac_juntas": [[1, 1 | 2 | 16, "A"], [1, 1 | 4 | 8, "C"]],     # RC04: depuração (juntas, contatos, área de acerto)
 	"c_jogo": [[1, 1 | 4, "C"]],                                  # F1.4: só a C, na ESCALA DO JOGO (zoom 1)
+	"oficial": [[0, 1, "OFICIAL"], [1, 1 | 4, "C"]],              # F2.1: jogo oficial × laboratório, escala do jogo
 }
 const LAYOUTS := ["2x2", "lado", "grande"]
 ## Painel k → [posição, tamanho, zoom].
@@ -186,6 +193,8 @@ func _geo(k: int) -> Array:
 			return [Vector2.ZERO, Vector2(1920, 1080), 3.4]
 		"c_jogo":
 			return [Vector2.ZERO, Vector2(1920, 1080), 1.0]
+		"oficial":
+			return [Vector2(k * 960, 0), Vector2(960, 1080), float(OS.get_environment("RIG_ZOOM")) if OS.get_environment("RIG_ZOOM") != "" else 1.0]
 	return [Vector2((k % 2) * 960, (k / 2) * 540), Vector2(960, 540), ZOOM]
 
 func _pista(k: int) -> int:
@@ -254,6 +263,24 @@ func _rotulo_a() -> String:
 func troca_layout(novo: String) -> void:
 	layout = novo
 	_tela_dividida()
+	_oficial()
+
+## F2.1: no layout "oficial" o robô de cima mostra o visual do jogo e tem um boneco-alvo próprio; fora dele, como antes.
+func _oficial() -> void:
+	if r_atual == null or not is_instance_valid(r_atual):
+		return
+	r_atual.vis.visible = not rc04 or layout == "oficial"
+	if rc04 and layout == "oficial" and (boneco0 == null or not is_instance_valid(boneco0)):
+		main.sandbox_add("boneco")
+		boneco0 = main.robots[main.robots.size() - 1]
+	if boneco0 != null and is_instance_valid(boneco0):
+		boneco0.vis.visible = false
+	if rc04 and layout == "oficial" and (alvo0 == null or not is_instance_valid(alvo0)):
+		alvo0 = AlvoTreino.new()
+		alvo0.visibility_layer = 1
+		main.world.add_child(alvo0)
+		alvo0.coloca(Vector2(alvo_x, CHAO[0] + main.world.position.y))
+	_prende_boneco()
 
 func _desenha_grade(g: Node2D, k: int) -> void:
 	var oy: float = main.world.position.y
@@ -270,6 +297,8 @@ func prepara_golpes() -> void:
 	alvo_x = X_GOLPES + float(rig.d.get("alvo_dist", 70.0))
 	alvo.coloca(Vector2(alvo_x, CHAO[1] + main.world.position.y))
 	alvo_ant.coloca(Vector2(alvo_x, CHAO[1] + main.world.position.y))
+	if alvo0 != null and is_instance_valid(alvo0):
+		alvo0.coloca(Vector2(alvo_x, CHAO[0] + main.world.position.y))
 	_prende_boneco()
 
 ## RC04: alvo a `dist` px do robô (ou fora de cena, `erro`); o boneco do jogo vai junto.
@@ -283,6 +312,9 @@ func poe_alvo(dist: float, erro := false, modo := "") -> void:
 		a.coloca(Vector2(alvo_x, y))
 		a.visible = not erro
 		a.modo = alvo_modo
+	if alvo0 != null and is_instance_valid(alvo0):
+		alvo0.coloca(Vector2(alvo_x, CHAO[0] + main.world.position.y))
+		alvo0.visible = not erro
 	_prende_boneco()
 
 ## O boneco fica parado no lugar do alvo de treino, sem dano acumulado (hitstop sempre o mesmo) e sem ser arremessado.
@@ -298,6 +330,19 @@ func _prende_boneco() -> void:
 	boneco.invuln = 9999.0 if alvo_erro else 0.0
 	boneco.facing = -1
 	boneco.active = true
+	if layout == "oficial" and r_atual != null and is_instance_valid(r_atual) and r_atual.stun_t <= 0.0:
+		r_atual.invuln = 0.0   # F2.1: sem o pisca-pisca de invulnerabilidade do jogo (atrapalha ver a animação)
+		r_novo.invuln = 0.0
+	if boneco0 != null and is_instance_valid(boneco0):   # F2.1: o mesmo, na pista oficial (fora de cena quando "erro")
+		boneco0.position = Vector2(alvo_x if not alvo_erro and alvo.visible else alvo_x + 4000.0, CHAO[0])
+		boneco0.velocity = Vector2.ZERO
+		boneco0.own_vx = 0.0
+		boneco0.dmg = 0.0
+		boneco0.stun_t = 0.0
+		boneco0.recover_t = 0.0
+		boneco0.invuln = 0.0
+		boneco0.facing = -1
+		boneco0.active = true
 
 # ------------------------------------------------------------------ entrada (interativo) e atalhos
 ## Os botões de golpe saem da entrada do robô de baixo (a física dele fica só com o movimento) e disparam o golpe do
@@ -351,6 +396,8 @@ func soca(tipo: String) -> void:
 		return
 	alvo.soca(r_novo.global_position + Vector2(0, -50.0), tipo == "arremesso")
 	alvo_ant.soca(r_novo.global_position + Vector2(0, -50.0), tipo == "arremesso")
+	if alvo0 != null and is_instance_valid(alvo0):
+		alvo0.soca(r_atual.global_position + Vector2(0, -50.0), tipo == "arremesso")
 	_soco = {"q": 3, "tipo": tipo}
 
 func _soco_quadro() -> void:
@@ -392,7 +439,7 @@ func _process(_dt: float) -> void:
 			soca("arremesso")
 		if _tecla([KEY_F7, KEY_7]):
 			if rc04:   # RC04: limpo ↔ depuração (juntas, contatos)
-				troca_layout({"ac": "ac_juntas", "ac_juntas": "c_jogo"}.get(layout, "ac"))
+				troca_layout({"ac": "ac_juntas", "ac_juntas": "c_jogo", "c_jogo": "oficial"}.get(layout, "ac"))
 			else:
 				troca_layout(LAYOUTS[(LAYOUTS.find(layout) + 1) % LAYOUTS.size()])
 		if _tecla([KEY_F2, KEY_2]):

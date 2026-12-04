@@ -4,8 +4,13 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F2.0 — infraestrutura)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F2.1 — auditoria visual)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 2.1 — AUDITORIA VISUAL DO MARRETÃO ENTREGUE, atividade ENCERRADA.** Só
+diagnóstico: vídeo 60 fps OFICIAL × LAB C3.1 (`out/videos/rc04_f21_auditoria_60fps.mp4`), inventário A/B/C, A–E,
+identidade, ficha do rápido, pendências, parecer do revisor: `docs/revisoes/rc04_f21_auditoria_visual.md`. Maiores
+problemas do LAB: contato do rápido (lógico N+2 × visual N+10), esquiva inexistente, cabo "mastro". Próximo (só com
+aprovação): golpe rápido como piloto do formato de ação.
 **▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 2.0 — INFRAESTRUTURA DE ANIMAÇÃO ENTREGUE, atividade ENCERRADA.** Regressão
 das versões A/C/C2/C3/C3.1 dentro da bateria (telemetria byte a byte, `tests/anim_ref/`), ferramenta única
 `python3 tools/anim.py` (regressao ~31 s, rodar, medir, comparar, folhas, videos, revisao, lancadores, binario), .bat por

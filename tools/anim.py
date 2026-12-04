@@ -17,6 +17,8 @@ data/rigs/) · --roteiro ("" F1, f14 = 11 situações, f15 = 11 + 20 interrupç�
   python3 tools/anim.py folhas DIR1:A:C2 DIR1:C:C3 DIR2:C:C3.1 --sit "1 parado" [--escala 1] --saida PASTA
   python3 tools/anim.py videos DIR1:A:C2 DIR1:C:C3 DIR2:C:C3.1 --saida ARQ.mp4 [--lento] | --jogo DIR --saida ARQ.mp4
   python3 tools/anim.py revisao DIR:A:C3 DIR:C:C3.1 --sit "1 parado,4 corrida" --saida PASTA   pacote do revisor
+  RIG04_RES=1920 python3 tools/anim.py rodar --a C3 --c C3.1 --roteiro f21 --layout oficial --quadros --saida DIR
+  python3 tools/anim.py auditoria DIR --saida PASTA                                  personagem inteiro: jogo × lab (F2.1)
   python3 tools/anim.py lancadores [--zip NOME]                                      .bat (tools/anim_lancadores.json) + zip
   python3 tools/anim.py binario --a C3 --c C3.1 --roteiro f15                        binário exportado × editor (sha256)
 """
@@ -45,7 +47,8 @@ import e04  # noqa: E402            (F1.5: giro do cabo na tela nas saídas — 
 PERSONAGENS = {
     'marretao': {'A': '', 'C': 'marretao_rc04', 'C2': 'marretao_rc04c2', 'C3': 'marretao_rc04c3', 'C3.1': 'marretao_rc04c31'},
 }
-ACOES = {'pesado': {'roteiros': ['', 'f14', 'f15', 'f15i'], 'situacoes': K.SITUACOES}}
+ACOES = {'pesado': {'roteiros': ['', 'f14', 'f15', 'f15i'], 'situacoes': K.SITUACOES},
+         'personagem': {'roteiros': ['f21']}}   # F2.1: auditoria (movimentação, combate, continuidade)
 TEL_COLUNA_PISTA = ('fase', 'px', 'py', 'ang', 'dist', 'mao', 'desl', 'pen_ferr', 'pen_corpo', 'juntas', 'fx')
 
 
@@ -562,6 +565,80 @@ def revisao(specs, sits, saida, jogo=None, foco='peso, contato, silhueta depois 
     print('ok pacote do revisor em %s (%d folhas, %d ampliadas)' % (saida, len(fl), len(zm)))
 
 
+# ── auditoria do personagem inteiro (F2.1): layout "oficial", quadros 1920×1080 (RIG04_RES=1920), roteiro f21 ────────
+
+BLOCOS = {'A': 'Bloco A · Movimentação', 'B': 'Bloco B · Combate', 'C': 'Bloco C · Continuidade'}
+AUD_Y = (230, 710)          # faixa vertical de cada painel (só a pista seguida; a outra pista fica de fora)
+AUD_PAINEL = (('OFICIAL (jogo)', 0), ('LAB', 960))
+
+
+def trechos(lin):
+    """[(nome, [quadros])] na ordem do roteiro; 'guarda'/'volta'/'prepara' e passos de alvo ficam com o trecho seguinte."""
+    out = []
+    for x in lin:
+        n = x['fase_roteiro']
+        if n[:2] not in ('A ', 'B ', 'C ') or n.endswith(' alvo') or n.endswith('alvo longe'):
+            continue
+        if not out or out[-1][0] != n:
+            out.append((n, []))
+        out[-1][1].append(int(x['quadro']))
+    return out
+
+
+def auditoria(d, saida, rotulo_lab='C3.1', amostras=8):
+    from PIL import Image, ImageDraw
+    lin = [x for x in linhas(le_texto(d)) if os.path.exists(os.path.join(d, 'rc04_%04d.jpg' % int(x['quadro'])))]
+    os.makedirs(os.path.join(saida, 'folhas'), exist_ok=True)
+    h = AUD_Y[1] - AUD_Y[0]
+    v = _Video(os.path.join(saida, 'marretao_auditoria_60fps.mp4'), 1920, h + 44, 60)
+    for x in lin:
+        im = Image.open(os.path.join(d, 'rc04_%04d.jpg' % int(x['quadro']))).crop((0, AUD_Y[0], 1920, AUD_Y[1]))
+        quadro = Image.new('RGB', (1920, h + 44), (0xee, 0xf0, 0xf3))
+        quadro.paste(im, (0, 0))
+        dr = ImageDraw.Draw(quadro)
+        n = x['fase_roteiro']
+        txt = ('%s · %s' % (BLOCOS[n[0]], n[2:])) if n[:2] in ('A ', 'B ', 'C ') else n
+        dr.text((16, h + 10), txt, font=_fonte(20), fill=(0x40, 0x46, 0x50))
+        dr.text((976, h + 10), 'esquerda: jogo oficial · direita: laboratório %s · escala do jogo, 60 q/s' % rotulo_lab, font=_fonte(16),
+                fill=(0x80, 0x86, 0x90))
+        v.poe(quadro)
+    v.fecha()
+    tr = trechos(lin)
+    idx = ['# Auditoria visual — índice dos trechos (quadro do motor, 60 q/s; vídeo = mesma ordem)', '',
+           '| Trecho | Quadros | Segundos no vídeo | Ataque do motor | Folhas |', '|---|---|---|---|---|']
+    q0 = int(lin[0]['quadro'])
+    por_q = {int(x['quadro']): x for x in lin}
+    pos_video = {int(x['quadro']): i for i, x in enumerate(lin)}
+    for k, (n, qs) in enumerate(tr):
+        atk = sorted({por_q[q]['atk'] for q in qs if por_q[q]['atk']})
+        hit = [q for q in qs if por_q[q]['try_attack'] == '1']
+        sel = [qs[int(i * (len(qs) - 1) / max(1, amostras - 1))] for i in range(min(amostras, len(qs)))]
+        nome = '%02d_%s' % (k + 1, n.replace(' ', '_').replace('→', 'a').replace('×', 'x').replace('/', '-'))
+        # 1×: escala do jogo (recorte 240×200 em volta do robô de cada painel); 2×: o mesmo ampliado
+        for esc, suf in ((1, ''), (2, '_2x')):
+            W, H = 240 * esc, 200 * esc
+            img = Image.new('RGB', (110 + len(sel) * W, 24 + 2 * H), 'white')
+            dr = ImageDraw.Draw(img)
+            for j, q in enumerate(sel):
+                f = Image.open(os.path.join(d, 'rc04_%04d.jpg' % q))
+                for r, (rot, x0) in enumerate(AUD_PAINEL):
+                    rx = float(por_q[q]['x'])   # a câmera segue o robô, mas para nas bordas (x entre 300 e 1620)
+                    cx = int(x0 + 480 + rx - min(max(rx, 300.0), 1620.0))
+                    c = f.crop((cx - 130, 440, cx + 110, 640))   # pés do robô ~ y 610 no painel
+                    if esc != 1:
+                        c = c.resize((W, H), Image.LANCZOS)
+                    img.paste(c, (110 + j * W, 24 + r * H))
+                dr.text((112 + j * W, 4), 'q%d' % q + (' ACERTO' if q in hit else ''), font=_fonte(13), fill='black')
+            for r, (rot, _) in enumerate(AUD_PAINEL):
+                dr.text((4, 24 + r * H + H // 2 - 8), rot.split(' ')[0] if r == 0 else rotulo_lab, font=_fonte(14, True), fill='black')
+            img.save(os.path.join(saida, 'folhas', nome + suf + '.png'))
+        t0 = pos_video[qs[0]] / 60.0
+        idx.append('| %s | %d…%d (%d q) | %.1f s | %s%s | `folhas/%s.png` |' % (n, qs[0], qs[-1], len(qs), t0, ','.join(atk) or '—',
+                   (' · try_attack q%s' % ','.join(map(str, hit))) if hit else '', nome))
+    open(os.path.join(saida, 'INDICE.md'), 'w').write('\n'.join(idx) + '\n')
+    print('ok %s (%d quadros, %d trechos)' % (saida, len(lin), len(tr)))
+
+
 # ── exportação ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def lancadores(raiz=RAIZ, zip_nome=None):
@@ -648,6 +725,10 @@ def main():
     p.add_argument('--saida', required=True)
     p.add_argument('--lento', action='store_true')
     p.add_argument('--jogo')
+    p = sub.add_parser('auditoria')
+    p.add_argument('dir')
+    p.add_argument('--saida', required=True)
+    p.add_argument('--lab', default='C3.1')
     p = sub.add_parser('lancadores')
     p.add_argument('--zip')
     p = sub.add_parser('binario')
@@ -675,6 +756,8 @@ def main():
             video_jogo(g.jogo, g.saida)
         else:
             videos(g.specs, g.saida, g.lento)
+    elif g.cmd == 'auditoria':
+        auditoria(g.dir, g.saida, g.lab)
     elif g.cmd == 'lancadores':
         lancadores(zip_nome=g.zip)
     elif g.cmd == 'binario':

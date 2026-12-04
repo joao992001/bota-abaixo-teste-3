@@ -147,11 +147,13 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         comparar, regressao, folhas, videos, revisao, lancadores, binario), .bat por lista (`tools/anim_lancadores.json`),
         formato de ação especificado (§7), skill/revisor atualizados, MET01–MET04. Nenhuma animação mudou (sha congelado).
         Registro: `docs/revisoes/rc04_f20_infraestrutura.md`. Atividade ENCERRADA.
-- **Próximo passo exato:** NENHUM até a direção avaliar a F2.0. Recomendado: avaliação visual breve das animações
-  existentes do Marretão com `python3 tools/anim.py revisao`, depois o golpe RÁPIDO como piloto do formato de ação.
-  Antes de mexer em rig/animação: `python3 tools/anim.py regressao` (tem de dar OK).
-- Decisões pendentes do usuário: avaliar a F2.0 (infraestrutura) e aprovar (ou não) a avaliação visual e o
-  piloto do golpe rápido; julgar a locomoção RC03b no .bat (nunca avaliada formalmente). Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
+  - [x] 20. RC04 F2.1 AUDITORIA VISUAL ENTREGUE (2026-12-04, sessão 018QUPBQ…): vídeo geral 60 fps OFICIAL × LAB C3.1
+        (`out/videos/rc04_f21_auditoria_60fps.mp4`, blocos A/B/C), folhas `art/out/rc04/f21/`, layout `oficial` no lab
+        (tecla 7) + `RC04-F21-Oficial-x-C31.bat`, `anim.py auditoria`, roteiro `f21`. Inventário, A–E, ficha do rápido,
+        parecer do revisor: `docs/revisoes/rc04_f21_auditoria_visual.md`. Nada de animação mudou; regressão OK.
+- **Próximo passo exato:** NENHUM até a direção avaliar a F2.1. Recomendado: golpe RÁPIDO como piloto do formato de ação
+  (ficha §5 do registro F2.1), depois esquiva própria do LAB. Antes de mexer: `python3 tools/anim.py regressao`.
+- Decisões pendentes do usuário: avaliar a F2.1 (auditoria) e aprovar (ou não) o piloto do golpe rápido; julgar a locomoção RC03b no .bat (nunca avaliada formalmente). Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
   I01-alto, rampa em N+20) só se a direção pedir;
   extensão de pés da trilha (§6); M2 (área de acerto × alcance visível) é proposta separada de combate.

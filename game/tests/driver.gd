@@ -7966,7 +7966,8 @@ func _rig_roda(lab: Node, dir: String, prefixo: String, roteiro: Array = RIG_ROT
 				lab.fase = nome
 				await RenderingServer.frame_post_draw
 				var img := get_viewport().get_texture().get_image()
-				img.resize(1600, 900, Image.INTERPOLATE_BILINEAR)
+				if OS.get_environment("RIG04_RES") != "1920":   # F2.1: 1920 = resolução integral (escala do jogo 1:1)
+					img.resize(1600, 900, Image.INTERPOLATE_BILINEAR)
 				img.save_jpg(dir.path_join("%s_%04d.jpg" % [prefixo, n_total]), 0.9)
 			if lab.rc04:
 				_rig04_tel(lab, nome, cmd, n_total)
@@ -8181,7 +8182,66 @@ static func _rig04_roteiro(nome: String) -> Array:
 		"f15i":
 			return _rig04_roteiro_f15().filter(func(x): return not String(x[0]).begins_with("I ") or String(x[0]).ends_with("+7") \
 				or String(x[0]).ends_with("+10")).slice(RIG04_ROTEIRO_F14.size() - 1)
+		"f21":
+			return RIG04_ROTEIRO_F21
 	return RIG04_ROTEIRO
+
+## RC04 F2.1 — AUDITORIA do Marretão inteiro (env RIG04_ROTEIRO=f21, de preferência RIG_LAYOUT=oficial): o que o motor
+## permite, em 3 blocos. A = movimentação, B = combate, C = continuidade. Os nomes começam por "A ", "B " ou "C ".
+const RIG04_ROTEIRO_F21 := [
+	["A guarda", 60, {}],
+	["A passos curtos", 4, {"right": true}], ["A passos curtos", 12, {}], ["A passos curtos", 4, {"left": true}], ["A passos curtos", 12, {}],
+	["A passos curtos", 3, {"right": true}], ["A passos curtos", 3, {"left": true}], ["A passos curtos", 3, {"right": true}], ["A passos curtos", 24, {}],
+	["A corrida", 40, {"right": true}], ["A frenagem", 40, {}],
+	["A corrida para trás", 30, {"left": true}], ["A virada correndo", 24, {"right": true}], ["A virada correndo", 18, {"left": true}], ["A frenagem", 36, {}],
+	["A salto parado", 14, {"jump": true}], ["A queda e aterrissagem", "ate_chao", {}], ["A recupera", 30, {}],
+	["volta", "pos", {}, 224.0], ["A guarda", 20, {}],
+	["A corrida ao degrau", "ate_x", {"right": true}, 600.0], ["A salto ao degrau", 12, {"right": true, "jump": true}],
+	["A salto ao degrau", 6, {"right": true}], ["A aterrissagem no degrau", "ate_chao", {}], ["A recupera", 24, {}],
+	["A anda no degrau", "ate_x", {"right": true}, 940.0], ["A queda do degrau", "ate_chao", {"right": true}], ["A frenagem", 40, {}],
+	# ---- B: combate (alvo imóvel; na pista oficial, um boneco do jogo no mesmo lugar)
+	["prepara", "prepara", {}], ["B alvo", "alvo_imovel", {}, 62.0], ["B guarda", 30, {}],
+	["B ataque rápido", 2, {"hammer": true}], ["B ataque rápido", 44, {}],
+	["B ataque rápido 2×", 2, {"hammer": true}], ["B ataque rápido 2×", 12, {}], ["B ataque rápido 2×", 2, {"hammer": true}], ["B ataque rápido 2×", 44, {}],
+	["B pesado", 2, {"heavy": true}], ["B pesado", 70, {}],
+	["volta", "pos", {}, 520.0], ["B alvo", "alvo_imovel", {}, 62.0], ["B guarda", 30, {}], ["B carregado", 44, {"heavy": true}], ["B carregado", 70, {}],
+	["volta", "pos", {}, 520.0], ["B alvo", "alvo_imovel", {}, 62.0], ["B guarda", 30, {}], ["B carga longa", 150, {"heavy": true}], ["B carga longa", 70, {}],
+	["volta", "pos", {}, 520.0], ["B erro", "alvo_erro", {}, 62.0], ["B guarda", 30, {}],
+	["B erro pesado", 2, {"heavy": true}], ["B erro pesado", 90, {}],
+	["B erro rápido", 2, {"hammer": true}], ["B erro rápido", 44, {}],
+	["volta", "pos", {}, 520.0], ["B guarda", 20, {}], ["B esquiva parado", 2, {"dodge": true}], ["B esquiva parado", 44, {}],
+	["volta", "pos", {}, 520.0], ["B guarda", 20, {}], ["B esquiva para trás", 2, {"dodge": true, "left": true}], ["B esquiva para trás", 44, {}],
+	["volta", "pos", {}, 520.0], ["B alvo", "alvo_imovel", {}, 62.0], ["B guarda", 30, {}],
+	["B pesado cancelado pela esquiva", 2, {"heavy": true}], ["B pesado cancelado pela esquiva", 8, {}],
+	["B pesado cancelado pela esquiva", 2, {"dodge": true}], ["B pesado cancelado pela esquiva", 50, {}],
+	["volta", "pos", {}, 520.0], ["B alvo", "alvo_imovel", {}, 62.0], ["B guarda", 20, {}],
+	["B dano de frente", "soco", {}, 0.0], ["B dano de frente", 60, {}],
+	["volta", "pos", {}, 520.0], ["B alvo", "alvo_imovel", {}, 62.0], ["B dano nas costas", 4, {"left": true}], ["B dano nas costas", 12, {}],
+	["B dano nas costas", "soco", {}, 0.0], ["B dano nas costas", 60, {}],
+	["volta", "pos", {}, 520.0], ["B alvo", "alvo_imovel", {}, 62.0], ["B guarda", 20, {}],
+	["B arremesso", "soco", {}, 1.0], ["B arremesso", 100, {}],
+	# ---- C: continuidade (sequências que o motor permite)
+	["volta", "pos", {}, 224.0], ["C alvo longe", "alvo_erro", {}, 1400.0], ["C guarda", 30, {}],
+	["C guarda → corrida → frenagem", 40, {"right": true}], ["C guarda → corrida → frenagem", 40, {}],
+	["C corrida → virada", 30, {"right": true}], ["C corrida → virada", 30, {"left": true}], ["C corrida → virada", 30, {}],
+	["volta", "pos", {}, 224.0], ["C guarda", 20, {}],
+	["C corrida → salto → aterrissagem", 18, {"right": true}], ["C corrida → salto → aterrissagem", 12, {"right": true, "jump": true}],
+	["C corrida → salto → aterrissagem", "ate_chao", {"right": true}], ["C corrida → salto → aterrissagem", 30, {}],
+	["volta", "pos", {}, 300.0], ["C alvo", "alvo_imovel", {}, 282.0], ["C guarda", 30, {}],
+	["C corrida → pesado", "ate_alvo", {"right": true}, 24.0], ["C corrida → pesado", 2, {"heavy": true}], ["C corrida → pesado", 70, {}],
+	["volta", "pos", {}, 300.0], ["C alvo", "alvo_imovel", {}, 282.0], ["C guarda", 30, {}],
+	["C corrida → rápido", "ate_alvo", {"right": true}, 10.0], ["C corrida → rápido", 2, {"hammer": true}], ["C corrida → rápido", 44, {}],
+	["volta", "pos", {}, 520.0], ["C alvo", "alvo_imovel", {}, 62.0], ["C guarda", 30, {}],
+	["C pesado → anda para trás", 2, {"heavy": true}], ["C pesado → anda para trás", 42, {}], ["C pesado → anda para trás", 30, {"left": true}], ["C pesado → anda para trás", 30, {}],
+	["volta", "pos", {}, 520.0], ["C alvo", "alvo_imovel", {}, 62.0], ["C guarda", 30, {}],
+	["C rápido → anda", 2, {"hammer": true}], ["C rápido → anda", 6, {}], ["C rápido → anda", 30, {"left": true}], ["C rápido → anda", 30, {}],
+	["volta", "pos", {}, 520.0], ["C alvo", "alvo_imovel", {}, 62.0], ["C guarda", 30, {}],
+	["C pesado → esquiva", 2, {"heavy": true}], ["C pesado → esquiva", 37, {}], ["C pesado → esquiva", 2, {"dodge": true, "left": true}], ["C pesado → esquiva", 45, {}],
+	["volta", "pos", {}, 520.0], ["C alvo", "alvo_imovel", {}, 62.0], ["C guarda", 20, {}],
+	["C dano → recuperação → corrida", "soco", {}, 1.0], ["C dano → recuperação → corrida", 70, {}],
+	["C dano → recuperação → corrida", 40, {"left": true}], ["C dano → recuperação → corrida", 30, {}],
+	["C guarda", 30, {}],
+]
 
 ## F2.0 — REGRESSÃO das versões experimentais da animação (A/RC03b, C, C2, C3, C3.1): roda o roteiro de cada caso de
 ## tests/anim_ref/rc04.json no MESMO processo (sem quadros) e compara a telemetria BYTE A BYTE (sha256) com a referência
@@ -8236,7 +8296,9 @@ func anim_regressao_test() -> void:
 
 func rig04_interativo() -> void:
 	get_window().size = Vector2i(1920, 1080)
-	await _rig_abre(0, true, true)
+	var lab: Node = await _rig_abre(0, true, true)
+	if lab != null and OS.get_environment("RIG_LAYOUT") != "":   # F2.1: o .bat da auditoria abre em "oficial"
+		lab.troca_layout(OS.get_environment("RIG_LAYOUT"))
 
 func rig_interativo() -> void:
 	get_window().size = Vector2i(1920, 1080)

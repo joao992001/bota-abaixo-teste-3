@@ -24,7 +24,7 @@ Saída em dois tempos (`saida_tela`: resolve o molinete mas gera D2/D5/D9); rebo
 
 ## 4. Ferramentas (F2.0) — `tools/anim.py`, a Godot headless é a fonte de verdade
 - `regressao` (~31 s) antes e depois de mexer em qualquer coisa do rig/animação: integridade das versões A, C, C2, C3, C3.1 + telemetria-ouro + invariantes (A) / tolerâncias (B) / defeitos conhecidos "não piorar" (C) / diferença (D). Ela também roda dentro de `--autotest`. **Versão nova = arquivo novo** em `data/rigs/` + caso novo em `tests/anim_ref/rc04.json`; nunca edite uma versão congelada. Atualizar referência só com `--atualizar` depois de mudança aprovada, com o motivo no registro.
-- `rodar` (telemetria ~11 s; `--quadros --so "<situações>"` = captura curta para o blocking; captura completa só para a candidata), `medir`, `comparar`, `folhas`, `videos` (`--lento`, `--jogo`), `revisao` (pacote do revisor), `lancadores` + `ZIP=` no `tools/exportar.sh`, `binario` (binário Linux × editor; o `.exe` NÃO é executado aqui: diga isso).
+- `rodar` (telemetria ~11 s; `--quadros --so "<situações>"` = captura curta para o blocking; captura completa só para a candidata), `medir`, `comparar`, `folhas`, `videos` (`--lento`, `--jogo`), `revisao` (pacote do revisor), `auditoria` (vídeo e folhas OFICIAL × LAB por trecho, roteiro `f21`, `RIG_LAYOUT=oficial`), `lancadores` + `ZIP=` no `tools/exportar.sh`, `binario` (binário Linux × editor; o `.exe` NÃO é executado aqui: diga isso).
 - A réplica Python (`art/src/rc04/trilha.py`) e os scripts da F1 estão **congelados**: não use para decidir; só para reproduzir estudos antigos.
 - Formato de ação (preliminar, MET03): `docs/revisoes/rc04_f20_infraestrutura.md` §7. Pendências: `docs/pendencias_animacao.md`.
 
