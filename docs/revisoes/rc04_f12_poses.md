@@ -151,4 +151,4 @@ quadro); P03 4–8 no rig da Godot medindo mão↔pega e salto do cotovelo; 9 �
 
 - `369e4dd` — dados, scripts e pranchas (`art/src/rc04/f12/`, `art/out/rc04/f12/`).
 - `93ced76` — este registro (rascunho).
-- commit final — parecer, divergências, recomendação e correção da base de apoio nas pranchas técnicas e no JSON.
+- `bd8589c` — parecer, divergências, recomendação e correção da base de apoio nas pranchas técnicas e no JSON.
