@@ -138,11 +138,13 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         golpe/robô, combate/hitbox/controller/tempos, geometria, esqueleto-mestre, substituir a oficial; A/C/C2/C3/P01–P04
         preservados (C3.1 em arquivo próprio). Reservados a mais: `art/src/rc04/f15/`, `art/out/rc04/f15/`,
         `data/rigs/marretao_rc04c31.json`, `out/videos/rc04_f15_*`, `docs/revisoes/rc04_f15_c31.md`.
-- **Próximo passo exato:** passo 17 — E04 MEDIDO (roteiro `RIG04_ROTEIRO=f15` no driver: 11 situações + 20 interrupções
-  vira/anda/pula/esquiva em +1/+4/+7/+10/+13; `art/src/rc04/f15/e04.py`): teto 25°/q vale no espaço do robô; 29/28 são
-  da TELA no espelho; NOVO defeito: ceder no meio da virada (fx 0,57) inverte a pose só pelo sinal → giro de ~320° na tela
-  em +7. Próximo: `art/src/rc04/f15/c31.py` (R01/R02, rebote +1…+3) + `exporta31.py` → `marretao_rc04c31.json`;
-  no rig, saída nova só com chave da C3.1 (C3 idêntica).
+- **Próximo passo exato:** passo 17 — C3.1 EXPORTADA (`python3 art/src/rc04/f15/exporta31.py R02` →
+  `data/rigs/marretao_rc04c31.json`; volta R02 escolhida na réplica, R01 fica como alternativa em `busca31_R01.json`) e
+  saída na TELA no rig (`saida_tela`, só C3.1; C3 idêntica — provado: `criterios31.py` mede a C3 igual nas duas rodadas).
+  E04 resolvido (pico ≤ 25°/q na tela nas 20 interrupções; giro com virada 70–190° × 244–324° da C3). E01: IK ≤ 12°
+  REJEITADO (piora o impacto) e recuo em ease-out REJEITADO; mordida +1 alvo perto/corrida −4,4/−4,5 px (C3 −5,3/−7,2).
+  Próximo: quadros (xvfb, sem RIG_SEM_QUADROS) das rodadas C2×C3 e C3×C3.1 → vídeos `out/videos/rc04_f15_*`; bateria;
+  .bat F15 em `tools/exportar.sh`; editor × binário; revisor-animacao; `docs/revisoes/rc04_f15_c31.md`.
 - Decisões pendentes do usuário: avaliar a C3 da F1.4 (vídeos, .exe e parecer); escolher o próximo experimento (rebote,
   volta-pêndulo, mãos em "baixa"), se houver. Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,

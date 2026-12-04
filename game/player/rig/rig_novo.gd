@@ -2152,29 +2152,36 @@ func _ch_pe_x(lst: Array, q: float) -> float:
 	return float(lst[-1][1])
 
 ## P (lado atual) → dados olhando para a direita (inverso de _ch_P com |fx| = 1).
-func _ch_dados(P: Dictionary) -> Dictionary:
+func _ch_dados(P: Dictionary, frac := false) -> Dictionary:
 	var face := 1.0 if fx >= 0.0 else -1.0
+	# C3.1 (frac): desfaz a FRAÇÃO da virada (÷ fx, |fx| ≥ 0,25), a inversa exata de _ch_P; a C3 só espelhava (sinal) e,
+	# ao ceder no meio da virada (fx 0,57), a pose de saída encolhia de novo no 1º quadro
+	var k := (face * maxf(absf(fx), 0.25)) if frac else face
 	var comp := float(d["ferramenta"]["comp"])
 	var a := float(P["ang"])
 	var fim: Vector2 = (P["piv"] as Vector2) + Vector2(cos(a), sin(a)) * comp
-	fim.x *= face
-	var ar := atan2(sin(a), cos(a) * face)
+	fim.x /= k
+	var ar := atan2(sin(a), cos(a) / k)
 	var piv := fim - Vector2(cos(ar), sin(ar)) * comp
 	var pel: Vector2 = P["pel"]
 	var sf: Vector2 = P["sf"]
 	var st: Vector2 = P["st"]
-	return {"pel": [pel.x * face, pel.y], "bac": float(P["bac"]) * face, "lomb": float(P["lomb"]) * face,
-		"peito": float(P["peito"]) * face, "cab": float(P["cab"]) * face, "sf": [sf.x * face, sf.y],
-		"st": [st.x * face, st.y], "piv": [piv.x, piv.y], "ang": ar}
+	return {"pel": [pel.x / k, pel.y], "bac": float(P["bac"]) * face, "lomb": float(P["lomb"]) * face,
+		"peito": float(P["peito"]) * face, "cab": float(P["cab"]) * face, "sf": [sf.x / k, sf.y],
+		"st": [st.x / k, st.y], "piv": [piv.x, piv.y], "ang": ar}
 
 ## Saída por mistura (cancelado, ou cedeu ao controle): a pose de onde sai VIRA com o corpo (se o jogador virou, a
 ## marreta não varre a frente pelo caminho).
 func _ch_saida(Pg: Dictionary) -> void:
+	var tela := bool(golpe["def"].get("saida_tela", false))
 	if not golpe.has("P_saida_dados"):
-		golpe["P_saida_dados"] = _ch_dados(golpe["P_saida"])
+		golpe["P_saida_dados"] = _ch_dados(golpe["P_saida"], tela)
 	var giro_max := deg_to_rad(float(golpe["def"].get("saida_giro_max", 0.0)))
 	if giro_max > 0.0:
-		_ch_saida_giro(Pg, giro_max)
+		if tela:
+			_ch_saida_tela(Pg, giro_max)
+		else:
+			_ch_saida_giro(Pg, giro_max)
 		return
 	var n := int(golpe.get("n_saida", 7))
 	var j := int(golpe["j"])
@@ -2242,6 +2249,81 @@ func _ch_saida_giro(Pg: Dictionary, giro_max: float) -> void:
 	tel["fase"] = "saida %d/%d" % [j, n]
 	golpe["P"] = P
 	_trilha_monta(P)
+
+## Saída da C3.1 (só com "saida_tela": true no rig; a C3 segue _ch_saida_giro). E04 da F1.5: o teto de 25°/q da C3 vale
+## no espaço do ROBÔ, mas a virada projeta o cabo com cos·fx e, perto de fx = 0, o mesmo giro local vira 29–63°/q na
+## TELA (molinete ao ceder com virada). Aqui o corpo sai como na C3 (espaço do robô → lado atual, mistura suave em
+## n_saida quadros, ≥ 9 com virada) e o CABO anda no espaço da TELA, do ângulo que estava à vista até a guarda do lado
+## final, pelo caminho CURTO, com teto de giro_max por quadro NA TELA. Se o caminho curto põe a cabeça DENTRO do alvo
+## (virou de costas colado nele), a marreta fica arrastada onde está até o robô se afastar e então sobe por trás do
+## ombro (nada de dar a volta de ~290° pela frente). A saída só termina com o corpo misturado e o cabo na guarda viva.
+func _ch_saida_tela(Pg: Dictionary, giro_max: float) -> void:
+	var j := int(golpe["j"])
+	var ga := float(Pg["ang"])
+	var face := 1.0 if fx >= 0.0 else -1.0
+	var cx := _alvo_caixa()
+	if not golpe.has("saida_gf"):
+		# parte do ângulo À VISTA no quadro anterior (no quadro do "cede" a volta já saiu projetada com o fx da virada)
+		var s0 := float(golpe.get("ang_ant", golpe["P_saida"]["ang"]))
+		var fxs := face * maxf(absf(fx), 0.25)
+		var g_d := atan2(sin(ga), cos(ga) / fxs)   # guarda no espaço do robô
+		var ix := float(r.call("_ix")) if r.has_method("_ix") else 0.0
+		var face_fim := signf(ix) if ix != 0.0 else face
+		golpe["saida_gf"] = atan2(sin(g_d), cos(g_d) * face_fim)   # guarda na tela, já do lado final
+		golpe["saida_s"] = s0
+		golpe["n_saida"] = maxi(int(golpe.get("n_saida", 7)), 9 if absf(fx - face_fim) > 0.05 else 0)
+	var gf := float(golpe["saida_gf"])
+	var s_ant := float(golpe["saida_s"])
+	if not golpe.has("saida_j0"):   # ainda não começou a subir: o caminho curto já está livre?
+		var da := wrapf(gf - s_ant, -PI, PI)
+		var livre := cx.size == Vector2.ZERO or absf(da) <= deg_to_rad(20.0) or _ch_saida_toca(s_ant, da, Pg, cx) == 0
+		if livre or j >= 20:
+			golpe["saida_j0"] = j
+			golpe["saida_s0"] = s_ant
+			golpe["saida_da"] = da
+			golpe["saida_n"] = maxi(ceili(1.5 * absf(da) / giro_max), maxi(int(golpe["n_saida"]) - j, 4))
+			tel["saida_espera"] = j
+	var sn := s_ant
+	var fim_cabo := false
+	if golpe.has("saida_j0"):
+		var nc := int(golpe["saida_n"])
+		var ec := minf(float(j - int(golpe["saida_j0"])) / nc, 1.0)
+		var esc := ec * ec * (3.0 - 2.0 * ec)
+		var resto := wrapf(ga - gf, -PI, PI)   # a guarda viva ainda virando (fx) entra como resto
+		var s := float(golpe["saida_s0"]) + (float(golpe["saida_da"]) + resto) * esc
+		sn = s_ant + clampf(s - s_ant, -giro_max, giro_max)
+		fim_cabo = ec >= 1.0 and absf(wrapf(ga - sn, -PI, PI)) < 0.01
+	var n := int(golpe["n_saida"])
+	if (j >= n and fim_cabo) or j > 60:
+		golpe = {}
+		return
+	golpe["saida_s"] = sn
+	var e := minf(float(j) / n, 1.0)
+	var es := e * e * (3.0 - 2.0 * e)
+	var P := _trilha_mistura(_ch_P(golpe["P_saida_dados"]), Pg, es)
+	P["ang"] = sn
+	tel["fase"] = "saida %d/%d" % [j, n] if golpe.has("saida_j0") else "saida %d/%d arrasta" % [j, n]
+	golpe["P"] = P
+	_trilha_monta(P)
+
+## Quantos pontos do caminho do cabo (de s0, girando da, passos ≤ 8°) põem a cabeça da marreta dentro do alvo.
+func _ch_saida_toca(s0: float, da: float, Pg: Dictionary, cx: Rect2) -> int:
+	var fe: Dictionary = d["ferramenta"]
+	var m := float(fe["cabeca"][1]) * 0.5
+	var k := maxi(2, ceili(absf(da) / deg_to_rad(8.0)))
+	var p0: Vector2 = golpe["P_saida"]["piv"]
+	var p1: Vector2 = Pg["piv"]
+	var n := 0
+	var saiu := false   # se a cabeça JÁ está no alvo (andou contra ele), o trecho que sai dele não conta
+	for i in range(0, k):
+		var u := float(i) / k
+		var a := s0 + da * u
+		var cab := root + p0.lerp(p1, u) + Vector2(cos(a), sin(a)) * float(fe["comp"])
+		if _dist_caixa(cab, cx) >= m:
+			saiu = true
+		elif saiu:
+			n += 1
+	return n
 
 func _chaves_quadro(dt: float) -> void:
 	var g: Dictionary = golpe["def"]
@@ -2349,6 +2431,8 @@ func _chaves_quadro(dt: float) -> void:
 			# o MOTOR manda: andou (com o controle), pulou ou esquivou → a volta cede numa mistura curta
 			var ix := float(r.call("_ix")) if r.has_method("_ix") else 0.0
 			if not no_chao or float(r.dodge_t) > 0.0 or (ix != 0.0 and absf(vel.x) > 30.0 and signf(vel.x) == signf(ix)):
+				if golpe.has("P"):
+					golpe["ang_ant"] = float(golpe["P"]["ang"])   # o que estava à vista (C3.1: saída na tela parte daqui)
 				golpe["P"] = P
 				_trilha_sai(int(g.get("saida_controle", 5)))
 				_ch_saida(Pg)
