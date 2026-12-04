@@ -187,9 +187,10 @@ func _physics_process(dt: float) -> void:
 				* float(d["ferramenta"]["cabeca"][1]) * 0.5
 	if d.has("pele") and J.has("cabeca"):
 		topo_y = (J["cabeca"] as Vector2).y - 205.0 * float(d["pele"].get("cabeca_esc", 0.2)) - root.y
-	for g_ in fantasmas:
-		g_[3] = float(g_[3]) + dt
-	fantasmas = fantasmas.filter(func(g_): return float(g_[3]) < 0.3)
+	if not fantasmas.is_empty():
+		for g_ in fantasmas:
+			g_[3] = float(g_[3]) + dt
+		fantasmas = fantasmas.filter(func(g_): return float(g_[3]) < 0.3)
 	var ms := float(Time.get_ticks_usec() - u0) / 1000.0
 	ms_soma += ms
 	ms_max = maxf(ms_max, ms)
@@ -217,8 +218,8 @@ func _atualiza(dt: float) -> void:
 	t += dt
 	no_chao_ant = no_chao
 	no_chao = r.is_on_floor()
-	var dg := float(r.get("dodge_t")) if r.get("dodge_t") != null else 0.0
-	if dg > 0.0 and _dodge_ant <= 0.0 and d.get("reacoes", {}).has("esquiva") and refino:   # RC05: esquiva própria
+	var dg: float = r.dodge_t if no_jogo or "dodge_t" in r else 0.0
+	if dg > 0.0 and _dodge_ant <= 0.0 and refino and d.get("reacoes", {}).has("esquiva"):   # RC05: esquiva própria
 		var dd: Vector2 = r.get("dodge_dir") if r.get("dodge_dir") != null else Vector2(r.facing, 0)
 		var sd := signf(dd.x) if absf(dd.x) > 0.05 else float(r.facing)
 		fantasma(0.5)   # retrato ANTES de virar: o rastro guarda a pose de onde saiu
@@ -1446,7 +1447,7 @@ func _draw() -> void:
 		_base = b_
 		_desenha_pele()
 		_desenha_efeitos()
-		Perf.add("rig_novo", _pf)
+		Perf.add("rig_desenho", _pf)
 		return
 	var s := 1.0 if modelo == "marretao" else 0.8
 	_perna(0, C_TRAS, s)
@@ -1493,7 +1494,7 @@ func _draw() -> void:
 	draw_circle(J["mao0"], 3.4 if refino else 4.0, C_JUNTA)
 	draw_circle(J["mao1"], 3.4 if refino else 4.0, C_JUNTA)
 	_desenha_efeitos()
-	Perf.add("rig_novo", _pf)
+	Perf.add("rig_desenho", _pf)
 
 func _desenha_efeitos() -> void:
 	if d.has("pele") and r != null and float(r.get("guard_t")) > 0.0:   # RC05: proteção da esquiva (anel como no oficial)
@@ -1990,6 +1991,8 @@ func _trilha_ik(P: Dictionary, cx: Rect2, ant = null) -> Vector2:
 	var melhor_d := r_.y
 	# grosso (4 px, alternando recuo/avanço) e refino de 1 px no último intervalo: o MENOR deslocamento que encosta
 	for i in range(1, int(ceil(maxf(rmax, amax) / 4.0)) + 1):
+		if _ik_orc == 0:
+			return melhor   # RC05: teto do jogo
 		for sg in [-1.0, 1.0]:
 			var lim := rmax if sg < 0.0 else amax
 			var sx: float = minf(4.0 * i, lim) * float(sg)
@@ -2011,6 +2014,47 @@ func _trilha_ik(P: Dictionary, cx: Rect2, ant = null) -> Vector2:
 				melhor = Vector2(rr.x, sx)
 	return melhor
 
+## RC05 · no JOGO o alvo é um robô ou bloco qualquer (no laboratório está sempre ao alcance) e a busca de contato chegava a
+## 1.799 avaliações num quadro quando não encosta (medido: picos de 60 ms por Marretão nesta máquina). No jogo: (1) alvo
+## fora do alcance da marreta → sem correção; (2) teto de avaliações por busca; (3) uma busca por golpe, ponto do golpe e
+## posição do alvo em relação à raiz (refaz se o alvo andar ≥ 6 px, ou ≥ 48 px quando não encostou). Fora do jogo
+## (laboratório, regressão) a conta é a de sempre, quadro a quadro.
+var _ik_orc := -1   # avaliações que ainda cabem nesta busca (−1 = sem teto)
+const IK_ORC_JOGO := 80
+
+func _ik_memo(tag: String, P: Dictionary, cx: Rect2, calc: Callable, encostou: Callable) -> Vector2:
+	if not no_jogo or cx.size == Vector2.ZERO:
+		return calc.call()
+	var rel := cx.position - root
+	var m: Dictionary = golpe.get("ik_memo", {})
+	if m.has(tag):
+		var e: Array = m[tag]
+		if (e[0] as Vector2).distance_to(rel) < (6.0 if bool(e[2]) else 48.0):
+			return e[1]
+	var v := Vector2.ZERO
+	var ok := false
+	var fe: Dictionary = d["ferramenta"]
+	var alcance := float(fe["comp"]) + maxf(float(fe["cabeca"][0]), float(fe["cabeca"][1])) + 40.0
+	if _dist_caixa(root + (P["piv"] as Vector2), cx) <= alcance:
+		_ik_orc = IK_ORC_JOGO
+		v = calc.call()
+		_ik_orc = -1
+		ok = bool(encostou.call(v))
+	m[tag] = [rel, v, ok]
+	golpe["ik_memo"] = m
+	return v
+
+func _ik_gasta(n: int) -> void:
+	if _ik_orc > 0:
+		_ik_orc = maxi(_ik_orc - n, 0)
+
+func _trilha_ik_j(tag: String, P: Dictionary, cx: Rect2, ant = null) -> Vector2:
+	return _ik_memo(tag, P, cx, func(): return _trilha_ik(P, cx, ant),
+		func(v: Vector2): return _trilha_ik_giro(_trilha_desloca(P, v.y), cx).y <= 0.0)
+
+func _acao_ik_j(tag: String, P: Dictionary, cx: Rect2) -> Vector2:
+	return _ik_memo(tag, P, cx, func(): return _acao_ik(P, cx), func(v: Vector2): return _acao_dist(P, v.x, v.y, cx).x <= 0.0)
+
 func _trilha_desloca(P: Dictionary, sx: float) -> Dictionary:
 	if sx == 0.0:
 		return P
@@ -2022,6 +2066,7 @@ func _trilha_desloca(P: Dictionary, sx: float) -> Dictionary:
 
 ## Só o giro: Vector2(giro do 1º toque, 0) ou Vector2(giro mais perto, distância restante).
 func _trilha_ik_giro(P: Dictionary, cx: Rect2) -> Vector2:
+	_ik_gasta(25)
 	var dirf := Vector2(cos(float(P["ang"])), sin(float(P["ang"])))
 	var piv: Vector2 = root + (P["piv"] as Vector2)
 	var fe: Dictionary = d["ferramenta"]
@@ -2128,7 +2173,7 @@ func _trilha_quadro(dt: float) -> void:
 				var sd := pow(clampf(float(F - ftg) / float(F), 0.0, 1.0), maxf(pp, 1.0))
 				fase = "chicote"
 				golpe["fase"] = fase
-				golpe["ik"] = _trilha_ik(_trilha_P(String(g["contato"])), cx, golpe.get("ik") if golpe.has("ik_ok") else null)
+				golpe["ik"] = _trilha_ik_j("t_chicote0", _trilha_P(String(g["contato"])), cx, golpe.get("ik") if golpe.has("ik_ok") else null)
 				golpe["ik_ok"] = true
 				var lim_p := float(g.get("ik_contato", {}).get("passo_se_avanco", 6.0))
 				if ftg <= 3 and (golpe["ik"] as Vector2).y > lim_p and not golpe["feitos"].has("ik_passo"):
@@ -2155,7 +2200,7 @@ func _trilha_quadro(dt: float) -> void:
 				fase = "chicote"
 				golpe["fase"] = fase
 				var nome: String = g["chicote"][3 - ftg]
-				golpe["ik"] = _trilha_ik(_trilha_P(String(g["contato"])), cx, null if ftg == 3 else golpe.get("ik"))   # refeito a cada quadro (o robô anda)
+				golpe["ik"] = _trilha_ik_j("t_chicote", _trilha_P(String(g["contato"])), cx, null if ftg == 3 else golpe.get("ik"))   # refeito a cada quadro (o robô anda)
 				var lim_passo := float(g.get("ik_contato", {}).get("passo_se_avanco", 6.0))
 				if ftg == 3 and (golpe["ik"] as Vector2).y > lim_passo and not golpe["feitos"].has("ik_passo"):
 					# alvo além do alcance da pose: passo de AVANÇO do pé da frente no chicote (o pé anda, não desliza)
@@ -2181,7 +2226,7 @@ func _trilha_quadro(dt: float) -> void:
 		"contato":
 			if String(golpe["ramo"]) == "acerto":
 				var Pc := _trilha_P(String(g["contato"]))
-				golpe["ik"] = _trilha_ik(Pc, cx, golpe.get("ik"))
+				golpe["ik"] = _trilha_ik_j("contato", Pc, cx, golpe.get("ik"))
 				P = _trilha_gira(Pc, golpe["ik"])
 			else:
 				P = _trilha_P(String(g.get("contato_erro", g["contato"])))
@@ -2661,7 +2706,7 @@ func _chaves_quadro(dt: float) -> void:
 			if ftg <= 3:   # chicote N+21…N+23: a face vai sendo levada ao alvo (IK só para o contato)
 				fase = "chicote"
 				golpe["fase"] = fase
-				golpe["ik"] = _trilha_ik(_ch_aval(g["preparo"], g["curvas_preparo"], float(k_tot)), cx, null if ftg == 3 else golpe.get("ik"))
+				golpe["ik"] = _trilha_ik_j("c_chicote", _ch_aval(g["preparo"], g["curvas_preparo"], float(k_tot)), cx, null if ftg == 3 else golpe.get("ik"))
 				var lim_passo := float(g.get("ik_contato", {}).get("passo_se_avanco", 6.0))
 				if ftg == 3 and (golpe["ik"] as Vector2).y > lim_passo and not golpe["feitos"].has("ik_passo"):
 					golpe["feitos"]["ik_passo"] = true
@@ -2680,7 +2725,7 @@ func _chaves_quadro(dt: float) -> void:
 			L = (root.x - float(golpe.get("x_ref", root.x))) * face
 			var Pc := _trilha_desloca(_ch_aval(g[ramo], g["curvas_" + ramo], 0.0, Pg), -L * _ch_w(ramo, 0.0))
 			if ramo == "acerto":
-				golpe["ik"] = _trilha_ik(Pc, cx, golpe.get("ik"))
+				golpe["ik"] = _trilha_ik_j("contato", Pc, cx, golpe.get("ik"))
 				P = _trilha_gira(Pc, golpe["ik"])
 				# alvo real MAIS PERTO que o de projeto (alvo perto, chegou correndo): a volta foi desenhada para a borda do
 				# projeto; as mãos trazem a marreta para perto do corpo a diferença (sem isso ela cai DENTRO de um alvo imóvel;
@@ -2821,6 +2866,7 @@ func _acao_alcance(P: Dictionary, piv: Vector2, dirf: Vector2) -> Vector2:
 	return piv
 
 func _acao_dist(P: Dictionary, d_: float, sx: float, cx: Rect2) -> Vector2:
+	_ik_gasta(1)
 	var pts := _acao_cabeca(P, d_, sx)
 	var df := INF
 	var dt_ := INF
@@ -2852,6 +2898,8 @@ func _acao_ik(P: Dictionary, cx: Rect2) -> Vector2:
 	var atras_max := deg_to_rad(float(ik.get("atras_max_graus", 75.0)))
 	for passe in 2:   # 1º: giro de ±max_graus; 2º (pose já dentro do alvo, ex.: no meio da virada): começa mais para trás
 		for sxi in ordem:
+			if _ik_orc == 0:
+				return melhor   # RC05: teto do jogo
 			var sx := float(sxi)
 			var lo := -mx * sg
 			var d_lo := _acao_dist(P, lo, sx, cx)
@@ -2864,6 +2912,8 @@ func _acao_ik(P: Dictionary, cx: Rect2) -> Vector2:
 			var n := 30
 			var ant := lo
 			for i in range(1, n + 1):
+				if _ik_orc == 0:
+					return melhor   # RC05: teto do jogo
 				var dd := lerpf(lo, mx * sg, float(i) / n)
 				var v := _acao_dist(P, dd, sx, cx)
 				if v.x <= 0.0 or v.y <= 0.0:
@@ -2915,7 +2965,7 @@ func _acao_quadro(dt: float) -> void:
 			var q := clampf(round(float(r.atk_t) / dt), 0.0, qc)
 			P = _acao_aval(tr["preparo"], q, Pg)
 			if cx.size != Vector2.ZERO:   # contato: o IK resolve na pose do contato e entra em frações nos quadros antes
-				golpe["ik"] = _acao_ik(_acao_aval(tr["preparo"], qc, Pg), cx)
+				golpe["ik"] = _acao_ik_j("a_preparo", _acao_aval(tr["preparo"], qc, Pg), cx)
 				var fr: Array = ct.get("fracao", [0.0, 0.34, 0.67, 1.0])
 				P = _trilha_gira(P, golpe["ik"], float(fr[clampi(int(q), 0, fr.size() - 1)]))
 			# sem recuo: a cabeça da marreta nunca volta para trás no preparo (combo a partir da recuperação, chegada da
@@ -2933,7 +2983,7 @@ func _acao_quadro(dt: float) -> void:
 			var ramo := String(golpe["ramo"])
 			P = _acao_aval(tr[ramo], 0.0, Pg)
 			if ramo == "acerto" and cx.size != Vector2.ZERO:
-				golpe["ik"] = _acao_ik(P, cx)
+				golpe["ik"] = _acao_ik_j("a_contato", P, cx)
 				P = _trilha_gira(P, golpe["ik"])
 				tel["ik"] = golpe["ik"]
 			rot = "contato " + ramo
