@@ -1,5 +1,11 @@
 # DV01 — Direção visual do Marretão (proposta; nada integrado)
 
+> **⏸ SUSPENSA em 2026-12-04 pelo usuário: proposta NÃO aprovada artisticamente.** A direção de arte do projeto assume a
+> concepção visual dos personagens; nenhuma nova versão visual deve ser produzida até chegar o material aprovado, que
+> será implementado tecnicamente na Godot. Este registro, o código e as saídas ficam preservados como histórico.
+> Os vídeos e pranchas commitados foram gerados antes da regra `no_piso` (ainda mostram a marreta de B encostando
+> abaixo do piso em alguns quadros); não foram regerados por causa da suspensão.
+
 Pedido: dossiê `docs/revisoes/dv01/dossie/` ("um robô divertido, lutando e articulado"). A direção não aprovou o design
 nem o movimento da RC05; a RC05 fica só como base técnica. **Nada foi integrado ao jogo**: motor, hitbox, regras,
 controller e as versões A/C/C2/C3/C3.1/R1/RC05 estão intocados. Tudo é estudo em `art/src/dv01/` → `art/out/dv01/`.

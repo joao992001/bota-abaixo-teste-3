@@ -32,7 +32,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### DV01 · DIREÇÃO VISUAL DO MARRETÃO — 3 conceitos, 2 demos, 1 recomendação (SÓ PROPOSTA, sem integrar)
+### DV01 · DIREÇÃO VISUAL DO MARRETÃO — ⏸ SUSPENSA (2026-12-04): proposta NÃO aprovada artisticamente
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04
 - Pedido do usuário (dossiê DV01, `docs/revisoes/dv01/`): "um robô divertido, lutando e articulado". A direção NÃO
   aprovou o design nem a movimentação da RC05; integração e produção em série SUSPENSAS até aprovar a direção visual.
@@ -47,8 +47,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 3. Comparativo `art/out/dv01/comparativo_atual_x_propostas.png` (3× e 1× na arena real)
   - [x] 4. Demo de A e B: `art/src/dv01/demo.py` → `art/out/dv01/demo_{A,B}.mp4` (+ `_golpes_lento.mp4`, `_quadros.png`); 3× e 1× real, com e sem efeitos, relógio do motor
   - [x] 5. Prova de rig `art/out/dv01/prova_rig_A.png` (`prova_rig.py`) + rubrica 0–4 + registro `docs/revisoes/dv01_direcao_visual.md`
-- **Próximo passo exato:** AGUARDAR a direção escolher (recomendado: A + braço 15% maior + base larga de C). Só depois: exportar as peças de A na pele do rig e `data/rigs/marretao_dv01a.json` (caminho no §8 do registro). Nada integrado.
-- Decisões pendentes do usuário: escolha da direção; permissão para baixar as mídias diretas do dossiê (imagens/GIFs) para estudo.
+- **SUSPENSO pelo usuário (2026-12-04):** a DV01-A não foi aprovada artisticamente. A DIREÇÃO DE ARTE do projeto assume a
+  concepção visual dos personagens (design, proporções, identidade, peças gráficas, expressões, referências de poses).
+  **NÃO produzir novas versões visuais** (nem de A/B/C, nem novas) até receber a documentação aprovada. Depois disso o
+  trabalho será só a implementação técnica na Godot a partir desse material.
+- Preservado como está (não apagar): código `art/src/dv01/` (boneco de recorte, `demo.py` com relógio do motor e quadros
+  em 4 processos, regra `no_piso`, `prova_rig.py`), saídas `art/out/dv01/`, registro `docs/revisoes/dv01_direcao_visual.md`,
+  rig e experimentos A/C/C2/C3/C3.1/R1/RC05. Os vídeos/pranchas commitados são anteriores à regra `no_piso` (não regerados).
+- **Próximo passo exato:** nenhum na DV01. Ao chegar o material aprovado: ler, mapear peças/proporções para a pele do rig
+  (`rig_novo.gd` `_desenha_pele`, JSON em `data/rigs/`), propor o plano técnico e só então implementar.
 
 ### RC05 · PRIMEIRO PERSONAGEM COMPLETO E INTEGRADO — Marretão articulado no Derruba (EXPERIMENTAL, reversível)
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04 · **Direção:** fim do refino isolado da RC04 (R1 e C3.1 =

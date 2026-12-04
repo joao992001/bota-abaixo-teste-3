@@ -6,10 +6,11 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 
 ## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC05 — Marretão articulado integrado no Derruba)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
-**▶ (2026-12-04, sessão 018QUPBQ…) DV01 — DIREÇÃO VISUAL DO MARRETÃO ENTREGUE, AGUARDANDO ESCOLHA.** A direção NÃO aprovou
-o design nem o movimento da RC05; integração suspensa. Três conceitos (A Operário de brinquedo, B Sucata carismática,
-C Atleta mecânico), comparativo, demo animada de A e B no relógio do motor e prova de rig de A em `art/out/dv01/`
-(fontes `art/src/dv01/`); registro e rubrica em `docs/revisoes/dv01_direcao_visual.md`. Recomendação: A. Nada no jogo mudou.
+**▶ (2026-12-04, sessão 018QUPBQ…) DV01 SUSPENSA — a proposta (A Operário de brinquedo) NÃO foi aprovada artisticamente.**
+A direção de arte do projeto assume a concepção visual dos personagens (design, proporções, identidade, peças, expressões,
+referências de poses) e enviará o material aprovado; o trabalho seguinte é só a implementação técnica na Godot.
+**Não produzir novas versões visuais até receber essa documentação.** Código, infraestrutura, rig e experimentos
+preservados (`art/src/dv01/`, `art/out/dv01/`, `docs/revisoes/dv01_direcao_visual.md`, RC05 e anteriores). Nada no jogo mudou.
 
 **(antes) RC05 — PRIMEIRO PERSONAGEM COMPLETO E INTEGRADO ENTREGUE (EXPERIMENTAL), não aprovado pela direção.** Marretão articulado com a arte oficial (`data/rigs/marretao_rc05.json`, fonte `art/src/rc05/monta_rc05.py`):
 guarda, locomoção, salto, rápido R1, pesado/carregado C3.1, reações/arremesso/recuperação e esquiva própria. Liga com
