@@ -99,9 +99,16 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         Reservados a mais: `art/src/rc04/f12/`, `art/out/rc04/f12/`, `docs/revisoes/rc04_f12_poses.md`.
         ENTREGUE (369e4dd + registro): pranchas em `art/out/rc04/f12/`, parecer do revisor, divergências e recomendação
         (P03 como base + trocas) em `docs/revisoes/rc04_f12_poses.md`.
-- **Próximo passo exato:** AGUARDANDO o usuário selecionar as poses da F1.2 (P01/P02/P03 ou combinação). Nada de C3
-  funcional antes disso; depois da escolha, os 3 experimentos mínimos do registro (§Recomendação). NÃO registrar como
-  esqueleto-mestre.
+  - [ ] 15. RC04 F1.3 (pedido do usuário 2026-12-04: F1.2 aprovada como estudo; P03 = base) — P04 síntese revisada
+        (1–3, 6 da P03; 4 viseira; 5 apoios; 7 refeito pelo impacto; 8 P01+P03; 9 continuidade P02; 10 baixa perto da
+        guarda); IMPACTO I01 geometria atual · I02 contato mais frontal · I03 cópias experimentais (braço, cabo, pegas — um
+        parâmetro por vez, controle = original, alvo no mesmo lugar); viseira (mãos × ordem de desenho); pés (apoios × passo
+        real); microtestes T01 6–8 · T02 transferência · T03 dissipação→guarda (vídeos 60 q/s + lentos + telemetria);
+        revisor-animacao. Tudo em LABORATÓRIO (réplica do rig); estrutura oficial, combate, N+24, A/C/C2/P01–P03 intactos;
+        sem C3 funcional. Reservados a mais: `art/src/rc04/f13/`, `art/out/rc04/f13/`, `out/videos/rc04_f13_*`,
+        `docs/revisoes/rc04_f13_sintese.md`.
+- **Próximo passo exato:** passo 15 em andamento (P04 + impacto I01–I03 → viseira/pés → microtestes → revisão → registro);
+  ao terminar, PARAR e esperar a avaliação da direção. NÃO registrar como esqueleto-mestre.
 - Decisões pendentes do usuário: selecionar poses da F1.2; M2 (área de acerto × alcance visível) é proposta separada de combate.
 
 ## AGUARDANDO USUÁRIO
