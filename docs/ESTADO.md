@@ -4,8 +4,14 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F1.3 Marretão)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F1.4 Marretão)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-04, sessão 017desNJ…) RC04 FASE 1.4 — C3 EXPERIMENTAL NO MOTOR ENTREGUE, fase ENCERRADA, aguardando a
+avaliação do usuário.** C3 = P04 + I01 + apoios, E01 (volta contra alvo IMÓVEL), E02 (I01-alto), E03 (rampa N+17→N+24),
+pés alt/rol/contato na trilha por chaves (isolado do RC04; A/C/C2 iguais), saída quando o motor devolve o controle.
+11 situações C2×C3 no relógio do motor, critérios `art/out/rc04/f14/C2xC3_criterios.csv`, folhas `art/out/rc04/f14/quadros/`,
+vídeos `out/videos/rc04_f14_*.mp4`, .exe controlável `RC04-F14-C2xC3.bat` (gerar com `tools/exportar.sh`). Registro,
+bloqueios restantes e parecer do revisor: `docs/revisoes/rc04_f14_c3.md`. Nada no jogo; sem M2.
 **▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 1.3 — P04 + LIMITES DO RIG ENTREGUES, fase ENCERRADA, aguardando a avaliação
 da direção.** P04 (P03 + trocas pontuais), impacto I01 (−17,5°) × I02 (−7,5°) × I03 (cópias B+/C−/P+), estudos de viseira,
 pés e volta, microtestes T01–T03 (vídeos `out/videos/rc04_f13_*.mp4` + telemetria). Tudo na réplica do rig; nada no jogo.
