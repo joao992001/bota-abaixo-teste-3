@@ -20,9 +20,15 @@ Legenda da prioridade: P1 = primeira a resolver quando o pesado for reaberto; P5
 | D7 | Joelhos da réplica Python a até 9,2 px do motor | só ferramenta | nula | nula | não | não | P5 (some se a réplica for congelada) |
 
 ## Pendências de método (da retrospectiva da Fase 1)
-| # | Pendência | Prioridade |
-|---|---|---|
-| M1 | A bateria não testa as versões RC04 (C, C2, C3, C3.1): regressão possível sem aviso | P1 (F2.0) |
-| M2 | O revisor não vê vídeo e recebe as folhas reduzidas: cotovelo e contatos finos ficam "NÃO VERIFICADO" | P2 (F2.0) |
-| M3 | Dois formatos de chave (P2 em segundos, RC04 em quadros do motor) | P2 (antes da 2ª ação RC04) |
-| M4 | Scripts de medição/folhas/vídeos copiados por rodada | P2 (F2.0) |
+Renomeadas de M1–M4 para **MET01–MET04** (F2.0) para não confundir com o M2 do combate.
+
+| # | Pendência | Prioridade | Estado (F2.0, `docs/revisoes/rc04_f20_infraestrutura.md`) |
+|---|---|---|---|
+| MET01 | A bateria não testava as versões RC04 (C, C2, C3, C3.1): regressão possível sem aviso | — | **RESOLVIDA**: `anim_regressao_test` na bateria + `tools/anim.py regressao` (telemetria-ouro, invariantes, defeitos conhecidos) |
+| MET02 | O revisor não via vídeo e recebia folhas reduzidas: cotovelo e contatos finos ficavam "NÃO VERIFICADO" | P3 | **PARCIAL**: `anim.py revisao` dá quadros integrais paginados e ampliação 2× de mãos/ferramenta/alvo; o revisor continua sem assistir vídeo (limite da ferramenta dele) |
+| MET03 | Dois formatos de chave (P2 em segundos, RC04 em quadros do motor) | P2 (no piloto do golpe rápido) | **ESPECIFICADA**: formato único em quadros do motor (§7 do registro F2.0); implementação só no piloto |
+| MET04 | Scripts de medição/folhas/vídeos copiados por rodada | — | **RESOLVIDA**: `tools/anim.py` (os scripts da F1 ficam congelados e são importados) |
+
+Os defeitos D1–D10 **não** foram corrigidos na F2.0. D2, D3, D4, D5 e D8 passaram a ter limite "não piorar" na
+regressão (`tests/anim_ref/rc04.json → defeitos`); D1, D6, D7, D9 e D10 seguem só visuais. A prioridade não mudou: D8 (P1)
+abre a próxima reabertura do pesado.

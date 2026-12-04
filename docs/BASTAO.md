@@ -142,11 +142,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         (aprovação provisória, ressalvas D1–D10; sem C3.2; oficial NÃO substituída). Transição para a FASE 2: retrospectiva
         técnica/artística/metodológica ENTREGUE (`docs/revisoes/rc04_f2_retrospectiva.md`) + registro de pendências
         (`docs/pendencias_animacao.md`). Só documentos: nada de código, animação, combate ou outros robôs.
-- **Próximo passo exato:** NENHUM até a direção avaliar a retrospectiva. Recomendado nela: F2.0 = ferramentas mínimas
-  (uma ferramenta de medição/folhas/vídeos `tools/anim.py`, roteiro genérico por ação, regressão das versões RC04 na
-  bateria com telemetria de referência, modelos de revisão/registro, .bat a partir de lista), SEM mexer em `rig_novo.gd`
-  nem em animação; depois F2.1 = piloto do fluxo simplificado no golpe RÁPIDO do Marretão.
-- Decisões pendentes do usuário: avaliar a retrospectiva da RC04 F1 e aprovar (ou não) a F2.0 de ferramentas e o
+  - [x] 19. RC04 F2.0 INFRAESTRUTURA ENTREGUE (2026-12-04, sessão 018QUPBQ…): regressão das versões A/C/C2/C3/C3.1 na
+        bateria (`anim_regressao_test`, telemetria-ouro `tests/anim_ref/`), ferramenta única `tools/anim.py` (rodar, medir,
+        comparar, regressao, folhas, videos, revisao, lancadores, binario), .bat por lista (`tools/anim_lancadores.json`),
+        formato de ação especificado (§7), skill/revisor atualizados, MET01–MET04. Nenhuma animação mudou (sha congelado).
+        Registro: `docs/revisoes/rc04_f20_infraestrutura.md`. Atividade ENCERRADA.
+- **Próximo passo exato:** NENHUM até a direção avaliar a F2.0. Recomendado: avaliação visual breve das animações
+  existentes do Marretão com `python3 tools/anim.py revisao`, depois o golpe RÁPIDO como piloto do formato de ação.
+  Antes de mexer em rig/animação: `python3 tools/anim.py regressao` (tem de dar OK).
+- Decisões pendentes do usuário: avaliar a F2.0 (infraestrutura) e aprovar (ou não) a avaliação visual e o
   piloto do golpe rápido; julgar a locomoção RC03b no .bat (nunca avaliada formalmente). Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
   I01-alto, rampa em N+20) só se a direção pedir;

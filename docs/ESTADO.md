@@ -4,8 +4,14 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F2 — retrospectiva)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F2.0 — infraestrutura)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 2.0 — INFRAESTRUTURA DE ANIMAÇÃO ENTREGUE, atividade ENCERRADA.** Regressão
+das versões A/C/C2/C3/C3.1 dentro da bateria (telemetria byte a byte, `tests/anim_ref/`), ferramenta única
+`python3 tools/anim.py` (regressao ~31 s, rodar, medir, comparar, folhas, videos, revisao, lancadores, binario), .bat por
+lista, formato de ação especificado (não implementado). Nenhuma animação/rig/combate mudou. Registro, comandos, cobertura,
+demonstração de falha e limitações: `docs/revisoes/rc04_f20_infraestrutura.md`. Próximo (só com aprovação): avaliação
+visual breve das animações do Marretão, depois o golpe rápido como piloto.
 **▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 1 ENCERRADA; transição para a FASE 2 (metodologia).** A direção selecionou
 a C3.1 como referência experimental do pesado (aprovação provisória; sem C3.2; oficial NÃO substituída). Entregue a
 retrospectiva com princípios universais × soluções do Marretão × hipóteses, auditoria das ferramentas, fluxo

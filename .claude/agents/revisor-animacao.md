@@ -10,6 +10,8 @@ Você atua como revisor de animação 2D e **não** participou da implementaçã
 ## Entrada necessária
 Solicite ao agente principal: (1) vídeos 60 fps e ¼ ou quadros suficientes extraídos dos vídeos, (2) comparação antes/depois, (3) tick nominal de impacto e momentos críticos, (4) arte de personagem e escala final, (5) rubrica e referências. Contexto medido (relógio do motor, critérios de rejeição): `docs/revisoes/rc04_marretada.md`; leia os números, não a defesa da versão. **Se vídeos não puderem ser inspecionados pelas ferramentas disponíveis, diga isso e não finja ter assistido.**
 
+**Pacote padrão (`tools/anim.py revisao`):** `PEDIDO_REVISOR.md`, `INDICE.md` (situação → quadros do motor → fase), `folhas/` (quadros em resolução integral, uma linha por versão, páginas ≤ 1600 px), `zoom/` (mesmos quadros ampliados 2× em mãos, ferramenta e alvo), `jogo_1x/` quando houver (escala real do jogo) e `criterios.csv` (telemetria do motor). Abra as páginas ampliadas antes de julgar contato, pega ou cotovelo; compare sempre o mesmo quadro do motor entre versões. Números de telemetria são do motor, mas não substituem o olhar: diga onde divergem da imagem.
+
 ## Critérios
 - Silhueta e intenção: ação identificável sem legendas.
 - Apoio e peso: bacia e tronco sustentam ferramenta; pés não escorregam no apoio.

@@ -633,6 +633,7 @@ func demolicao_test() -> void:
 	await transicao_test()
 	await imagens_test()
 	await rig_test()
+	await anim_regressao_test()
 
 func menus_test() -> void:
 	print("== Menus e pausa")
@@ -7894,12 +7895,17 @@ func _rig_roda(lab: Node, dir: String, prefixo: String, roteiro: Array = RIG_ROT
 	var resp_golpe: Array = []   # deslocamento da ponta da ferramenta (px, relativo à raiz) no quadro do comando de golpe
 	var ponta_ant := Vector2.ZERO
 	var so_golpes := OS.get_environment("RIG_SO") == "golpes"   # revisão rápida: pula a locomoção (só gravação)
+	# F2.0 captura CURTA: RIG04_SO="1 parado,I vira" grava imagens só dessas situações (prefixo); a simulação é a mesma
+	var grava_so: Array = Array(OS.get_environment("RIG04_SO").split(",", false)).map(func(x): return String(x).strip_edges())
+	var ult_sit := ""
 	for passo in roteiro:
 		if so_golpes and not em_golpes and String(passo[0]) != "prepara golpes":
 			continue
 		if OS.get_environment("RIG_SO") == "locomocao" and String(passo[0]) == "prepara golpes":
 			break
 		var nome: String = passo[0]
+		if not nome in ["guarda", "volta", "prepara golpes", "prepara"]:
+			ult_sit = nome
 		var dur = passo[1]
 		var cmd: Dictionary = passo[2]
 		var arg: float = float(passo[3]) if passo.size() > 3 else 0.0
@@ -7956,7 +7962,7 @@ func _rig_roda(lab: Node, dir: String, prefixo: String, roteiro: Array = RIG_ROT
 				for pp in lab.rig.pernas:
 					if lab.rig._apoiado(pp) and pp["obj"] != null:
 						plat_apoio += 1
-			if dir != "":
+			if dir != "" and (grava_so.is_empty() or grava_so.any(func(x): return ult_sit.begins_with(x))):
 				lab.fase = nome
 				await RenderingServer.frame_post_draw
 				var img := get_viewport().get_texture().get_image()
@@ -7965,7 +7971,8 @@ func _rig_roda(lab: Node, dir: String, prefixo: String, roteiro: Array = RIG_ROT
 			if lab.rc04:
 				_rig04_tel(lab, nome, cmd, n_total)
 			var cam: Vector2 = lab.cams[mini(1, lab.cams.size() - 1)].position
-			print("RIG;%s;%d;%s;%s;%.1f;%.1f;%s;%s;%.1f;%.1f" % [prefixo, n_total, nome, ",".join(cmd.keys()), r1.position.x, r1.position.y, lab.rig.estados(), str(r1.is_on_floor()), cam.x, cam.y])
+			if not _rig_quieto:
+				print("RIG;%s;%d;%s;%s;%.1f;%.1f;%s;%s;%.1f;%.1f" % [prefixo, n_total, nome, ",".join(cmd.keys()), r1.position.x, r1.position.y, lab.rig.estados(), str(r1.is_on_floor()), cam.x, cam.y])
 			n += 1
 			n_total += 1
 	PlayerInput.virtual = {"v0": {}, "v1": {}}
@@ -7976,7 +7983,7 @@ func _rig_roda(lab: Node, dir: String, prefixo: String, roteiro: Array = RIG_ROT
 	rp["resposta_golpe_px"] = resp_golpe
 	rp["acertos_lista"] = lab.rig.acertos.map(func(a): return "%s/%s@%.2fs" % [a["golpe"], a["seg"], a["t"]])
 	rp.merge(lab.resumo_latencia())
-	for e in lab.lat:
+	for e in lab.lat if not _rig_quieto else []:
 		print("RIGLAT;%s;q%d;%s;fis %d;novo %d;atual %d" % [prefixo, e["q"], e["cmd"], e["fis"], e["novo"], e["atual"]])
 	return rp
 
@@ -8060,6 +8067,7 @@ static func _rig04_roteiro_f15() -> Array:
 	r.append(["guarda", 30, {}])
 	return r
 var _tel04: Array = []
+var _rig_quieto := false   # regressão da bateria: sem as linhas RIG/RIGLAT por quadro
 ## Telemetria RC04 por quadro (CSV): motor (botão, atk_t, try_attack, congelamento, carga) e, para A e C, ponto de contato
 ## (C: face; A: centro da cabeça), distância ao alvo, mão fora da pega e deslize de pé.
 func _rig04_tel(lab: Node, nome: String, cmd: Dictionary, quadro: int) -> void:
@@ -8149,13 +8157,8 @@ func rig04_frames(dir: String) -> void:
 		lab.troca_layout(OS.get_environment("RIG_LAYOUT"))
 	for rg in [lab.rig, lab.rig_ant]:
 		rg.debug = lab.layout == "ac_juntas"
-	_tel04 = ["quadro;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;congelado;hitstop;carga;x;y;A_fase;A_px;A_py;A_ang;A_dist;A_mao;A_desl;C_fase;C_px;C_py;C_ang;C_dist;C_mao;C_desl;C_avanco;C_pes;A_pen_ferr;A_pen_corpo;A_juntas;C_pen_ferr;C_pen_corpo;C_juntas;A_fx;C_fx;chao;esquiva"]
-	var rot04: Array = RIG04_ROTEIRO_F14 if OS.get_environment("RIG04_ROTEIRO") == "f14" else RIG04_ROTEIRO
-	if OS.get_environment("RIG04_ROTEIRO") == "f15":
-		rot04 = _rig04_roteiro_f15()
-	elif OS.get_environment("RIG04_ROTEIRO") == "f15i":   # só as interrupções de +7 e +10 (vídeo)
-		rot04 = _rig04_roteiro_f15().filter(func(x): return not String(x[0]).begins_with("I ") or String(x[0]).ends_with("+7") \
-			or String(x[0]).ends_with("+10")).slice(RIG04_ROTEIRO_F14.size() - 1)
+	_tel04 = [RIG04_TEL_CAB]
+	var rot04: Array = _rig04_roteiro(OS.get_environment("RIG04_ROTEIRO"))
 	var rp := await _rig_roda(lab, dir if OS.get_environment("RIG_SEM_QUADROS") == "" else "", "rc04", rot04)
 	var f := FileAccess.open(dir.path_join("telemetria.csv"), FileAccess.WRITE)
 	f.store_string("\n".join(_tel04) + "\n")
@@ -8163,6 +8166,73 @@ func rig04_frames(dir: String) -> void:
 	print("RIG04_METRICAS;%s" % JSON.stringify(rp))
 	for rg in [lab.rig_ant, lab.rig]:
 		print("RIG04_ACERTOS;%s" % str(rg.acertos.map(func(a): return "%s@%.3f congela %d" % [a["golpe"], a["t"], a.get("congela_q", -1)])))
+
+## Cabeçalho da telemetria RC04 (o mesmo no --rig04=DIR, na regressão da bateria e em tools/anim.py).
+const RIG04_TEL_CAB := "quadro;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;congelado;hitstop;carga;x;y;A_fase;A_px;A_py;A_ang;A_dist;A_mao;A_desl;C_fase;C_px;C_py;C_ang;C_dist;C_mao;C_desl;C_avanco;C_pes;A_pen_ferr;A_pen_corpo;A_juntas;C_pen_ferr;C_pen_corpo;C_juntas;A_fx;C_fx;chao;esquiva"
+
+## Roteiro RC04 pelo nome (env RIG04_ROTEIRO / tools/anim.py --roteiro): "" = F1, f14 = 11 situações, f15 = 11 + 20
+## interrupções, f15i = só as interrupções de +7 e +10 (vídeo).
+static func _rig04_roteiro(nome: String) -> Array:
+	match nome:
+		"f14":
+			return RIG04_ROTEIRO_F14
+		"f15":
+			return _rig04_roteiro_f15()
+		"f15i":
+			return _rig04_roteiro_f15().filter(func(x): return not String(x[0]).begins_with("I ") or String(x[0]).ends_with("+7") \
+				or String(x[0]).ends_with("+10")).slice(RIG04_ROTEIRO_F14.size() - 1)
+	return RIG04_ROTEIRO
+
+## F2.0 — REGRESSÃO das versões experimentais da animação (A/RC03b, C, C2, C3, C3.1): roda o roteiro de cada caso de
+## tests/anim_ref/rc04.json no MESMO processo (sem quadros) e compara a telemetria BYTE A BYTE (sha256) com a referência
+## gravada. Qualquer mudança no comportamento dessas versões falha aqui; o diagnóstico (o que mudou, em que quadro, se é
+## invariante, tolerância ou defeito conhecido) é do `python3 tools/anim.py regressao`. Env ANIM_TEL_DIR=… salva os CSV.
+func anim_regressao_test() -> void:
+	print("== Animação: regressão das versões experimentais RC04 (telemetria de referência)")
+	var caminho := ProjectSettings.globalize_path("res://").path_join("../tests/anim_ref/rc04.json").simplify_path()
+	var txt := FileAccess.get_file_as_string(caminho)
+	var ref = JSON.parse_string(txt) if txt != "" else null
+	if not ref is Dictionary:
+		check(false, "regressão de animação: referência legível em %s" % caminho)
+		return
+	for v in ref.get("versoes", {}):   # as versões são congeladas: o arquivo não pode mudar sem nova referência
+		var arq := ProjectSettings.globalize_path("res://").path_join("../" + String(ref["versoes"][v]["arquivo"])).simplify_path()
+		check(FileAccess.get_sha256(arq) == String(ref["versoes"][v]["sha256"]), "versão %s (%s): arquivo intacto (sha256 igual ao da referência)" % [v, ref["versoes"][v]["arquivo"]])
+	var env0 := [OS.get_environment("RIG04_A"), OS.get_environment("RIG04_C")]
+	var saida := OS.get_environment("ANIM_TEL_DIR")
+	for caso in ref["casos"]:
+		OS.set_environment("RIG04_A", String(caso["a"]))
+		OS.set_environment("RIG04_C", String(caso["c"]))
+		var lab: Node = await _rig_abre(0, false, true)
+		if lab == null:
+			return
+		# aquece parado: as molas do rig assentam e a referência não depende do que a bateria rodou antes (sem isso os
+		# primeiros ~66 quadros da guarda mudam com o contexto do processo)
+		PlayerInput.virtual = {"v0": {}, "v1": {}}
+		await frames(120)
+		for rg in [lab.rig_ant, lab.rig]:   # os máximos acumulados (mão fora da pega, deslize do pé) começam do zero aqui
+			rg.m_mao = 0.0
+			rg.m_desl_max = 0.0
+		_tel04 = [RIG04_TEL_CAB]
+		_rig_quieto = true
+		await _rig_roda(lab, "", "rc04", _rig04_roteiro(String(caso["roteiro"])))
+		_rig_quieto = false
+		var csv := "\n".join(_tel04) + "\n"
+		if saida != "":
+			DirAccess.make_dir_recursive_absolute(saida)
+			var f := FileAccess.open(saida.path_join("%s.csv" % caso["id"]), FileAccess.WRITE)
+			f.store_string(csv)
+			f.close()
+		var sha := csv.sha256_text()
+		check(sha == String(caso["sha256"]), "%s (%s): telemetria IDÊNTICA à referência — %d quadros (sha %s; esperado %s)" % [caso["id"],
+			caso["descricao"], _tel04.size() - 1, sha.left(12), String(caso["sha256"]).left(12)])
+		lab.queue_free()
+		await frames(2)
+	OS.set_environment("RIG04_A", env0[0])
+	OS.set_environment("RIG04_C", env0[1])
+	Engine.time_scale = 1.0
+	main.demo.cfg["arenas"] = main.demo.cfg["arenas"].filter(func(a): return a["id"] != "rig_lab")
+	await frames(2)
 
 func rig04_interativo() -> void:
 	get_window().size = Vector2i(1920, 1080)

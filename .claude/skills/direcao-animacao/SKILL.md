@@ -7,27 +7,40 @@ description: "Direção de animação 2D do BOTA-ABAIXO: estudar referências, c
 
 Antes de programar, leia o material de pesquisa do projeto e a **fonte visual real**. Especifique o movimento por **intenção, silhueta, contatos e tempos**; o rig é um meio de execução, não o diretor criativo.
 
-## Regras do projeto (RC04)
-- **O relógio do golpe é o do MOTOR** (`robot.gd`, só leitura): pesado acerta em **N+24** (`try_attack`), rápido em **N+2**; na carga a pose fica presa em **N+20** e a soltura acerta 3 quadros depois; o congelamento (hitstop) é o do motor. A animação nunca tem relógio próprio.
-- **Pose escrita no espaço visível, quadro a quadro; IK só para contatos** (mãos nas pegas, pés no apoio, face no alvo no quadro do acerto). Fonte das poses: `art/src/rc04/poses_pesado.py` → `data/rigs/marretao_rc04.json`; réplica Python do rig: `art/src/rc04/trilha.py` (teste de igualdade réplica × motor ≤ 1 px).
+## 1. Princípios gerais (valem para qualquer robô e ação)
+- **O motor manda no tempo** (`robot.gd`, só leitura): o contato da animação é o quadro lógico do acerto; hitstop, cancelamento e devolução do controle vêm do motor. A animação nunca tem relógio próprio e cede no quadro em que o motor libera.
+- **Pose por quadro no espaço visível; IK só para contato** (mãos nas pegas, pés no apoio, face no alvo no acerto).
 - **Regra de ouro:** no quadro do acerto a FACE da ferramenta toca o alvo; a continuação vem depois.
-- Registro do experimento e números medidos: `docs/revisoes/rc04_marretada.md`.
+- **Depois do contato, nenhuma silhueta parecida com a de ataque** (caos legível: os outros leem como 2º golpe).
+- **Giros e velocidades medidos NA TELA** (a virada espelha o rig); objeto pesado não para nem inverte num quadro sem colisão que explique.
+- **Problema de posição se resolve com posição, não com curva de tempo.**
+- **Números são filtros; a imagem decide.** Avalie a 1× com efeitos antes do lento (o lento é diagnóstico).
+
+## 2. Do Marretão (contexto, não regra para os outros robôs)
+Pesado acerta em **N+24** (carga: presa em N+20, acerta 3 quadros depois da soltura); rápido em **N+2**. Cabo de 51 px, duas pegas, golpe por cima (impacto I01, preparo P04), volta POR BAIXO, rebote 15/13/12°/q, IK de contato ≤ 30° com soltura em 3 quadros, saída na tela a 25°/q. Fontes: `art/src/rc04/poses_pesado.py` → `data/rigs/marretao_rc04*.json`.
+
+## 3. Experimental (hipóteses, não use como regra)
+Saída em dois tempos (`saida_tela`: resolve o molinete mas gera D2/D5/D9); rebote espalhado como receita de peso; busca local com cortes fixos; recuperação contra alvo imóvel × alvo que reage. Detalhes: `docs/revisoes/rc04_f2_retrospectiva.md` §2.
+
+## 4. Ferramentas (F2.0) — `tools/anim.py`, a Godot headless é a fonte de verdade
+- `regressao` (~31 s) antes e depois de mexer em qualquer coisa do rig/animação: integridade das versões A, C, C2, C3, C3.1 + telemetria-ouro + invariantes (A) / tolerâncias (B) / defeitos conhecidos "não piorar" (C) / diferença (D). Ela também roda dentro de `--autotest`. **Versão nova = arquivo novo** em `data/rigs/` + caso novo em `tests/anim_ref/rc04.json`; nunca edite uma versão congelada. Atualizar referência só com `--atualizar` depois de mudança aprovada, com o motivo no registro.
+- `rodar` (telemetria ~11 s; `--quadros --so "<situações>"` = captura curta para o blocking; captura completa só para a candidata), `medir`, `comparar`, `folhas`, `videos` (`--lento`, `--jogo`), `revisao` (pacote do revisor), `lancadores` + `ZIP=` no `tools/exportar.sh`, `binario` (binário Linux × editor; o `.exe` NÃO é executado aqui: diga isso).
+- A réplica Python (`art/src/rc04/trilha.py`) e os scripts da F1 estão **congelados**: não use para decidir; só para reproduzir estudos antigos.
+- Formato de ação (preliminar, MET03): `docs/revisoes/rc04_f20_infraestrutura.md` §7. Pendências: `docs/pendencias_animacao.md`.
 
 ## Procedimento
-1. Verifique o escopo aprovado, a branch e as tarefas reservadas do `docs/BASTAO.md`. Não modifique outros robôs; neste trabalho, **somente Marretão**.
+1. Verifique o escopo aprovado, a branch e as tarefas reservadas do `docs/BASTAO.md`. Não modifique outros robôs sem aprovação; hoje **somente Marretão**.
 2. Liste quais vídeos/imagens foram abertos; não afirme ter estudado mídia inacessível.
-3. Estude o movimento de referência em tempo real e nos frames críticos. Para cada decisão, indique **referência e limitação** (link/tempo/atribuição).
-4. Proponha blocking em 5 batidas: antecipação, carga, aceleração, contato, recuperação. Avalie a silhueta a **1x**.
-5. Valide timing com o motor: tick de input, impacto lógico, animação renderizada, hitstop (`--rig04=DIR` grava quadros + `telemetria.csv`). **Nunca alterar a física para corrigir o vídeo sem aprovação separada.**
-6. Compare A/B preservando câmera, escala, personagem, input, alvo e quadros (`RIG_LAYOUT=ac` limpo, `ac_juntas` depuração). Analise vídeo normal **antes** do lento.
-7. Verifique membros/pegas, pé de apoio, centro de massa aproximado, arco e velocidade da **face** da marreta (`art/src/rc04/curva_face.py`), reação e transições.
-8. Solicite revisão independente via `revisor-animacao` após preparar os PNGs e vídeos. Revisor não deve modificar o trabalho.
-9. O usuário é o único que aprova qualidade artística e expansão. Não autorize outro personagem ou jogo principal com base em testes matemáticos.
+3. Estude o movimento de referência em tempo real e nos quadros críticos. Para cada decisão, indique **referência e limitação**.
+4. Blocking nas batidas que a ação pede (o pesado usou 5: antecipação, carga, aceleração, contato, recuperação; uma ação curta pode ter menos). Silhueta a **1×**, com captura curta.
+5. `anim.py regressao` + `medir/comparar` no relógio do motor: tick do comando, impacto lógico, hitstop, devolução do controle, interrupções. **Nunca alterar a física para corrigir o vídeo sem aprovação separada.**
+6. A × B na mesma rodada, mesma câmera/escala/input/alvo (`RIG_LAYOUT=ac` limpo, `ac_juntas` depuração). Vídeo normal **antes** do lento.
+7. Verifique pegas, pé de apoio, centro de massa, arco e velocidade da **face**, reação e transições, olhando os quadros ampliados (não só números).
+8. `anim.py revisao` → `revisor-animacao` (rubrica 0–4; o que o material não mostra fica NÃO INSPECIONADO). O revisor não modifica nada.
+9. O usuário é o único que aprova qualidade artística e expansão. Não autorize outro personagem com base em testes matemáticos.
 
 ## Fontes auxiliares
-- Pesquisas/links: `references/fontes.md`
-- Checklist: `references/checklist.md`
-- Rubrica de 10 eixos: `references/rubrica.md`
+- Pesquisas/links: `references/fontes.md` · Checklist: `references/checklist.md` · Rubrica de 10 eixos: `references/rubrica.md`
 
 ## Não fazer
-Não criar 20 animações antes de validar um pesado. Não compensar rigidez apenas com `sin()`, molas ou oscilações. Não copiar imagem de obra comercial para o jogo. Não declarar animação “profissional” sem evidência visual controlável.
+Não criar 20 animações antes de validar um pesado. Não compensar rigidez só com `sin()`, molas ou oscilações. Não copiar imagem de obra comercial. Não declarar animação "profissional" sem evidência visual controlável. Não transformar defeito conhecido em padrão (os limites da classe C são "não piorar", não meta). Não escrever ferramenta antes de o problema aparecer duas vezes.

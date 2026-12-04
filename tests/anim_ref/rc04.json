@@ -1,0 +1,139 @@
+{
+ "nota": "F2.0 — referências de regressão das versões experimentais da animação (marretada pesada do Marretão). A bateria (driver.gd anim_regressao_test) compara o sha256 da telemetria; tools/anim.py regressao diagnostica (A invariantes, B tolerâncias, C defeitos conhecidos, D regressão). Atualizar SÓ com `python3 tools/anim.py regressao --atualizar` depois de mudança aprovada, registrando o motivo.",
+ "versoes": {
+  "A": {
+   "arquivo": "data/rigs/marretao.json",
+   "sha256": "3191f242aa1bb1ca4716eb8684c8f68eac5daabd8de76d17452f19c2e2dac850"
+  },
+  "C": {
+   "arquivo": "data/rigs/marretao_rc04.json",
+   "sha256": "c5d2ca3c42df338d8b1fafed43af83e6023f6aeaf8a38bb61d5dad9c89badb8f"
+  },
+  "C2": {
+   "arquivo": "data/rigs/marretao_rc04c2.json",
+   "sha256": "566bf393a1ae6c804d0ca867098873b27528e8d63b8f735b3d0d054d2e0ec71e"
+  },
+  "C3": {
+   "arquivo": "data/rigs/marretao_rc04c3.json",
+   "sha256": "affe3193848a7d69e387b76f078186891455602474c9fc02cf1456d963dd85b9"
+  },
+  "C3.1": {
+   "arquivo": "data/rigs/marretao_rc04c31.json",
+   "sha256": "2ac6638ebf336b89b9fdccdb6867ef2ee51507e3057c38c531b337917803aab1"
+  }
+ },
+ "casos": [
+  {
+   "id": "AxC",
+   "descricao": "A (RC03b) × C (RC04 F1)",
+   "a": "",
+   "c": "marretao_rc04",
+   "rotulo_a": "A",
+   "rotulo_c": "C",
+   "roteiro": "f15",
+   "sha256": "24d4c78be8823bc97ad6fb34a5d2d81f9adcf4e14ab23d0dfef6c4760a4a3cc9",
+   "quadros": 4191
+  },
+  {
+   "id": "C2xC3",
+   "descricao": "C2 (F1.1) × C3 (F1.4)",
+   "a": "marretao_rc04c2",
+   "c": "marretao_rc04c3",
+   "rotulo_a": "C2",
+   "rotulo_c": "C3",
+   "roteiro": "f15",
+   "sha256": "33018c0ae25e49ada7237522d6062153b6f799b0d10fcad87517a12d50f51336",
+   "quadros": 4191
+  },
+  {
+   "id": "C3xC31",
+   "descricao": "C3 (F1.4) × C3.1 (F1.5)",
+   "a": "marretao_rc04c3",
+   "c": "marretao_rc04c31",
+   "rotulo_a": "C3",
+   "rotulo_c": "C3.1",
+   "roteiro": "f15",
+   "sha256": "2f6201c49c710d321f3e9fcedce14c841603d010070922ba861ec138fd8f1824",
+   "quadros": 4191
+  }
+ ],
+ "defeitos": [
+  {
+   "id": "D8",
+   "caso": "C3xC31",
+   "pista": "C",
+   "metrica": "cabeca_alvo_4a7",
+   "sentido": "min",
+   "limite": 3.45,
+   "situacoes": [
+    "1 parado",
+    "2 alvo perto",
+    "4 corrida",
+    "8 controle",
+    "I vira +7",
+    "I anda +7",
+    "I pula +7",
+    "I esquiva +7"
+   ],
+   "descricao": "cabeça a 3,5–6 px do alvo em +4…+7 (medido 3,50): não pode chegar mais perto"
+  },
+  {
+   "id": "D2",
+   "caso": "C3xC31",
+   "pista": "C",
+   "metrica": "inversao",
+   "sentido": "max",
+   "limite": 33.5,
+   "situacoes": [
+    "I vira +7",
+    "I vira +13",
+    "I anda +7",
+    "I pula +7",
+    "I esquiva +7",
+    "I esquiva +13"
+   ],
+   "descricao": "inversão seca do cabo ao interromper (medido 32,9 °/q²): não pode aumentar"
+  },
+  {
+   "id": "D4",
+   "caso": "C3xC31",
+   "pista": "C",
+   "metrica": "marreta_volta",
+   "sentido": "min",
+   "limite": -4.6,
+   "situacoes": [
+    "2 alvo perto",
+    "4 corrida"
+   ],
+   "descricao": "mordida em +1 com alvo perto/corrida (medido −4,5 px): não pode morder mais"
+  },
+  {
+   "id": "D5",
+   "caso": "C3xC31",
+   "pista": "C",
+   "metrica": "saida_q",
+   "sentido": "max",
+   "limite": 14,
+   "situacoes": [
+    "I vira +1",
+    "I vira +4",
+    "I esquiva +1",
+    "I esquiva +4"
+   ],
+   "descricao": "saída visual mais longa em vira/esquiva +1/+4 (medido 14 quadros): não pode alongar"
+  },
+  {
+   "id": "D3",
+   "caso": "C3xC31",
+   "pista": "C",
+   "metrica": "acel_corpo",
+   "sentido": "max",
+   "limite": 22.8,
+   "situacoes": [
+    "1 parado",
+    "3 carregado"
+   ],
+   "descricao": "aceleração do corpo em +9…+11 (medido 22,7 px/q²; o D3 do cotovelo é visual): não pode aumentar"
+  }
+ ]
+}
