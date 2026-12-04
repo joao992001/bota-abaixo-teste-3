@@ -6092,12 +6092,15 @@ func video_frames(dir: String) -> void:
 	main.start_match()
 	main.demo.spells.spawn_t = 1.5
 	var res_cheia := false   # RC05: --video-res=1920 grava 1920×1080 (sem reduzir)
+	var esq_q := 0           # RC05: --video-esquiva=S o bot do P1 recebe a ordem de esquivar a cada S s (bots quase não esquivam)
 	var segue_z := 0.0       # RC05: --video-segue=Z câmera acompanha o jogador 1 com zoom Z (gameplay de perto)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--video-res=1920"):
 			res_cheia = true
 		elif a.begins_with("--video-segue="):
 			segue_z = float(a.substr(14))
+		elif a.begins_with("--video-esquiva="):
+			esq_q = int(float(a.substr(16)) * 60.0)
 	var segue_c := Vector2.ZERO
 	var ev: PackedStringArray = []
 	var virada_f := -1
@@ -6130,6 +6133,10 @@ func video_frames(dir: String) -> void:
 			main.demo.spells.spawn_t = 1.0
 		if tour.size() > 0 and f % per == 200:
 			main.events.timer = 0.01   # um evento por arena no tour
+		if esq_q > 0 and f > 0 and f % esq_q == 0 and main.players.size() > 0:
+			var dv0 = main.players[0].get("dev", "")
+			if main.bots.state.has(dv0):
+				main.bots.state[dv0]["pulse_dodge"] = true
 		if segue_z > 0.0 and main.robots.size() > 0 and is_instance_valid(main.robots[0]) and main.robots[0].alive and main.robots[0].visible:
 			var alvo_c: Vector2 = main.robots[0].rect().get_center() + Vector2(0, -30)
 			segue_c = alvo_c if segue_c == Vector2.ZERO or segue_c.distance_to(alvo_c) > 700.0 else segue_c.lerp(alvo_c, 0.12)
