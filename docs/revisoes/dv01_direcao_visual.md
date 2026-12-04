@@ -16,7 +16,8 @@ controller e as versões A/C/C2/C3/C3.1/R1/RC05 estão intocados. Tudo é estudo
 | `prova_rig_A.png` | peças explodidas com pivôs, esqueleto, ordem de desenho, juntas dobrando, mapa para o rig real |
 
 Fontes: `art/src/dv01/dv01.py` (boneco de recorte + 3 conceitos), `pranchas.py`, `demo.py`, `prova_rig.py`.
-Regerar: `python3 art/src/dv01/pranchas.py && python3 art/src/dv01/demo.py A B && python3 art/src/dv01/prova_rig.py`.
+Regerar: `python3 art/src/dv01/pranchas.py && python3 art/src/dv01/prova_rig.py && python3 art/src/dv01/demo.py A B`
+(~5 min por vídeo em 4 processos; `demo.py --folhas A B` refaz só as folhas de quadros).
 
 ## 2. As três direções
 
@@ -55,7 +56,10 @@ Problemas achados nos quadros e o que foi feito:
   atravessa o chão na carga.
 - **B, por cima**: as mãos subiam pela frente da lente; agora sobem por trás da cabeça (lente livre na carga), cruzam
   só no quadro N+22.
-- **B, guarda**: a cabeça da marreta afundava no chão; cabo baixado de 66° para 54°.
+- **Marreta no chão** (B na guarda, na corrida e ao passar a marreta por baixo do corpo; A ao respirar depois do
+  pesado): regra única `no_piso` em `dv01.py` — a mão da frente sobe o que faltar e a marreta inteira sobe junto
+  (sem girar, sem estalo). Conferido em todos os quadros: nenhum passa 0,3 px do piso. Efeito colateral visto: em B,
+  nos quadros N+1/N+2 do pesado, a garra sobe até a lente (2 quadros de transição).
 
 ## 4. Rubrica 0–4 (só o que foi visto; fluidez não pontuada — não houve teste no jogo)
 

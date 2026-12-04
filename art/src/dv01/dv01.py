@@ -697,11 +697,27 @@ AJUSTE = {
 }
 
 
+def no_piso(c, pose, voo=0.0):
+    """A cabeça da marreta não entra no chão: a mão da frente SOBE o que faltar (a marreta inteira sobe junto, sem girar
+    nem estalar) — o "levanta um pouco" de quem arrasta a marreta. Devolve (pose, px que subiu)."""
+    hw, hh = 8.0, 12.0                                  # meia cabeça ao longo do cabo / de lado (a maior dos conceitos)
+    J = resolve(c, pose)
+    a = math.radians(J['p']['cabo'])
+    fundo = J['cabeca_marreta'][1] - voo + hw * abs(math.sin(a)) + hh * abs(math.cos(a))
+    if fundo <= 0.3:
+        return pose, 0.0
+    alc = c['braco'] + c['antebraco']
+    o = J['ombro_f']
+    vx, vy = J['mao_f'][0] - o[0], J['mao_f'][1] - o[1] - fundo
+    fr = min(1.0, math.hypot(vx, vy) / alc)
+    return dict(pose, mao=(fr, math.degrees(math.atan2(vy, vx)))), fundo
+
+
 def pose_de(c, nome, **extra):
     p = dict(POSES[nome])
     p.update(AJUSTE.get(c['id'], {}).get(nome, {}))
     p.update(extra)
-    return p
+    return no_piso(c, p)[0]
 
 
 if __name__ == '__main__':

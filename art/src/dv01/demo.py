@@ -12,6 +12,7 @@ Uso: python3 art/src/dv01/demo.py A [B ...]  → art/out/dv01/demo_<id>.mp4 (+ q
 """
 import io
 import math
+import multiprocessing
 import os
 import shutil
 import subprocess
@@ -431,57 +432,73 @@ def cena(c, quadros, f, alvo_face, vb, w, h, com_fx, chao=True, fundo=True):
 def prepara(c):
     quadros, alvo_face = roteiro(c)
     for q in quadros:                                  # posição da cabeça da marreta (mundo) para os efeitos
+        q['pose'], q['_piso'] = D.no_piso(c, q['pose'], q['voo'])
         J = D.resolve(c, q['pose'])
         hx, hy = J['cabeca_marreta']
         q['_cabeca'] = (q['x'] + hx * q['fx'], hy - q['voo'])
     return quadros, alvo_face
 
 
+_G = {}
+
+
+def _quadro(f):
+    """Um quadro do vídeo (roda num processo filho; o estado vem de _G pelo fork)."""
+    c, quadros, alvo_face, tmp, arena = _G['c'], _G['quadros'], _G['alvo_face'], _G['tmp'], _G['arena']
+    chao_1x = 720 - FAIXA[1]
+    fonte_g, fonte_p = PR.fonte(30), PR.fonte(20, False)
+    q = quadros[f]
+    cam = _G['cams'][f]
+    vb = (cam - VW / 2, -VH + 40, VW, VH)
+    sem = cena(c, quadros, f, alvo_face, vb, PW, PH, False)
+    com = cena(c, quadros, f, alvo_face, vb, PW, PH, True)
+    # 1× sobre o quadro real (sem fundo próprio; só robô, alvo e efeitos)
+    vb1 = (FAIXA[0], -chao_1x, FAIXA[2] - FAIXA[0], FAIXA[3] - FAIXA[1])
+    r1s = cena(c, quadros, f, alvo_face, vb1, vb1[2], vb1[3], False, chao=False, fundo=False)
+    r1c = cena(c, quadros, f, alvo_face, vb1, vb1[2], vb1[3], True, chao=False, fundo=False)
+    a1s, a1c = arena.copy(), arena.copy()
+    a1s.alpha_composite(r1s)
+    a1c.alpha_composite(r1c)
+    tela = Image.new('RGBA', (1920, 1080), (24, 28, 36, 255))
+    tela.alpha_composite(sem, (5, 60))
+    tela.alpha_composite(com, (965, 60))
+    tela.alpha_composite(a1s, (40, 720))
+    tela.alpha_composite(a1c, (760, 720))
+    d = ImageDraw.Draw(tela)
+    d.text((12, 12), f'DV01 · {c["nome"]} · blocking de atuação (não é o jogo)', font=fonte_g, fill=(244, 240, 230))
+    d.text((20, 668), '3× SEM EFEITOS', font=PR.fonte(20), fill=(200, 205, 215))
+    d.text((980, 668), '3× COM EFEITOS', font=PR.fonte(20), fill=(200, 205, 215))
+    d.text((40, 692), '1× real, sem efeitos (quadro do Canteiro)', font=fonte_p, fill=(200, 205, 215))
+    d.text((760, 692), '1× real, com efeitos', font=fonte_p, fill=(200, 205, 215))
+    d.text((1480, 730), q['rot'], font=PR.fonte(26), fill=(255, 214, 102))
+    d.text((1480, 770), f'quadro {f:3d}  ({f / FPS:4.2f} s, 60/s)', font=fonte_p, fill=(200, 205, 215))
+    d.text((1480, 800), 'relógio do motor:', font=fonte_p, fill=(200, 205, 215))
+    for k, t in enumerate(['rápido acerta em N+2', 'pesado acerta em N+24', 'esquiva 0,17 s · corrida 576 px/s',
+                           'mecânica oficial sem mudança']):
+        d.text((1480, 828 + k * 26), '· ' + t, font=fonte_p, fill=(170, 176, 188))
+    # barra do tempo
+    d.rectangle((40, 1040, 1880, 1048), fill=(60, 66, 78))
+    d.rectangle((40, 1040, 40 + int(1840 * f / (TOTAL - 1)), 1048), fill=(255, 214, 102))
+    for n, lab in ((F_CORRE, 'corre'), (N_RAP, 'rápido'), (N_PES, 'pesado'), (F_ESQ, 'esquiva'), (F_DANO, 'dano'), (F_VIRA, 'vira')):
+        xx = 40 + int(1840 * n / (TOTAL - 1))
+        d.line((xx, 1034, xx, 1052), fill=(230, 230, 230), width=2)
+        d.text((xx + 4, 1012), lab, font=PR.fonte(16, False), fill=(200, 205, 215))
+    tela.convert('RGB').save(os.path.join(tmp, f'q_{f:04d}.png'))
+    return f
+
+
 def video(c, saida_dir=None):
     quadros, alvo_face = prepara(c)
     arena = Image.open(os.path.join(PR.FONTE, 'arena_oficial_1x.png')).convert('RGBA').crop(FAIXA)
-    chao_1x = 720 - FAIXA[1]
     tmp = tempfile.mkdtemp(prefix='dv01_')
-    cam = quadros[0]['x'] + 40
-    fonte_g, fonte_p = PR.fonte(30), PR.fonte(20, False)
-    for f, q in enumerate(quadros):
+    cams, cam = [], quadros[0]['x'] + 40
+    for q in quadros:
         alvo_cam = q['x'] + 55 * (1 if q['x'] < alvo_face - 80 else 0.5)
         cam += (alvo_cam - cam) * 0.18
-        vb = (cam - VW / 2, -VH + 40, VW, VH)
-        sem = cena(c, quadros, f, alvo_face, vb, PW, PH, False)
-        com = cena(c, quadros, f, alvo_face, vb, PW, PH, True)
-        # 1× sobre o quadro real (sem fundo próprio; só robô, alvo e efeitos)
-        vb1 = (FAIXA[0], -chao_1x, FAIXA[2] - FAIXA[0], FAIXA[3] - FAIXA[1])
-        r1s = cena(c, quadros, f, alvo_face, vb1, vb1[2], vb1[3], False, chao=False, fundo=False)
-        r1c = cena(c, quadros, f, alvo_face, vb1, vb1[2], vb1[3], True, chao=False, fundo=False)
-        a1s, a1c = arena.copy(), arena.copy()
-        a1s.alpha_composite(r1s)
-        a1c.alpha_composite(r1c)
-        tela = Image.new('RGBA', (1920, 1080), (24, 28, 36, 255))
-        tela.alpha_composite(sem, (5, 60))
-        tela.alpha_composite(com, (965, 60))
-        tela.alpha_composite(a1s, (40, 720))
-        tela.alpha_composite(a1c, (760, 720))
-        d = ImageDraw.Draw(tela)
-        d.text((12, 12), f'DV01 · {c["nome"]} · blocking de atuação (não é o jogo)', font=fonte_g, fill=(244, 240, 230))
-        d.text((20, 668), '3× SEM EFEITOS', font=PR.fonte(20), fill=(200, 205, 215))
-        d.text((980, 668), '3× COM EFEITOS', font=PR.fonte(20), fill=(200, 205, 215))
-        d.text((40, 692), '1× real, sem efeitos (quadro do Canteiro)', font=fonte_p, fill=(200, 205, 215))
-        d.text((760, 692), '1× real, com efeitos', font=fonte_p, fill=(200, 205, 215))
-        d.text((1480, 730), q['rot'], font=PR.fonte(26), fill=(255, 214, 102))
-        d.text((1480, 770), f'quadro {f:3d}  ({f / FPS:4.2f} s, 60/s)', font=fonte_p, fill=(200, 205, 215))
-        d.text((1480, 800), 'relógio do motor:', font=fonte_p, fill=(200, 205, 215))
-        for k, t in enumerate(['rápido acerta em N+2', 'pesado acerta em N+24', 'esquiva 0,17 s · corrida 576 px/s',
-                               'mecânica oficial sem mudança']):
-            d.text((1480, 828 + k * 26), '· ' + t, font=fonte_p, fill=(170, 176, 188))
-        # barra do tempo
-        d.rectangle((40, 1040, 1880, 1048), fill=(60, 66, 78))
-        d.rectangle((40, 1040, 40 + int(1840 * f / (TOTAL - 1)), 1048), fill=(255, 214, 102))
-        for n, lab in ((F_CORRE, 'corre'), (N_RAP, 'rápido'), (N_PES, 'pesado'), (F_ESQ, 'esquiva'), (F_DANO, 'dano'), (F_VIRA, 'vira')):
-            xx = 40 + int(1840 * n / (TOTAL - 1))
-            d.line((xx, 1034, xx, 1052), fill=(230, 230, 230), width=2)
-            d.text((xx + 4, 1012), lab, font=PR.fonte(16, False), fill=(200, 205, 215))
-        tela.convert('RGB').save(os.path.join(tmp, f'q_{f:04d}.png'))
+        cams.append(cam)
+    _G.update(c=c, quadros=quadros, alvo_face=alvo_face, cams=cams, tmp=tmp, arena=arena)
+    with multiprocessing.get_context('fork').Pool(4) as pool:
+        list(pool.imap_unordered(_quadro, range(len(quadros)), chunksize=6))
     out = os.path.join(D.OUT, f'demo_{c["id"]}.mp4')
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(tmp, 'q_%04d.png'),
                     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', out], check=True)
