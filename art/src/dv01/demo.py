@@ -444,7 +444,6 @@ def video(c, saida_dir=None):
     tmp = tempfile.mkdtemp(prefix='dv01_')
     cam = quadros[0]['x'] + 40
     fonte_g, fonte_p = PR.fonte(30), PR.fonte(20, False)
-    chaves_png = {}
     for f, q in enumerate(quadros):
         alvo_cam = q['x'] + 55 * (1 if q['x'] < alvo_face - 80 else 0.5)
         cam += (alvo_cam - cam) * 0.18
@@ -483,8 +482,6 @@ def video(c, saida_dir=None):
             d.line((xx, 1034, xx, 1052), fill=(230, 230, 230), width=2)
             d.text((xx + 4, 1012), lab, font=PR.fonte(16, False), fill=(200, 205, 215))
         tela.convert('RGB').save(os.path.join(tmp, f'q_{f:04d}.png'))
-        if f in (20, 70, F_PARA - 6, N_RAP + 2, N_PES + 18, N_PES + 24, F_ESQ + 4, F_DANO + 8, F_POUSO + 4):
-            chaves_png[f] = (sem, com)
     out = os.path.join(D.OUT, f'demo_{c["id"]}.mp4')
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(tmp, 'q_%04d.png'),
                     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', out], check=True)
@@ -493,23 +490,36 @@ def video(c, saida_dir=None):
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', '15', '-start_number', str(N_RAP - 6),
                     '-i', os.path.join(tmp, 'q_%04d.png'), '-frames:v', str(N_PES + 50 - (N_RAP - 6)),
                     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', lento], check=True)
-    # folha de quadros-chave (com efeitos, recorte em volta do robô)
-    ks = sorted(chaves_png)
-    folha = Image.new('RGBA', (3 * 640, 3 * 420), (24, 28, 36, 255))
-    dd = ImageDraw.Draw(folha)
-    nomes = {20: 'guarda', 70: 'corrida', F_PARA - 6: 'freada', N_RAP + 2: 'rápido N+2 (acerto)', N_PES + 18: 'pesado N+18 (carga)',
-             N_PES + 24: 'pesado N+24 (acerto)', F_ESQ + 4: 'esquiva', F_DANO + 8: 'dano (arremesso)', F_POUSO + 4: 'pouso'}
-    for i, k in enumerate(ks):
-        im = chaves_png[k][1].crop((155, 0, 795, 600)).resize((640, 600)).crop((0, 140, 640, 560))
-        folha.alpha_composite(im, ((i % 3) * 640, (i // 3) * 420))
-        dd.text(((i % 3) * 640 + 12, (i // 3) * 420 + 8), f'{nomes[k]} · q{k}', font=PR.fonte(22), fill=(30, 30, 40))
-    folha.convert('RGB').save(os.path.join(D.OUT, f'demo_{c["id"]}_quadros.png'))
+    folha_quadros(c, quadros, alvo_face)
     shutil.rmtree(tmp)
     return out
 
 
+def folha_quadros(c, quadros=None, alvo_face=None):
+    """Folha de quadros-chave com efeitos, câmera centrada no robô em cada quadro (3×)."""
+    if quadros is None:
+        quadros, alvo_face = prepara(c)
+    nomes = {20: 'guarda', 70: 'corrida', F_PARA - 6: 'freada', N_RAP + 2: 'rápido N+2 (acerto)', N_PES + 18: 'pesado N+18 (carga)',
+             N_PES + 24: 'pesado N+24 (acerto)', F_ESQ + 4: 'esquiva', F_DANO + 8: 'dano (arremesso)', F_POUSO + 4: 'pouso'}
+    folha = Image.new('RGBA', (3 * 640, 3 * 420), (24, 28, 36, 255))
+    dd = ImageDraw.Draw(folha)
+    for i, k in enumerate(sorted(nomes)):
+        q = quadros[k]
+        cx = q['x'] + 25 * q['fx']
+        vb = (cx - 640 / 6, -125, 640 / 3, 140)
+        im = cena(c, quadros, k, alvo_face, vb, 640, 420, True)
+        folha.alpha_composite(im, ((i % 3) * 640, (i // 3) * 420))
+        dd.text(((i % 3) * 640 + 12, (i // 3) * 420 + 8), f'{nomes[k]} · q{k}', font=PR.fonte(22), fill=(30, 30, 40))
+    folha.convert('RGB').save(os.path.join(D.OUT, f'demo_{c["id"]}_quadros.png'))
+
+
 if __name__ == '__main__':
-    ids = sys.argv[1:] or ['A', 'B']
+    so_folhas = '--folhas' in sys.argv
+    ids = [a for a in sys.argv[1:] if not a.startswith('--')] or ['A', 'B']
     for c in D.CONCEITOS:
         if c['id'] in ids:
-            print('ok', video(c))
+            if so_folhas:
+                folha_quadros(c)
+                print('ok folha', c['id'])
+            else:
+                print('ok', video(c))
