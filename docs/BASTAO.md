@@ -92,9 +92,14 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 13. RC04 F1.1 C2 (parecer do usuário: aprova continuar, NÃO consolidar como padrão): só o tempo — sem a pausa na
         armada, descida em 6 quadros N+19…N+24, acerto em N+24 e todos os critérios de contato iguais. Reservado a mais:
         `data/rigs/marretao_rc04c2.json`. Vídeos A×C×C2, quadros, curva, .exe (tecla 3 = C/C2). Registro: `rc04_marretada.md` §1.1.
-- **Próximo passo exato:** esperar a avaliação do usuário de C2 × C. Só depois, UM experimento por vez: pose de impacto →
-  clarão → recuperação (N+44). Rápido e reações só depois do pesado aprovado. NÃO registrar como esqueleto-mestre.
-- Decisões pendentes do usuário: avaliar A×C×C2 (rubrica); M2 (área de acerto × alcance visível) é proposta separada de combate.
+  - [ ] 14. RC04 F1.2 (pedido do usuário 2026-12-04: C2 aprovada como BASE experimental, refino de tempo SUSPENSO) —
+        ESTUDO DE POSES-CHAVE: P01 peso/sustentação · P02 transferência/potência · P03 síntese, 10 momentos cada, no rig
+        real (réplica fiel do rig, mesmos dados), pranchas artísticas × técnicas, silhuetas, recortes, revisão
+        `revisor-animacao`. SÓ estudo: nada entra no jogo, A/C/C2 intocadas, sem C3 funcional antes da aprovação.
+        Reservados a mais: `art/src/rc04/f12/`, `art/out/rc04/f12/`, `docs/revisoes/rc04_f12_poses.md`.
+- **Próximo passo exato:** passo 14 em andamento (poses → pranchas → revisão → registro); ao terminar, PARAR e esperar a
+  seleção de poses pelo usuário. NÃO registrar como esqueleto-mestre.
+- Decisões pendentes do usuário: selecionar poses da F1.2; M2 (área de acerto × alcance visível) é proposta separada de combate.
 
 ## AGUARDANDO USUÁRIO
 - **RC02 · M0b — CONCEITO NOVO DE ARTE (2026-12-03):** o usuário REPROVOU o M0 ("não houve mudança significativa… a mudança
