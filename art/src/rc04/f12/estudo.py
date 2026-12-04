@@ -211,7 +211,8 @@ def junta(pose):
     J['cm'] = (J['bacia'] * 0.3 + J['peito'] * 0.28 + J['cabeca'] * 0.1 + com * (0.12 + MASSA_FERR * 0.3)
                + J['joelho0'] * 0.08 + J['joelho1'] * 0.08) / (0.96 + MASSA_FERR * 0.3)
     # base de apoio = só o que TOCA o chão (calcanhar erguido, ponta erguida e pé no ar não apoiam)
-    toca = [z.real for z in (J['calc0'], J['calc1'], J['ponta0'], J['ponta1']) if z.imag > -1.0]
+    toca = [z.real for z in (J['calc0'], J['calc1'], J['ponta0'], J['ponta1']) if z.imag > -1.0] or [
+        z.real for z in (J['calc0'], J['calc1'], J['ponta0'], J['ponta1'])]   # perna que não alcança: pose inválida
     J['base'] = (min(toca), max(toca))
     J['face_alvo'] = T.dist_caixa(J['face'], ALVO)
     cantos = _cantos(J['ferr_fim'], J['ferr_dir'])
