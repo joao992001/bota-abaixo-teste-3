@@ -99,7 +99,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         Reservados a mais: `art/src/rc04/f12/`, `art/out/rc04/f12/`, `docs/revisoes/rc04_f12_poses.md`.
         ENTREGUE (369e4dd + registro): pranchas em `art/out/rc04/f12/`, parecer do revisor, divergências e recomendação
         (P03 como base + trocas) em `docs/revisoes/rc04_f12_poses.md`.
-  - [ ] 15. RC04 F1.3 (pedido do usuário 2026-12-04: F1.2 aprovada como estudo; P03 = base) — P04 síntese revisada
+  - [x] 15. RC04 F1.3 (pedido do usuário 2026-12-04: F1.2 aprovada como estudo; P03 = base) — P04 síntese revisada
         (1–3, 6 da P03; 4 viseira; 5 apoios; 7 refeito pelo impacto; 8 P01+P03; 9 continuidade P02; 10 baixa perto da
         guarda); IMPACTO I01 geometria atual · I02 contato mais frontal · I03 cópias experimentais (braço, cabo, pegas — um
         parâmetro por vez, controle = original, alvo no mesmo lugar); viseira (mãos × ordem de desenho); pés (apoios × passo
@@ -107,9 +107,12 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         revisor-animacao. Tudo em LABORATÓRIO (réplica do rig); estrutura oficial, combate, N+24, A/C/C2/P01–P03 intactos;
         sem C3 funcional. Reservados a mais: `art/src/rc04/f13/`, `art/out/rc04/f13/`, `out/videos/rc04_f13_*`,
         `docs/revisoes/rc04_f13_sintese.md`.
-- **Próximo passo exato:** passo 15 em andamento (P04 + impacto I01–I03 → viseira/pés → microtestes → revisão → registro);
-  ao terminar, PARAR e esperar a avaliação da direção. NÃO registrar como esqueleto-mestre.
-- Decisões pendentes do usuário: selecionar poses da F1.2; M2 (área de acerto × alcance visível) é proposta separada de combate.
+        ENTREGUE (d8ca0b6, db274c7, 1007671, 0d4187b + parecer): registro, recomendação para a C3 e parecer do revisor em
+        `docs/revisoes/rc04_f13_sintese.md`; pranchas `art/out/rc04/f13/`; vídeos `out/videos/rc04_f13_T0{1,2,3}*.mp4`.
+- **Próximo passo exato:** NADA até a avaliação da direção sobre a F1.3 (fase encerrada pelo pedido). NÃO registrar como
+  esqueleto-mestre; NÃO começar C3.
+- Decisões pendentes do usuário: P04 / impacto I01 × I02; volta contra alvo PARADO × alvo que reage (§8 do registro);
+  extensão de pés da trilha (§6); M2 (área de acerto × alcance visível) é proposta separada de combate.
 
 ## AGUARDANDO USUÁRIO
 - **RC02 · M0b — CONCEITO NOVO DE ARTE (2026-12-03):** o usuário REPROVOU o M0 ("não houve mudança significativa… a mudança
