@@ -45,10 +45,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 1. Dossiê no repo (385ad22). Referências: 3 páginas lidas (Astro Bot design, 12 princípios, Dead Cells armas); imagens/GIFs/vídeos NÃO vistos (rede/permissão)
   - [x] 2. Três conceitos: `art/src/dv01/dv01.py` (boneco de recorte) + `pranchas.py` → `art/out/dv01/conceito_{A,B,C}.png`
   - [x] 3. Comparativo `art/out/dv01/comparativo_atual_x_propostas.png` (3× e 1× na arena real)
-  - [ ] 4. Demo animada das 2 melhores no rig (cópia experimental), com e sem efeitos, 1× e ampliada
-  - [ ] 5. Prova de recorte/pivôs/sobreposição da recomendada + rubrica 0–4 + registro + envio
-- **Próximo passo exato:** passo 4: animação das 2 mais promissoras (A e B) em `art/src/dv01/demo.py` (mesmo boneco, relógio do motor: rápido N+2, pesado N+24, esquiva 0,17 s).
-- Decisões pendentes do usuário: escolha da direção (ao fim do passo 5).
+  - [x] 4. Demo de A e B: `art/src/dv01/demo.py` → `art/out/dv01/demo_{A,B}.mp4` (+ `_golpes_lento.mp4`, `_quadros.png`); 3× e 1× real, com e sem efeitos, relógio do motor
+  - [x] 5. Prova de rig `art/out/dv01/prova_rig_A.png` (`prova_rig.py`) + rubrica 0–4 + registro `docs/revisoes/dv01_direcao_visual.md`
+- **Próximo passo exato:** AGUARDAR a direção escolher (recomendado: A + braço 15% maior + base larga de C). Só depois: exportar as peças de A na pele do rig e `data/rigs/marretao_dv01a.json` (caminho no §8 do registro). Nada integrado.
+- Decisões pendentes do usuário: escolha da direção; permissão para baixar as mídias diretas do dossiê (imagens/GIFs) para estudo.
 
 ### RC05 · PRIMEIRO PERSONAGEM COMPLETO E INTEGRADO — Marretão articulado no Derruba (EXPERIMENTAL, reversível)
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04 · **Direção:** fim do refino isolado da RC04 (R1 e C3.1 =

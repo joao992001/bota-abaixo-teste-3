@@ -6,8 +6,12 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 
 ## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC05 — Marretão articulado integrado no Derruba)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
-**▶ (2026-12-04, sessão 018QUPBQ…) RC05 — PRIMEIRO PERSONAGEM COMPLETO E INTEGRADO ENTREGUE (EXPERIMENTAL), aguardando a
-direção.** Marretão articulado com a arte oficial (`data/rigs/marretao_rc05.json`, fonte `art/src/rc05/monta_rc05.py`):
+**▶ (2026-12-04, sessão 018QUPBQ…) DV01 — DIREÇÃO VISUAL DO MARRETÃO ENTREGUE, AGUARDANDO ESCOLHA.** A direção NÃO aprovou
+o design nem o movimento da RC05; integração suspensa. Três conceitos (A Operário de brinquedo, B Sucata carismática,
+C Atleta mecânico), comparativo, demo animada de A e B no relógio do motor e prova de rig de A em `art/out/dv01/`
+(fontes `art/src/dv01/`); registro e rubrica em `docs/revisoes/dv01_direcao_visual.md`. Recomendação: A. Nada no jogo mudou.
+
+**(antes) RC05 — PRIMEIRO PERSONAGEM COMPLETO E INTEGRADO ENTREGUE (EXPERIMENTAL), não aprovado pela direção.** Marretão articulado com a arte oficial (`data/rigs/marretao_rc05.json`, fonte `art/src/rc05/monta_rc05.py`):
 guarda, locomoção, salto, rápido R1, pesado/carregado C3.1, reações/arremesso/recuperação e esquiva própria. Liga com
 `-- --rc05` (todos) ou `-- --rc05=1` (só P1, para comparar); **sem a flag o jogo é o oficial estável** (nenhum rig é
 criado). Combate, hitboxes e controller sem mudança. Reserva no corpo oficial: armadura/mecha/forma, arma de spell,
