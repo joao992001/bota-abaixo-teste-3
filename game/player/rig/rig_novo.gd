@@ -1613,6 +1613,12 @@ func _desenha_pele() -> void:
 		var kt := float(pl.get("tronco_esc", 0.4))
 		_xf_tex(meio, float(J["incl"]), kt)
 		draw_texture(tor, -Vector2(256.0, 400.0 - float(pl.get("tronco_desce", 8.0)) / kt), _tinta)
+		var vis_ = r.get("vis") if r != null else null
+		var dl: int = int(vis_.dmg_level) if vis_ != null and vis_.get("dmg_level") != null else 0
+		if dl > 0:   # dano visível do jogo (Amassômetro, 3 estágios): mesma tela 512 do tronco oficial
+			var dtex := Data.tex("robo/dano%d_%s" % [dl, modelo])
+			if dtex != null:
+				draw_texture(dtex, -Vector2(256.0, 400.0 - float(pl.get("tronco_desce", 8.0)) / kt), _tinta)
 	# cabeça oficial (capacete + viseira + rosto + antena) presa no pescoço do rig
 	var cab: Vector2 = J["cabeca"]
 	var fxc: float = J.get("fx_cab", fx)

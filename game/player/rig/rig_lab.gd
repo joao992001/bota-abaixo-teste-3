@@ -258,7 +258,7 @@ func _tela_dividida() -> void:
 			cams[k].position = rb.position + Vector2(0, -86.0 + main.world.position.y)
 
 func _rotulo_c() -> String:
-	return {"_rc04c2": "C2", "_rc04c3": "C3", "_rc04c31": "C3.1", "_rc04r1": "R1", "_rc04r1a": "R1A"}.get(c_sufixo, "C")
+	return {"_rc04c2": "C2", "_rc04c3": "C3", "_rc04c31": "C3.1", "_rc04r1": "R1", "_rc04r1a": "R1A", "_rc05": "RC05 (articulado)"}.get(c_sufixo, "C")
 
 func _rotulo_a() -> String:
 	return {"_rc04c2": "C2", "_rc04c3": "C3", "_rc04c31": "C3.1"}.get(a_sufixo, "A")

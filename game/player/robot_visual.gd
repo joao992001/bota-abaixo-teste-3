@@ -1137,6 +1137,8 @@ func _draw() -> void:
 func rig_cede() -> bool:
 	if robot == null or not robot.has_method("fx_flags"):
 		return false
+	if robot.hanging or robot.climb_t >= 0.0 or robot.frozen_t > 0.0:   # RC05: pendurado/subindo/congelado: o rig ainda não tem pose
+		return true
 	var f: Dictionary = robot.fx_flags()
 	return bool(f.get("armor", false)) or String(f.get("mecha", "")) != "" or f.has("form") or (String(f.get("spell", "")) in WEAPONS and not bool(f.get("fading", false)))
 

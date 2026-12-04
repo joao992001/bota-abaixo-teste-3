@@ -40,12 +40,12 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Arquivos reservados: `game/player/rig/`, `data/rigs/marretao_rc05.json`, `art/src/rc05/`, hook mínimo em
   `game/player/robot_visual.gd` (só com `--rc05`), `--rc05` no `main.gd`/`driver.gd`.
 - Passos:
-  - [ ] 1. Pele oficial no rig (cabeça/capacete/rosto/antena, tronco, membros, mãos, pés, marreta) + proporção
-  - [ ] 2. Integração no Derruba (`--rc05`), reações a dano, contato com robôs/blocos, fallback em armadura/mecha
-  - [ ] 3. Esquiva própria (1ª versão)
+  - [x] 1. Pele oficial no rig (cabeça/capacete/rosto/antena, tronco, membros, mãos, pés, marreta) + proporção
+  - [x] 2. Integração no Derruba (`--rc05`), reações a dano, contato com robôs/blocos, fallback em armadura/mecha
+  - [x] 3. Esquiva própria (1ª versão)
   - [ ] 4. Vídeo de gameplay real + comparação com o oficial + .bat
   - [ ] 5. Testes (`--so=rc05`), regressão, bateria, registro `docs/revisoes/rc05_marretao_integrado.md`
-- **Próximo passo exato:** passo 1.
+- **Próximo passo exato:** passo 4 (vídeo de gameplay com `--rc05=1`, comparação no laboratório, zip com `RC05-*.bat`), depois passo 5. Teste `--so=rc05` já existe e passa 8/8.
 
 ### RC03 · ESQUELETO-MESTRE no MARRETÃO (P1.1 corpo + P2 golpes + reações) — ISOLADO do jogo
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt (reassumiu em 2026-12-04 para a F1.5; a F1.4 foi da 017desNJLabnbh98EwrZ9vQj) · Desde: 2026-12-03

@@ -634,6 +634,7 @@ func demolicao_test() -> void:
 	await imagens_test()
 	await rig_test()
 	await anim_regressao_test()
+	await rc05_test()
 
 func menus_test() -> void:
 	print("== Menus e pausa")
@@ -6098,6 +6099,7 @@ func video_frames(dir: String) -> void:
 		elif a.begins_with("--video-segue="):
 			segue_z = float(a.substr(14))
 	var segue_c := Vector2.ZERO
+	var ev: PackedStringArray = []
 	var virada_f := -1
 	var rota := "total"
 	var dur_s := 30.0
@@ -6141,9 +6143,18 @@ func video_frames(dir: String) -> void:
 			if not res_cheia:
 				img.resize(960, 540, Image.INTERPOLATE_BILINEAR)
 			img.save_jpg(dir.path_join("v_%05d.jpg" % (f / 2)), 0.85)
+			if main.robots.size() > 0 and is_instance_valid(main.robots[0]) and main.robots[0].has_node("rig_rc05"):
+				var r0 = main.robots[0]   # RC05: o que o P1 fez neste quadro (para achar os trechos do vídeo)
+				var rg = r0.get_node("rig_rc05")
+				ev.append("%d;%s;%d;%s;%d;%d;%d" % [f / 2, r0.atk, int(r0.dodge_t > 0.0), String(rg.reacao.get("tipo", "")),
+					int(r0.is_on_floor()), int(rg.visible), int(r0.alive)])
 		if main.state == S.WIN:
 			break
 		f += 1
+	if ev.size() > 0:
+		var fe := FileAccess.open(dir.path_join("eventos_p1.csv"), FileAccess.WRITE)
+		fe.store_string("quadro;atk;esquiva;reacao;chao;rig_visivel;vivo\n" + "\n".join(ev) + "\n")
+		fe.close()
 	var fa := FileAccess.open(dir.path_join("sons.json"), FileAccess.WRITE)
 	fa.store_string(JSON.stringify({"fps": 30, "frames": f / 2, "root": ProjectSettings.globalize_path("res://"), "log": Audio.rec_log}))
 	fa.close()
@@ -6377,6 +6388,11 @@ func perf_derruba(dir: String) -> void:
 	main.bot_level = 2
 	for k in 4:
 		main.add_bot()
+	for a in args:
+		if a.begins_with("--modelos="):   # RC05: medir com um elenco fixo (ex.: 4 Marretões articulados com --rc05)
+			var ms: PackedStringArray = a.substr(10).split(",")
+			for k in mini(ms.size(), main.players.size()):
+				main.players[k]["model"] = int(ms[k])
 	main.selecao.abrir_spells()
 	for id in main.spells_on:
 		main.spells_on[id] = true
@@ -8389,3 +8405,76 @@ func rig_test() -> void:
 	Engine.time_scale = 1.0
 	main.demo.cfg["arenas"] = main.demo.cfg["arenas"].filter(func(a): return a["id"] != "rig_lab")
 	await frames(2)
+
+## RC05 (experimental, reversível): o Marretão articulado (rig + pele oficial) entra na partida só com --rc05; o visual
+## oficial cede o corpo ao rig e volta nas formas que o rig ainda não tem; dano → reação; esquiva → esquiva própria. --so=rc05
+func _rc05_partida() -> void:
+	main.go_join()
+	await frames(2)
+	PlayerInput.virtual = {"v0": {}, "v1": {}}
+	await tap("v0", "jump")
+	await tap("v1", "jump")
+	for k in main.players.size():
+		main.players[k]["model"] = 0   # os dois de Marretão: com --rc05=1 só o P1 fica articulado
+	main.game_mode = "derruba"
+	main.arena_choice = "canteiro_obras"
+	main.start_match()
+	await demo_round()
+
+func rc05_test() -> void:
+	print("== RC05: Marretão articulado no Derruba (só com --rc05)")
+	main.rc05 = false
+	await _rc05_partida()
+	check(main.robots.size() >= 2 and main.robots.all(func(x): return x.get_node_or_null("rig_rc05") == null),
+		"sem --rc05 a partida é a oficial (nenhum rig anexado)")
+	main.rc05 = true
+	main.rc05_so = 0   # = --rc05=1
+	await _rc05_partida()
+	var r = main.robots[0]
+	var r2 = main.robots[1]
+	var rg = r.get_node_or_null("rig_rc05")
+	check(rg != null and r.vis.rig_ext == rg and r2.get_node_or_null("rig_rc05") == null, "--rc05=1: só o P1 ganha o rig (o P2 Marretão fica oficial, para comparar)")
+	if rg == null:
+		main.rc05 = false
+		return
+	for i in 90:   # cai do guindaste e assenta no chão
+		if r.is_on_floor():
+			break
+		await frames(1)
+	await frames(10)
+	check(r.vis._rig_ativo() and rg.visible and rg.topo_y < -100.0, "rig visível no lugar do corpo oficial; a etiqueta P1 sobe acima da antena (topo %.0f)" % rg.topo_y)
+	vset("v0", "right", true)
+	await frames(40)
+	vset("v0", "right", false)
+	await frames(20)
+	await tap("v0", "jump")
+	await frames(50)
+	await tap("v0", "hammer")
+	var ok_golpe: bool = String(r.atk) != "" or not rg.golpe.is_empty()
+	await frames(30)
+	r.invuln = 0.0
+	r.guard_t = 0.0
+	var n0: int = rg.reacoes_n
+	var levou: bool = r.take_hit(-1, "rapido", 1)
+	await frames(2)
+	check(levou and rg.reacoes_n > n0 and String(rg.reacao.get("tipo", "")) in ["leve", "arremesso"], "golpe recebido de verdade → reação do rig (%s)" % String(rg.reacao.get("tipo", "-")))
+	await frames(70)
+	r.dodge_cd = 0.0
+	r.stun_t = 0.0
+	var dir_ant: int = r.facing
+	vset("v0", "left" if dir_ant > 0 else "right", true)
+	await tap("v0", "dodge")
+	vset("v0", "left" if dir_ant > 0 else "right", false)
+	var tipo := String(rg.reacao.get("tipo", ""))
+	check(tipo.begins_with("esquiva") and absf(rg.fx - float(r.facing)) < 0.05 and rg.fantasmas.size() > 0,
+		"esquiva do motor → esquiva própria do rig (%s), virada no mesmo quadro, com rastro" % tipo)
+	await frames(30)
+	r.hanging = true   # (só a decisão do desenho: a física solta a borda no quadro seguinte, longe de um caixote)
+	var cedeu: bool = not r.vis._rig_ativo() and not rg.visible
+	r.hanging = false
+	check(cedeu and r.vis._rig_ativo() and rg.visible, "pendurado na borda: o corpo oficial volta (o rig ainda não tem essa pose) e o rig retoma depois")
+	check(ok_golpe, "o comando de marreta chega ao motor e ao rig")
+	var rp: Dictionary = rg.relatorio()
+	check(float(rp["ms_medio"]) < 0.6, "custo do rig no jogo %.3f ms/quadro (máx %.3f)" % [rp["ms_medio"], rp["ms_max"]])
+	main.rc05 = false
+	main.rc05_so = -1

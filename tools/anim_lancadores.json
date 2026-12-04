@@ -81,6 +81,22 @@
     "controle do jogador 1: andar, pular, MARRETA (rapido; 3 seguidos = combo), PESADO, esquiva; 0 troca o alvo (distancia / sem alvo)",
     "2 lento, 4 recomeca, 5 pausa, 6 quadro a quadro, 7 troca a tela (A x C, depuracao, so C, oficial x C, tres), ESC sai"
    ]
+  },
+  {
+   "arquivo": "RC05-Marretao-Articulado.bat",
+   "args": "--rc05",
+   "comentario": [
+    "RC05 (EXPERIMENTAL): jogo normal com o Marretao ARTICULADO (rig + arte oficial) no lugar do Marretao oficial.",
+    "Escolha o Marretao na entrada; Derruba e o modo principal. Sem este lancador (Bota-Abaixo.exe) o jogo e o oficial estavel."
+   ]
+  },
+  {
+   "arquivo": "RC05-Comparar-P1-articulado.bat",
+   "args": "--rc05=1",
+   "comentario": [
+    "RC05 (EXPERIMENTAL): so o jogador 1 fica articulado; os outros Marretoes ficam oficiais (comparacao lado a lado na partida).",
+    "Sem este lancador (Bota-Abaixo.exe) o jogo e o oficial estavel."
+   ]
   }
  ]
 }
