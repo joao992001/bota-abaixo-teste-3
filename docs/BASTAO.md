@@ -109,7 +109,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         `docs/revisoes/rc04_f13_sintese.md`.
         ENTREGUE (d8ca0b6, db274c7, 1007671, 0d4187b + parecer): registro, recomendação para a C3 e parecer do revisor em
         `docs/revisoes/rc04_f13_sintese.md`; pranchas `art/out/rc04/f13/`; vídeos `out/videos/rc04_f13_T0{1,2,3}*.mp4`.
-  - [ ] 16. RC04 F1.4 (pedido do usuário 2026-12-04): decisões — P04 = base da C3; geometria oficial; I01 (face −17,5°)
+  - [x] 16. RC04 F1.4 (pedido do usuário 2026-12-04): decisões — P04 = base da C3; geometria oficial; I01 (face −17,5°)
         = impacto; pesado PARADO = variante "apoios" (dois pés); "P04 desliza" rejeitada; braço/cabo/pegas NÃO mudam; mãos
         reposicionadas pela viseira aprovadas; a volta tem de funcionar contra alvo IMÓVEL. Fazer: E01 rebote · E02 I01-alto ·
         E03 rampa N+20→N+21 (laboratório Python) → se bons, C3 EXPERIMENTAL no laboratório Godot (trilha por chaves com
@@ -125,9 +125,13 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         perto, passo de acerto dos pés, saída quando o motor devolve o controle), roteiro f14 (11 situações), critérios
         `art/out/rc04/f14/C2xC3_criterios.csv`, folhas `art/out/rc04/f14/quadros/`, vídeos `out/videos/rc04_f14_*.mp4`,
         .exe controlável (`RC04-F14-C2xC3.bat`, não versionado). Registro `docs/revisoes/rc04_f14_c3.md`.
-- **Próximo passo exato:** F1.4 passo 5 — parecer do `revisor-animacao` no registro, bateria completa, entrega. Depois
-  disso a fase ENCERRA e aguarda a avaliação do usuário (nada de M2, nada no jogo).
-- Decisões pendentes do usuário: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
+        Passo 5 feito (92c27d8 + entrega): parecer do `revisor-animacao` (NÃO APROVA; N+0→contato da C3 melhor que a C2,
+        volta com defeitos) e correção do molinete ao ceder o controle com virada (só C3). Bateria OK. ENTREGUE.
+- **Próximo passo exato:** nenhum. A fase F1.4 está ENCERRADA e aguarda a avaliação do usuário. Se a direção pedir, o
+  próximo experimento mínimo é o rebote de +1…+3 (≤ 12°/quadro, com o IK de contato mantido) e depois a volta retimada
+  como pêndulo (`docs/revisoes/rc04_f14_c3.md`, "Bloqueios").
+- Decisões pendentes do usuário: avaliar a C3 da F1.4 (vídeos, .exe e parecer); escolher o próximo experimento (rebote,
+  volta-pêndulo, mãos em "baixa"), se houver. Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
   I01-alto, rampa em N+20) só se a direção pedir;
   extensão de pés da trilha (§6); M2 (área de acerto × alcance visível) é proposta separada de combate.

@@ -11,7 +11,9 @@ avaliação do usuário.** C3 = P04 + I01 + apoios, E01 (volta contra alvo IMÓV
 pés alt/rol/contato na trilha por chaves (isolado do RC04; A/C/C2 iguais), saída quando o motor devolve o controle.
 11 situações C2×C3 no relógio do motor, critérios `art/out/rc04/f14/C2xC3_criterios.csv`, folhas `art/out/rc04/f14/quadros/`,
 vídeos `out/videos/rc04_f14_*.mp4`, .exe controlável `RC04-F14-C2xC3.bat` (gerar com `tools/exportar.sh`). Registro,
-bloqueios restantes e parecer do revisor: `docs/revisoes/rc04_f14_c3.md`. Nada no jogo; sem M2.
+bloqueios restantes e parecer do revisor: `docs/revisoes/rc04_f14_c3.md`. Revisor: NÃO APROVA (N+0→contato da C3 melhor
+que a C2; a volta tem tranco em +1 e laço de 270°). O molinete ao ceder o controle com virada foi corrigido. Nada no jogo;
+sem M2.
 **▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 1.3 — P04 + LIMITES DO RIG ENTREGUES, fase ENCERRADA, aguardando a avaliação
 da direção.** P04 (P03 + trocas pontuais), impacto I01 (−17,5°) × I02 (−7,5°) × I03 (cópias B+/C−/P+), estudos de viseira,
 pés e volta, microtestes T01–T03 (vídeos `out/videos/rc04_f13_*.mp4` + telemetria). Tudo na réplica do rig; nada no jogo.
