@@ -1,0 +1,1163 @@
+{
+ "nota": "RC04 F1.2 — estudo de poses-chave (NÃO é animação; não é lido pelo jogo). Formato das poses do rig + pes {t,f: [x, rol, alt]}; marreta já resolvida (no impacto a borda da face encosta no alvo). Gerado por art/src/rc04/f12/pranchas.py a partir de poses_f12.py.",
+ "momentos": [
+  "guarda",
+  "intenção",
+  "elevação",
+  "antecipação máx.",
+  "início da transferência",
+  "descida intermediária",
+  "antes do contato",
+  "impacto",
+  "dissipação",
+  "recuperação"
+ ],
+ "alvo_dist": 62.0,
+ "propostas": {
+  "P01": {
+   "nome": "Peso e sustentação",
+   "poses": [
+    {
+     "bacia": [
+      0,
+      -41
+     ],
+     "tronco": 0,
+     "cab": 0,
+     "marreta": [
+      -36,
+      -81,
+      -145
+     ],
+     "_medidas": {
+      "bracos": [
+       0.49,
+       0.66
+      ],
+      "equilibrio_px": 9.5,
+      "borda_alvo_px": 73.31
+     }
+    },
+    {
+     "bacia": [
+      -2,
+      -37
+     ],
+     "bgiro": 2,
+     "lombar": 6,
+     "tronco": 9,
+     "cab": 6,
+     "ombro": [
+      0,
+      2.5
+     ],
+     "marreta": [
+      -38.61,
+      -73.78,
+      -156
+     ],
+     "pes": {
+      "t": [
+       -12,
+       0,
+       0
+      ],
+      "f": [
+       10,
+       0,
+       0
+      ]
+     },
+     "_medidas": {
+      "bracos": [
+       0.36,
+       0.44
+      ],
+      "equilibrio_px": 12.1,
+      "borda_alvo_px": 76.08
+     }
+    },
+    {
+     "bacia": [
+      2.0,
+      -37.64
+     ],
+     "bgiro": -3,
+     "lombar": -2,
+     "tronco": -4,
+     "cab": 6,
+     "ombro": [
+      0,
+      -1
+     ],
+     "pes": {
+      "t": [
+       -22,
+       0,
+       0
+      ],
+      "f": [
+       16,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      -47.03,
+      -99.94,
+      -152
+     ],
+     "_medidas": {
+      "bracos": [
+       0.64,
+       0.47
+      ],
+      "equilibrio_px": 20.7,
+      "borda_alvo_px": 90.67
+     }
+    },
+    {
+     "bacia": [
+      -3,
+      -34.5
+     ],
+     "bgiro": -4,
+     "lombar": 4,
+     "tronco": 10,
+     "cab": -4,
+     "ombro": [
+      0,
+      -1
+     ],
+     "giro": -2,
+     "pes": {
+      "t": [
+       -22,
+       0,
+       0
+      ],
+      "f": [
+       16,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      -56.5,
+      -95.76,
+      -162
+     ],
+     "_medidas": {
+      "bracos": [
+       0.92,
+       0.83
+      ],
+      "equilibrio_px": 17.0,
+      "borda_alvo_px": 99.84
+     }
+    },
+    {
+     "bacia": [
+      0,
+      -35.5
+     ],
+     "bgiro": -1,
+     "lombar": -3,
+     "tronco": -8,
+     "cab": 8,
+     "ombro": [
+      -1,
+      -2
+     ],
+     "pes": {
+      "t": [
+       -22,
+       0,
+       0
+      ],
+      "f": [
+       16,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      -33.56,
+      -123.87,
+      -124
+     ],
+     "_medidas": {
+      "bracos": [
+       1.0,
+       0.67
+      ],
+      "equilibrio_px": 21.8,
+      "borda_alvo_px": 86.74
+     }
+    },
+    {
+     "bacia": [
+      -5,
+      -33
+     ],
+     "bgiro": 4,
+     "lombar": 14,
+     "tronco": 20,
+     "cab": -2,
+     "ombro": [
+      1,
+      0
+     ],
+     "pes": {
+      "t": [
+       -22,
+       0,
+       0
+      ],
+      "f": [
+       16,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      12.41,
+      -126.64,
+      -82
+     ],
+     "_medidas": {
+      "bracos": [
+       1.0,
+       0.69
+      ],
+      "equilibrio_px": 27.8,
+      "borda_alvo_px": 53.88
+     }
+    },
+    {
+     "bacia": [
+      -9,
+      -31
+     ],
+     "bgiro": 6,
+     "lombar": 22,
+     "tronco": 34,
+     "cab": -8,
+     "ombro": [
+      2,
+      2
+     ],
+     "pes": {
+      "t": [
+       -22,
+       0,
+       0
+      ],
+      "f": [
+       16,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      47.02,
+      -102.97,
+      -48
+     ],
+     "_medidas": {
+      "bracos": [
+       1.0,
+       0.62
+      ],
+      "equilibrio_px": 22.7,
+      "borda_alvo_px": 19.29
+     }
+    },
+    {
+     "bacia": [
+      -2.0,
+      -26
+     ],
+     "bgiro": 3,
+     "lombar": 14,
+     "tronco": 20,
+     "cab": -4,
+     "ombro": [
+      2,
+      4
+     ],
+     "giro": 1,
+     "pes": {
+      "t": [
+       -22,
+       0,
+       0
+      ],
+      "f": [
+       16,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      59.46,
+      -83.56,
+      -25.75
+     ],
+     "_medidas": {
+      "bracos": [
+       1.0,
+       0.66
+      ],
+      "equilibrio_px": 16.6,
+      "borda_alvo_px": -0.19
+     }
+    },
+    {
+     "bacia": [
+      -1,
+      -25
+     ],
+     "bgiro": 3,
+     "lombar": 18,
+     "tronco": 24,
+     "cab": -16,
+     "ombro": [
+      1,
+      6
+     ],
+     "giro": 1,
+     "pes": {
+      "t": [
+       -22,
+       0,
+       0
+      ],
+      "f": [
+       16,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      57.33,
+      -85.03,
+      -30.0
+     ],
+     "_medidas": {
+      "bracos": [
+       1.0,
+       0.69
+      ],
+      "equilibrio_px": 15.9,
+      "borda_alvo_px": 1.05
+     }
+    },
+    {
+     "bacia": [
+      -6,
+      -36
+     ],
+     "bgiro": 2,
+     "lombar": 8,
+     "tronco": 14,
+     "cab": -2,
+     "ombro": [
+      0,
+      3
+     ],
+     "marreta": [
+      27,
+      -15,
+      46
+     ],
+     "pes": {
+      "t": [
+       -22,
+       0,
+       0
+      ],
+      "f": [
+       16,
+       0,
+       0
+      ]
+     },
+     "_medidas": {
+      "bracos": [
+       0.4,
+       0.47
+      ],
+      "equilibrio_px": 27.4,
+      "borda_alvo_px": 24.01
+     }
+    }
+   ]
+  },
+  "P02": {
+   "nome": "Transferência e potência",
+   "poses": [
+    {
+     "bacia": [
+      0,
+      -41
+     ],
+     "tronco": 0,
+     "cab": 0,
+     "marreta": [
+      -36,
+      -81,
+      -145
+     ],
+     "_medidas": {
+      "bracos": [
+       0.49,
+       0.66
+      ],
+      "equilibrio_px": 9.5,
+      "borda_alvo_px": 73.31
+     }
+    },
+    {
+     "bacia": [
+      -3,
+      -39
+     ],
+     "bgiro": -7,
+     "lombar": 2,
+     "tronco": 4,
+     "cab": 2,
+     "ombro": [
+      0,
+      1
+     ],
+     "pes": {
+      "t": [
+       -17,
+       0,
+       0
+      ],
+      "f": [
+       9,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      -56.02,
+      -61.5,
+      -170
+     ],
+     "_medidas": {
+      "bracos": [
+       0.37,
+       0.36
+      ],
+      "equilibrio_px": 11.3,
+      "borda_alvo_px": 94.74
+     }
+    },
+    {
+     "bacia": [
+      -3,
+      -37
+     ],
+     "bgiro": -10,
+     "lombar": 6,
+     "tronco": 12,
+     "cab": -4,
+     "ombro": [
+      0,
+      2
+     ],
+     "giro": -2,
+     "pes": {
+      "t": [
+       -20,
+       0,
+       0
+      ],
+      "f": [
+       10,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      -59.92,
+      -32.56,
+      160
+     ],
+     "_medidas": {
+      "bracos": [
+       0.64,
+       0.37
+      ],
+      "equilibrio_px": 14.0,
+      "borda_alvo_px": 104.7
+     }
+    },
+    {
+     "bacia": [
+      -10,
+      -34.5
+     ],
+     "bgiro": -14,
+     "lombar": -18,
+     "tronco": -30,
+     "cab": 20,
+     "ombro": [
+      -2,
+      -3
+     ],
+     "giro": -3,
+     "pes": {
+      "t": [
+       -22,
+       0,
+       0
+      ],
+      "f": [
+       12,
+       -6,
+       0
+      ]
+     },
+     "marreta": [
+      -51.06,
+      -112.06,
+      -135
+     ],
+     "_medidas": {
+      "bracos": [
+       0.96,
+       0.7
+      ],
+      "equilibrio_px": 8.8,
+      "borda_alvo_px": 96.77
+     }
+    },
+    {
+     "bacia": [
+      3,
+      -37.5
+     ],
+     "bgiro": 5,
+     "lombar": -2,
+     "tronco": -16,
+     "cab": 12,
+     "ombro": [
+      -2,
+      -3
+     ],
+     "giro": -2,
+     "pes": {
+      "t": [
+       -22,
+       14,
+       0
+      ],
+      "f": [
+       19,
+       0,
+       4
+      ]
+     },
+     "marreta": [
+      -26.56,
+      -129.49,
+      -114
+     ],
+     "_medidas": {
+      "bracos": [
+       1.0,
+       0.62
+      ],
+      "equilibrio_px": 24.5,
+      "borda_alvo_px": 83.72
+     }
+    },
+    {
+     "bacia": [
+      7,
+      -35
+     ],
+     "bgiro": 8,
+     "lombar": 12,
+     "tronco": 16,
+     "cab": 0,
+     "ombro": [
+      1,
+      -1
+     ],
+     "giro": 1,
+     "pes": {
+      "t": [
+       -23,
+       20,
+       0
+      ],
+      "f": [
+       24,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      36.36,
+      -123.84,
+      -64
+     ],
+     "_medidas": {
+      "bracos": [
+       0.92,
+       0.68
+      ],
+      "equilibrio_px": 22.8,
+      "borda_alvo_px": 41.88
+     }
+    },
+    {
+     "bacia": [
+      9,
+      -33.5
+     ],
+     "bgiro": 9,
+     "lombar": 22,
+     "tronco": 32,
+     "cab": -6,
+     "ombro": [
+      3,
+      1
+     ],
+     "giro": 2,
+     "pes": {
+      "t": [
+       -24,
+       18,
+       0
+      ],
+      "f": [
+       24,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      59.43,
+      -104.69,
+      -46
+     ],
+     "_medidas": {
+      "bracos": [
+       0.78,
+       0.6
+      ],
+      "equilibrio_px": 15.4,
+      "borda_alvo_px": 20.93
+     }
+    },
+    {
+     "bacia": [
+      5.0,
+      -31
+     ],
+     "bgiro": 10,
+     "lombar": 30,
+     "tronco": 36,
+     "cab": -8,
+     "ombro": [
+      3,
+      2
+     ],
+     "giro": 3,
+     "pes": {
+      "t": [
+       -24,
+       16,
+       0
+      ],
+      "f": [
+       24,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      53.6,
+      -83.57,
+      -25.25
+     ],
+     "_medidas": {
+      "bracos": [
+       0.46,
+       0.92
+      ],
+      "equilibrio_px": 19.2,
+      "borda_alvo_px": -0.01
+     }
+    },
+    {
+     "bacia": [
+      6,
+      -31
+     ],
+     "bgiro": 10,
+     "lombar": 44,
+     "tronco": 50,
+     "cab": -6,
+     "ombro": [
+      3,
+      3
+     ],
+     "giro": 2,
+     "marreta": [
+      54,
+      -95,
+      -52
+     ],
+     "pes": {
+      "t": [
+       -24,
+       8,
+       0
+      ],
+      "f": [
+       24,
+       0,
+       0
+      ]
+     },
+     "_medidas": {
+      "bracos": [
+       0.53,
+       0.41
+      ],
+      "equilibrio_px": 16.8,
+      "borda_alvo_px": 11.53
+     }
+    },
+    {
+     "bacia": [
+      -2,
+      -38
+     ],
+     "bgiro": -4,
+     "lombar": 0,
+     "tronco": 2,
+     "cab": 0,
+     "ombro": [
+      -1,
+      2
+     ],
+     "pes": {
+      "t": [
+       -20,
+       0,
+       0
+      ],
+      "f": [
+       16,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      31.03,
+      -26.06,
+      28
+     ],
+     "_medidas": {
+      "bracos": [
+       0.5,
+       0.77
+      ],
+      "equilibrio_px": 25.5,
+      "borda_alvo_px": 15.63
+     }
+    }
+   ]
+  },
+  "P03": {
+   "nome": "Síntese expressiva",
+   "poses": [
+    {
+     "bacia": [
+      0,
+      -41
+     ],
+     "tronco": 0,
+     "cab": 0,
+     "marreta": [
+      -36,
+      -81,
+      -145
+     ],
+     "_medidas": {
+      "bracos": [
+       0.49,
+       0.66
+      ],
+      "equilibrio_px": 9.5,
+      "borda_alvo_px": 73.31
+     }
+    },
+    {
+     "bacia": [
+      -1,
+      -38.5
+     ],
+     "bgiro": 0,
+     "lombar": 2,
+     "tronco": 3,
+     "cab": 6,
+     "ombro": [
+      0,
+      0
+     ],
+     "marreta": [
+      -30.27,
+      -90.53,
+      -136
+     ],
+     "pes": {
+      "t": [
+       -12,
+       0,
+       0
+      ],
+      "f": [
+       11,
+       0,
+       0
+      ]
+     },
+     "_medidas": {
+      "bracos": [
+       0.36,
+       0.48
+      ],
+      "equilibrio_px": 13.5,
+      "borda_alvo_px": 69.28
+     }
+    },
+    {
+     "bacia": [
+      0,
+      -39.5
+     ],
+     "bgiro": -2,
+     "lombar": -2,
+     "tronco": -6,
+     "cab": 8,
+     "ombro": [
+      0,
+      -2
+     ],
+     "pes": {
+      "t": [
+       -17,
+       0,
+       0
+      ],
+      "f": [
+       12,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      -31.55,
+      -120.68,
+      -122
+     ],
+     "_medidas": {
+      "bracos": [
+       0.67,
+       0.36
+      ],
+      "equilibrio_px": 17.2,
+      "borda_alvo_px": 82.96
+     }
+    },
+    {
+     "bacia": [
+      4.0,
+      -39.49
+     ],
+     "bgiro": -6,
+     "lombar": -12,
+     "tronco": -20,
+     "cab": 16,
+     "ombro": [
+      -1,
+      -4
+     ],
+     "giro": -2,
+     "pes": {
+      "t": [
+       -17,
+       0,
+       0
+      ],
+      "f": [
+       12,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      -16.78,
+      -135.22,
+      -100
+     ],
+     "_medidas": {
+      "bracos": [
+       1.0,
+       0.6
+      ],
+      "equilibrio_px": 20.8,
+      "borda_alvo_px": 79.45
+     }
+    },
+    {
+     "bacia": [
+      -1,
+      -36
+     ],
+     "bgiro": 2,
+     "lombar": 2,
+     "tronco": 2,
+     "cab": 4,
+     "ombro": [
+      -1,
+      -3
+     ],
+     "pes": {
+      "t": [
+       -17,
+       10,
+       0
+      ],
+      "f": [
+       16,
+       0,
+       2
+      ]
+     },
+     "marreta": [
+      -7.67,
+      -133.75,
+      -97
+     ],
+     "_medidas": {
+      "bracos": [
+       1.0,
+       0.65
+      ],
+      "equilibrio_px": 22.3,
+      "borda_alvo_px": 72.17
+     }
+    },
+    {
+     "bacia": [
+      -4,
+      -33.5
+     ],
+     "bgiro": 5,
+     "lombar": 14,
+     "tronco": 22,
+     "cab": -4,
+     "ombro": [
+      1,
+      -1
+     ],
+     "pes": {
+      "t": [
+       -17,
+       14,
+       0
+      ],
+      "f": [
+       19,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      29.98,
+      -123.04,
+      -64
+     ],
+     "_medidas": {
+      "bracos": [
+       1.0,
+       0.71
+      ],
+      "equilibrio_px": 26.2,
+      "borda_alvo_px": 42.57
+     }
+    },
+    {
+     "bacia": [
+      -5,
+      -31.5
+     ],
+     "bgiro": 7,
+     "lombar": 24,
+     "tronco": 36,
+     "cab": -10,
+     "ombro": [
+      2,
+      1
+     ],
+     "giro": 1,
+     "pes": {
+      "t": [
+       -17,
+       12,
+       0
+      ],
+      "f": [
+       19,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      51.43,
+      -102.69,
+      -46
+     ],
+     "_medidas": {
+      "bracos": [
+       0.94,
+       0.6
+      ],
+      "equilibrio_px": 21.2,
+      "borda_alvo_px": 18.93
+     }
+    },
+    {
+     "bacia": [
+      -9.0,
+      -30
+     ],
+     "bgiro": 8,
+     "lombar": 46,
+     "tronco": 50,
+     "cab": -18,
+     "ombro": [
+      3,
+      4
+     ],
+     "giro": 2,
+     "pes": {
+      "t": [
+       -17,
+       4,
+       0
+      ],
+      "f": [
+       19,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      52.01,
+      -83.15,
+      -24.5
+     ],
+     "_medidas": {
+      "bracos": [
+       0.76,
+       0.85
+      ],
+      "equilibrio_px": 23.0,
+      "borda_alvo_px": -0.03
+     }
+    },
+    {
+     "bacia": [
+      -7.0,
+      -31
+     ],
+     "bgiro": 7,
+     "lombar": 40,
+     "tronco": 46,
+     "cab": -2,
+     "ombro": [
+      2,
+      3
+     ],
+     "giro": 1,
+     "pes": {
+      "t": [
+       -17,
+       0,
+       0
+      ],
+      "f": [
+       19,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      51.78,
+      -86.22,
+      -24.0
+     ],
+     "_medidas": {
+      "bracos": [
+       0.75,
+       0.85
+      ],
+      "equilibrio_px": 22.1,
+      "borda_alvo_px": 2.76
+     }
+    },
+    {
+     "bacia": [
+      -3,
+      -37.5
+     ],
+     "bgiro": 2,
+     "lombar": 8,
+     "tronco": 12,
+     "cab": -4,
+     "ombro": [
+      1,
+      3
+     ],
+     "pes": {
+      "t": [
+       -16,
+       0,
+       0
+      ],
+      "f": [
+       14,
+       0,
+       0
+      ]
+     },
+     "marreta": [
+      24.56,
+      -12.12,
+      86
+     ],
+     "_medidas": {
+      "bracos": [
+       1.0,
+       0.81
+      ],
+      "equilibrio_px": 22.5,
+      "borda_alvo_px": 34.97
+     }
+    }
+   ]
+  }
+ }
+}
