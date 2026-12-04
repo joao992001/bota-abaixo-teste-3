@@ -204,7 +204,7 @@ baixas: P03 8,3 px, P04 9,0 px e P04 desliza 6,9 px.
 - db274c7 — impacto e pranchas;
 - 1007671 — P04, microtestes e pranchas;
 - 0d4187b — este registro, vídeos e IoU;
-- commit seguinte — parecer do revisor.
+- 1ced424 — parecer do revisor.
 
 ## Revisão independente (`revisor-animacao`, somente leitura)
 O revisor olhou os quadros PNG dos vídeos um a um, as 14 pranchas, as 3 tiras e os 3 CSV. Ele não reproduziu vídeo em tempo
