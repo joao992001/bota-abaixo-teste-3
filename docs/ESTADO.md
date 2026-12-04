@@ -4,8 +4,17 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F2.2 — ataque rápido, piloto do formato de ação)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC05 — Marretão articulado integrado no Derruba)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-04, sessão 018QUPBQ…) RC05 — PRIMEIRO PERSONAGEM COMPLETO E INTEGRADO ENTREGUE (EXPERIMENTAL), aguardando a
+direção.** Marretão articulado com a arte oficial (`data/rigs/marretao_rc05.json`, fonte `art/src/rc05/monta_rc05.py`):
+guarda, locomoção, salto, rápido R1, pesado/carregado C3.1, reações/arremesso/recuperação e esquiva própria. Liga com
+`-- --rc05` (todos) ou `-- --rc05=1` (só P1, para comparar); **sem a flag o jogo é o oficial estável** (nenhum rig é
+criado). Combate, hitboxes e controller sem mudança. Reserva no corpo oficial: armadura/mecha/forma, arma de spell,
+pendurado/subindo/congelado. Vídeos `out/videos/rc05_*.mp4`, pranchas `art/out/rc05/`, zip
+`out/build/windows/Bota-Abaixo-RC05-Marretao.zip` (fora do git). Teste `--so=rc05` (8/8); bateria 734 ok / 0 falhas.
+Registro e pendências (R1 proporção é a principal): `docs/revisoes/rc05_marretao_integrado.md`. Só Linux executado; o
+.exe não foi rodado e não houve partida jogada à mão. Não seguir sem avaliação.
 **▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 2.2 — ATAQUE RÁPIDO (piloto do formato de ação) ENTREGUE, aguardando a
 direção.** R1 = `data/rigs/marretao_rc04r1.json` (C3.1 + rápido novo, `modo: "acao"`, caminho isolado no `rig_novo.gd`;
 combate intacto). Face no alvo a 0,00 px em N+2 de 40 a 108 px, andando, investida, virada e combo; volta à guarda no

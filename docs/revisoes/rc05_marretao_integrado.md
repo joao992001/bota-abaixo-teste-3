@@ -111,4 +111,20 @@ Também a ~10 quadros/s há ~6 tiques de física por quadro desenhado.
 - Pendente: medir num PC de jogo de verdade (Windows, GPU) com 4 Marretões articulados.
 
 ## 7. Fechamento
-(preenchido ao final da etapa)
+**Testes (Linux, xvfb + opengl3, 2026-12-04):**
+- Bateria completa: **734 verificações ok, 0 falhas** (`RESULTADO: OK`, 61 grupos). Os únicos `ERROR` no log são esperados ou antigos:
+  - JSON quebrado de propósito no teste do perfil;
+  - "Invalid polygon data" (9×), que vem de `spells.gd`, não do rig;
+  - avisos de saída da Godot.
+- `--so=rc05`: 8/8 no editor e no binário Linux exportado. Custo de 0,35 ms por quadro na bateria.
+- Regressão das versões antigas: AxC, C2xC3, C3xC31 e C31xR1 têm telemetria **idêntica** à referência (sha conferido).
+- `--so=rig`: a física com o rig é idêntica à atual (0,0000 px). O custo deu 0,238 ms (limite 0,25) na bateria; ver §6 sobre a variação desta máquina.
+
+**O que dá para fazer agora:** jogar o Derruba com o Marretão articulado (`--rc05`) ou comparar P1 articulado × P2 oficial na mesma partida (`--rc05=1`). Isso cobre correr, frear, virar, pular, cair, pousar, o rápido, o pesado, o carregado, a esquiva própria, levar dano, ser arremessado e se recuperar. Nos estados sem pose, o corpo oficial assume (§2).
+
+**O que falta:**
+- R1 a R7 (§4). O mais visível é a proporção mais alta e esguia que a do oficial (R1). Ela também torna seco o corte para o corpo oficial nas reservas.
+- Medir num PC de jogo e rodar o `.exe` no Windows.
+- Uma partida jogada à mão com controle. Nada disso foi feito aqui.
+
+**Decisão do usuário:** se o articulado segue para virar o Marretão oficial, e qual pendência vem primeiro. A recomendação é a R1 (proporção), porque melhora a leitura e as reservas ao mesmo tempo.

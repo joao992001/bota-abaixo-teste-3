@@ -44,8 +44,8 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 2. Integração no Derruba (`--rc05`), reações a dano, contato com robôs/blocos, fallback em armadura/mecha
   - [x] 3. Esquiva própria (1ª versão)
   - [x] 4. Vídeo de gameplay real + comparação com o oficial + .bat
-  - [ ] 5. Testes (`--so=rc05`), regressão, bateria, registro `docs/revisoes/rc05_marretao_integrado.md`
-- **Próximo passo exato:** passo 5: fechar o registro com o resultado da bateria e enviar. Vídeos, prancha, zip e teste `--so=rc05` já estão prontos.
+  - [x] 5. Testes (`--so=rc05`), regressão, bateria (734 ok / 0 falhas), registro `docs/revisoes/rc05_marretao_integrado.md`
+- **Próximo passo exato:** RC05 entregue; nada até a avaliação do usuário. Proposta: R1 (proporção do articulado mais perto do oficial), depois R6/R2/R3 (registro §4).
 
 ### RC03 · ESQUELETO-MESTRE no MARRETÃO (P1.1 corpo + P2 golpes + reações) — ISOLADO do jogo
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt (reassumiu em 2026-12-04 para a F1.5; a F1.4 foi da 017desNJLabnbh98EwrZ9vQj) · Desde: 2026-12-03
