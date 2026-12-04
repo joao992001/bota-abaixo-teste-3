@@ -306,8 +306,8 @@ def mede(quadros):
 
 
 def mascara(J, k=1.0):
-    tela = BR.Tela(170, 170, fundo=(255, 255, 255), ss=1)
-    BR.Pincel(tela, 70, 150, k, cor_unica=(0, 0, 0, 255)).robo(J)
+    tela = BR.Tela(300, 220, fundo=(255, 255, 255), ss=1)   # largo: a marreta à frente não pode ser cortada
+    BR.Pincel(tela, 130, 200, k, cor_unica=(0, 0, 0, 255)).robo(J)
     return np.array(tela.im.convert('L')) < 128
 
 
@@ -419,5 +419,55 @@ def main(testes):
     return props, resumo
 
 
+# ---------------------------------------------------------------- volta × antecipação (silhueta)
+ANTECIPA = {'N+10': 10, 'N+16': 16, 'N+18': 18}
+
+
+def iou_volta(props, nomes=('C2', 'P03', 'P04')):
+    """Para cada quadro da volta (+1..+16), a maior IoU com as silhuetas de antecipação (N+10/16/18)."""
+    res = {}
+    for n in nomes:
+        pr = props[n]
+        ant = {r: mascara(pr.quadro(t)) for r, t in ANTECIPA.items()}
+        lin = []
+        for k in range(1, 17):
+            mk = mascara(pr.quadro(tau('+%d' % k)))
+            r, v = max(((r, iou(mk, a)) for r, a in ant.items()), key=lambda x: x[1])
+            lin.append((k, r, v))
+        res[n] = lin
+    return res
+
+
+def prancha_iou(props, caminho):
+    """TÉCNICA: para cada proposta, o quadro da volta mais parecido com a antecipação, sobreposto."""
+    from PIL import Image, ImageDraw
+    res = iou_volta(props)
+    azul, laranja, cinza = (0x25, 0x7d, 0xe0), (0xf4, 0x72, 0x30), (0x44, 0x44, 0x44)
+    cw, ch = 420, 310
+    im = Image.new('RGB', (cw * len(res), ch + 70), (255, 255, 255))
+    d = ImageDraw.Draw(im)
+    fonte = E.fonte(17)
+    for i, (n, lin) in enumerate(res.items()):
+        k, r, v = max(lin, key=lambda x: x[2])
+        pr = props[n]
+        ma = mascara(pr.quadro(ANTECIPA[r]))
+        mb = mascara(pr.quadro(tau('+%d' % k)))
+        rgb = np.full(ma.shape + (3,), 255, np.uint8)
+        rgb[ma & ~mb] = azul
+        rgb[mb & ~ma] = laranja
+        rgb[ma & mb] = cinza
+        cel = Image.fromarray(rgb).resize((cw - 20, (cw - 20) * 220 // 300), Image.NEAREST)
+        im.paste(cel, (i * cw + 10, 10))
+        d.text((i * cw + 14, ch + 4), '%s: volta +%d x antecipação %s' % (n, k, r), fill=(20, 20, 20), font=fonte)
+        d.text((i * cw + 14, ch + 30), 'IoU %.2f (máx. da volta +1..+16)' % v, fill=(20, 20, 20), font=fonte)
+    d.text((10, ch + 52), 'azul = só antecipação · laranja = só volta · cinza = as duas', fill=(90, 90, 90), font=fonte)
+    im.save(caminho)
+    return res
+
+
 if __name__ == '__main__':
-    main(sys.argv[1:] or list(TESTES))
+    if sys.argv[1:2] == ['iou']:
+        for n, lin in prancha_iou(propostas(), os.path.join(ART, 'volta_x_antecipacao.png')).items():
+            print(n, ' '.join('+%d:%s=%.2f' % x for x in lin))
+    else:
+        main(sys.argv[1:] or list(TESTES))
