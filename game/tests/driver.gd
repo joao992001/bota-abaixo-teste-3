@@ -8153,6 +8153,9 @@ func rig04_frames(dir: String) -> void:
 	var rot04: Array = RIG04_ROTEIRO_F14 if OS.get_environment("RIG04_ROTEIRO") == "f14" else RIG04_ROTEIRO
 	if OS.get_environment("RIG04_ROTEIRO") == "f15":
 		rot04 = _rig04_roteiro_f15()
+	elif OS.get_environment("RIG04_ROTEIRO") == "f15i":   # só as interrupções de +7 e +10 (vídeo)
+		rot04 = _rig04_roteiro_f15().filter(func(x): return not String(x[0]).begins_with("I ") or String(x[0]).ends_with("+7") \
+			or String(x[0]).ends_with("+10")).slice(RIG04_ROTEIRO_F14.size() - 1)
 	var rp := await _rig_roda(lab, dir if OS.get_environment("RIG_SEM_QUADROS") == "" else "", "rc04", rot04)
 	var f := FileAccess.open(dir.path_join("telemetria.csv"), FileAccess.WRITE)
 	f.store_string("\n".join(_tel04) + "\n")

@@ -246,10 +246,10 @@ func _tela_dividida() -> void:
 			cams[k].position = rb.position + Vector2(0, -86.0 + main.world.position.y)
 
 func _rotulo_c() -> String:
-	return {"_rc04c2": "C2", "_rc04c3": "C3"}.get(c_sufixo, "C")
+	return {"_rc04c2": "C2", "_rc04c3": "C3", "_rc04c31": "C3.1"}.get(c_sufixo, "C")
 
 func _rotulo_a() -> String:
-	return {"_rc04c2": "C2", "_rc04c3": "C3"}.get(a_sufixo, "A")
+	return {"_rc04c2": "C2", "_rc04c3": "C3", "_rc04c31": "C3.1"}.get(a_sufixo, "A")
 
 func troca_layout(novo: String) -> void:
 	layout = novo
@@ -400,7 +400,7 @@ func _process(_dt: float) -> void:
 			Engine.time_scale = 0.25 if lento else 1.0
 		if _tecla([KEY_F3, KEY_3]):
 			if rc04:   # C ↔ C2 na pista da direita
-				var cic := ["_rc04", "_rc04c2", "_rc04c3"]
+				var cic := ["_rc04", "_rc04c2", "_rc04c3", "_rc04c31"]
 				c_sufixo = cic[(cic.find(c_sufixo) + 1) % cic.size()]
 			mi = (mi + 1) % MODELOS.size()
 			get_tree().paused = false

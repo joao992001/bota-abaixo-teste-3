@@ -38,6 +38,27 @@ def desenrola(lst):
     return out
 
 
+def _reversoes(ds, lim=3.0):
+    """Trocas de sentido do giro na tela (só passos > lim °/q contam)."""
+    sg = [1 if x > 0 else -1 for x in ds if abs(x) > lim]
+    return sum(1 for a, b in zip(sg, sg[1:]) if a != b)
+
+
+def _corrido(ds, lim=3.0):
+    """Maior giro CONTÍNUO num sentido só (°; passos ≤ lim °/q não quebram a sequência): o que se lê como molinete."""
+    best = cur = 0.0
+    sg = 0
+    for x in ds:
+        if abs(x) <= lim:
+            cur += abs(x)
+            continue
+        s_ = 1 if x > 0 else -1
+        cur = cur + abs(x) if s_ == sg else abs(x)
+        sg = s_
+        best = max(best, cur)
+    return best
+
+
 def saidas(d, v='C', so=None):
     lin = O.le(d)
     nomes = []
@@ -63,7 +84,10 @@ def saidas(d, v='C', so=None):
         dl = [abs(loc[i] - loc[i - 1]) if loc[i] is not None and loc[i - 1] is not None else None for i in range(1, len(tr))]
         res.append(dict(situacao=n, inicio=fases[i0], quadros=i1 - i0, fx=fx, tela=dt, local=dl,
                         giro_tela=tela[-1] - tela[0], giro_local=(loc[-1] - loc[0]) if loc[-1] is not None and loc[0] is not None else None,
-                        pico_tela=max(dt) if dt else 0, pico_local=max([x for x in dl if x is not None] or [0])))
+                        pico_tela=max(dt) if dt else 0, pico_local=max([x for x in dl if x is not None] or [0]),
+                        percurso=sum(dt), reversoes=_reversoes([tela[i] - tela[i - 1] for i in range(1, len(tr))]),
+                        corrido=_corrido([tela[i] - tela[i - 1] for i in range(1, len(tr))]),
+                        pen_min=min(float(x[v + '_pen_ferr']) for x in tr)))
     return res
 
 
@@ -71,9 +95,11 @@ if __name__ == '__main__':
     d = sys.argv[1]
     v = sys.argv[2] if len(sys.argv) > 2 else 'C'
     for r in saidas(d, v):
-        print('%-16s %-22s %2d q · pico local %5.1f°/q · pico tela %5.1f°/q · giro total local %s° tela %.0f°' % (
-            r['situacao'], r['inicio'], r['quadros'], r['pico_local'], r['pico_tela'],
-            '%.0f' % r['giro_local'] if r['giro_local'] is not None else '—', r['giro_tela']))
+        print('%-16s %-22s %2d q · pico local %5.1f°/q · pico tela %5.1f°/q · giro líquido local %s° tela %.0f° · '
+              'percurso na tela %.0f° · reversões %d · cabeça no alvo %.1f px' % (
+                  r['situacao'], r['inicio'], r['quadros'], r['pico_local'], r['pico_tela'],
+                  '%.0f' % r['giro_local'] if r['giro_local'] is not None else '—', r['giro_tela'], r['percurso'],
+                  r['reversoes'], r['pen_min']))
         print('    fx   ', ' '.join('%5.2f' % f for f in r['fx']))
         print('    tela ', ' '.join('%5.1f' % f for f in r['tela']))
         print('    local', ' '.join(('%5.1f' % f) if f is not None else '  —  ' for f in r['local']))
