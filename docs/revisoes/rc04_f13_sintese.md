@@ -174,14 +174,18 @@ baixas: P03 8,3 px, P04 9,0 px e P04 desliza 6,9 px.
 - Microtestes são fragmentos (T01 6–8, T02 antecipação–impacto, T03 impacto–guarda). Não montam uma C3.
 - Ainda há uma correção de pivô de 2,65 px na passagem para a guarda (+13), visível só no vídeo técnico.
 - Viseira 16 % no momento 6 (um quadro de passagem).
+- Quina no arranque N+20 → N+21 (2,9 → 14,1 px/quadro), apontada pelo revisor; não corrigida.
 
-## 10. Recomendação para a C3
-1. **A geometria oficial basta.** Nenhuma mudança estrutural é necessária para o impacto: B+ dá +2,5° com custo de identidade,
-   e C− e P+ pioram.
-2. **Impacto I01** (face −17,5°, linha diagonal). A I02 fica como alternativa, se a direção preferir a face mais frontal com a cabeça apertada.
-3. **P04 "passo"** como base do golpe: aceleração crescente até o N+24, passagem real no pé de trás e viseira resolvida no 4.
-4. **Antes da C3, a direção decide sobre a volta contra o alvo parado (§8).** Sem essa decisão, a volta baixa da P04 atravessa o boneco.
-5. **Para o motor:** a trilha precisa da extensão de pés (§6: `alt`, `rol` e `contato` por chave). É mudança de dados do rig
+## 10. Recomendação para a C3 (revista depois do parecer)
+1. **A geometria oficial basta** (o revisor concorda). Nenhuma mudança estrutural é necessária para o impacto: B+ dá
+   +2,5° com custo de identidade, e C− e P+ pioram.
+2. **Impacto I01** (o revisor concorda). Falta decidir a altura do corpo sobre as mãos (experimento "I01-alto", abaixo).
+3. **P04 ainda não está pronta para a C3.** Antes dela:
+   - a volta contra o alvo parado (§8);
+   - a quina do arranque em N+20;
+   - a forma do impacto, que aponta para cima;
+   - a escolha "passo" × "apoios".
+4. **Para o motor:** a trilha precisa da extensão de pés (§6: `alt`, `rol` e `contato` por chave). É mudança de dados do rig
    RC04, não de combate; só com aprovação.
 
 ## Arquivos (fonte em `art/src/rc04/f13/`)
@@ -199,7 +203,64 @@ baixas: P03 8,3 px, P04 9,0 px e P04 desliza 6,9 px.
 - d8ca0b6 — laboratório;
 - db274c7 — impacto e pranchas;
 - 1007671 — P04, microtestes e pranchas;
-- commit final — este registro, vídeos e IoU.
+- 0d4187b — este registro, vídeos e IoU;
+- commit seguinte — parecer do revisor.
 
-## Revisão independente (`revisor-animacao`)
-_(a preencher com o parecer)_
+## Revisão independente (`revisor-animacao`, somente leitura)
+O revisor olhou os quadros PNG dos vídeos um a um, as 14 pranchas, as 3 tiras e os 3 CSV. Ele não reproduziu vídeo em tempo
+real, por isso **Responsividade e Continuidade ficaram "não inspecionadas"**.
+
+**Notas (0–3):**
+| Eixo | P04 | C2 | P03 |
+|---|---|---|---|
+| Intenção, apoio, corpo inteiro, contato, legibilidade a 1x | 3 | 3 | 3 |
+| Inércia | 2 | **3** | 2 |
+| Recuperação | 2 | 2 | 2 |
+
+Qualidade visual da P04: 2.
+
+**(a) O que ainda impede a C3, segundo o revisor**
+1. **A volta atravessa o alvo parado** em +4..+6 (9 px). O mesmo alvo segurou a marreta por 15 quadros e de repente deixa
+   de ser sólido. **Rejeitar "P04 desliza"** (teleporte: 70 px e 77,5° de cabo entre +7 e +8).
+2. **A linha de ação do impacto termina subindo.** No I01 as mãos ficam ~1 px abaixo do topo da cabeça, com tronco a 40°. A 1x
+   a pose lê "agacha e estica para cima", não "desce em cima".
+3. **Quina no arranque:** a face anda 1,9 → 2,9 → **14,1** px/quadro (N+19 → N+21). A C2 tinha rampa: 1,4 → 6,5 → 13,9.
+   **Eu não tinha apontado isso**; o número está no `T02_telemetria.csv`.
+4. **Faltam microtestes:** N+0..N+13 (as poses 1 e 2 têm quase a mesma silhueta a 1x); erro, golpe carregado, corrida,
+   virada e cancelamento; e se a volta +9..+16 é interrompida quando o controle volta (N+43).
+
+**(b) O que melhorou em relação a P03 e C2**
+- Contato exato (0,0 px; a C2 entra 3,0 px). A face acelera até o acerto (14 · 22 · 30 · 39), enquanto a P03 freava para 22.
+- A volta não rebobina: o giro segue o sentido do golpe e chega à guarda freando (14 · 9 · 3 px/quadro).
+- Pés sem deslize (0,0 px) e base fechada com passos de verdade.
+- Viseira 0,91–1,00 em N+16..N+21 (C2: 0,31–0,00). Mãos para trás é melhor que trocar a ordem de desenho.
+- Cotovelo no contato: 30,7° (C2 72,9°, P03 39,6°).
+
+**(c) Onde o revisor discorda das escolhas**
+- **I01 com as mãos altas.** A fronteira admite mãos 15 px abaixo do topo da cabeça a −17,5°.
+  - **Conferi:** a altura absoluta das mãos é a mesma nas duas poses (y −67,7), porque é fixada pelo alvo.
+  - A pose da fronteira ganha os 15 px **levantando a cabeça**: tronco 0° em vez de 40°, bacia −38 em vez de −28 e braço da
+    frente dobrado (0,37).
+  - Então a troca é a inclinação da P03 contra o "corpo por cima da marreta". Não é um ganho de graça; precisa de comparação visual.
+- **Três quadros a mais com a face pregada no alvo (+1..+3, 15 no total).** O revisor começaria a dissipação em +1.
+  Observação: a sustentação no 9 foi um pedido da direção (P01).
+- **O "passo" é pequeno demais para ler como passo** (~6 px de altura, 6–7 px de avanço). Pode ler como tique; a variante
+  "apoios" é mais limpa. **Diverge da minha recomendação anterior** ("passo"); a decisão fica com a direção.
+- A cabeça da marreta passa por cima dos próprios pés em +8..+10 e esconde o apoio na troca de pés.
+- Em +13 o cabo fica horizontal, atrás, na altura do peito, com o tronco parado, e lê leve.
+- A viseira pisca 0,94 → 0,16 → 0,91 entre N+21 e N+23. É um defeito menor.
+
+**Experimentos mínimos propostos pelo revisor.** Não executei nenhum: a fase foi encerrada pelo pedido; ficam para a direção.
+1. **"P04-rebote":**
+   - em +1/+2 a face sobe 6–10 px e recua até a borda da frente do alvo, depois cai por fora dele em +3..+7;
+   - N+24 e +16 iguais;
+   - passa se a marreta nunca entrar no alvo, a face andar ≤ 30 px/quadro e o cotovelo mudar ≤ 45°/quadro.
+2. **"I01-alto":**
+   - mesma face −17,5° e mesmo ponto de contato, com as mãos 10–15 px abaixo do topo da cabeça;
+   - comparar com o I01 em silhueta 1x, sem legendas.
+3. **Rampa no arranque:**
+   - só N+20 muda, para 6–7 px/quadro;
+   - passa se nenhum quadro de N+19 a N+22 andar mais que 2,5× o anterior.
+
+**Veredito do revisor:** o impacto deve ser o I01 e a geometria oficial basta. A P04 **ainda não está pronta para a C3**. A
+aprovação é do usuário.

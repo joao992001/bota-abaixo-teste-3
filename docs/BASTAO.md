@@ -111,7 +111,9 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         `docs/revisoes/rc04_f13_sintese.md`; pranchas `art/out/rc04/f13/`; vídeos `out/videos/rc04_f13_T0{1,2,3}*.mp4`.
 - **Próximo passo exato:** NADA até a avaliação da direção sobre a F1.3 (fase encerrada pelo pedido). NÃO registrar como
   esqueleto-mestre; NÃO começar C3.
-- Decisões pendentes do usuário: P04 / impacto I01 × I02; volta contra alvo PARADO × alvo que reage (§8 do registro);
+- Decisões pendentes do usuário: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
+  volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
+  I01-alto, rampa em N+20) só se a direção pedir;
   extensão de pés da trilha (§6); M2 (área de acerto × alcance visível) é proposta separada de combate.
 
 ## AGUARDANDO USUÁRIO
