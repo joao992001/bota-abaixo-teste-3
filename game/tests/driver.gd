@@ -8045,6 +8045,20 @@ const RIG04_ROTEIRO_F14 := [
 	["9b alvo destruído", 2, {"heavy": true}], ["9b alvo destruído", 70, {}],
 	["guarda", 30, {}],
 ]
+## RC04 F1.5 — as 11 situações da F1.4 + INTERRUPÇÕES da volta (env RIG04_ROTEIRO=f15): depois de um acerto parado no
+## alvo imóvel, o jogador age no quadro +j depois do congelamento (j = 1, 4, 7, 10, 13): anda para trás (vira), anda para
+## frente, pula, esquiva para trás. O motor decide o que é permitido; a animação só obedece.
+static func _rig04_roteiro_f15() -> Array:
+	var r: Array = RIG04_ROTEIRO_F14.slice(0, RIG04_ROTEIRO_F14.size() - 1)
+	var tipos := [["vira", {"left": true}, 24], ["anda", {"right": true}, 12], ["pula", {"jump": true}, 8],
+		["esquiva", {"dodge": true, "left": true}, 2]]
+	for t in tipos:
+		for j in [1, 4, 7, 10, 13]:
+			var nome := "I %s +%d" % [t[0], j]
+			r.append_array([["volta", "pos", {}, 520.0], [nome, "alvo_imovel", {}, 62.0], ["guarda", 40, {}],
+				[nome, 2, {"heavy": true}], [nome, 33 + j, {}], [nome, int(t[2]), t[1]], [nome, 45, {}]])
+	r.append(["guarda", 30, {}])
+	return r
 var _tel04: Array = []
 ## Telemetria RC04 por quadro (CSV): motor (botão, atk_t, try_attack, congelamento, carga) e, para A e C, ponto de contato
 ## (C: face; A: centro da cabeça), distância ao alvo, mão fora da pega e deslize de pé.
@@ -8071,6 +8085,7 @@ func _rig04_tel(lab: Node, nome: String, cmd: Dictionary, quadro: int) -> void:
 	lin.append_array(["%.2f" % float(lab.rig.tel.get("avanco", 0.0)) if lab.rig._trilha_ativa() else "0", " ".join(pes_c)])
 	for pj in pen_juntas:
 		lin.append_array(pj)
+	lin.append_array(["%.4f" % float(lab.rig_ant.fx), "%.4f" % float(lab.rig.fx), str(int(rb.is_on_floor())), "%.3f" % float(rb.dodge_t)])
 	_tel04.append(";".join(lin))
 	if OS.get_environment("RIG_J") != "":   # juntas do C (relativas à raiz) para o teste de igualdade réplica Python × motor
 		var Jc: Dictionary = lab.rig.J
@@ -8134,8 +8149,10 @@ func rig04_frames(dir: String) -> void:
 		lab.troca_layout(OS.get_environment("RIG_LAYOUT"))
 	for rg in [lab.rig, lab.rig_ant]:
 		rg.debug = lab.layout == "ac_juntas"
-	_tel04 = ["quadro;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;congelado;hitstop;carga;x;y;A_fase;A_px;A_py;A_ang;A_dist;A_mao;A_desl;C_fase;C_px;C_py;C_ang;C_dist;C_mao;C_desl;C_avanco;C_pes;A_pen_ferr;A_pen_corpo;A_juntas;C_pen_ferr;C_pen_corpo;C_juntas"]
+	_tel04 = ["quadro;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;congelado;hitstop;carga;x;y;A_fase;A_px;A_py;A_ang;A_dist;A_mao;A_desl;C_fase;C_px;C_py;C_ang;C_dist;C_mao;C_desl;C_avanco;C_pes;A_pen_ferr;A_pen_corpo;A_juntas;C_pen_ferr;C_pen_corpo;C_juntas;A_fx;C_fx;chao;esquiva"]
 	var rot04: Array = RIG04_ROTEIRO_F14 if OS.get_environment("RIG04_ROTEIRO") == "f14" else RIG04_ROTEIRO
+	if OS.get_environment("RIG04_ROTEIRO") == "f15":
+		rot04 = _rig04_roteiro_f15()
 	var rp := await _rig_roda(lab, dir if OS.get_environment("RIG_SEM_QUADROS") == "" else "", "rc04", rot04)
 	var f := FileAccess.open(dir.path_join("telemetria.csv"), FileAccess.WRITE)
 	f.store_string("\n".join(_tel04) + "\n")

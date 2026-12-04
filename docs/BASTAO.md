@@ -138,8 +138,11 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         golpe/robô, combate/hitbox/controller/tempos, geometria, esqueleto-mestre, substituir a oficial; A/C/C2/C3/P01–P04
         preservados (C3.1 em arquivo próprio). Reservados a mais: `art/src/rc04/f15/`, `art/out/rc04/f15/`,
         `data/rigs/marretao_rc04c31.json`, `out/videos/rc04_f15_*`, `docs/revisoes/rc04_f15_c31.md`.
-- **Próximo passo exato:** passo 17 — estudar `art/src/rc04/f14/` + `_chaves_*` do `rig_novo.gd` + roteiro f14 do
-  `driver.gd`; criar `art/src/rc04/f15/` (cópia da C3 → C3.1) e medir E04 primeiro (só leitura).
+- **Próximo passo exato:** passo 17 — E04 MEDIDO (roteiro `RIG04_ROTEIRO=f15` no driver: 11 situações + 20 interrupções
+  vira/anda/pula/esquiva em +1/+4/+7/+10/+13; `art/src/rc04/f15/e04.py`): teto 25°/q vale no espaço do robô; 29/28 são
+  da TELA no espelho; NOVO defeito: ceder no meio da virada (fx 0,57) inverte a pose só pelo sinal → giro de ~320° na tela
+  em +7. Próximo: `art/src/rc04/f15/c31.py` (R01/R02, rebote +1…+3) + `exporta31.py` → `marretao_rc04c31.json`;
+  no rig, saída nova só com chave da C3.1 (C3 idêntica).
 - Decisões pendentes do usuário: avaliar a C3 da F1.4 (vídeos, .exe e parecer); escolher o próximo experimento (rebote,
   volta-pêndulo, mãos em "baixa"), se houver. Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
