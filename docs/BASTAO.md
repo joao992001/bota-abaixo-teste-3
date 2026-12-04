@@ -42,12 +42,12 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   regras, controller; sem nova infraestrutura; A/C/C2/C3/C3.1/R1/RC05 preservadas.
 - Arquivos reservados: `art/src/dv01/`, `art/out/dv01/`, `data/rigs/marretao_dv01_*.json`, `docs/revisoes/dv01*`.
 - Passos:
-  - [ ] 1. Dossiê no repo + referências externas (abrir o que der, registrar o que não deu, trechos usados)
-  - [ ] 2. Três conceitos: silhueta, guarda colorida, corrida/golpe/reação (ampliado + 1× na arena)
-  - [ ] 3. Comparativo atual (oficial, RC05) × propostas, sem VFX, mesma cor/escala
+  - [x] 1. Dossiê no repo (385ad22). Referências: 3 páginas lidas (Astro Bot design, 12 princípios, Dead Cells armas); imagens/GIFs/vídeos NÃO vistos (rede/permissão)
+  - [x] 2. Três conceitos: `art/src/dv01/dv01.py` (boneco de recorte) + `pranchas.py` → `art/out/dv01/conceito_{A,B,C}.png`
+  - [x] 3. Comparativo `art/out/dv01/comparativo_atual_x_propostas.png` (3× e 1× na arena real)
   - [ ] 4. Demo animada das 2 melhores no rig (cópia experimental), com e sem efeitos, 1× e ampliada
   - [ ] 5. Prova de recorte/pivôs/sobreposição da recomendada + rubrica 0–4 + registro + envio
-- **Próximo passo exato:** passo 1.
+- **Próximo passo exato:** passo 4: animação das 2 mais promissoras (A e B) em `art/src/dv01/demo.py` (mesmo boneco, relógio do motor: rápido N+2, pesado N+24, esquiva 0,17 s).
 - Decisões pendentes do usuário: escolha da direção (ao fim do passo 5).
 
 ### RC05 · PRIMEIRO PERSONAGEM COMPLETO E INTEGRADO — Marretão articulado no Derruba (EXPERIMENTAL, reversível)
