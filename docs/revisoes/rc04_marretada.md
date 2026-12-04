@@ -62,7 +62,8 @@ pose de impacto, clarão e recuperação. **C2 = C com outro preparo; nada mais 
 volta, mesmo combate). Dados: `data/rigs/marretao_rc04c2.json` (gerado por `poses_pesado.py`, que grava C e C2).
 - **Sem pausa:** C segura a ARMADA de N+16 a N+20; C2 chega na armada em N+18 e começa a descer em **N+19** (quando faltam
   5 quadros para o acerto e o pesado não está segurado).
-- **Descida em 6 quadros (N+19…N+24)** pelas chaves armada → c2 → c1 → contato, medida pelo caminho da cabeça da marreta,
+- **Descida em 6 quadros (N+19…N+24)** pelas chaves armada → c2 → c1 → contato (a c3 sai; os quadros entre as chaves são
+  interpolados, então muda o tempo E o espaçamento, não as poses), medida pelo caminho da cabeça da marreta,
   acelerando até o contato (expoente 2,5). Segurando = carga: a pose de cima espera e a descida começa ao soltar (4 quadros,
   o motor acerta 3 quadros depois da soltura). O IK de contato entra junto com a descida (0 → 100 %).
 - Velocidade da face no parado, N+14…N+24 (px/q): **C** 1 · 1 · 0 · 0 · 0 · 0 · 0 · 4 · 33 · 41 · 52 ·
@@ -74,6 +75,11 @@ volta, mesmo combate). Dados: `data/rigs/marretao_rc04c2.json` (gerado por `pose
 - Entregas: `out/videos/rc04_AxCxC2{,_lento,_depuracao,_depuracao_lento}.mp4` (3 painéis, mesma partida) ·
   `out/estudos/rc04/rc04_quadros_AxCxC2.png` (N+14…N+24) · `rc04_curva_face_AxCxC2.png` · `rc04_telemetria_C2.csv` ·
   `revisao/C2_{3_erro,4_carregado,5_corrida}.png` · .exe: tecla **3** troca C ↔ C2 na pista da direita.
+- **Revisão independente** (`revisor-animacao`, só PNG + CSV, sem vídeo) A·C·C2: Intenção 3·3·3 · Apoio 2·3·3 · Corpo 2·3·3 ·
+  Inércia 2·2·3 (provisória) · Contato 2·3·3 · Legibilidade parada 2·3·3 (1x não inspecionada) · Recuperação 1·2·2 ·
+  Responsividade 3·2·2 (provisória) · Continuidade e Qualidade visual não inspecionadas. C2 ganha de C em Inércia e não perde
+  em nenhum eixo; pausa 4 → 2 quadros. Restam: erro salta 32 → 69 px/q em N+24; quase nada se move no quadro do botão
+  (0,3 px, A 8 px); N+42–44 marreta vertical. Veredito: insuficiente para aprovar sem vídeo; decisão do usuário.
 - Rodar C2: `RIG04_C=marretao_rc04c2` antes do comando de sempre; curva: `curva_face.py CSV PNG CSV_C2`.
 - **Depois, separados e só com nova avaliação:** pose de impacto, clarão (hoje cobre marreta e alvo) e recuperação (N+44
   com a marreta vertical lê como novo preparo). M2 continua proposta de combate.
