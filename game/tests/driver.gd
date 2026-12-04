@@ -8175,6 +8175,8 @@ const RIG04_TEL_CAB := "quadro;fase_roteiro;cmd;atk;atk_t;atk_hit;try_attack;con
 ## interrupções, f15i = só as interrupções de +7 e +10 (vídeo).
 static func _rig04_roteiro(nome: String) -> Array:
 	match nome:
+		"f22":
+			return RIG04_ROTEIRO_F22
 		"f14":
 			return RIG04_ROTEIRO_F14
 		"f15":
@@ -8188,6 +8190,41 @@ static func _rig04_roteiro(nome: String) -> Array:
 
 ## RC04 F2.1 — AUDITORIA do Marretão inteiro (env RIG04_ROTEIRO=f21, de preferência RIG_LAYOUT=oficial): o que o motor
 ## permite, em 3 blocos. A = movimentação, B = combate, C = continuidade. Os nomes começam por "A ", "B " ou "C ".
+## RC04 F2.2 — golpe RÁPIDO (piloto do formato de ação): distâncias, erro, entradas e saídas, combo e interrupções.
+## Cada situação começa parada na guarda (pos 520) com o alvo imóvel na distância pedida (centro, px à frente).
+const RIG04_ROTEIRO_F22 := [
+	["prepara", "prepara", {}], ["guarda", 30, {}],
+	["1 parado", "alvo_imovel", {}, 62.0], ["guarda", 20, {}], ["1 parado", 2, {"hammer": true}], ["1 parado", 34, {}],
+	["volta", "pos", {}, 520.0], ["2 perto", "alvo_imovel", {}, 36.0], ["guarda", 30, {}], ["2 perto", 2, {"hammer": true}], ["2 perto", 34, {}],
+	["volta", "pos", {}, 520.0], ["3 longe", "alvo_imovel", {}, 100.0], ["guarda", 30, {}], ["3 longe", 2, {"hammer": true}], ["3 longe", 34, {}],
+	["volta", "pos", {}, 520.0], ["D20", "alvo_imovel", {}, 20.0], ["guarda", 24, {}], ["D20", 2, {"hammer": true}], ["D20", 20, {}],
+	["volta", "pos", {}, 520.0], ["D30", "alvo_imovel", {}, 30.0], ["guarda", 24, {}], ["D30", 2, {"hammer": true}], ["D30", 20, {}],
+	["volta", "pos", {}, 520.0], ["D40", "alvo_imovel", {}, 40.0], ["guarda", 24, {}], ["D40", 2, {"hammer": true}], ["D40", 20, {}],
+	["volta", "pos", {}, 520.0], ["D50", "alvo_imovel", {}, 50.0], ["guarda", 24, {}], ["D50", 2, {"hammer": true}], ["D50", 20, {}],
+	["volta", "pos", {}, 520.0], ["D62", "alvo_imovel", {}, 62.0], ["guarda", 24, {}], ["D62", 2, {"hammer": true}], ["D62", 20, {}],
+	["volta", "pos", {}, 520.0], ["D75", "alvo_imovel", {}, 75.0], ["guarda", 24, {}], ["D75", 2, {"hammer": true}], ["D75", 20, {}],
+	["volta", "pos", {}, 520.0], ["D88", "alvo_imovel", {}, 88.0], ["guarda", 24, {}], ["D88", 2, {"hammer": true}], ["D88", 20, {}],
+	["volta", "pos", {}, 520.0], ["D100", "alvo_imovel", {}, 100.0], ["guarda", 24, {}], ["D100", 2, {"hammer": true}], ["D100", 20, {}],
+	["volta", "pos", {}, 520.0], ["D108", "alvo_imovel", {}, 108.0], ["guarda", 24, {}], ["D108", 2, {"hammer": true}], ["D108", 20, {}],
+	["volta", "pos", {}, 520.0], ["4 erro", "alvo_erro", {}, 62.0], ["guarda", 30, {}], ["4 erro", 2, {"hammer": true}], ["4 erro", 34, {}],
+	["volta", "pos", {}, 520.0], ["5 andando", "alvo_imovel", {}, 130.0], ["guarda", 20, {}],
+	["5 andando", 7, {"right": true}], ["5 andando", 2, {"right": true, "hammer": true}], ["5 andando", 34, {}],
+	["volta", "pos", {}, 300.0], ["6 corrida", "alvo_imovel", {}, 300.0], ["guarda", 20, {}],
+	["6 corrida", "ate_alvo", {"right": true}, 10.0], ["6 corrida", 2, {"right": true, "hammer": true}], ["6 corrida", 34, {}],
+	["volta", "pos", {}, 520.0], ["7 virada", "alvo_imovel", {}, 62.0], ["guarda", 20, {}],
+	["7 virada", 4, {"left": true}], ["7 virada", 2, {"right": true, "hammer": true}], ["7 virada", 34, {}],
+	["volta", "pos", {}, 520.0], ["8 rápido → anda", "alvo_imovel", {}, 62.0], ["guarda", 20, {}],
+	["8 rápido → anda", 2, {"hammer": true}], ["8 rápido → anda", 6, {}], ["8 rápido → anda", 30, {"left": true}], ["8 rápido → anda", 20, {}],
+	["volta", "pos", {}, 520.0], ["9 combo 3×", "alvo_imovel", {}, 62.0], ["guarda", 20, {}],
+	["9 combo 3×", 2, {"hammer": true}], ["9 combo 3×", 9, {}], ["9 combo 3×", 2, {"hammer": true}], ["9 combo 3×", 9, {}],
+	["9 combo 3×", 2, {"hammer": true}], ["9 combo 3×", 34, {}],
+	["volta", "pos", {}, 520.0], ["10 rápido → esquiva", "alvo_imovel", {}, 62.0], ["guarda", 20, {}],
+	["10 rápido → esquiva", 2, {"hammer": true}], ["10 rápido → esquiva", 6, {}], ["10 rápido → esquiva", 2, {"dodge": true, "left": true}],
+	["10 rápido → esquiva", 30, {}],
+	["volta", "pos", {}, 520.0], ["11 rápido → pulo", "alvo_imovel", {}, 62.0], ["guarda", 20, {}],
+	["11 rápido → pulo", 2, {"hammer": true}], ["11 rápido → pulo", 7, {}], ["11 rápido → pulo", 8, {"jump": true}], ["11 rápido → pulo", 50, {}],
+	["guarda", 20, {}],
+]
 const RIG04_ROTEIRO_F21 := [
 	["A guarda", 60, {}],
 	["A passos curtos", 4, {"right": true}], ["A passos curtos", 12, {}], ["A passos curtos", 4, {"left": true}], ["A passos curtos", 12, {}],
