@@ -51,11 +51,13 @@ O rig continua calculando por trás e reaparece sem salto quando o estado acaba.
 - B5. Estados sem pose no rig (pendurado, spells de forma/arma) → reserva no oficial (§2).
 
 **Relevantes (abertos):**
-- R1. Troca rig ↔ oficial nas reservas é um corte seco: as proporções diferem (cabeça do rig 0,21 × 0,25 do oficial; o articulado é mais alto).
+- R1. Proporção: o articulado é mais alto e esguio que o oficial (pernas e braços longos do rig RC03b; cabeça 0,21 × 0,25 do oficial). Ele se lê como Marretão, mas é menos compacto e "brinquedo". Por isso a troca rig ↔ oficial nas reservas é um corte seco visível. Prancha: `art/out/rc05/comparacao_oficial_x_rc05.png`.
 - R2. Escorregar na parede usa a pose de queda (sem mão/pé na parede).
 - R3. Pose de pendurar/subir borda e de segurar arma de spell não existem no rig (por isso a reserva).
 - R4. O custo do rig no jogo é maior que o do oficial (ver §6).
 - R5. Herdados: limitações do R1 (F2.2) e da C3.1 (F1.5) continuam valendo (`rc04_f22_ataque_rapido.md`, `rc04_f15_c31.md`).
+- R6. Arremesso menos legível de longe: o oficial dá cambalhota no ar; o articulado inclina para trás e derrapa.
+- R7. O contato da marreta no jogo mira o robô mais perto à frente ou o bloco à frente, não necessariamente quem o motor acertou. Com teto de busca no jogo (§6), às vezes a face fica perto do alvo sem encostar.
 
 **Refinamentos (não viram fase nova):**
 - piscar deixa a viseira vazia num quadro;
@@ -65,10 +67,48 @@ O rig continua calculando por trás e reaparece sem salto quando o estado acaba.
 - o rastro usa a cor do jogador clareada, enquanto o oficial usa o próprio desenho.
 
 ## 5. Evidências
-Ver §7 (preenchido no fechamento).
+| Entrega | Onde |
+|---|---|
+| 1. Marretão caracterizado | `data/rigs/marretao_rc05.json` (fonte `art/src/rc05/monta_rc05.py`: cópia da R1 + `pele` + esquiva), desenho em `game/player/rig/rig_novo.gd` (`_desenha_pele`) |
+| 2. Biblioteca de movimentos | §1. Tudo roda pelo relógio do motor, e o rig só lê o robô |
+| 3. Integração experimental | `--rc05[=N]` (`game/main.gd` `_rc05_anexa`), visual oficial cede o corpo (`robot_visual.gd`: `rig_ext`, `rig_cede`) |
+| 4. Build controlável | `Bota-Abaixo-RC05-Marretao.zip` (em `out/build/windows/`, fora do git): `RC05-Marretao-Articulado.bat` (`--rc05`), `RC05-Comparar-P1-articulado.bat` (`--rc05=1`). O teste `--so=rc05` passou também no binário Linux exportado |
+| 5. Vídeo de gameplay real | `out/videos/rc05_marretao_gameplay_derruba.mp4` (85 s, com som): Canteiro 45 s + Cargueiro 40 s, 4 bots, câmera seguindo o P1 (articulado); P2 é um Marretão oficial na mesma partida. Bots quase não esquivam: no 2º trecho o roteiro de captura pede ao bot do P1 uma esquiva a cada 3 s (`--video-esquiva=3`, só no vídeo) |
+| 6. Comparação com o oficial | `out/videos/rc05_comparacao_oficial_x_articulado_60fps.mp4` (69 s, 60 fps: roteiros F2.1 completo + F2.2, mesmas entradas, escala 2×), `art/out/rc05/comparacao_oficial_x_rc05.png` (12 momentos), `art/out/rc05/esquiva_oficial_x_rc05.png` |
+| 7. Registro | este arquivo |
+| 8. Testes | `--so=rc05` (8 verificações, também na bateria) + regressão das versões antigas (§7) |
 
-## 6. Desempenho
-Ver §7.
+No vídeo 1 (Canteiro) o P1 fez 12 rápidos, 7 pesados, 1 esquiva e levou 6 sequências de dano. No vídeo 2 (Cargueiro) foram 13 rápidos, 4 pesados, 5 esquivas no chão e 1 no ar, além de 4 sequências de dano. Fonte: `eventos_p1.csv` da captura.
+A reserva do visual oficial aparece na captura de teste (rebiteira na mão). Ela não aparece nos dois trechos do vídeo final.
+
+**Reproduzir:**
+```
+godot --path game -- --rc05                       # jogar (todos os Marretões articulados)
+godot --path game -- --autotest --so=rc05         # teste
+godot --path game --fixed-fps 60 -- --video=DIR --modelos=0,0,1,2 --rc05=1 --arena=canteiro_obras --dur=45 --video-res=1920 --video-segue=2.4 [--video-esquiva=3]
+python3 tools/mixar_video.py DIR saida.mp4
+RIG04_RES=1920 RIG_ZOOM=2.0 python3 tools/anim.py rodar --a C3.1 --c RC05 --roteiro f21 --layout oficial --quadros --vfx --saida DIR
+```
+
+## 6. Desempenho (`--perf-derruba`, Canteiro, 4 bots, pior caso, 4 Marretões; xvfb + GL por software)
+Esta máquina roda o jogo inteiro bem acima do orçamento: a CPU do jogo oficial dá 28,9 ms por quadro desenhado, para um orçamento de 8 ms. Por isso só vale a comparação relativa.
+Também a ~10 quadros/s há ~6 tiques de física por quadro desenhado.
+
+| medida (ms por quadro desenhado) | 4 Marretões oficiais | 4 articulados, 1ª medida | 4 articulados, depois da correção |
+|---|---|---|---|
+| CPU do jogo, média | 28,9 | 47,2 | 38,6 |
+| CPU do jogo, p99 | 56,5 | 182,7 | 68,6 |
+| rig, lógica (média / p99 / máx) | — | 20,9 / 145 / 210 | 7,1 / 16,5 / 21,8 |
+| rig, desenho (média) | (dentro de draw_robos ≈ 4) | — | 4,7 |
+
+- Bloqueador achado e resolvido: a busca de contato da marreta foi feita para o alvo do laboratório, que está sempre ao alcance. No jogo, com alvo fora do alcance, ela varria até 1.799 poses num quadro (picos de 60–73 ms por Marretão). Agora, só no jogo:
+  - alvo fora do alcance da marreta → sem correção;
+  - teto de 80 avaliações;
+  - uma busca por golpe e posição do alvo.
+  Pico por rig e tique: ≤ 6 ms nesta máquina.
+- Custo por tique, por Marretão articulado: ~0,3–0,4 ms nesta máquina (`--so=rc05`: 0,34–0,39 ms). O visual oficial fica em ~0,03 ms. O desenho custa quase o mesmo do oficial.
+- O teste `--so=rig` tem um limite de 0,25 ms. Ele deu 0,26–0,29 ms nesta máquina hoje, mas a versão anterior à RC05 (4a02887) também deu 0,269 ms na mesma máquina e hora. Isso é variação da máquina, não regressão. Nada foi relaxado.
+- Pendente: medir num PC de jogo de verdade (Windows, GPU) com 4 Marretões articulados.
 
 ## 7. Fechamento
 (preenchido ao final da etapa)
