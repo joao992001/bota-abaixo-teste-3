@@ -58,7 +58,9 @@ def nota(v, J, m, vis):
 
 
 def tarefa(args):
-    g, a, seed = args
+    """(geometria, ângulo, semente[, (pé de trás x, pé da frente x) fixos]) → [(nota, v)] das poses aprovadas."""
+    g, a, seed = args[:3]
+    fixos = args[3] if len(args) > 3 else None
     random.seed(seed)
     res = []
     with L.geometria(g):
@@ -67,6 +69,8 @@ def tarefa(args):
                  random.choice(range(-6, 9, 2)), random.choice(range(50, 63, 2)), a, random.choice((0, 1, 2, 3)),
                  random.choice((-4, -2, 0, 2, 4)), random.choice((0, 4, 8, 12)), random.choice((14, 16, 18, 20)),
                  random.choice((-20, -17, -14))]
+            if fixos:
+                v[10], v[9] = fixos
             r = avalia(v)
             if r is not None:
                 p, J, m, vis = r

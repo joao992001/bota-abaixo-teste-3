@@ -8,6 +8,8 @@
       estrutura_I03.png            LIMPA: as duas faces (−17,5° e −7,5°) × G0 · B+ · C− · P+ (mesma busca, mesmo alvo)
       estrutura_I03_tecnica.png    TÉCNICA: a mesma grade com juntas, alcance e números
       fronteira_face_maos.png      gráfico: ângulo da face × altura mínima das mãos (fronteira.json)
+  python3 art/src/rc04/f13/pranchas13.py p04         → p04_sintese.png, p04_variante_apoios.png (LIMPAS),
+      comparativa_C2_P03_P04.png, p04_silhuetas.png, viseira4.png, pes5.png, volta_alvo_parado.png, tecnica_P04.png
 """
 import json
 import math
@@ -227,6 +229,10 @@ def grafico_fronteira(saida):
         for x, y in q:
             dr.ellipse([x - 4 * s, y - 4 * s, x + 4 * s, y + 4 * s], fill=cor, outline=(255, 255, 255), width=s)
         rotulos.append((pts[-1], g, cor))
+    # rótulos diretos (as linhas se sobrepõem: G0 e B+ coincidem até −15°; C− e P+ quase coincidem)
+    txt(X(-31), Y(26.5), 'G0 = B+ (as duas linhas coincidem até −15°)', 11, anc='lb')
+    txt(X(-31), Y(15.5), 'C− ≈ P+', 11, anc='lt')
+    txt(X(-12.5) + 8 * s, Y(11.4), 'B+ só ganha 2,5° no degrau', 11, anc='lm')
     # legenda (sempre presente) à direita, com amostra de cor + nome em tinta de texto
     for i, g in enumerate(('G0', 'B+', 'C-', 'P+')):
         y = (y1 + 10 + i * 26) * s
@@ -234,6 +240,131 @@ def grafico_fronteira(saida):
         txt(1010 * s, y, GNOME[g].split(' ')[0], 13, anc='lm', neg=True)
         txt(1010 * s, y + 13 * s, ' '.join(GNOME[g].split(' ')[1:]), 10, cor=(0x66, 0x66, 0x66), anc='lm')
     im.resize((Wd, Hd), Image.LANCZOS).save(saida)
+
+
+# ================================================================ P04
+def p04_seqs():
+    import p04 as P4
+    out = {}
+    for v in ('passo', 'apoios'):
+        seq, _ = P4.chaves(v)
+        out[v] = [('%d' % (i + 1), E.junta(q), q) for i, q in enumerate(seq)]
+    return out
+
+
+def p04_artistica(seq, titulo, saida):
+    k = 2.7
+    W, H = int(150 * k), int(175 * k)
+    tela = BR.Tela(W * 5, H * 2 + 40, fundo=E.FUNDO)
+    _t(tela, 16, 10, titulo, 20, negrito=True)
+    for i, (_, J, _) in enumerate(seq):
+        c, r = i % 5, i // 5
+        E.celula(tela, c * W + 62 * k, 40 + (r + 1) * H - 12 * k, k, J)
+        _t(tela, c * W + 10, 40 + r * H + 6, '%d %s' % (i + 1, E.MOMENTOS[i]), 13, cor=CINZA)
+    tela.final().save(saida)
+
+
+def p04_comparativa(seqs, saida):
+    """C2 × P03 × P04 nos 10 momentos, mesmo enquadramento (limpa)."""
+    import microtestes as M
+    sc = {'C2': [(r, J, None) for r, J in E.poses_c2()],
+          'P03': [('%d' % (i + 1), J_p03(i), None) for i in range(10)],
+          'P04': seqs['passo']}
+    PR.grade(sc, ['C2', 'P03', 'P04'], 1.6, 160, 165, saida, esq=70, topo=40)
+
+
+def viseira4(saida):
+    """Momento 4: P03 (viseira coberta) · ordem de desenho experimental (cabeça por cima do braço da frente) ·
+    mãos reposicionadas (P04). Mesmo enquadramento, ampliado."""
+    import p04 as P4
+    J0 = J_p03(3)
+    q4, _ = E.resolve(P4.momento4())
+    J4 = E.junta(q4)
+    k, cw, ch = 3.6, 135, 175
+    W, H = int(cw * k), int(ch * k)
+    tela = BR.Tela(W * 3, 46 + H, fundo=E.FUNDO)
+    itens = [('P03 · 4 (viseira %d %%)' % round(L.viseira_visivel(J0) * 100), J0, False),
+             ('ordem de desenho trocada', J0, True),
+             ('P04 · 4 mãos para trás (viseira %d %%)' % round(L.viseira_visivel(J4) * 100), J4, False)]
+    for c, (rot, J, troca) in enumerate(itens):
+        _t(tela, c * W + W / 2, 12, rot, 17, negrito=True, ancora='ma')
+        ox, oy = c * W + 62 * k, 46 + H - 12 * k
+        E.celula(tela, ox, oy, k, J)
+        if troca:   # experimental: cabeça e viseira redesenhadas POR CIMA do braço da frente e da marreta
+            pc = BR.Pincel(tela, ox, oy, k)
+            cs = T.D['cabeca']
+            ca, cab = J['cabeca_a'], J['cabeca']
+            pc.ret_rot(cab, ca, -cs[0] * 0.5, -cs[1], cs[0], cs[1], BR.clareia(BR.C_FRENTE, 0.2))
+            pc.ret_rot(cab, ca, cs[0] * 0.05, -cs[1] * 0.72, cs[0] * 0.45, cs[1] * 0.28, (0x26, 0x2b, 0x35))
+    tela.final().save(saida)
+
+
+def pes5(seqs, saida):
+    """Momentos 4 → 5 → 6 → 7: P03 · P04 com passo · P04 com apoios preservados (limpa)."""
+    k, cw, ch = 2.4, 150, 175
+    W, H = int(cw * k), int(ch * k)
+    linhas = [('P03', [J_p03(i) for i in (3, 4, 5, 6)]),
+              ('P04 passo', [seqs['passo'][i][1] for i in (3, 4, 5, 6)]),
+              ('P04 apoios', [seqs['apoios'][i][1] for i in (3, 4, 5, 6)])]
+    tela = BR.Tela(150 + W * 4, 40 + H * 3, fundo=E.FUNDO)
+    for c, m in enumerate((4, 5, 6, 7)):
+        _t(tela, 150 + c * W + W / 2, 10, '%d %s' % (m, E.MOMENTOS[m - 1]), 15, cor=CINZA, ancora='ma')
+    for r, (nome, Js) in enumerate(linhas):
+        _t(tela, 12, 40 + r * H + H / 2, nome, 17, negrito=True, ancora='lm')
+        for c, J in enumerate(Js):
+            E.celula(tela, 150 + c * W + 62 * k, 40 + (r + 1) * H - 12 * k, k, J)
+    tela.final().save(saida)
+
+
+def volta(saida):
+    """Problema estrutural da volta baixa: quadros +3 → +8 sobrepostos (fantasmas) com a cabeça da marreta, e em
+    vermelho a parte que entra no alvo parado. P03 · P04 (cai direto) · P04 desliza (desliza e cai)."""
+    import microtestes as M
+    props = M.propostas()
+    k, cw, ch = 3.2, 150, 160
+    W, H = int(cw * k), int(ch * k)
+    nomes = ['P03', 'P04', 'P04 desliza']
+    tela = BR.Tela(W * 3, 60 + H + 70, fundo=(0xfb, 0xfb, 0xfc))
+    _t(tela, 14, 8, 'Volta baixa contra o alvo PARADO (acerto +3 → +8, um fantasma por quadro): a cabeça da marreta '
+                    'atravessa o alvo (vermelho)', 15, negrito=True)
+    for c, n in enumerate(nomes):
+        ox, oy = c * W + 62 * k, 60 + H - 12 * k
+        Js = [props[n].quadro(M.tau('+%d' % q)) for q in range(3, 9)]
+        E.chao(BR.Pincel(tela, ox, oy, k))
+        E.alvo(BR.Pincel(tela, ox, oy, k))
+        for J in Js[:-1]:
+            BR.Pincel(tela, ox, oy, k, cor_unica=(0xc9, 0xd1, 0xdc, 140)).robo(J)
+        BR.Pincel(tela, ox, oy, k).robo(Js[-1])
+        pc = BR.Pincel(tela, ox, oy, k)
+        pior = 0.0
+        for J in Js:
+            dentro = max(0.0, -J['cabeca_dentro'])
+            pior = max(pior, dentro)
+            cor = (0xd9, 0x3d, 0x5a, 230) if dentro > 0.3 else (0x25, 0x7d, 0xe0, 200)
+            fim, d = J['ferr_fim'], J['ferr_dir']
+            cx, cy = E.FE['cabeca']
+            cant = [fim + d * sx * cx / 2 + d * 1j * sy * cy / 2 for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            pc.linha(cant + [cant[0]], cor, 2)
+        _t(tela, c * W + 14, 46, n, 15, negrito=True)
+        _t(tela, c * W + 14, 60 + H + 8, 'entra no alvo até %.1f px' % pior, 13, cor=TINTA2)
+    tela.final().save(saida)
+
+
+def p04_tecnica(seqs, saida):
+    sc = {'P04': seqs['passo']}
+    PR.tecnica(sc, 'P04', saida)
+
+
+def p04_silhuetas(seqs, saida):
+    sc = {'C2': [(r, J, None) for r, J in E.poses_c2()],
+          'P03': [('%d' % (i + 1), J_p03(i), None) for i in range(10)],
+          'P04': seqs['passo']}
+    ordem = PR.ORDEM
+    PR.ORDEM = ['C2', 'P03', 'P04']
+    try:
+        PR.silhuetas(sc, saida)
+    finally:
+        PR.ORDEM = ordem
 
 
 if __name__ == '__main__':
@@ -248,3 +379,14 @@ if __name__ == '__main__':
         grafico_fronteira(os.path.join(SAIDA, 'fronteira_face_maos.png'))
         for rot, g, J, d in it:
             print(rot, '|', ' | '.join(numeros(J, g)))
+    if len(sys.argv) < 2 or sys.argv[1] == 'p04':
+        s4 = p04_seqs()
+        p04_artistica(s4['passo'], 'P04 — síntese revisada', os.path.join(SAIDA, 'p04_sintese.png'))
+        p04_artistica(s4['apoios'], 'P04 — variante com apoios preservados (pés 4–9)',
+                      os.path.join(SAIDA, 'p04_variante_apoios.png'))
+        p04_comparativa(s4, os.path.join(SAIDA, 'comparativa_C2_P03_P04.png'))
+        p04_silhuetas(s4, os.path.join(SAIDA, 'p04_silhuetas.png'))
+        viseira4(os.path.join(SAIDA, 'viseira4.png'))
+        pes5(s4, os.path.join(SAIDA, 'pes5.png'))
+        volta(os.path.join(SAIDA, 'volta_alvo_parado.png'))
+        p04_tecnica(s4, os.path.join(SAIDA, 'tecnica_P04.png'))
