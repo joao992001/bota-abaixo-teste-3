@@ -33,7 +33,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 ## EM ANDAMENTO
 
 ### RC03 · ESQUELETO-MESTRE no MARRETÃO (P1.1 corpo + P2 golpes + reações) — ISOLADO do jogo
-- Quem: sessão 017desNJLabnbh98EwrZ9vQj (assumiu em 2026-12-04 para a F1.4; antes 018QUPBQj4sLX3w64QQJCiVt) · Desde: 2026-12-03
+- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt (reassumiu em 2026-12-04 para a F1.5; a F1.4 foi da 017desNJLabnbh98EwrZ9vQj) · Desde: 2026-12-03
 - **Direção do usuário (2026-12-03, corrigida):** 100% no MARRETÃO, modelo de referência de um esqueleto-mestre
   profissional, fluido, modular e em DADOS (proporções, juntas, limites, características de movimento), para depois servir
   ao elenco. **Guindaste SUSPENSO** até aprovação específica (nada de animação/arte/alteração nele; `guindaste.json` como no
@@ -127,9 +127,19 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         .exe controlável (`RC04-F14-C2xC3.bat`, não versionado). Registro `docs/revisoes/rc04_f14_c3.md`.
         Passo 5 feito (92c27d8 + entrega): parecer do `revisor-animacao` (NÃO APROVA; N+0→contato da C3 melhor que a C2,
         volta com defeitos) e correção do molinete ao ceder o controle com virada (só C3). Bateria OK. ENTREGUE.
-- **Próximo passo exato:** nenhum. A fase F1.4 está ENCERRADA e aguarda a avaliação do usuário. Se a direção pedir, o
-  próximo experimento mínimo é o rebote de +1…+3 (≤ 12°/quadro, com o IK de contato mantido) e depois a volta retimada
-  como pêndulo (`docs/revisoes/rc04_f14_c3.md`, "Bloqueios").
+  - [ ] 17. RC04 F1.5 · C3.1 (pedido do usuário 2026-12-04; F1.4 aprovada como etapa experimental; C3 = base, NÃO
+        substitui a oficial). Última rodada isolada do pesado. E01 saída do congelamento (tranco +1, rebote +1…+3, soltura
+        do IK, hipótese IK ≤ 12° + corpo; prioridade alvo perto e corrida) · E02 volta R01 (mesmo caminho, velocidade de
+        peso) × R02 (caminho econômico, menos giro, sem atravessar nem repetir a antecipação) · E03 cotovelo de trás +8…+10
+        (caminho das mãos, pose "baixa") · E04 saída com virada (25°/quadro × 29/28 registrados; local × tela; molinete em
+        vários quadros de interrupção). Validação C2×C3×C3.1 nas 11 situações + interrupções (andar, virar, pular,
+        esquivar); bateria completa; editor × binário; vídeos (60 fps sem VFX, escala real com VFX, recuperação ampliada
+        R01/R02, lento), .exe, revisor-animacao, rubrica 0–4, registro `docs/revisoes/rc04_f15_c31.md`. NÃO: M2, outro
+        golpe/robô, combate/hitbox/controller/tempos, geometria, esqueleto-mestre, substituir a oficial; A/C/C2/C3/P01–P04
+        preservados (C3.1 em arquivo próprio). Reservados a mais: `art/src/rc04/f15/`, `art/out/rc04/f15/`,
+        `data/rigs/marretao_rc04c31.json`, `out/videos/rc04_f15_*`, `docs/revisoes/rc04_f15_c31.md`.
+- **Próximo passo exato:** passo 17 — estudar `art/src/rc04/f14/` + `_chaves_*` do `rig_novo.gd` + roteiro f14 do
+  `driver.gd`; criar `art/src/rc04/f15/` (cópia da C3 → C3.1) e medir E04 primeiro (só leitura).
 - Decisões pendentes do usuário: avaliar a C3 da F1.4 (vídeos, .exe e parecer); escolher o próximo experimento (rebote,
   volta-pêndulo, mãos em "baixa"), se houver. Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
