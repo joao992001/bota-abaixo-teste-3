@@ -11,6 +11,8 @@
 - o `.exe` do Windows;
 - nenhum teste jogável manual. Por isso não há nota de responsividade percebida.
 
+**Bateria completa no código final:** 725 ok e 1 falha. A falha é a intermitente já conhecida "cena 2: 30 renascimentos pousam no chão" (F2.0 §8), com bots sem semente. Rodando sozinha (`--so=renascer`) passou 2/2. O `--so=rig` e a regressão das 6 versões (A, C, C2, C3, C3.1, R1) passaram.
+
 **Nada mudou** no combate, nas hitboxes, no `controller.json`, no visual oficial ou nas versões A/C/C2/C3/C3.1.
 
 ## 1. Entregas
