@@ -573,7 +573,7 @@
        1.0,
        0.62
       ],
-      "equilibrio_px": 24.5,
+      "equilibrio_px": -5.1,
       "borda_alvo_px": 83.72
      }
     },
@@ -955,7 +955,7 @@
        1.0,
        0.65
       ],
-      "equilibrio_px": 22.3,
+      "equilibrio_px": -2.6,
       "borda_alvo_px": 72.17
      }
     },
@@ -994,7 +994,7 @@
        1.0,
        0.71
       ],
-      "equilibrio_px": 26.2,
+      "equilibrio_px": 9.8,
       "borda_alvo_px": 42.57
      }
     },
@@ -1034,7 +1034,7 @@
        0.94,
        0.6
       ],
-      "equilibrio_px": 21.2,
+      "equilibrio_px": 14.8,
       "borda_alvo_px": 18.93
      }
     },
@@ -1074,7 +1074,7 @@
        0.76,
        0.85
       ],
-      "equilibrio_px": 23.0,
+      "equilibrio_px": 13.0,
       "borda_alvo_px": -0.03
      }
     },

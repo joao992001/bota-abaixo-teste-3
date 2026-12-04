@@ -58,17 +58,19 @@ reproduzível). Prova de fidelidade: `python3 art/src/rc04/f12/pranchas.py --fid
 | F · identidade mecânica | ombros "caem" sob a carga; sem dobra elástica | pés trabalham (calcanhar, passo) | viseira trava no alvo de 2 a 10; ombros sobem no alto e travam embaixo |
 
 **Medidas** (réplica do rig; `_medidas` no JSON; braços = distância ombro→pega / alcance, 1 = esticado; equilíbrio = margem
-do centro de massa até a borda da base):
+do centro de massa até a borda da base, que conta só o que toca o chão — calcanhar ou ponta erguidos e pé no ar não apoiam):
 
 | | antecipação (4): braços · equilíbrio | impacto (8): braços · equilíbrio · borda→alvo |
 |---|---|---|
 | C2 (base) | 0,94/0,53 · +12 px | 0,55/0,87 · **+1,4 px** · **−3,0 px** |
 | P01 | 0,92/0,83 · +17 px | 1,00/0,66 · +17 px · −0,2 px |
 | P02 | 0,96/0,70 · +9 px | 0,46/0,92 · +19 px · 0,0 px |
-| P03 | 1,00/0,60 · +21 px | 0,76/0,85 · +23 px · 0,0 px |
+| P03 | 1,00/0,60 · +21 px | 0,76/0,85 · +13 px · 0,0 px |
 
 A C2 no contato está com o centro de massa a 1,4 px da borda da frente (caindo para a frente, não segurando) e com o
-canto da face 3 px dentro do alvo (IK pelo centro da face). As três propostas impactam com 17–23 px de margem.
+canto da face 3 px dentro do alvo (IK pelo centro da face). As três propostas impactam com 13–19 px de margem. **Fora de
+equilíbrio estático:** P02 5 (−5 px) e P03 5 (−2,6 px) — no passo só a ponta do pé de trás apoia; valem apenas como
+quadro de passagem caindo para dentro do passo.
 
 ## Diagnóstico do rig (limitações; propostas estruturais **não implementadas**)
 
@@ -87,14 +89,66 @@ canto da face 3 px dentro do alvo (IK pelo centro da face). As três propostas i
 7. **IK de contato pelo centro da face** (C/C2): o canto entra ~3 px no alvo. *Proposta:* contato pelo primeiro toque da
    borda (como neste estudo).
 
-## Revisão independente (`revisor-animacao`, só leitura das pranchas)
+## Revisão independente (`revisor-animacao`, só leitura das pranchas e do JSON; parecer completo nesta sessão)
 
-(preencher com o parecer)
+Notas 0–4 só nos eixos avaliáveis em pose parada (recuperação, responsividade e continuidade: **não avaliáveis**; hitstop,
+VFX e reação do alvo: não inspecionados):
+
+| Eixo | C2 | P01 | P02 | P03 |
+|---|---|---|---|---|
+| Intenção | 3 | 2 | 2 | 3 |
+| Apoio | 2 | 3 | 2 | 3 |
+| Corpo inteiro | 2 | 1 | 3 | 3 |
+| Inércia (arrasto/assentamento) | 2 | 1 | 2 | 2 |
+| Contato (geometria) | 1 | 2 | 2 | 2 |
+| Legibilidade 1x | 3 | 3 | 3 | 3 |
+
+- **P01:** intenção ambígua (4 com a marreta deitada lê como balanço lateral); 3≈4, 1≈2, 9≈8; a marreta lidera e a bacia
+  só desce no 8 (transferência invertida); o peito abre no contato (tronco 34° → 20°); braço da frente esticado do 5 ao 9;
+  a base abre 16 px de 2 para 3 sem pé erguido. Perde da C2 em 3 eixos → **não avança** pela rubrica.
+- **P02:** 3 (marreta baixa atrás) lê como arrasto/golpe por baixo e espelha o 10; 4 todo para trás, menor equilíbrio do
+  estudo, mão sobre a viseira; 5 com apoio superestimado na prancha (**corrigido**: a base agora só conta o que toca o
+  chão); tronco e marreta no pico juntos em 5→6; braço dobra no 7→8 (lê como raspão). Melhor dissipação (9).
+- **P03:** intenção mais clara (marreta vertical do 3 ao 5, legível em tamanho real); peso no início (4→5: corpo desce, marreta
+  gira 3°); contrapeso no impacto. Problemas: tudo se move junto em 7→8; 9 repete 8; no 8 a viseira olha o chão e cabeça,
+  mãos e peito viram um bloco a 1x; mãos cobrem a viseira no 4–5; pé da frente a 2 px no 5 lê como erro; 10 longe da guarda.
+- **Comum às três — o impacto:** o 8 é quase o mesmo (cabo −24,5° a −25,8°); só a quina da face toca (face ~25° do topo);
+  mãos abaixo do topo do alvo, braços dobrados; a cabeça da marreta anda MENOS de 7→8 do que de 6→7 (P03 30 → 20 px; na C2
+  é o contrário). Se 6–7–8 caírem em N+22–24, a face desacelera no último quadro e o golpe lê como "encostar".
+- **Riscos:** (1) impacto que encosta; (2) o rig não ter canal para rolamento/altura de pé por pose e braços em 1,00
+  estalarem o cotovelo (a prova de fidelidade cobre só as poses da C2); (3) volta 10 → guarda com giro de ~170° (o caminho
+  mais curto pode trocar de lado) e pés que patinam onde a base muda sem passo.
+
+**Divergências (autor × revisor)**
+
+- **Recuperação:** o revisor sugere levar a marreta ao ombro "como o 10 da C2"; o parecer do usuário na F1.1 apontou
+  justamente a marreta vertical da C2 (N+42–44) como recuperação parecida com antecipação. Mantenho a marreta baixa no 10 e a
+  volta ao ombro **por baixo/pelo quadril**, mas concordo que o 10 da P03 (cabeça da marreta no chão, 86°) está longe demais
+  da guarda.
+- **Espaçamento 7→8:** concordo com o efeito; a causa é que o 7 foi posado como "pose-chave antes do contato" e não como o
+  quadro N+23. Isso se resolve no tempo da C3 (o 7 recua para onde a face estaria em N+23), não só na pose.
+- **Face plana no topo:** concordo que só a quina toca; com braço 26 × cabo 60 × alvo 62 (limitação 1), face plana exige
+  mãos na altura da cabeça e corpo alto — vale como variante de teste, não como certeza.
+- **P02 3 "golpe por baixo":** é o balanço redondo do M377, de propósito; concordo que atrasa a leitura da marretada por
+  cima e é arriscado num preparo de 24 quadros.
 
 ## Recomendação
 
-(preencher após a revisão)
+**P03 como base da C3** (revisor e autor concordam), com:
+1. **Impacto:** a bacia baixa e plantada da P01 sem abrir o peito; viseira no alvo, não no chão; testar a variante de face
+   mais plana (≈ −10°) contra a atual a 1x.
+2. **Antecipação (4):** manter a marreta vertical da P03, mas tirar as mãos da frente da viseira (olhar da P01 4) — depende
+   da limitação 3 (ordem de desenho) ou de mãos mais atrás da cabeça.
+3. **Passo (5):** passo de verdade (pé no ar ≥ 4 px e pousado antes do 6) ou nenhum; nunca 2 px.
+4. **Dissipação (9):** a lógica da P02 (o tronco continua depois do contato), com pouco rebote da marreta.
+5. **Recuperação (10):** marreta baixa e volta ao ombro por baixo, num giro que não passe perto de 180°.
+6. **Tempo (só na C3, depois da escolha):** 6–7–8 nos quadros N+22–N+24 com a face acelerando até o contato.
+
+Antes de qualquer C3 funcional, os experimentos mínimos do revisor: P03 6–7–8 nos ticks N+22–24 (deslocamento da face por
+quadro); P03 4–8 no rig da Godot medindo mão↔pega e salto do cotovelo; 9 → 10 → guarda a 60 q/s (sentido do giro, pés).
 
 ## Arquivos e commits
 
 - `369e4dd` — dados, scripts e pranchas (`art/src/rc04/f12/`, `art/out/rc04/f12/`).
+- `93ced76` — este registro (rascunho).
+- commit final — parecer, divergências, recomendação e correção da base de apoio nas pranchas técnicas e no JSON.

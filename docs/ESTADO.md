@@ -4,8 +4,13 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-03 (RC04 F1.1 Marretão)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC04 F1.2 Marretão)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 1.2 — ESTUDO DE POSES-CHAVE ENTREGUE, aguardando a SELEÇÃO do usuário.** Três
+propostas (P01 peso, P02 transferência, P03 síntese) × 10 momentos, estáticas, no rig real (réplica = Godot; prova
+`art/out/rc04/f12/fidelidade_rig_godot_x_replica.png`). Pranchas `art/out/rc04/f12/`, fonte `art/src/rc04/f12/`
+(`python3 art/src/rc04/f12/pranchas.py`), registro + parecer do `revisor-animacao` + recomendação (P03 como base) em
+`docs/revisoes/rc04_f12_poses.md`. Nada entrou no jogo; A/C/C2 intactos; sem C3 funcional até a escolha.
 **▶ (2026-12-03, sessão 018QUPBQ…) RC04 FASE 1.1 — C2 ENTREGUE, aguardando avaliação.** O parecer do usuário aprovou continuar
 (A 20/40, C 26/40) sem consolidar como padrão; C2 = C com outro tempo (sem pausa, descida em 6 quadros, N+24 igual;
 `data/rigs/marretao_rc04c2.json`; vídeos `out/videos/rc04_AxCxC2*.mp4`; tecla 3 no .exe). Depois, um por vez: pose de
