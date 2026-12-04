@@ -78,6 +78,11 @@ var m_mao := 0.0               # maior distância mão ↔ pega da ferramenta (p
 var acertos: Array = []        # registro dos contatos (golpe, segmento, quadro do golpe, ponto)
 var m_ponta_salto := 0.0       # maior salto da ponta da ferramenta num quadro FORA de golpe (px) — tremedeira/estalo
 # RC03 · REAÇÕES (golpe recebido e arremesso) — camada sobre a locomoção, em dados (`reacoes` no JSON do robô)
+var no_jogo := false           # RC05: rig numa partida real (alvo do contato = robôs/blocos do mapa; sem logs do laboratório)
+var topo_y := -96.0            # RC05: topo da cabeça relativo aos pés (a etiqueta "P1" do oficial fica acima dele)
+var fantasmas: Array = []      # RC05: rastro da esquiva [J, fx, alfa, idade]
+var _dodge_ant := 0.0
+var _tinta := Color.WHITE      # RC05: cor multiplicada em todo o desenho da pele (fantasmas)
 var reacao := {}               # {"tipo","def","dir" (para onde o golpe EMPURRA: ±1),"t","fase","t_fase","pose"}
 var treme := 0                 # quadros de tremor do impacto recebido (o corpo treme; a física não para)
 var flash := 0.0               # clarão do impacto recebido
@@ -180,6 +185,11 @@ func _physics_process(dt: float) -> void:
 			var dir_f: Vector2 = J["ferr_dir"]
 			J["face"] = (J["ferr_fim"] as Vector2) + Vector2(-dir_f.y, dir_f.x) * (1.0 if fx >= 0.0 else -1.0) \
 				* float(d["ferramenta"]["cabeca"][1]) * 0.5
+	if d.has("pele") and J.has("cabeca"):
+		topo_y = (J["cabeca"] as Vector2).y - 205.0 * float(d["pele"].get("cabeca_esc", 0.2)) - root.y
+	for g_ in fantasmas:
+		g_[3] = float(g_[3]) + dt
+	fantasmas = fantasmas.filter(func(g_): return float(g_[3]) < 0.3)
 	var ms := float(Time.get_ticks_usec() - u0) / 1000.0
 	ms_soma += ms
 	ms_max = maxf(ms_max, ms)
@@ -207,6 +217,17 @@ func _atualiza(dt: float) -> void:
 	t += dt
 	no_chao_ant = no_chao
 	no_chao = r.is_on_floor()
+	var dg := float(r.get("dodge_t")) if r.get("dodge_t") != null else 0.0
+	if dg > 0.0 and _dodge_ant <= 0.0 and d.get("reacoes", {}).has("esquiva") and refino:   # RC05: esquiva própria
+		var dd: Vector2 = r.get("dodge_dir") if r.get("dodge_dir") != null else Vector2(r.facing, 0)
+		var sd := signf(dd.x) if absf(dd.x) > 0.05 else float(r.facing)
+		fantasma(0.5)   # retrato ANTES de virar: o rastro guarda a pose de onde saiu
+		fx = float(r.facing)   # o motor vira o robô para a esquiva no mesmo quadro (como o oficial): sem virada lenta
+		ch["fx"] = [fx, 0.0]
+		ch["fx_cab"] = [fx, 0.0]
+		if reagir("esquiva" if no_chao else "esquiva_ar", sd) and no_chao:
+			_reacao_fase("derrapa")   # no chão: os pés deslizam com o corpo (dash rasante)
+	_dodge_ant = dg
 	plat_v = r.get_platform_velocity() if no_chao else Vector2.ZERO
 	if not _ok or root.distance_to(prev_root) > 120.0:   # começo ou teletransporte (renascer): monta parado
 		prev_root = root
@@ -996,9 +1017,12 @@ func reagir(tipo: String, dirp: float, ponto := Vector2.ZERO) -> bool:
 	var R: Dictionary = d.get("reacoes", {}).get(tipo, {}) if refino else {}
 	if R.is_empty():
 		return false
+	var esq := tipo.begins_with("esquiva")   # RC05: a esquiva usa a mesma camada (pose somada + fases), sem tranco
 	if bool(golpe.get("preso", false)) and alvo != null and is_instance_valid(alvo):
 		alvo.solta(0.0)
-	if bool(C2.get("emenda", false)):
+	if esq:
+		pass   # o golpe (se houver) sai pelo próprio caminho: o motor zera o ataque e o rig sai por mistura/trilha
+	elif bool(C2.get("emenda", false)):
 		_sai_golpe(0.1)   # o golpe interrompido sai por mistura (sem estalo); o tranco vem por cima
 	else:
 		golpe = {}
@@ -1006,7 +1030,7 @@ func reagir(tipo: String, dirp: float, ponto := Vector2.ZERO) -> bool:
 	reacao = {"tipo": tipo, "def": R, "dir": dirp, "t": 0.0, "fase": "golpe", "t_fase": 0.0, "pose": R.get("pose", {})}
 	_ferr_frente = -dirp == (1.0 if fx >= 0.0 else -1.0)
 	treme = int(R.get("tremor", 3))
-	flash = 1.0
+	flash = float(R.get("flash", 1.0))
 	reacoes_n += 1
 	for par in [["peito_rel", "tronco", 1.0], ["lombar", "lombar", 1.0], ["cabeca", "cabeca", 1.0], ["desl", "bacia", 1.0],
 			["giro_corpo", "giro", 1.0], ["desvio", "ferr", 1.0]]:
@@ -1064,6 +1088,9 @@ func _reacao_atualiza(dt: float) -> void:
 	reacao["t"] = float(reacao["t"]) + dt
 	reacao["t_fase"] = float(reacao["t_fase"]) + dt
 	var atordoado: bool = float(r.get("stun_t")) > 0.0
+	if String(reacao["tipo"]).begins_with("esquiva") and String(reacao["fase"]) != "volta" and float(r.get("dodge_t")) <= 0.0 and float(reacao["t"]) > 0.02:
+		_reacao_fase("volta")   # RC05: a esquiva acaba quando o MOTOR acaba a esquiva (corpo volta à locomoção)
+		return
 	match String(reacao["fase"]):
 		"golpe":
 			if R.has("ar") and not no_chao and float(reacao["t"]) > 0.02:
@@ -1166,7 +1193,8 @@ func _motor_impacto(ponto: Vector2, nome_seg: String) -> void:
 		alvo.atinge(Vector2(emp.x * face, emp.y), float(g.get("giro", 1.0)) * face, q)
 	impactos.append([ponto, 0.0])
 	acertos.append({"golpe": golpe["id"], "seg": nome_seg, "t": snappedf(float(r.atk_t), 0.001), "ponto": ponto, "congela_q": q})
-	print("RIGHIT;%s;%s;%s;t=%.3f;motor;q=%d;congela=%d;ik=%s;alvo_dx=%.1f" % [modelo, golpe["id"], nome_seg, float(r.atk_t), q_rig, q, str(golpe.get("ik", "")), (_alvo_caixa().get_center().x - root.x) * (1.0 if fx >= 0.0 else -1.0)])
+	if not no_jogo:
+		print("RIGHIT;%s;%s;%s;t=%.3f;motor;q=%d;congela=%d;ik=%s;alvo_dx=%.1f" % [modelo, golpe["id"], nome_seg, float(r.atk_t), q_rig, q, str(golpe.get("ik", "")), (_alvo_caixa().get_center().x - root.x) * (1.0 if fx >= 0.0 else -1.0)])
 
 const CANAIS := ["ferr", "piv_x", "piv_y", "incl", "lombar", "peito", "giro", "bacia_x", "bacia_giro", "agacha", "ombro_x", "ombro_y", "cab"]
 ## Pose da camada de ataque neste quadro (valores de dado, sem o lado): base para emendar ou sair por mistura.
@@ -1412,6 +1440,14 @@ func _draw() -> void:
 	_base = Transform2D(0.0, -global_position) * Transform2D(gc, cg - cg.rotated(gc) + tr)
 	modulate = Color(1, 1, 1).lerp(Color(1.7, 1.7, 1.6), flash)
 	_xf()
+	if d.has("pele") and Data.robot_meta.has("membros"):   # RC05: o rig VESTIDO com a arte oficial do robô
+		var b_ := _base
+		_desenha_fantasmas()
+		_base = b_
+		_desenha_pele()
+		_desenha_efeitos()
+		Perf.add("rig_novo", _pf)
+		return
 	var s := 1.0 if modelo == "marretao" else 0.8
 	_perna(0, C_TRAS, s)
 	_caps(J["ombro_t"], J["cot0"], 8.5 * s, C_TRAS)
@@ -1456,6 +1492,15 @@ func _draw() -> void:
 		draw_circle(J[k], 1.8 if refino else 2.6, cj)
 	draw_circle(J["mao0"], 3.4 if refino else 4.0, C_JUNTA)
 	draw_circle(J["mao1"], 3.4 if refino else 4.0, C_JUNTA)
+	_desenha_efeitos()
+	Perf.add("rig_novo", _pf)
+
+func _desenha_efeitos() -> void:
+	if d.has("pele") and r != null and float(r.get("guard_t")) > 0.0:   # RC05: proteção da esquiva (anel como no oficial)
+		draw_set_transform(-global_position)
+		var gk := clampf(float(r.guard_t) / 0.13, 0.0, 1.0)
+		draw_arc(root + Vector2(0, -46), 50.0, 0, TAU, 32, Color(1, 1, 1, 0.5 * gk), 3.0, true)
+		draw_set_transform(Vector2.ZERO)
 	for im in impactos:   # IMPACTO: estrela curta no ponto de contato (some em 0,25 s)
 		var k_im := 1.0 - float(im[1]) / 0.25
 		var c_im: Vector2 = im[0]
@@ -1478,7 +1523,162 @@ func _draw() -> void:
 	if dbg != null:
 		dbg.visible = debug
 		dbg.queue_redraw()
-	Perf.add("rig_novo", _pf)
+
+# ------------------------------------------------------------------ RC05: PELE OFICIAL (arte do jogo no rig articulado)
+## O rig vestido com as texturas oficiais do robô (assets/robo): cabeça com capacete + rosto (expressão) + antena,
+## tronco (domo com a faixa zebrada), membros na cor do jogador (traço de giz como no oficial), mãos e botas oficiais e a
+## ferramenta oficial (cabeça da marreta na MESMA geometria de contato do rig; o cabo estica até as pegas).
+## Medidas em `pele` no JSON do robô. As texturas espelham pelo lado (fx) e "giram no papel" na virada como o oficial.
+## RC05: retrato do corpo agora para o rastro (esquiva, pulo duplo) — o visual oficial chama no lugar dos fantasmas dele.
+func fantasma(alfa: float) -> void:
+	if J.has("ponta0"):
+		fantasmas.append([J.duplicate(), fx, alfa, 0.0])
+		if fantasmas.size() > 6:
+			fantasmas.pop_front()
+
+func _desenha_fantasmas() -> void:
+	if fantasmas.is_empty():
+		return
+	var J0 := J
+	var fx0 := fx
+	var b0 := _base
+	var cj: Color = Data.COLORS[_cor_jogador() % Data.COLORS.size()]
+	_base = Transform2D(0.0, -global_position)
+	for g_ in fantasmas:
+		J = g_[0]
+		fx = float(g_[1])
+		_tinta = Color(cj.r * 1.3, cj.g * 1.3, cj.b * 1.3, float(g_[2]) * (1.0 - float(g_[3]) / 0.3))
+		_desenha_pele()
+	J = J0
+	fx = fx0
+	_base = b0
+	_tinta = Color.WHITE
+
+func _cor_jogador() -> int:
+	if r != null and is_instance_valid(r) and r.get("vis") != null:
+		return clampi(int(r.vis.color_idx), 0, 3)
+	return 0
+
+func _expressao() -> String:
+	var e := "normal"
+	if r != null and is_instance_valid(r) and r.get("vis") != null:
+		e = String(r.vis.expression)
+	if not reacao.is_empty():
+		e = "susto"
+	elif r != null and String(r.get("atk")) != "":
+		e = "esforco"
+	elif e == "normal" and fmod(t, 3.3) < 0.12:
+		e = "piscar"
+	return e
+
+func _membro_pele(a: Vector2, b: Vector2, c: Vector2, cor: Color, w: float) -> void:
+	_xf()
+	draw_polyline(PackedVector2Array([a, b, c]), cor, w, true)
+	draw_circle(a, w * 0.5, cor)
+	draw_circle(b, w * 0.5, cor)
+	draw_circle(c, w * 0.5, cor)
+	draw_polyline(PackedVector2Array([a + Vector2(-0.8, 0), b + Vector2(-0.8, 0), c + Vector2(-0.8, 0)]), cor.lightened(0.18), w * 0.2, true)   # risco de giz (como o _limb oficial)
+
+## Transformação de uma textura "de frente para a direita": centro, direção do eixo +x da textura no mundo e escala;
+## espelha quando o robô olha para a esquerda (sem ficar de cabeça para baixo).
+func _xf_tex(pos: Vector2, ang_mundo: float, k: float, kx := 1.0) -> void:
+	var sg := 1.0 if fx >= 0.0 else -1.0
+	_xf(pos, ang_mundo, Vector2(sg * k * kx, k))
+
+func _desenha_pele() -> void:
+	var pl: Dictionary = d["pele"]
+	var col := _cor_jogador()
+	var limb := Color(Data.robot_meta["membros"][col]) * _tinta
+	var corpo := Color(Data.robot_meta["cores"][col])
+	var sg := 1.0 if fx >= 0.0 else -1.0
+	var wp := float(pl.get("perna_w", 7.5))
+	var wb := float(pl.get("braco_w", 6.0))
+	var mid_q := Data.tex("robo/mao")
+	var pe_t := Data.tex("robo/pe")
+	# perna e braço de TRÁS (mais escuros, atrás do corpo)
+	_membro_pele(J["quadril0"], J["joelho0"], J["tornozelo0"], limb.darkened(0.18), wp)
+	_pe_pele(0, pe_t, limb.darkened(0.18), pl)
+	_membro_pele(J["ombro_t"], J["cot0"], J["mao0"], limb.darkened(0.18), wb)
+	# bacia (gira) · lombar (junta) · tronco = domo oficial com a faixa zebrada na cintura
+	var bac: float = J.get("bac_rot", 0.0)
+	var pel: Vector2 = J["bacia"]
+	var bw := _n("cintura_w") * 0.32
+	_xf()
+	_caps(pel + Vector2(-bw, 0.0).rotated(bac), pel + Vector2(bw, 0.0).rotated(bac), _n("cintura_w") * 0.5, limb)
+	var cin: Vector2 = J["cintura"]
+	var meio: Vector2 = J.get("meio", cin)
+	_caps(cin, meio, _n("cintura_w") * 0.36, Color("#2f3442") * _tinta)
+	var tor := Data.tex("robo/tronco_%s_p%d" % [modelo, col + 1])
+	if tor != null:
+		var kt := float(pl.get("tronco_esc", 0.4))
+		_xf_tex(meio, float(J["incl"]), kt)
+		draw_texture(tor, -Vector2(256.0, 400.0 - float(pl.get("tronco_desce", 8.0)) / kt), _tinta)
+	# cabeça oficial (capacete + viseira + rosto + antena) presa no pescoço do rig
+	var cab: Vector2 = J["cabeca"]
+	var fxc: float = J.get("fx_cab", fx)
+	var kc := float(pl.get("cabeca_esc", 0.2))
+	var esq := maxf(absf(fxc), _c2("virada_esc_min", 0.5))
+	var sgc := 1.0 if fxc >= 0.0 else -1.0
+	var pesc := Vector2(259.4, 305.3)   # pescoço na textura 512 (modelos.json "neck" × 4)
+	var hx := Transform2D(float(J["cabeca_a"]), Vector2(sgc * esq * kc, kc), 0.0, cab)
+	var ct := Data.tex("robo/cabeca_%s_p%d" % [modelo, col + 1])
+	var ant := Data.tex("robo/antena_" + modelo)
+	if ant != null:   # antena: balança com a aceleração (mola simples no ângulo)
+		var aw := clampf(-vel.x * 0.0006 - acc.x * 0.00004, -0.5, 0.5) * sgc
+		var ab := Vector2(264.4, 166.0)
+		draw_set_transform_matrix(_base * hx * Transform2D(aw, ab - pesc) * Transform2D(0.0, -ab))
+		draw_texture(ant, Vector2.ZERO, _tinta)
+	draw_set_transform_matrix(_base * hx)
+	if ct != null:
+		draw_texture(ct, -pesc, _tinta)
+	var rt := Data.tex("robo/rosto_%s_%s" % [modelo, _expressao()])
+	if rt != null:
+		draw_texture(rt, -pesc, _tinta)
+	# perna da FRENTE, rastro do chicote, ferramenta, braço da frente e as duas mãos (no cabo)
+	_membro_pele(J["quadril1"], J["joelho1"], J["tornozelo1"], limb, wp)
+	_pe_pele(1, pe_t, limb, pl)
+	if _trilha_ativa() and J.has("rastro") and _tinta == Color.WHITE:
+		_xf()
+		draw_colored_polygon(J["rastro"], Color(1, 1, 1, 0.45))
+	_ferramenta_pele(pl)
+	_membro_pele(J["ombro_f"], J["cot1"], J["mao1"], limb, wb)
+	if mid_q != null:
+		var km := float(pl.get("mao_esc", 0.2))
+		for k in ["mao0", "mao1"]:
+			_xf_tex(J[k], 0.0, km)
+			draw_texture(mid_q, -Vector2(32, 32), _tinta)
+	_xf()
+
+func _pe_pele(i: int, tx: Texture2D, cor: Color, pl: Dictionary) -> void:
+	var ponta: Vector2 = J["ponta%d" % i]
+	var calc: Vector2 = J["calc%d" % i]
+	if tx == null:
+		_xf()
+		_caps(calc, ponta, 4.5, cor)
+		return
+	var sg := 1.0 if fx >= 0.0 else -1.0
+	var dv := (ponta - calc) * sg
+	var k := calc.distance_to(ponta) / 80.0 * float(pl.get("pe_esc", 1.15))
+	_xf_tex((calc + ponta) * 0.5, dv.angle(), k)
+	draw_texture(tx, -Vector2(48, 46), cor)
+
+func _ferramenta_pele(pl: Dictionary) -> void:
+	var tt := Data.tex("robo/ferramenta_" + modelo)
+	if tt == null:
+		_ferramenta()
+		return
+	var piv: Vector2 = J["ferr_piv"]
+	var dirf: Vector2 = J["ferr_dir"]
+	var fim: Vector2 = J["ferr_fim"]
+	var a := dirf.angle() + PI * 0.5   # textura em pé (cabeça em cima) → o "para cima" dela aponta para a cabeça da marreta
+	var kh := float(d["ferramenta"]["cabeca"][1]) / 94.0   # face a face da cabeça = a mesma do rig (contato preservado)
+	var p0 := piv - dirf * 4.0
+	var p1 := fim - dirf * (48.5 * kh - 1.0)
+	var L := maxf(p0.distance_to(p1), 4.0)
+	_xf_tex(p1, a, L / 158.0, kh * float(pl.get("cabo_w", 1.3)) / (L / 158.0))
+	draw_texture_rect_region(tt, Rect2(-16, 0, 32, 158), Rect2(40, 104, 32, 158), _tinta)
+	_xf_tex(fim, a, kh)
+	draw_texture_rect_region(tt, Rect2(-47, -48.5, 94, 97), Rect2(9, 9, 94, 97), _tinta)
 
 ## Desenho no referencial do corpo (com o giro/tremor de _base): pos/ang/esc locais da peça.
 func _xf(pos := Vector2.ZERO, ang := 0.0, esc := Vector2.ONE) -> void:
@@ -1692,10 +1892,43 @@ func _trilha_seg(lista: Array, q: float, Pg: Dictionary) -> Dictionary:
 
 ## Caixa do alvo (mundo) para o IK de contato; vazia = sem alvo (erro, ou nada à frente).
 func _alvo_caixa() -> Rect2:
+	if no_jogo and alvo == null:
+		return _alvo_jogo()
 	if alvo == null or not is_instance_valid(alvo) or not alvo.visible:
 		return Rect2()
 	var b: Vector2 = alvo.base + Vector2(float(alvo.dx), 0.0)
 	return Rect2(b.x - float(alvo.LARG) * 0.5, b.y - float(alvo.ALT), float(alvo.LARG), float(alvo.ALT))
+
+## RC05 · alvo do contato numa partida: o robô mais perto à frente (corpo 48×72) ou, sem robô, o bloco do mapa à frente
+## na altura do peito/cabeça. Só posição: quem decide se acertou é o motor (o rig só encosta a face no que está lá).
+func _alvo_jogo() -> Rect2:
+	var m = r.get("main")
+	if m == null:
+		return Rect2()
+	var sg := 1.0 if int(r.facing) >= 0 else -1.0
+	var melhor := Rect2()
+	var md := INF
+	for o in m.robots:
+		if o == r or not is_instance_valid(o) or not bool(o.alive) or not o.visible:
+			continue
+		var dx: float = (o.global_position.x - root.x) * sg
+		if dx < -10.0 or dx > 130.0 or absf(o.global_position.y - root.y) > 70.0:
+			continue
+		if dx < md:
+			md = dx
+			melhor = Rect2(o.global_position.x - 24.0, o.global_position.y - 72.0, 48.0, 72.0)
+	if md < INF:
+		return melhor
+	var lv = m.get("level")
+	if lv == null or not lv.has_method("is_solid"):
+		return Rect2()
+	var off: Vector2 = root - r.position
+	for h in [44.0, 72.0]:
+		for ax in [36.0, 68.0, 100.0]:
+			var cell := Vector2i(int(floor((r.position.x + sg * ax) / 64.0)), int(floor((r.position.y - h) / 64.0)))
+			if lv.is_solid(cell):
+				return Rect2(Vector2(cell) * 64.0 + off, Vector2(64, 64))
+	return Rect2()
 
 func _dist_caixa(p: Vector2, cx: Rect2) -> float:
 	var q := Vector2(clampf(p.x, cx.position.x, cx.end.x), clampf(p.y, cx.position.y, cx.end.y))

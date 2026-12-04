@@ -6090,6 +6090,14 @@ func video_frames(dir: String) -> void:
 		main.arena_choice = tour[0]
 	main.start_match()
 	main.demo.spells.spawn_t = 1.5
+	var res_cheia := false   # RC05: --video-res=1920 grava 1920×1080 (sem reduzir)
+	var segue_z := 0.0       # RC05: --video-segue=Z câmera acompanha o jogador 1 com zoom Z (gameplay de perto)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--video-res=1920"):
+			res_cheia = true
+		elif a.begins_with("--video-segue="):
+			segue_z = float(a.substr(14))
+	var segue_c := Vector2.ZERO
 	var virada_f := -1
 	var rota := "total"
 	var dur_s := 30.0
@@ -6120,11 +6128,18 @@ func video_frames(dir: String) -> void:
 			main.demo.spells.spawn_t = 1.0
 		if tour.size() > 0 and f % per == 200:
 			main.events.timer = 0.01   # um evento por arena no tour
+		if segue_z > 0.0 and main.robots.size() > 0 and is_instance_valid(main.robots[0]) and main.robots[0].alive and main.robots[0].visible:
+			var alvo_c: Vector2 = main.robots[0].rect().get_center() + Vector2(0, -30)
+			segue_c = alvo_c if segue_c == Vector2.ZERO or segue_c.distance_to(alvo_c) > 700.0 else segue_c.lerp(alvo_c, 0.12)
+			main.cam_lock = [segue_z, segue_c]
+		elif segue_z > 0.0:
+			main.cam_lock = []
 		await frames(1)
 		if f % 2 == 0:
 			await RenderingServer.frame_post_draw
 			var img := get_viewport().get_texture().get_image()
-			img.resize(960, 540, Image.INTERPOLATE_BILINEAR)
+			if not res_cheia:
+				img.resize(960, 540, Image.INTERPOLATE_BILINEAR)
 			img.save_jpg(dir.path_join("v_%05d.jpg" % (f / 2)), 0.85)
 		if main.state == S.WIN:
 			break

@@ -14,6 +14,7 @@ const Bots := preload("res://modes/bots.gd")
 const Menus := preload("res://ui/menus.gd")
 const Eventos := preload("res://modes/eventos.gd")
 const Laboratorio := preload("res://ui/laboratorio.gd")
+const RigNovo := preload("res://player/rig/rig_novo.gd")
 const T := 64
 
 enum S { JOIN, RUN, SCORE, WIN, MENU, MODES, HOWTO, OPTIONS, ARENAS, AJUSTES, EVENTOS, CONTROLES, INTRO, CONFIGPAD, SELSPELLS, SELEVENTOS, DETONAR, TESTPAD }
@@ -22,6 +23,10 @@ var paused := false
 const MENU_STATES := [S.MENU, S.MODES, S.HOWTO, S.OPTIONS, S.ARENAS, S.AJUSTES, S.EVENTOS, S.CONTROLES, S.INTRO, S.CONFIGPAD, S.SELSPELLS, S.SELEVENTOS, S.DETONAR, S.TESTPAD]
 var sandbox := false          # LABORATÓRIO: ambiente de testes (respawn infinito, rodada sem fim)
 var lab: Node = null
+## RC05 (experimental, reversível): `--rc05` veste o Marretão com o rig articulado (data/rigs/marretao_rc05.json) nas
+## partidas; sem a flag o jogo é o oficial. `--rc05=N` = só o jogador N (os outros Marretões ficam oficiais: comparação).
+var rc05 := false
+var rc05_so := -1
 var lab_mode := false        # LABORATÓRIO aberto
 var perf_acc := {}             # tempo gasto por parte (medição --perf)
 var lost_pads: Array = []      # jogadores cujo controle desconectou no meio da partida (índices)
@@ -91,6 +96,13 @@ func _ready() -> void:
 	world.add_child(events)
 	robots_root = Node2D.new()
 	world.add_child(robots_root)
+	for a in OS.get_cmdline_user_args():
+		if a == "--rc05" or a.begins_with("--rc05="):
+			rc05 = true
+			rc05_so = int(a.substr(7)) - 1 if a.begins_with("--rc05=") else -1
+	if OS.get_environment("BA_RC05") != "":
+		rc05 = true
+	robots_root.child_entered_tree.connect(_rc05_anexa)
 	overlay = Node2D.new()
 	overlay.draw.connect(_draw_overlay)
 	world.add_child(overlay)
@@ -169,6 +181,22 @@ func _sandbox_join() -> void:
 			add_player(dev)
 			_spawn_robot_for(players.size() - 1)
 			return
+
+## RC05: robô Marretão entrando na partida → rig articulado vestido com a arte oficial, filho do robô (some com ele).
+## O robô (física, combate, controle) não muda: o rig só LÊ o estado dele; o visual oficial cede o desenho do corpo.
+func _rc05_anexa(n: Node) -> void:
+	if not rc05 or not (n is CharacterBody2D) or n.get("vis") == null or n.get_node_or_null("rig_rc05") != null:
+		return
+	if Data.MODELS[posmod(int(n.vis.model), Data.MODELS.size())] != "marretao" or (rc05_so >= 0 and int(n.pid) != rc05_so):
+		return
+	var rg: Node2D = RigNovo.new()
+	rg.name = "rig_rc05"
+	rg.setup(n, "marretao", "marretao_rc05")
+	rg.relogio_motor = true
+	rg.debug = false
+	rg.no_jogo = true
+	n.add_child(rg)
+	n.vis.rig_ext = rg
 
 ## Robô novo no meio da rodada (Laboratório): aparece pelo guindaste.
 func _spawn_robot_for(i: int) -> void:

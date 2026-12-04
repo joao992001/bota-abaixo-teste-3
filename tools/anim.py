@@ -46,7 +46,7 @@ import e04  # noqa: E402            (F1.5: giro do cabo na tela nas saídas — 
 
 PERSONAGENS = {
     'marretao': {'A': '', 'C': 'marretao_rc04', 'C2': 'marretao_rc04c2', 'C3': 'marretao_rc04c3', 'C3.1': 'marretao_rc04c31',
-                 'R1': 'marretao_rc04r1', 'R1A': 'marretao_rc04r1a'},   # F2.2: C3.1 + rápido no formato de ação
+                 'R1': 'marretao_rc04r1', 'R1A': 'marretao_rc04r1a', 'RC05': 'marretao_rc05'},   # F2.2: C3.1 + rápido no formato de ação
 }
 ACOES = {'pesado': {'roteiros': ['', 'f14', 'f15', 'f15i'], 'situacoes': K.SITUACOES},
          'personagem': {'roteiros': ['f21']},   # F2.1: auditoria

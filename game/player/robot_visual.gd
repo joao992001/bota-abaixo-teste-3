@@ -93,6 +93,7 @@ var color_idx := 0
 var model := 0
 var skin := ""                 # skin vestida (ex.: "k1" = Mestre de Obras do Canteiro); "" = padrão. Só troca texturas.
 var has_hammer := true
+var rig_ext: Node2D = null     # RC05 (--rc05): rig articulado que desenha o corpo deste robô (o oficial cede o desenho)
 # estado da animação
 var expression := "normal"
 var sq := Vector2.ONE                  # squash/stretch visual (saída das molas)
@@ -237,6 +238,8 @@ func dodge(dir: Vector2, ground: bool) -> void:
 	_snap_ghost(0.55)
 
 func hurt(strength: float, dir: int) -> void:
+	if rig_ext != null and is_instance_valid(rig_ext):
+		rig_ext.reagir("arremesso" if strength >= 0.45 else "leve", float(dir) if dir != 0 else -float(signf(shown_facing)))
 	hurt_t = 0.24
 	hurt_s = strength
 	flash_t = 0.08
@@ -532,6 +535,9 @@ func _pose_springs(r, dt: float, on_floor: bool, v: Vector2) -> void:
 
 ## Rastro: copia a pose atual para um "fantasma" na cor do jogador que some aos poucos.
 func _snap_ghost(alpha: float) -> void:
+	if _rig_ativo():
+		rig_ext.fantasma(alpha)
+		return
 	if ghosts.is_empty() or not is_inside_tree():
 		return
 	var g: Node2D = ghosts[ghost_i % ghosts.size()]
@@ -1127,8 +1133,23 @@ func _draw() -> void:
 	_draw_perf()
 	Perf.add("draw_robos", _pf)
 
+## RC05: o rig cede para o desenho oficial nas formas que ele ainda não tem (armadura, mecha, forma, arma de spell).
+func rig_cede() -> bool:
+	if robot == null or not robot.has_method("fx_flags"):
+		return false
+	var f: Dictionary = robot.fx_flags()
+	return bool(f.get("armor", false)) or String(f.get("mecha", "")) != "" or f.has("form") or (String(f.get("spell", "")) in WEAPONS and not bool(f.get("fading", false)))
+
+func _rig_ativo() -> bool:
+	if rig_ext == null or not is_instance_valid(rig_ext):
+		return false
+	var ativo := not rig_cede()
+	rig_ext.visible = ativo
+	return ativo
+
 func _draw_perf() -> void:
-	draw_robot(self, look(), current_pose())
+	if not _rig_ativo():
+		draw_robot(self, look(), current_pose())
 	_draw_tag()
 	# suor
 	for d in drops:
@@ -1153,6 +1174,8 @@ func _draw_tag() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0 / maxf(absf(scale.x), 0.2) * sx, 1.0 / maxf(scale.y, 0.2)))
 	var meter: bool = (hanging or on_wall or not robot.is_on_floor()) and grip < 0.999
 	var top := float(Data.model_meta(model)["top"]) - ORIGIN.y
+	if rig_ext != null and is_instance_valid(rig_ext) and rig_ext.visible:
+		top = minf(top, float(rig_ext.topo_y))   # RC05: o Marretão articulado é mais alto que o oficial
 	if robot.has_method("fx_flags") and String(robot.fx_flags().get("mecha", "")) != "":
 		top = minf(top, -138.0)   # pilotando um mecha (A29): a etiqueta vai acima da cabeça da máquina
 	var y := (top - 48.0) if meter else (top - 14.0)
