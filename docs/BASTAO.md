@@ -151,8 +151,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
         (`out/videos/rc04_f21_auditoria_60fps.mp4`, blocos A/B/C), folhas `art/out/rc04/f21/`, layout `oficial` no lab
         (tecla 7) + `RC04-F21-Oficial-x-C31.bat`, `anim.py auditoria`, roteiro `f21`. Inventário, A–E, ficha do rápido,
         parecer do revisor: `docs/revisoes/rc04_f21_auditoria_visual.md`. Nada de animação mudou; regressão OK.
-- **Próximo passo exato:** NENHUM até a direção avaliar a F2.1. Recomendado: golpe RÁPIDO como piloto do formato de ação
-  (ficha §5 do registro F2.1), depois esquiva própria do LAB. Antes de mexer: `python3 tools/anim.py regressao`.
+  - [ ] 21. RC04 F2.2 ATAQUE RÁPIDO — piloto do formato de ação (aprovado 2026-12-04; sessão 018QUPBQ… EM ANDAMENTO).
+        Versão nova = `data/rigs/marretao_rc04r1.json` (C3.1 + rápido novo, `modo: "acao"`); caminho isolado no
+        `rig_novo.gd`; roteiro `f22`; registro `docs/revisoes/rc04_f22_ataque_rapido.md`. Preservar A/C/C2/C3/C3.1.
+- **Próximo passo exato:** contrato do rápido medido → viabilidade do contato em N+2 → executor `acao` → blockings.
 - Decisões pendentes do usuário: avaliar a F2.1 (auditoria) e aprovar (ou não) o piloto do golpe rápido; julgar a locomoção RC03b no .bat (nunca avaliada formalmente). Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
   volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
   I01-alto, rampa em N+20) só se a direção pedir;
