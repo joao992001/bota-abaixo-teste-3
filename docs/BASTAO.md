@@ -48,8 +48,9 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
     (`--mp13lab=DIR`; provas em `art/out/mp13/mp13_*.png`)
   - [x] 5. Integração `--mp13` / `--mp13=N` (estados do motor, relógio do motor) + teste `--so=mp13` (10/10 ok)
   - [ ] 6. Evidências (vídeos 60 q/s, antigo × novo, luta livre), rubrica, relatório; bateria + desempenho
-- Próximo passo exato: passo 6 — `--mp13cap=DIR` (tests/mp13_cap.gd: ab, zoom_estavel, zoom_mp13, escuro, luta,
-  luta_zoom) → ffmpeg em `out/videos/mp13_*.mp4`; relatório `docs/revisoes/mp13_marretao_articulado.md`; bateria.
+- Próximo passo exato: passo 6 quase pronto — vídeos 1–5 em `out/videos/mp13_*.mp4` (commit pendente), relatório
+  `docs/revisoes/mp13_marretao_articulado.md` escrito; faltam: vídeo 6 (luta ampliada), bateria + `--so=desempenho`
+  (anotar no §8 do registro), exportar (`ZIP=Bota-Abaixo-MP13-Marretao.zip tools/exportar.sh`) e `--so=mp13` no binário.
 
 ### DV01 · DIREÇÃO VISUAL DO MARRETÃO — ⏸ SUSPENSA (2026-12-04): proposta NÃO aprovada artisticamente
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04
