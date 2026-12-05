@@ -4,19 +4,20 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-05 (MP13 — Marretão novo com a arte aprovada, jogável sob flag)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-05 (DV02 — nova direção dos personagens; MP13 encerrado)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
-**▶ (2026-12-05, sessão 018QUPBQ…) MP13 — MARRETÃO ARTICULADO COM A ARTE APROVADA, EXPERIMENTAL, aguardando a direção.**
-Pacote oficial em `art/src/mp13/fonte/` (imutável) → derivados `game/assets/robo/mp13/` (`art/src/mp13/deriva.py`) → rig
-próprio `game/player/rig/rig_mp13.gd` + `data/rigs/marretao_mp13.json` (marreta rígida 2 pegas, IK braço/perna, pés
-plantados, 6 rostos mascarados na tela, lenço/antena com atraso). Liga com `-- --mp13` (todos) ou `-- --mp13=1` (só P1);
-**sem a flag o jogo é o estável**. Combate/física/controller intactos (a física das duas pistas é idêntica quadro a quadro).
-Fallback para o visual estável: pendurado/subindo/congelado, armadura/mecha/forma/arma de spell. Provas `art/out/mp13/`,
-vídeos `out/videos/mp13_*.mp4`, teste `--so=mp13`. Registro, rubrica e pendências (cor do jogador no corpo é a principal):
-`docs/revisoes/mp13_marretao_articulado.md`. Testes: `--so=mp13` 13/13 no editor e no binário Linux exportado; bateria
-747 ok / 0 falhas; 4 MP13 no pior caso custam +0,7–1,1 ms de CPU (dentro do orçamento). Pacote Windows
-`out/build/windows/Bota-Abaixo-MP13-Marretao.zip` (fora do git). Só Linux executado; .exe não rodado; nenhuma partida
-jogada à mão. **Próximo:** a direção joga e decide a cor do jogador no corpo e a rodada de movimento (BASTAO → AGUARDANDO).
+**▶ (2026-12-05, sessão 018QUPBQ…) DV02 — NOVA DIREÇÃO DOS PERSONAGENS; experimentos anteriores ENCERRADOS.**
+A direção descontinuou a aparência e a linguagem corporal usadas até agora (RC05, DV01, MP13). Nova referência de
+PRINCÍPIOS: Ultimate Chicken Horse, sem copiar — pequenos robôs operários improvisados, desajeitados e engraçados, cabeça
+grande, membros elásticos, botas e ferramenta exageradas, cores chapadas, contorno orgânico; movimento cartunesco e vivo
+sem perder controle. Regra prática no topo de `docs/estilo_visual.md`; registro e metodologia (conceito → montagem mínima
+→ demo curta → escala real → validar → ampliar) em `docs/revisoes/dv02/DV02_redirecionamento.md`. **MP13 removido** do
+projeto (último estado `798fff9`); RC03–RC05/DV01 encerradas sem apagar (base técnica). Técnica que fica:
+`docs/manuais/rig.md`; captura A/B geral `--capab=DIR --capab-rig=rc05` (`game/tests/cap_ab.gd`). O jogo estável não
+mudou. **Próximo:** esperar o conceito simplificado do Marretão da direção de arte; até lá, nenhum visual novo de personagem.
+**(antes, encerrado na DV02) MP13 — Marretão articulado com o pacote de arte MP11/MP12**, jogável sob `--mp13`, física
+idêntica ao estável, 13/13 testes; não aprovado (quem-é-quem 1, movimento 2). Removido; registro
+`docs/revisoes/mp13_marretao_articulado.md`, código em `798fff9`.
 **▶ (2026-12-04, sessão 018QUPBQ…) DV01 SUSPENSA — a proposta (A Operário de brinquedo) NÃO foi aprovada artisticamente.**
 A direção de arte do projeto assume a concepção visual dos personagens (design, proporções, identidade, peças, expressões,
 referências de poses) e enviará o material aprovado; o trabalho seguinte é só a implementação técnica na Godot.

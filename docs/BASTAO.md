@@ -32,189 +32,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### DV01 · DIREÇÃO VISUAL DO MARRETÃO — ⏸ SUSPENSA (2026-12-04): proposta NÃO aprovada artisticamente
-- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04
-- Pedido do usuário (dossiê DV01, `docs/revisoes/dv01/`): "um robô divertido, lutando e articulado". A direção NÃO
-  aprovou o design nem a movimentação da RC05; integração e produção em série SUSPENSAS até aprovar a direção visual.
-  Três direções (silhueta + guarda colorida + corrida/golpe/reação, ampliado e a 1× na arena), comparativo atual ×
-  propostas sem VFX, demo animada curta das 2 melhores (guarda → corrida → golpe → esquiva/dano) no rig real ou cópia,
-  prova de recorte/pivôs/sobreposição da recomendada, recomendação + fontes + limitações. Sem mexer em motor, hitbox,
-  regras, controller; sem nova infraestrutura; A/C/C2/C3/C3.1/R1/RC05 preservadas.
-- Arquivos reservados: `art/src/dv01/`, `art/out/dv01/`, `data/rigs/marretao_dv01_*.json`, `docs/revisoes/dv01*`.
-- Passos:
-  - [x] 1. Dossiê no repo (385ad22). Referências: 3 páginas lidas (Astro Bot design, 12 princípios, Dead Cells armas); imagens/GIFs/vídeos NÃO vistos (rede/permissão)
-  - [x] 2. Três conceitos: `art/src/dv01/dv01.py` (boneco de recorte) + `pranchas.py` → `art/out/dv01/conceito_{A,B,C}.png`
-  - [x] 3. Comparativo `art/out/dv01/comparativo_atual_x_propostas.png` (3× e 1× na arena real)
-  - [x] 4. Demo de A e B: `art/src/dv01/demo.py` → `art/out/dv01/demo_{A,B}.mp4` (+ `_golpes_lento.mp4`, `_quadros.png`); 3× e 1× real, com e sem efeitos, relógio do motor
-  - [x] 5. Prova de rig `art/out/dv01/prova_rig_A.png` (`prova_rig.py`) + rubrica 0–4 + registro `docs/revisoes/dv01_direcao_visual.md`
-- **SUSPENSO pelo usuário (2026-12-04):** a DV01-A não foi aprovada artisticamente. A DIREÇÃO DE ARTE do projeto assume a
-  concepção visual dos personagens (design, proporções, identidade, peças gráficas, expressões, referências de poses).
-  **NÃO produzir novas versões visuais** (nem de A/B/C, nem novas) até receber a documentação aprovada. Depois disso o
-  trabalho será só a implementação técnica na Godot a partir desse material.
-- Preservado como está (não apagar): código `art/src/dv01/` (boneco de recorte, `demo.py` com relógio do motor e quadros
-  em 4 processos, regra `no_piso`, `prova_rig.py`), saídas `art/out/dv01/`, registro `docs/revisoes/dv01_direcao_visual.md`,
-  rig e experimentos A/C/C2/C3/C3.1/R1/RC05. Os vídeos/pranchas commitados são anteriores à regra `no_piso` (não regerados).
-- **Próximo passo exato:** nenhum na DV01. Ao chegar o material aprovado: ler, mapear peças/proporções para a pele do rig
-  (`rig_novo.gd` `_desenha_pele`, JSON em `data/rigs/`), propor o plano técnico e só então implementar.
-
-### RC05 · PRIMEIRO PERSONAGEM COMPLETO E INTEGRADO — Marretão articulado no Derruba (EXPERIMENTAL, reversível)
-- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04 · **Direção:** fim do refino isolado da RC04 (R1 e C3.1 =
-  referências provisórias). Unidade de progresso = funcionalidade JOGÁVEL. P1 identidade visual (arte oficial no rig),
-  P2 personagem funcional (biblioteca + esquiva própria), P3 integração no Derruba. Oficial estável preservado; sem
-  mudar combate/hitboxes/controller.
-- Arquivos reservados: `game/player/rig/`, `data/rigs/marretao_rc05.json`, `art/src/rc05/`, hook mínimo em
-  `game/player/robot_visual.gd` (só com `--rc05`), `--rc05` no `main.gd`/`driver.gd`.
-- Passos:
-  - [x] 1. Pele oficial no rig (cabeça/capacete/rosto/antena, tronco, membros, mãos, pés, marreta) + proporção
-  - [x] 2. Integração no Derruba (`--rc05`), reações a dano, contato com robôs/blocos, fallback em armadura/mecha
-  - [x] 3. Esquiva própria (1ª versão)
-  - [x] 4. Vídeo de gameplay real + comparação com o oficial + .bat
-  - [x] 5. Testes (`--so=rc05`), regressão, bateria (734 ok / 0 falhas), registro `docs/revisoes/rc05_marretao_integrado.md`
-- **Próximo passo exato:** RC05 entregue e NÃO aprovada pela direção (design e movimentação, 2026-12-04). Fica como base técnica, atrás da flag `--rc05`. Integração suspensa: ver DV01.
-
-### RC03 · ESQUELETO-MESTRE no MARRETÃO (P1.1 corpo + P2 golpes + reações) — ISOLADO do jogo
-- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt (reassumiu em 2026-12-04 para a F1.5; a F1.4 foi da 017desNJLabnbh98EwrZ9vQj) · Desde: 2026-12-03
-- **Direção do usuário (2026-12-03, corrigida):** 100% no MARRETÃO, modelo de referência de um esqueleto-mestre
-  profissional, fluido, modular e em DADOS (proporções, juntas, limites, características de movimento), para depois servir
-  ao elenco. **Guindaste SUSPENSO** até aprovação específica (nada de animação/arte/alteração nele; `guindaste.json` como no
-  P1; fora do laboratório e dos testes). Aprovação depende da QUALIDADE VISUAL, não só das métricas. Metas: tronco/quadril/
-  ombros/braços/pernas articulados; peso, equilíbrio e inércia; corrida, frenagem, virada, salto; ferramenta com massa nas
-  pegas; transições fluidas; golpes rápido e pesado (preparo, execução, impacto, recuperação); REAÇÕES a golpe e arremesso.
-  Não migrar para outros robôs nem mexer no combate do jogo.
-- Arquivos reservados: `game/player/rig/` (rig_novo, rig_lab, alvo_treino), `data/rigs/marretao.json`, `levels/rig_lab.lvl`,
-  funções `rig_*` no `game/tests/driver.gd`, `--rig-lab` no `game/main.gd`. Só LEITURA: `robot.gd`, `robot_visual.gd`, `controller.json`.
-- Passos:
-  - [x] 1. Corpo P1.1: bacia gira → lombar → peito (mais lento) → cintura escapular (inércia) → pescoço/cabeça; ferramenta
-        com massa (desvio pela aceleração das mãos, contrapeso); mãos sempre nas pegas (limite dos braços); P1 preservado (`refino=false`)
-  - [x] 2. Laboratório 2×2 (ATUAL · P1 · P1.1 juntas · P1.1 LIMPO; tecla 7 = tela GRANDE limpa), alvo de treino
-  - [x] 3. Golpes em dados (rápido, pesado com carga; contato com hitstop, trava/rebote, alvo reage; corpo lidera e a
-        ferramenta chega depois: `curva_corpo` por chave)
-  - [x] 4. Refino da locomoção (inércia da marreta na freada/virada mais forte) — 1ª rodada; o resto depende do olhar do usuário
-  - [x] 5. Reações em dados (`reacoes`): soco de frente/costas (tranco, cabeça chicoteia, passo de equilíbrio) e ARREMESSO
-        (corpo gira no ar, derrapa com a marreta de freio no chão e faíscas, volta à guarda). Lab: teclas 8/9 (socador do alvo)
-  - [x] 6. Vídeos `out/videos/rc03_marretao_{2x2,grande}{,_lento}.mp4` + `Bota-Abaixo-RC03-Marretao.zip` (.exe + .bat) ENVIADOS (2026-12-03)
-- Atalhos de revisão: `RIG_SO=golpes RIG_MODELO=marretao godot --path game -- --rig-lab=DIR` (só golpes, ~1 min);
-  `RIG_LAYOUT=grande` (tela grande limpa); `--so=rig` (metas).
-  - [~] 7. DIREÇÃO DE ANIMAÇÃO (usuário 2026-12-03: "visual não aprovado — rígido, pouco expressivo"): diagnóstico
-        `art/out/rc03/diagnostico_marretao.png` + plano por canal `docs/revisoes/rc03_marretao_plano_animacao.md` ENVIADOS.
-  - [x] 7a. Plano APROVADO pelo usuário (2026-12-03, 8 diretrizes: articulação ≠ oscilação; tronco participa de verdade;
-        braços+marreta como conjunto; virada fluida sem atraso fixo; PESADO = referência de qualidade, corpo participa NO
-        contato; preservar o conquistado; validação visual ANTERIOR × NOVO normal+lenta, limpo+juntas; só Marretão).
-  - [x] 7b. Lab ANTERIOR × NOVO (`marretao_rc03a.json` = versão avaliada; layouts 2x2/lado/grande) + locomoção (coluna,
-        peso na freada, marreta quica no passo, virada da cabeça, encolhe no ar). Testes `--so=rig` OK.
-  - [x] 7c. Golpes novos (pesado: mergulho → ARCO → corpo desce com a marreta atrasada → contato com tronco dobrado →
-        cabeça no chão → assenta → recupera; rápido: carga do quadril → passo, quadril e tronco → contato em 7 quadros).
-        Alvo do lab flutuava 56 px (corrigido; roteiro reajustado, igual nas duas versões). Transições conferidas.
-  - [x] 7d. ENTREGUE (2026-12-03): `out/videos/rc03b_marretao_{lado,2x2}{,_lento}.mp4`, prancha
-        `art/out/rc03/rc03b_pesado_anterior_x_novo.png`, `Bota-Abaixo-RC03b-Marretao.zip`. Bateria completa OK (0 falhas).
-        Ponto fraco conhecido: no salto as pernas quase não encolhem (pouso melhorou).
-  - [x] 7e. Avaliação do usuário (2026-12-03): RC03b NÃO aprovada como esqueleto-mestre ("ainda rígido no tronco, ombros
-        e no jeito de carregar a marreta"). Nova abordagem: POSES-CHAVE, silhueta, transferência de peso, trajetória da
-        ferramenta e espaçamento — o rig executa, não cria. 3 sequências: corrida/freada/virada · PESADO (referência; conferir
-        sincronia cabeça da marreta × alvo × hitbox × efeito) · rápido. RC03b guardada em `data/rigs/marretao_rc03b.json`.
-  - [x] 8. PRANCHA de direção ENTREGUE (2026-12-03): `art/out/rc03/direcao_{pesado,rapido,loco}.png` (fonte
-        `art/src/rc03/{boneco_rig,poses_marretao,prancha_direcao}.py`) + animatic `out/videos/rc03c_animatic{,_lento}.mp4`
-        (`animatic.py`). Resumo e regras: `docs/revisoes/rc03c_direcao_poses.md`. Nada mudou em dados/código.
-  - [-] 9. RC03c SUBSTITUÍDA pela RC04 (usuário 2026-12-03: "não implemente a RC03c").
-  - [x] 10. RC04 FASE 0 ENTREGUE e APROVADA ("Aprovo", 2026-12-03): auditoria, A/B/C, storyboard de 1 marretada pesada,
-        experimento A×C. Relatório fora do git: `out/estudos/rc04/RC04_F0_relatorio.md`. Decisões tomadas pelas
-        recomendações: trajetória (a) por cima; peças com volume (H4) depois; skill `direcao-animacao` + `revisor-animacao`.
-  - [x] 11. RC04 FASE 1 (só a marretada PESADA, laboratório): passo 0 relógio do golpe do MOTOR no lab (robô executa o golpe
-        de verdade; rig só lê atk/atk_t/atk_hit/hitstop/carga) · passo 1 referência real → poses por quadro no espaço visível
-        (`art/src/rc04/`) · passo 2 modo "trilha" no `rig_novo.gd` + IK só de contato (`data/rigs/marretao_rc04.json`, NOVO)
-        · telemetria CSV · vídeos A (RC03b intocada) × C, 60 q/s e ¼, sem legendas + depuração.
-        Reservados a mais: `data/rigs/marretao_rc04.json`, `art/src/rc04/`, `.claude/skills/direcao-animacao/`,
-        `.claude/agents/revisor-animacao.md`. NÃO tocar: robot.gd, robot_visual.gd, demolicao.gd, controller.json, modos.json.
-        Feito: passo 0 (2098d39) · passos 1–2 (trilha + IK de contato giro+deslocamento+passo de avanço; face no alvo
-        ≤0,01 px nos 5 acertos; réplica Python × motor ≤0,013 px; `--so=rig` OK).
-  - [x] 12. RC04 F1 ENTREGUE: vídeos A×C (60/15 q/s, sem legendas) + depuração, 9 quadros, curva da face, telemetria,
-        .exe `-- --rig04`; skill `direcao-animacao` + agente `revisor-animacao` instalados. Registro: `docs/revisoes/rc04_marretada.md`.
-  - [x] 13. RC04 F1.1 C2 (parecer do usuário: aprova continuar, NÃO consolidar como padrão): só o tempo — sem a pausa na
-        armada, descida em 6 quadros N+19…N+24, acerto em N+24 e todos os critérios de contato iguais. Reservado a mais:
-        `data/rigs/marretao_rc04c2.json`. Vídeos A×C×C2, quadros, curva, .exe (tecla 3 = C/C2). Registro: `rc04_marretada.md` §1.1.
-  - [x] 14. RC04 F1.2 (pedido do usuário 2026-12-04: C2 aprovada como BASE experimental, refino de tempo SUSPENSO) —
-        ESTUDO DE POSES-CHAVE: P01 peso/sustentação · P02 transferência/potência · P03 síntese, 10 momentos cada, no rig
-        real (réplica fiel do rig, mesmos dados), pranchas artísticas × técnicas, silhuetas, recortes, revisão
-        `revisor-animacao`. SÓ estudo: nada entra no jogo, A/C/C2 intocadas, sem C3 funcional antes da aprovação.
-        Reservados a mais: `art/src/rc04/f12/`, `art/out/rc04/f12/`, `docs/revisoes/rc04_f12_poses.md`.
-        ENTREGUE (369e4dd + registro): pranchas em `art/out/rc04/f12/`, parecer do revisor, divergências e recomendação
-        (P03 como base + trocas) em `docs/revisoes/rc04_f12_poses.md`.
-  - [x] 15. RC04 F1.3 (pedido do usuário 2026-12-04: F1.2 aprovada como estudo; P03 = base) — P04 síntese revisada
-        (1–3, 6 da P03; 4 viseira; 5 apoios; 7 refeito pelo impacto; 8 P01+P03; 9 continuidade P02; 10 baixa perto da
-        guarda); IMPACTO I01 geometria atual · I02 contato mais frontal · I03 cópias experimentais (braço, cabo, pegas — um
-        parâmetro por vez, controle = original, alvo no mesmo lugar); viseira (mãos × ordem de desenho); pés (apoios × passo
-        real); microtestes T01 6–8 · T02 transferência · T03 dissipação→guarda (vídeos 60 q/s + lentos + telemetria);
-        revisor-animacao. Tudo em LABORATÓRIO (réplica do rig); estrutura oficial, combate, N+24, A/C/C2/P01–P03 intactos;
-        sem C3 funcional. Reservados a mais: `art/src/rc04/f13/`, `art/out/rc04/f13/`, `out/videos/rc04_f13_*`,
-        `docs/revisoes/rc04_f13_sintese.md`.
-        ENTREGUE (d8ca0b6, db274c7, 1007671, 0d4187b + parecer): registro, recomendação para a C3 e parecer do revisor em
-        `docs/revisoes/rc04_f13_sintese.md`; pranchas `art/out/rc04/f13/`; vídeos `out/videos/rc04_f13_T0{1,2,3}*.mp4`.
-  - [x] 16. RC04 F1.4 (pedido do usuário 2026-12-04): decisões — P04 = base da C3; geometria oficial; I01 (face −17,5°)
-        = impacto; pesado PARADO = variante "apoios" (dois pés); "P04 desliza" rejeitada; braço/cabo/pegas NÃO mudam; mãos
-        reposicionadas pela viseira aprovadas; a volta tem de funcionar contra alvo IMÓVEL. Fazer: E01 rebote · E02 I01-alto ·
-        E03 rampa N+20→N+21 (laboratório Python) → se bons, C3 EXPERIMENTAL no laboratório Godot (trilha por chaves com
-        alt/rol/contato dos pés, compatível com A/C/C2), 9 situações C2×C3, controle devolvido pelo motor interrompe a volta,
-        vídeos (C2×C3 60 q/s limpo, C3 escala do jogo, sem/com efeitos, lento), .exe controlável, telemetria, revisor-animacao,
-        registro `docs/revisoes/rc04_f14_c3.md`. NÃO: M2, outro golpe/robô, combate/hitbox/controller/tempos, esqueleto-mestre.
-        Reservados a mais: `art/src/rc04/f14/`, `art/out/rc04/f14/`, `data/rigs/marretao_rc04c3.json`, `out/videos/rc04_f14_*`,
-        `docs/revisoes/rc04_f14_c3.md`.
-        Passo 1 feito (E01–E03 na réplica Python, `art/src/rc04/f14/c3.py`; tiras/telemetria em `art/out/rc04/f14/`):
-        E02 I01-alto (mãos 11,5 px abaixo do topo da cabeça) · E01 rebote+volta k0 sem entrar no alvo imóvel (1 quadro de
-        cabo horizontal à frente em +6, limite geométrico) · E03 rampa 0,8·2,7·4,8·7,4·11,8·18,5·27,1·38,9 px/quadro.
-        Passos 2–4 feitos (271c652, 9bb5a5f, 4b5ac85): C3 no motor (modo "chaves", pés alt/rol/contato, recuo do alvo
-        perto, passo de acerto dos pés, saída quando o motor devolve o controle), roteiro f14 (11 situações), critérios
-        `art/out/rc04/f14/C2xC3_criterios.csv`, folhas `art/out/rc04/f14/quadros/`, vídeos `out/videos/rc04_f14_*.mp4`,
-        .exe controlável (`RC04-F14-C2xC3.bat`, não versionado). Registro `docs/revisoes/rc04_f14_c3.md`.
-        Passo 5 feito (92c27d8 + entrega): parecer do `revisor-animacao` (NÃO APROVA; N+0→contato da C3 melhor que a C2,
-        volta com defeitos) e correção do molinete ao ceder o controle com virada (só C3). Bateria OK. ENTREGUE.
-  - [x] 17. RC04 F1.5 · C3.1 (pedido do usuário 2026-12-04; F1.4 aprovada como etapa experimental; C3 = base, NÃO
-        substitui a oficial). Última rodada isolada do pesado. E01 saída do congelamento (tranco +1, rebote +1…+3, soltura
-        do IK, hipótese IK ≤ 12° + corpo; prioridade alvo perto e corrida) · E02 volta R01 (mesmo caminho, velocidade de
-        peso) × R02 (caminho econômico, menos giro, sem atravessar nem repetir a antecipação) · E03 cotovelo de trás +8…+10
-        (caminho das mãos, pose "baixa") · E04 saída com virada (25°/quadro × 29/28 registrados; local × tela; molinete em
-        vários quadros de interrupção). Validação C2×C3×C3.1 nas 11 situações + interrupções (andar, virar, pular,
-        esquivar); bateria completa; editor × binário; vídeos (60 fps sem VFX, escala real com VFX, recuperação ampliada
-        R01/R02, lento), .exe, revisor-animacao, rubrica 0–4, registro `docs/revisoes/rc04_f15_c31.md`. NÃO: M2, outro
-        golpe/robô, combate/hitbox/controller/tempos, geometria, esqueleto-mestre, substituir a oficial; A/C/C2/C3/P01–P04
-        preservados (C3.1 em arquivo próprio). Reservados a mais: `art/src/rc04/f15/`, `art/out/rc04/f15/`,
-        `data/rigs/marretao_rc04c31.json`, `out/videos/rc04_f15_*`, `docs/revisoes/rc04_f15_c31.md`.
-  - [x] 18. RC04 FASE 1 ENCERRADA pela direção (2026-12-04): C3.1 SELECIONADA como referência experimental do pesado
-        (aprovação provisória, ressalvas D1–D10; sem C3.2; oficial NÃO substituída). Transição para a FASE 2: retrospectiva
-        técnica/artística/metodológica ENTREGUE (`docs/revisoes/rc04_f2_retrospectiva.md`) + registro de pendências
-        (`docs/pendencias_animacao.md`). Só documentos: nada de código, animação, combate ou outros robôs.
-  - [x] 19. RC04 F2.0 INFRAESTRUTURA ENTREGUE (2026-12-04, sessão 018QUPBQ…): regressão das versões A/C/C2/C3/C3.1 na
-        bateria (`anim_regressao_test`, telemetria-ouro `tests/anim_ref/`), ferramenta única `tools/anim.py` (rodar, medir,
-        comparar, regressao, folhas, videos, revisao, lancadores, binario), .bat por lista (`tools/anim_lancadores.json`),
-        formato de ação especificado (§7), skill/revisor atualizados, MET01–MET04. Nenhuma animação mudou (sha congelado).
-        Registro: `docs/revisoes/rc04_f20_infraestrutura.md`. Atividade ENCERRADA.
-  - [x] 20. RC04 F2.1 AUDITORIA VISUAL ENTREGUE (2026-12-04, sessão 018QUPBQ…): vídeo geral 60 fps OFICIAL × LAB C3.1
-        (`out/videos/rc04_f21_auditoria_60fps.mp4`, blocos A/B/C), folhas `art/out/rc04/f21/`, layout `oficial` no lab
-        (tecla 7) + `RC04-F21-Oficial-x-C31.bat`, `anim.py auditoria`, roteiro `f21`. Inventário, A–E, ficha do rápido,
-        parecer do revisor: `docs/revisoes/rc04_f21_auditoria_visual.md`. Nada de animação mudou; regressão OK.
-  - [x] 21. RC04 F2.2 ATAQUE RÁPIDO — piloto do formato de ação ENTREGUE (2026-12-04, sessão 018QUPBQ…), aguardando a direção.
-        R1 = `data/rigs/marretao_rc04r1.json` (C3.1 + rápido `modo: "acao"`); contato da face 0,00 px em N+2 de 40 a 108 px,
-        investida, virada e combo; abaixo de ~38 px não alcança. Caso de regressão `C31xR1`. Registro, critérios, parecer e
-        limitações: `docs/revisoes/rc04_f22_ataque_rapido.md`. Vídeos `out/videos/rc04_f22_*.mp4`; .bat `RC04-F22-Rapido-Oficial-C31-R1.bat`.
-- **Próximo passo exato:** nada até a avaliação da direção. Proposta (uma de cada vez): investida/golpe colado → alternância do combo → cima/baixo → esquiva própria.
-- Decisões pendentes do usuário: avaliar o R1 (F2.2) — contato colado "por cima" (§7), erro ~300°, saída para a esquiva; julgar a locomoção RC03b no .bat (nunca avaliada formalmente). Anteriores: P04 / impacto I01 × I02 (revisor: I01 + geometria oficial; P04 ainda NÃO pronta para C3);
-  volta contra alvo PARADO × alvo que reage (§8 do registro); passo × apoios; experimentos mínimos do revisor (P04-rebote,
-  I01-alto, rampa em N+20) só se a direção pedir;
-  extensão de pés da trilha (§6); M2 (área de acerto × alcance visível) é proposta separada de combate.
+(nenhum bloco — a direção antiga dos personagens foi encerrada na DV02; veja AGUARDANDO USUÁRIO.)
 
 ## AGUARDANDO USUÁRIO
-- **MP13 · Marretão articulado com a arte APROVADA (2026-12-05, sessão 018QUPBQ…) — EXPERIMENTAL, entregue.** Liga com
-  `-- --mp13` (todos) / `-- --mp13=1` (só P1); sem flag = estável. Combate/física/controller intactos (física idêntica
-  quadro a quadro). Registro, rubrica, vídeos e pendências: `docs/revisoes/mp13_marretao_articulado.md`; pacote
-  `out/build/windows/Bota-Abaixo-MP13-Marretao.zip` (fora do git; .exe NÃO rodado). **Aguarda:** a direção jogar e decidir
-  (1) a cor do jogador no corpo (lenço/faixa?) e (2) se segue para a rodada de movimento (virada, partida/freada, corrida).
-  Aprovação final NÃO proposta (quem-é-quem 1, movimento 2). Reservados até a decisão: os do bloco MP13 (rig, json, arte mp13).
-- **RC02 · M0b — CONCEITO NOVO DE ARTE (2026-12-03):** o usuário REPROVOU o M0 ("não houve mudança significativa… a mudança
-  é mais radical: conceito de arte do personagem → movimentação e combate mais fluido e articulado"). Entregue: robôs
-  BLINDADOS ARTICULADOS (direção ref7, papel e giz), boneco novo `art/src/rc02/rig_v2.py` (segmentos + 8 juntas por lado,
-  pernas/braços por cinemática inversa, pé planta, 2 mãos na ferramenta, proporção heroica ~1/5), prancha
-  `art/out/rc02/m0b_conceito.png` (atual × proposto na mesma altura, juntas, 6 poses Marretão e Guindaste, 4 cores) e teste
-  de movimento `m0b_movimento.mp4`/`_lento.mp4` (fonte `art/src/rc02/m0b_conceito.py`). **Aguarda:** aprovar a direção de
-  arte (ou ajustes) antes de estender aos 5 robôs e de levar o boneco para o jogo (M2 em laboratório).
+- **DV02 · NOVA DIREÇÃO DOS PERSONAGENS (2026-12-05, sessão 018QUPBQ…) — aguarda o CONCEITO simplificado do Marretão**
+  que a direção de arte vai mandar. Direção: topo de `docs/estilo_visual.md`; registro e metodologia:
+  `docs/revisoes/dv02/DV02_redirecionamento.md`. **Não criar personagem definitivo nem visual novo antes disso.**
+  Ao chegar o conceito (passo 2 da metodologia): montagem articulável MÍNIMA com o kit `docs/manuais/rig.md` (nó filho
+  que só lê o motor, gancho `vis.rig_ext`, flag própria `--dv02`/`--dv02=1`), demo curta, avaliar a 1× com
+  `--capab=DIR --capab-rig=dv02` (estável × novo, mesmos comandos) e mostrar ao usuário antes de ampliar.
 - **RC02 · M0 ENTREGUE (2026-12-03, HEAD analisado 34ee171)** — documento `docs/revisoes/rc02/M0_auditoria_e_proposta.md`
   (9 achados medidos, o que aproveitar, núcleo comum + estilos + física, mecha/engenhocas, arquiteturas A/B, 5 decisões),
   linha de base `art/out/rc02/base_*` (captura de laboratório `--rc02-base=DIR`, `RC02_ATACANTE=1`), prancha
@@ -250,7 +76,11 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Desempenho: cartões do HUD (~1,2 ms/quadro constante) — ver `docs/manuais/desempenho.md` §7.
 
 ## CONCLUÍDO (últimos; detalhes no "Retomar aqui" do ESTADO)
-- 2026-12-05 · MP13 Marretão articulado (arte aprovada) jogável sob `--mp13`: rig, 6 montagens, 6 vídeos 60 q/s, `--so=mp13` 13/13 (editor e binário Linux), bateria 747 ok, desempenho medido — sessão 018QUPBQ…
+- 2026-12-05 · **DV02 — linhas antigas dos personagens ENCERRADAS** (direção descontinuada): MP13 removido do projeto
+  (último estado `798fff9`); DV01 (suspensa), RC05, RC03/RC04 e RC02-M0b encerradas SEM apagar — código, rigs, pranchas e
+  vídeos ficam como base técnica/histórico (`docs/revisoes/rc0*`, `dv01_direcao_visual.md`, `mp13_marretao_articulado.md`);
+  reservas de arquivos liberadas. Técnica reaproveitável: `docs/manuais/rig.md`; captura A/B geral `game/tests/cap_ab.gd`.
+- 2026-12-05 · (encerrado e removido na DV02) MP13 Marretão articulado (arte aprovada) jogável sob `--mp13`: rig, 6 montagens, 6 vídeos 60 q/s, `--so=mp13` 13/13 (editor e binário Linux), bateria 747 ok, desempenho medido — sessão 018QUPBQ…
 - 2026-12-03 · Manômetro recalibrado (usuário: "descalibrado"): 0–100% linear + 3 faixas da regra (verde fica · amarelo moderada · vermelho total), traço em 35% e 70% (`hud.draw_gauge`, `modos.json mostrador/zonas`); captura `--manometro=DIR` — sessão 017desNJ…
 - 2026-11-29 · A62 combate menos destrutivo no jogo todo (arremesso 1 de dano, só batida forte, sem dobro da luta; Canteiro 64→22% aos 60 s); Cargueiro no menu (eventos G02/G06/G10); bateria 703 ok; .exe testado (build Linux de ponta a ponta) — sessão 01HthQDx…
 - 2026-11-29 · Fase 2: TODOS os perigos M1–M12 no padrão de animação e APROVADOS (M7 = A60 cúpula inteira alaga; M12 Kraken novo); transições v2 A61 (tempestade → ilha · Kraken → Atlântida) aprovadas; plataformas A57 nas 3 cenas (Destroços = A59 mangue); bateria 702 ok — sessão 01HthQDx…

@@ -12,7 +12,7 @@ Antes de criar qualquer coisa, leia [`sistema_criacao.md`](sistema_criacao.md) (
 | **Spell** nova (ou levar uma spell para outro mapa) | [`spells.md`](spells.md) → [`derruba/spell.md`](derruba/spell.md) | `data/modos.json` (definição) + `spells_permitidas` do manifesto do mapa (autorização) | `--so=spells,mapa` |
 | **Evento** novo / corrigir evento | [`eventos.md`](eventos.md) → [`derruba/evento.md`](derruba/evento.md) | biblioteca de eventos (`data/modos.json` → `eventos.lista`) + `cenas[].eventos` do manifesto | `--so=eventos,lab` |
 | **Perigo / mecanismo / armadilha** | [`perigos_mecanismos.md`](perigos_mecanismos.md) → [`derruba/perigos_mecanismos.md`](derruba/perigos_mecanismos.md) | `cenas[].mecanismos` do manifesto | `--so=mecanismos` |
-| **Robô** (personagem) | [`personagem.md`](personagem.md) — global, não pertence a modo nem mapa | `art/src/robos/elenco.py`, `modelos.json` | `--so=robos` + `--equipa=DIR` |
+| **Robô** (personagem) | [`personagem.md`](personagem.md) — global, não pertence a modo nem mapa; **DV02:** aparência nova (topo de `docs/estilo_visual.md`) e corpo articulado pelo kit [`rig.md`](rig.md) | `art/src/robos/elenco.py`, `modelos.json` | `--so=robos` + `--equipa=DIR` |
 | **Skin** | [`skins.md`](skins.md) — origem no MAPA; **ainda não implementar** | `docs/fases/<modo>/<mapa>/skins.md` | — |
 | **Som** | [`audio.md`](audio.md) | packs aprovados em `audio/pack_*` | `--so=som` |
 | **Desempenho** (queda de FPS, ou TODO elemento novo antes de entregar) | [`desempenho.md`](desempenho.md) — protocolo corretivo + preventivo | orçamento `data/desempenho.json` | `--so=desempenho` + `--perf-derruba=DIR` |

@@ -2,6 +2,11 @@
 
 Vale para o jogo todo. Referência viva: o elenco de 5 (Marretão, Picareta, Chave, Britadeira, Pá), aprovado em 2026-11-24.
 
+> **DV02 (2026-12-05):** a APARÊNCIA e a linguagem corporal dos personagens mudam (topo de `docs/estilo_visual.md`;
+> registro `docs/revisoes/dv02/DV02_redirecionamento.md`). Os requisitos do §1 continuam. Personagem novo segue a
+> metodologia DV02 (conceito da direção de arte → montagem mínima → demo curta → escala real → validar → ampliar) e a
+> técnica de `docs/manuais/rig.md`. O elenco estável abaixo continua sendo o jogo atual até ser substituído.
+
 ## 1. O que todo robô TEM que ter (requisitos do usuário)
 - **Humanoide**: tronco, cabeça, 2 braços com 2 mãos, 2 pernas. Nada de veículo (a "Garra" com esteiras foi vetada:
   os robôs seguram armas das spells e vestem as armaduras das transformações).

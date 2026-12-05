@@ -1,6 +1,26 @@
 # Estilo visual — cartoon vetorial próximo das referências
 
-> **Atual (2026-11-24) — vale por cima do resto deste arquivo:** personagens e cenário são **papel e giz** (formas recortadas
+> **DV02 (2026-12-05) — PERSONAGENS: vale por cima de tudo abaixo.** A direção anterior dos robôs (papel e giz nos
+> personagens, RC05, DV01, MP13) foi **descontinuada**; registro: `docs/revisoes/dv02/DV02_redirecionamento.md`.
+> - **Referência de princípios:** Ultimate Chicken Horse (`docs/referencias/ref4_ultimate_chicken_horse.png`). O que se
+>   vê nela e serve: contorno escuro fino e uniforme, cor chapada com UMA sombra, cabeça grande e corpo pequeno, olhos de
+>   ponto/rosto simples, personagens saturados sobre fundo quente e dessaturado (o jogador salta do cenário), silhueta
+>   lida pela forma inteira. Aprender simplicidade, expressividade, humor físico, elasticidade, legibilidade no
+>   multiplayer. **Nunca copiar** personagens, bichos, arte, animações, nomes ou logotipo.
+> - **Nossos personagens:** pequenos robôs operários improvisados, briguentos, desajeitados, engraçados, absurdamente
+>   determinados a destruir. Cabeça grande, corpo compacto, membros flexíveis, botas exageradas, ferramenta
+>   desproporcional, rosto simples e muito expressivo, contornos orgânicos, cores chapadas, poucos detalhes mecânicos,
+>   silhueta forte e original. Requisitos do `docs/manuais/personagem.md` §1 continuam (perfil, duas mãos na ferramenta,
+>   cor do jogador no corpo, hitbox 48×72 — o visual nunca muda o jogo).
+> - **Movimento:** cartunesco e vivo — corridas exageradas, freadas desajeitadas, squash & stretch, membros elásticos,
+>   perda de equilíbrio, reações engraçadas, antecipação e recuperação, secundário, rosto dinâmico; robô leve × ferramenta
+>   pesadíssima. Nunca à custa do controle (prioridade 3).
+> - **Processo:** conceito simples (vem da direção de arte) → montagem mínima → demo curta → escala real → validar → só
+>   então ampliar. Não criar personagem definitivo por conta própria. Técnica reaproveitável: `docs/manuais/rig.md`.
+> - **Cenário:** nenhuma decisão nova — segue o bloco abaixo até a direção dizer outra coisa (conferir contraste quando o
+>   novo Marretão chegar).
+
+> **(Cenário e robôs estáveis do jogo atual) Atual (2026-11-24) — vale por cima do resto deste arquivo, exceto personagens novos (DV02):** personagens e cenário são **papel e giz** (formas recortadas
 > sem contorno preto, textura de giz/rabisco, bordas tremidas, sombra de um lado), decidido com o usuário em 2026-11-20 a partir
 > das refs 2–4. **Contorno grosso só na interface** (`game/ui/kit.gd`). Robôs: 8 modelos só de aparência, sem acessórios
 > (`.claude/skills/personagens-e-acessorios`). Não há mais peças com dono nem "cor do dono"; os mapas Andaimes/Cais Noturno

@@ -5,6 +5,12 @@ description: "Direção de animação 2D do BOTA-ABAIXO: estudar referências, c
 
 # Direção de animação 2D — BOTA-ABAIXO
 
+> **DV02 (2026-12-05):** a linguagem corporal das linhas RC03–RC05/MP13 foi descartada; a técnica abaixo (relógio do
+> motor, contato, IK, captura, regressão) fica — resumo em `docs/manuais/rig.md`. Movimento novo: cartunesco e vivo
+> (squash & stretch, membros elásticos, perda de equilíbrio, reações engraçadas; robô leve × ferramenta pesada), na
+> metodologia DV02: montagem mínima → demo curta → escala real → validar → só então ampliar.
+
+
 Antes de programar, leia o material de pesquisa do projeto e a **fonte visual real**. Especifique o movimento por **intenção, silhueta, contatos e tempos**; o rig é um meio de execução, não o diretor criativo.
 
 ## 1. Princípios gerais (valem para qualquer robô e ação)

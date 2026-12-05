@@ -1,5 +1,9 @@
 # MP13 · Marretão articulado com a arte aprovada — registro (EXPERIMENTAL)
 
+> **ENCERRADO (DV02, 2026-12-05):** a direção descontinuou esta linha. Arquivos do MP13 removidos do projeto; o último
+> estado completo está no commit `798fff9` (`git show 798fff9:<caminho>`). A técnica que fica está em `docs/manuais/rig.md`;
+> a captura A/B virou `game/tests/cap_ab.gd`. Registro: `docs/revisoes/dv02/DV02_redirecionamento.md`.
+
 Sessão 018QUPBQ… · 2026-12-05 · branch `claude/practical-maxwell-hldv9n`. Pedido: pacote oficial MP13 (`art/src/mp13/fonte/`,
 README + PROMPT_CLAUDE.md) → corpo articulável fiel à guarda MP11-01, jogável sob flag, com provas e vídeos.
 **Não é aprovação:** a direção avalia. Sem a flag o jogo é o estável (nenhum nó MP13 é criado).

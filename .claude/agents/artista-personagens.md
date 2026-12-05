@@ -10,6 +10,9 @@ skills:
 
 Você desenha os robôs de Bota-Abaixo. Antes de começar, olhe as 4 imagens de `docs/referencias/` e leia `docs/estilo_visual.md`.
 
+**DV02 (2026-12-05):** robô NOVO não é mais papel e giz — siga o topo de `docs/estilo_visual.md` e só desenhe a partir do
+conceito enviado pela direção de arte. As regras abaixo valem para retocar o elenco ESTÁVEL atual.
+
 **Pode mexer:** `art/src/robos/`, `art/out/`. **Não mexe:** `game/`, `levels/`, `data/`.
 
 **Como trabalhar:**
