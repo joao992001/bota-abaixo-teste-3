@@ -13,7 +13,10 @@ plantados, 6 rostos mascarados na tela, lenço/antena com atraso). Liga com `-- 
 **sem a flag o jogo é o estável**. Combate/física/controller intactos (a física das duas pistas é idêntica quadro a quadro).
 Fallback para o visual estável: pendurado/subindo/congelado, armadura/mecha/forma/arma de spell. Provas `art/out/mp13/`,
 vídeos `out/videos/mp13_*.mp4`, teste `--so=mp13`. Registro, rubrica e pendências (cor do jogador no corpo é a principal):
-`docs/revisoes/mp13_marretao_articulado.md`. Só Linux executado; .exe não rodado; nenhuma partida jogada à mão.
+`docs/revisoes/mp13_marretao_articulado.md`. Testes: `--so=mp13` 13/13 no editor e no binário Linux exportado; bateria
+747 ok / 0 falhas; 4 MP13 no pior caso custam +0,7–1,1 ms de CPU (dentro do orçamento). Pacote Windows
+`out/build/windows/Bota-Abaixo-MP13-Marretao.zip` (fora do git). Só Linux executado; .exe não rodado; nenhuma partida
+jogada à mão. **Próximo:** a direção joga e decide a cor do jogador no corpo e a rodada de movimento (BASTAO → AGUARDANDO).
 **▶ (2026-12-04, sessão 018QUPBQ…) DV01 SUSPENSA — a proposta (A Operário de brinquedo) NÃO foi aprovada artisticamente.**
 A direção de arte do projeto assume a concepção visual dos personagens (design, proporções, identidade, peças, expressões,
 referências de poses) e enviará o material aprovado; o trabalho seguinte é só a implementação técnica na Godot.

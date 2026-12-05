@@ -32,26 +32,6 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### MP13 · NOVO MARRETÃO ARTICULADO com a arte APROVADA (pacote MP13 da direção de arte) — EXPERIMENTAL, reversível
-- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-05
-- Pedido: pacote oficial `art/src/mp13/fonte/` (MP11 poses, MP12 peças + 6 rostos; PROMPT_CLAUDE.md). Corpo articulável
-  fiel à guarda MP11-01, rig hierárquico próprio, jogável sob flag (estável selecionável), provas, vídeos, relatório.
-  NÃO mexer em combate, hitbox, alcance, dano, cooldown, hitstop, física, controller, modos, outros robôs. C3.1/R1/RC05
-  preservadas. Originais imutáveis (só derivados). Nada de arte nova/redesenho.
-- Arquivos reservados: `art/src/mp13/`, `art/out/mp13/`, `game/assets/robo/mp13/`, `game/player/rig/rig_mp13.gd`,
-  `data/rigs/marretao_mp13.json`, `docs/revisoes/mp13*`, `out/videos/mp13_*`; em `main.gd` só o bloco `--mp13`.
-- Passos:
-  - [x] 1. Pacote no repo (hash conferido) + calibração da guarda (escala/pivô/ordem por peça) (151e160, 8c3f5b2)
-  - [x] 2. Derivados para o jogo (alfa tratado sem limiar cego) em `game/assets/robo/mp13/` (8c3f5b2)
-  - [x] 3. `rig_mp13.gd` (marreta rígida 2 pegas, IK, pés, lenço/antena, 6 rostos mascarados) + prova de guarda × MP11-01
-  - [x] 4. Seis montagens (guarda, corrida, compressão, prep. pesado, impacto, comemoração) 1× e ampliado
-    (`--mp13lab=DIR`; provas em `art/out/mp13/mp13_*.png`)
-  - [x] 5. Integração `--mp13` / `--mp13=N` (estados do motor, relógio do motor) + teste `--so=mp13` (10/10 ok)
-  - [ ] 6. Evidências (vídeos 60 q/s, antigo × novo, luta livre), rubrica, relatório; bateria + desempenho
-- Próximo passo exato: passo 6 quase pronto — vídeos 1–5 em `out/videos/mp13_*.mp4` (commit pendente), relatório
-  `docs/revisoes/mp13_marretao_articulado.md` escrito; faltam: vídeo 6 (luta ampliada), bateria + `--so=desempenho`
-  (anotar no §8 do registro), exportar (`ZIP=Bota-Abaixo-MP13-Marretao.zip tools/exportar.sh`) e `--so=mp13` no binário.
-
 ### DV01 · DIREÇÃO VISUAL DO MARRETÃO — ⏸ SUSPENSA (2026-12-04): proposta NÃO aprovada artisticamente
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04
 - Pedido do usuário (dossiê DV01, `docs/revisoes/dv01/`): "um robô divertido, lutando e articulado". A direção NÃO
@@ -222,6 +202,12 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   extensão de pés da trilha (§6); M2 (área de acerto × alcance visível) é proposta separada de combate.
 
 ## AGUARDANDO USUÁRIO
+- **MP13 · Marretão articulado com a arte APROVADA (2026-12-05, sessão 018QUPBQ…) — EXPERIMENTAL, entregue.** Liga com
+  `-- --mp13` (todos) / `-- --mp13=1` (só P1); sem flag = estável. Combate/física/controller intactos (física idêntica
+  quadro a quadro). Registro, rubrica, vídeos e pendências: `docs/revisoes/mp13_marretao_articulado.md`; pacote
+  `out/build/windows/Bota-Abaixo-MP13-Marretao.zip` (fora do git; .exe NÃO rodado). **Aguarda:** a direção jogar e decidir
+  (1) a cor do jogador no corpo (lenço/faixa?) e (2) se segue para a rodada de movimento (virada, partida/freada, corrida).
+  Aprovação final NÃO proposta (quem-é-quem 1, movimento 2). Reservados até a decisão: os do bloco MP13 (rig, json, arte mp13).
 - **RC02 · M0b — CONCEITO NOVO DE ARTE (2026-12-03):** o usuário REPROVOU o M0 ("não houve mudança significativa… a mudança
   é mais radical: conceito de arte do personagem → movimentação e combate mais fluido e articulado"). Entregue: robôs
   BLINDADOS ARTICULADOS (direção ref7, papel e giz), boneco novo `art/src/rc02/rig_v2.py` (segmentos + 8 juntas por lado,
@@ -264,6 +250,7 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Desempenho: cartões do HUD (~1,2 ms/quadro constante) — ver `docs/manuais/desempenho.md` §7.
 
 ## CONCLUÍDO (últimos; detalhes no "Retomar aqui" do ESTADO)
+- 2026-12-05 · MP13 Marretão articulado (arte aprovada) jogável sob `--mp13`: rig, 6 montagens, 6 vídeos 60 q/s, `--so=mp13` 13/13 (editor e binário Linux), bateria 747 ok, desempenho medido — sessão 018QUPBQ…
 - 2026-12-03 · Manômetro recalibrado (usuário: "descalibrado"): 0–100% linear + 3 faixas da regra (verde fica · amarelo moderada · vermelho total), traço em 35% e 70% (`hud.draw_gauge`, `modos.json mostrador/zonas`); captura `--manometro=DIR` — sessão 017desNJ…
 - 2026-11-29 · A62 combate menos destrutivo no jogo todo (arremesso 1 de dano, só batida forte, sem dobro da luta; Canteiro 64→22% aos 60 s); Cargueiro no menu (eventos G02/G06/G10); bateria 703 ok; .exe testado (build Linux de ponta a ponta) — sessão 01HthQDx…
 - 2026-11-29 · Fase 2: TODOS os perigos M1–M12 no padrão de animação e APROVADOS (M7 = A60 cúpula inteira alaga; M12 Kraken novo); transições v2 A61 (tempestade → ilha · Kraken → Atlântida) aprovadas; plataformas A57 nas 3 cenas (Destroços = A59 mangue); bateria 702 ok — sessão 01HthQDx…

@@ -13,6 +13,8 @@ README + PROMPT_CLAUDE.md) → corpo articulável fiel à guarda MP11-01, jogáv
 | Pranchas (guarda × MP11-01 + 6 montagens) | `godot --path game -- --mp13lab=DIR` |
 | Vídeos/telemetria (60 q/s, um quadro por passo de física) | `godot --path game --fixed-fps 60 -- --mp13cap=DIR` (env `MP13CAP_SO=ab,zoom_estavel,zoom_mp13,escuro,luta,luta_zoom`) |
 | Derivados da arte | `python3 art/src/mp13/deriva.py` (depois `godot --path game --import`) |
+| Desempenho (protocolo) | `godot --path game --rendering-driver opengl3 --fixed-fps 60 -- --perf-derruba=DIR --perf-dur=45 --modelos=0,0,0,0 --mp13` |
+| Build + pacote Windows | `ZIP=Bota-Abaixo-MP13-Marretao.zip tools/exportar.sh` → `out/build/windows/` |
 
 ## 2. Arquivos
 - Fonte imutável: `art/src/mp13/fonte/` (hash conferido com `SHA256SUMS.txt`; nada editado).
@@ -110,9 +112,16 @@ Contato, Responsividade e Legibilidade-personagem chegam a 3, mas Legibilidade-q
 movimento (2) **não** chegam: **não proponho aprovação final**. Falta também a avaliação humana jogando.
 
 ## 8. Plataformas e testes efetivamente executados
-- **Executado:** editor/projeto Godot 4.7.1 no Linux (contêiner, xvfb, renderizador por software llvmpipe): `--mp13lab`,
-  `--mp13cap`, `--autotest --so=mp13`, bateria completa e `--so=desempenho` (resultado no fim deste registro).
-- **Não executado:** Windows (.exe não rodado), placa de vídeo real, controle físico. **Ninguém jogou com as mãos.**
+- **Executado (Linux, contêiner, xvfb, renderizador por software llvmpipe, Godot 4.7.1):**
+  - projeto no editor: `--mp13lab`, `--mp13cap` (todos os vídeos), `--autotest --so=mp13` 13/13;
+  - bateria completa: 747 ok / 0 falhas (rodada em duas partes: a 1ª estourou o tempo porque as capturas rodavam
+    junto, e o resto foi rodado com `--so=…`); `--so=desempenho` OK (0 falhas);
+  - `--perf-derruba` 4 estáveis × 4 MP13 (§6);
+  - **binário Linux exportado** (`out/build/linux/Bota-Abaixo.x86_64`): `--autotest --so=mp13` 13/13.
+- **Exportado, NÃO executado:** `out/build/windows/Bota-Abaixo.exe` e o pacote
+  `out/build/windows/Bota-Abaixo-MP13-Marretao.zip` (72 MB: .exe + `MP13-Marretao-Novo.bat` + `MP13-Comparar-P1-novo.bat`
+  + lançadores anteriores). Builds e zip ficam fora do git.
+- **Não executado:** Windows, placa de vídeo real, controle físico. **Ninguém jogou com as mãos.**
 
 ## 9. Incompatibilidades e problemas (nenhum mexe na jogabilidade; propostas separadas)
 1. **Cor do jogador** (principal): a arte aprovada tem cores fixas; o estável pinta o corpo na cor do jogador. Hoje só a

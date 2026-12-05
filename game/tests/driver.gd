@@ -8468,10 +8468,11 @@ func mp13_test() -> void:
 	check(is_equal_approx(hb.size.x, 48.0) and is_equal_approx(hb.size.y, 72.0), "hitbox do motor intacta (%.0f×%.0f)" % [hb.size.x, hb.size.y])
 	vset("v0", "right", true)
 	await frames(40)
-	var corre: bool = absf(r.velocity.x) > 100.0 and rg.corre_k > 0.5
+	var peso_corrida: float = rg.corre_k
+	var corre: bool = absf(r.velocity.x) > 100.0 and peso_corrida > 0.5
 	vset("v0", "right", false)
 	await frames(30)
-	check(corre, "correndo de verdade → ciclo de corrida do rig (peso %.2f)" % rg.corre_k)
+	check(corre, "correndo de verdade → ciclo de corrida do rig (peso %.2f)" % peso_corrida)
 	# pesado: segura 4 quadros e solta; no quadro em que o motor marca o acerto a cabeça da marreta está na área de acerto
 	r.atk_cd = 0.0
 	var no_acerto := Vector2(INF, INF)
