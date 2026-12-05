@@ -142,12 +142,14 @@ func _physics_process(dt: float) -> void:
 		return
 	if lab.is_empty() and (r == null or not is_instance_valid(r)):
 		return
+	var _pf := Perf.t0()
 	var u0 := Time.get_ticks_usec()
 	passo_rig(dt)
 	var ms := float(Time.get_ticks_usec() - u0) / 1000.0
 	ms_soma += ms
 	ms_max = maxf(ms_max, ms)
 	ms_n += 1
+	Perf.add("rig_mp13", _pf)
 
 
 ## Um quadro do rig (o laboratório chama direto, quadro a quadro, sem física).
@@ -756,10 +758,12 @@ func _draw() -> void:
 		return
 	if r != null and is_instance_valid(r) and (not r.alive or not r.visible):
 		return
+	var _pf := Perf.t0()
 	for f_ in fantasmas:
 		_desenha_corpo(f_[0], f_[1], Color(f_[3].r, f_[3].g, f_[3].b, float(f_[4]) * (1.0 - float(f_[2]) / 0.28)))
 	_desenha_corpo(XF, _base(), Color(1, 1, 1).lerp(Color(1.8, 1.8, 1.7), flash))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	Perf.add("rig_mp13_desenho", _pf)
 
 
 func _desenha_corpo(xf: Dictionary, b: Transform2D, tinta: Color) -> void:
