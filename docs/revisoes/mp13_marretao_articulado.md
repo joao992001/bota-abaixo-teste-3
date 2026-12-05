@@ -117,7 +117,9 @@ movimento (2) **não** chegam: **não proponho aprovação final**. Falta també
 3. **Alvo muito perto (< ~40 px):** a face vai ao corpo do alvo, mas com o pesado o cabo passa sobre ele (a pose é de
    pancada no chão); sem mudar alcance.
 4. **Estados sem pose MP13** (voltam ao estável automaticamente): borda/subida/congelado e formas de spell. Pesado para
-   baixo no ar usa o pesado frontal. Comemoração só aparece com o estado de vitória do jogo (pose provada no laboratório).
+   baixo no ar usa o pesado frontal. Deslizando na parede (visto na luta ampliada) usa a pose de queda, virado para o
+   lado do motor (o estável vira de costas para a parede). Comemoração só aparece com o estado de vitória do jogo (pose
+   provada no laboratório).
 5. Virada é troca de lado no quadro (igual ao estável); corrida e freada simples; ombreira amarela mais arqueada que na
    MP11-01 (é a forma da peça MP12-05 — se a direção quiser igual à guarda, precisa de peça ajustada).
 
