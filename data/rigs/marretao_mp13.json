@@ -28,7 +28,7 @@
  "poses": {
   "guarda":     {"bacia": [-2, -29], "ab": 0, "tronco": 9, "cabeca": -4, "m_pos": [-16, 25], "m_ang": -13, "m_t": 0.17, "pega": [0.17, 0.62],
                  "pes": [[-25, 0], [20, 0]], "pe_ang": [0, 0], "rosto": "travesso"},
-  "corrida":    {"bacia": [4, -33], "ab": 4, "tronco": 30, "cabeca": -16, "m_pos": [-4, 22], "m_ang": 2, "m_t": 0.17, "pega": [0.17, 0.6], "rosto": "determinado"},
+  "corrida":    {"bacia": [4, -34], "ab": 4, "tronco": 22, "cabeca": -10, "m_pos": [-2, 12], "m_ang": -32, "m_t": 0.17, "pega": [0.17, 0.62], "rosto": "determinado"},
   "freada":     {"bacia": [-8, -29], "ab": -4, "tronco": -10, "cabeca": 6, "m_pos": [-6, 26], "m_ang": -18, "m_t": 0.17, "pega": [0.17, 0.62],
                  "pes": [[-20, 0], [24, 0]], "pe_ang": [0, -12], "rosto": "esforco"},
   "agacha":     {"bacia": [-1, -25], "ab": 0, "tronco": 16, "cabeca": -8, "m_pos": [-12, 28], "m_ang": -3, "m_t": 0.17, "pega": [0.17, 0.6],
@@ -68,6 +68,6 @@
   "comemora":   {"bacia": [0, -36], "ab": 0, "tronco": -8, "cabeca": -12, "m_pos": [10, 2], "m_ang": -122, "m_t": 0.08, "pega": [0.08, -1],
                  "livre": [[0, 0], [10, -30]], "mao": ["pegada", "punho"], "pes": [[-14, 0], [14, 0]], "pe_ang": [0, 0], "atras": true, "rosto": "alegria"}
  },
- "corrida": {"meia_passada_max": 21, "freq_min": 2.0, "freq_max": 2.7, "erguer": 10, "quique": 2.5, "duty_max": 0.6},
+ "corrida": {"meia_passada_max": 25, "freq_min": 2.0, "freq_max": 2.7, "erguer": 13, "quique": 2.5, "duty_max": 0.6},
  "molas": {"corpo_f": 14, "corpo_z": 0.75, "marreta_f": 11, "marreta_z": 0.6, "antena_f": 6, "antena_z": 0.25, "lenco_f": 5, "lenco_z": 0.35}
 }

@@ -97,6 +97,22 @@
     "RC05 (EXPERIMENTAL): so o jogador 1 fica articulado; os outros Marretoes ficam oficiais (comparacao lado a lado na partida).",
     "Sem este lancador (Bota-Abaixo.exe) o jogo e o oficial estavel."
    ]
+  },
+  {
+   "arquivo": "MP13-Marretao-Novo.bat",
+   "args": "--mp13",
+   "comentario": [
+    "MP13 (EXPERIMENTAL): jogo normal com o Marretao NOVO (corpo articulado com a arte aprovada do pacote MP13).",
+    "Escolha o Marretao na entrada; Derruba e o modo principal. Sem este lancador (Bota-Abaixo.exe) o jogo e o estavel."
+   ]
+  },
+  {
+   "arquivo": "MP13-Comparar-P1-novo.bat",
+   "args": "--mp13=1",
+   "comentario": [
+    "MP13 (EXPERIMENTAL): so o jogador 1 com o Marretao NOVO; os outros Marretoes ficam no visual estavel (comparar lado a lado).",
+    "Escolha o Marretao para P1 e P2 na entrada."
+   ]
   }
  ]
 }

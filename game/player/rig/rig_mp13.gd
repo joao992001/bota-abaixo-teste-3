@@ -62,6 +62,7 @@ var ult_combo := 0
 var hit_q := -1
 var hit_visto := false   # o quadro do acerto do motor já foi mostrado (pose de contato sem mola nesse quadro)
 var snap := false
+var alvo_dx := -1.0      # distância ao robô atingido (frente, px locais) lida no quadro do acerto; -1 = sem alvo
 var vel_ant := Vector2.ZERO
 var acc := Vector2.ZERO
 
@@ -157,8 +158,10 @@ func passo_rig(dt: float) -> void:
 	var acerto: bool = String(S.get("atk", "")) != "" and bool(S.get("atk_hit", false))
 	if not acerto:
 		hit_visto = false
+		alvo_dx = -1.0
 	elif not hit_visto and not pose.is_empty():
 		hit_visto = true
+		alvo_dx = _alvo_perto()
 		snap = true
 		fx = float(S.get("facing", 1.0)) if float(S.get("facing", 1.0)) != 0.0 else fx
 		var alvo_h := _alvo(dt)
@@ -214,6 +217,17 @@ func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 				[lerpf(float(va[1][0]), float(vb[1][0]), k), lerpf(float(va[1][1]), float(vb[1][1]), k)]]
 		elif k >= 0.5:
 			o[key] = vb
+	# contato (face da marreta presa a um ponto): entra e SAI com peso, nunca de uma vez (sem salto da marreta na volta)
+	var ca: Dictionary = a.get("contato", {})
+	var cb: Dictionary = b.get("contato", {})
+	var wa := float(a.get("contato_k", 1.0)) * (1.0 - k) if not ca.is_empty() else 0.0
+	var wb := float(b.get("contato_k", 1.0)) * k if not cb.is_empty() else 0.0
+	if wa > 0.0 or wb > 0.0:
+		o["contato"] = ca if wa >= wb else cb
+		o["contato_k"] = maxf(wa, wb) if ca.is_empty() or cb.is_empty() else clampf(wa + wb, 0.0, 1.0)
+	else:
+		o.erase("contato")
+		o.erase("contato_k")
 	return o
 
 
@@ -506,6 +520,7 @@ func _molas(a: Dictionary, dt: float) -> void:
 	pose["mao"] = a.get("mao", ["pegada", "pegada"])
 	pose["atras"] = bool(a.get("atras", false))
 	pose["contato"] = a.get("contato", {})
+	pose["contato_k"] = float(a.get("contato_k", 1.0))
 	var rr := String(a.get("rosto", "travesso"))
 	if rr != rosto:
 		rosto_t += dt
@@ -577,7 +592,10 @@ func _resolve() -> void:
 	var ct: Dictionary = pose.get("contato", {})
 	if not ct.is_empty():
 		var fp: Vector2 = Transform2D(ma, cabo0) * _pt("marreta", String(ct["face"]))
-		cabo0 += _v(ct["alvo"]) - fp
+		var al := _v(ct["alvo"])
+		if alvo_dx > 0.0 and al.x > 40.0:   # golpe para a frente com robô na frente: a face vai ao corpo dele
+			al.x = clampf(alvo_dx + 4.0, 40.0, al.x)
+		cabo0 += (al - fp) * float(pose.get("contato_k", 1.0))
 	J["cabo0"] = cabo0
 	J["ma"] = ma
 	J["u"] = u
@@ -858,6 +876,22 @@ func fantasma(alfa: float) -> void:
 	fantasmas.append([XF.duplicate(), _base(), 0.0, cj, alfa * 0.7])
 	if fantasmas.size() > 5:
 		fantasmas.pop_front()
+
+
+## Robô mais perto À FRENTE, na faixa de altura do golpe (só leitura das posições; chamado só no quadro do acerto).
+func _alvo_perto() -> float:
+	if r == null or not is_instance_valid(r) or r.get("main") == null or r.main.get("robots") == null:
+		return -1.0
+	var melhor := -1.0
+	for o in r.main.robots:
+		if o == r or not is_instance_valid(o) or not bool(o.alive):
+			continue
+		var dx: float = (o.position.x - r.position.x) * fx
+		if dx <= 0.0 or dx > 110.0 or absf(o.position.y - r.position.y) > 60.0:
+			continue
+		if melhor < 0.0 or dx < melhor:
+			melhor = dx
+	return melhor
 
 
 ## Centro da cabeça da marreta em coordenadas do ROBÔ (pés na origem; x já espelhado pelo lado) — para os testes

@@ -8485,6 +8485,42 @@ func mp13_test() -> void:
 	var dentro: bool = no_acerto.x != INF and no_acerto.x * lado > 0.0 and absf(no_acerto.x) <= 100.0 and no_acerto.y >= -90.0 and no_acerto.y <= 12.0
 	check(dentro, "pesado: no quadro do acerto do MOTOR a cabeça da marreta está na área de acerto (%s)" % str(no_acerto))
 	await frames(40)
+	# alvo real: o P2 parado à frente (62 px e 40 px); rápido e pesado — no quadro do acerto do MOTOR a cabeça da
+	# marreta está sobre o corpo do alvo (largura do alvo ± 6 px, altura ± 24 px), e o golpe acertou de verdade
+	for caso in [["rapido", 62.0], ["pesado", 62.0], ["pesado", 40.0]]:
+		await frames(30)
+		r.atk = ""
+		r.atk_cd = 0.0
+		r.heavy_cd = 0.0
+		r.stun_t = 0.0
+		r2.stun_t = 0.0
+		r2.dmg = 0.0
+		r2.invuln = 0.0
+		r2.guard_t = 0.0
+		var nuc: Array = main.demo.canteiro.parts.filter(func(pp): return pp["nucleo"])   # chão plano conhecido
+		var fy: float = nuc[0]["rect"].position.y
+		var x0: float = nuc[0]["rect"].position.x + 40.0
+		put(r, Vector2(x0, fy))
+		r.facing = 1
+		put(r2, Vector2(x0 + float(caso[1]), fy))
+		r2.facing = -1
+		await frames(6)
+		var ponto := Vector2(INF, INF)
+		var caixa := Rect2()
+		var acertou := false
+		for f in 40:
+			vset("v0", "hammer" if caso[0] == "rapido" else "heavy", f >= 1 and f < 3)
+			await frames(1)
+			if String(r.atk) == caso[0] and r.atk_hit and ponto.x == INF:
+				ponto = r.position + rg.marreta_no_robo()   # mesmo espaço de r2.rect() (o mundo tem a faixa do placar acima)
+				caixa = Rect2(r2.rect().position.x - 6.0, r2.rect().position.y - 24.0, r2.rect().size.x + 12.0, r2.rect().size.y + 48.0)
+				acertou = r.atk_landed
+		vset("v0", "hammer", false)
+		vset("v0", "heavy", false)
+		check(ponto.x != INF and caixa.has_point(ponto) and acertou,
+			"alvo a %.0f px, %s: no quadro do acerto do motor a marreta está sobre o alvo (acertou=%s, ponto %s, alvo %s)" % [caso[1], caso[0], str(acertou), str(ponto.round()), str(caixa.position.round())])
+		await frames(50)
+		put(r2, Vector2(x0 + 600.0, fy))
 	r.invuln = 0.0
 	r.guard_t = 0.0
 	var n0: int = rg.reacoes_n
