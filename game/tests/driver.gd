@@ -81,6 +81,11 @@ func _run() -> void:
 		if a == "--rig-lab":   # RC03 P1: demonstração CONTROLÁVEL (não fecha sozinha; ESC sai)
 			await rig_interativo()
 			return
+		if a.begins_with("--mp13lab="):   # MP13: pranchas de prova do Marretão articulado (arte aprovada MP13)
+			var lab13 = load("res://tests/mp13_lab.gd").new(self)
+			await lab13.provas(a.trim_prefix("--mp13lab="))
+			get_tree().quit()
+			return
 		if a.begins_with("--rig04="):   # RC04: experimento A×C da marretada pesada (relógio do motor), quadros + telemetria
 			await rig04_frames(a.trim_prefix("--rig04="))
 			get_tree().quit()

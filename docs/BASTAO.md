@@ -41,13 +41,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - Arquivos reservados: `art/src/mp13/`, `art/out/mp13/`, `game/assets/robo/mp13/`, `game/player/rig/rig_mp13.gd`,
   `data/rigs/marretao_mp13.json`, `docs/revisoes/mp13*`, `out/videos/mp13_*`; em `main.gd` só o bloco `--mp13`.
 - Passos:
-  - [ ] 1. Pacote no repo (hash conferido) + calibração da guarda (escala/pivô/ordem por peça)
-  - [ ] 2. Derivados para o jogo (alfa tratado sem limiar cego) em `game/assets/robo/mp13/`
-  - [ ] 3. `rig_mp13.gd` (marreta rígida 2 pegas, IK, pés, lenço/antena, 6 rostos mascarados) + prova de guarda × MP11-01
-  - [ ] 4. Seis montagens (guarda, corrida, compressão, prep. pesado, impacto, comemoração) 1× e ampliado
+  - [x] 1. Pacote no repo (hash conferido) + calibração da guarda (escala/pivô/ordem por peça) (151e160, 8c3f5b2)
+  - [x] 2. Derivados para o jogo (alfa tratado sem limiar cego) em `game/assets/robo/mp13/` (8c3f5b2)
+  - [x] 3. `rig_mp13.gd` (marreta rígida 2 pegas, IK, pés, lenço/antena, 6 rostos mascarados) + prova de guarda × MP11-01
+  - [x] 4. Seis montagens (guarda, corrida, compressão, prep. pesado, impacto, comemoração) 1× e ampliado
+    (`--mp13lab=DIR`; provas em `art/out/mp13/mp13_*.png`)
   - [ ] 5. Integração `--mp13` / `--mp13=N` (estados do motor, relógio do motor) + teste `--so=mp13`
   - [ ] 6. Evidências (vídeos 60 q/s, antigo × novo, luta livre), rubrica, relatório; bateria + desempenho
-- Próximo passo exato: passo 1 (calibração com janelas locais; `art/src/mp13/calibra.py`).
+- Próximo passo exato: passo 5 — em `main.gd` bloco `--mp13`/`--mp13=N` igual ao `_rc05_anexa` (só Marretão,
+  `n.vis.rig_ext = rg`); teste `--so=mp13` em `tests/driver.gd` (modelo: rc05_test).
 
 ### DV01 · DIREÇÃO VISUAL DO MARRETÃO — ⏸ SUSPENSA (2026-12-04): proposta NÃO aprovada artisticamente
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04
