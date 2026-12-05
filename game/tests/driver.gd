@@ -81,6 +81,11 @@ func _run() -> void:
 		if a == "--rig-lab":   # RC03 P1: demonstração CONTROLÁVEL (não fecha sozinha; ESC sai)
 			await rig_interativo()
 			return
+		if a.begins_with("--mp13cap="):
+			var cap13 = load("res://tests/mp13_cap.gd").new(self)
+			await cap13.provas(a.trim_prefix("--mp13cap="))
+			get_tree().quit()
+			return
 		if a.begins_with("--mp13lab="):   # MP13: pranchas de prova do Marretão articulado (arte aprovada MP13)
 			var lab13 = load("res://tests/mp13_lab.gd").new(self)
 			await lab13.provas(a.trim_prefix("--mp13lab="))
@@ -640,6 +645,7 @@ func demolicao_test() -> void:
 	await rig_test()
 	await anim_regressao_test()
 	await rc05_test()
+	await mp13_test()
 
 func menus_test() -> void:
 	print("== Menus e pausa")
@@ -8432,6 +8438,77 @@ func _rc05_partida() -> void:
 	main.arena_choice = "canteiro_obras"
 	main.start_match()
 	await demo_round()
+
+## MP13 (experimental, reversível): corpo articulado da arte aprovada (pacote MP13) só com --mp13; mesmo gancho do RC05
+## (vis.rig_ext). Física/combate intactos: o rig só lê o motor. --so=mp13
+func mp13_test() -> void:
+	print("== MP13: Marretão articulado (arte aprovada) no Derruba (só com --mp13)")
+	main.mp13 = false
+	main.rc05 = false
+	await _rc05_partida()
+	check(main.robots.size() >= 2 and main.robots.all(func(x): return x.get_node_or_null("rig_mp13") == null),
+		"sem --mp13 a partida é a estável (nenhum rig MP13 anexado)")
+	main.mp13 = true
+	main.mp13_so = 0   # = --mp13=1
+	await _rc05_partida()
+	var r = main.robots[0]
+	var r2 = main.robots[1]
+	var rg = r.get_node_or_null("rig_mp13")
+	check(rg != null and r.vis.rig_ext == rg and r2.get_node_or_null("rig_mp13") == null, "--mp13=1: só o P1 ganha o corpo MP13 (o P2 Marretão fica estável, para comparar)")
+	if rg == null:
+		main.mp13 = false
+		return
+	for i in 90:
+		if r.is_on_floor():
+			break
+		await frames(1)
+	await frames(10)
+	check(r.vis._rig_ativo() and rg.visible and rg.topo_y < -80.0, "corpo MP13 visível no lugar do estável; etiqueta acima da antena (topo %.0f)" % rg.topo_y)
+	var hb: Rect2 = r.rect()
+	check(is_equal_approx(hb.size.x, 48.0) and is_equal_approx(hb.size.y, 72.0), "hitbox do motor intacta (%.0f×%.0f)" % [hb.size.x, hb.size.y])
+	vset("v0", "right", true)
+	await frames(40)
+	var corre: bool = absf(r.velocity.x) > 100.0 and rg.corre_k > 0.5
+	vset("v0", "right", false)
+	await frames(30)
+	check(corre, "correndo de verdade → ciclo de corrida do rig (peso %.2f)" % rg.corre_k)
+	# pesado: segura 4 quadros e solta; no quadro em que o motor marca o acerto a cabeça da marreta está na área de acerto
+	r.atk_cd = 0.0
+	var no_acerto := Vector2(INF, INF)
+	var lado: float = float(r.facing)
+	for f in 80:
+		vset("v0", "heavy", f >= 1 and f < 5)
+		await frames(1)
+		if String(r.atk) == "pesado" and r.atk_hit and no_acerto.x == INF:
+			no_acerto = rg.marreta_no_robo()
+	vset("v0", "heavy", false)
+	var dentro: bool = no_acerto.x != INF and no_acerto.x * lado > 0.0 and absf(no_acerto.x) <= 100.0 and no_acerto.y >= -90.0 and no_acerto.y <= 12.0
+	check(dentro, "pesado: no quadro do acerto do MOTOR a cabeça da marreta está na área de acerto (%s)" % str(no_acerto))
+	await frames(40)
+	r.invuln = 0.0
+	r.guard_t = 0.0
+	var n0: int = rg.reacoes_n
+	var levou: bool = r.take_hit(-1, "rapido", 1)
+	await frames(2)
+	check(levou and rg.reacoes_n > n0 and String(rg.reacao.get("tipo", "")) in ["leve", "arremesso"], "golpe recebido de verdade → reação do rig (%s)" % String(rg.reacao.get("tipo", "-")))
+	await frames(70)
+	r.dodge_cd = 0.0
+	r.stun_t = 0.0
+	var dir_ant: int = r.facing
+	vset("v0", "left" if dir_ant > 0 else "right", true)
+	await tap("v0", "dodge")
+	vset("v0", "left" if dir_ant > 0 else "right", false)
+	await frames(2)
+	check(rg.fantasmas.size() > 0 and absf(rg.fx - float(r.facing)) < 0.05, "esquiva do motor → rastro na cor do jogador e virada no mesmo quadro")
+	await frames(30)
+	r.hanging = true
+	var cedeu: bool = not r.vis._rig_ativo() and not rg.visible
+	r.hanging = false
+	check(cedeu and r.vis._rig_ativo() and rg.visible, "pendurado na borda: o corpo estável volta (o MP13 ainda não tem essa pose) e o MP13 retoma depois")
+	var rp: Dictionary = rg.relatorio()
+	check(float(rp["ms_medio"]) < 0.6, "custo do rig MP13 no jogo %.3f ms/quadro (máx %.3f)" % [rp["ms_medio"], rp["ms_max"]])
+	main.mp13 = false
+	main.mp13_so = -1
 
 func rc05_test() -> void:
 	print("== RC05: Marretão articulado no Derruba (só com --rc05)")

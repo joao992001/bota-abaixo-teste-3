@@ -60,6 +60,8 @@ var flash := 0.0
 var ult_atk := ""
 var ult_combo := 0
 var hit_q := -1
+var hit_visto := false   # o quadro do acerto do motor já foi mostrado (pose de contato sem mola nesse quadro)
+var snap := false
 var vel_ant := Vector2.ZERO
 var acc := Vector2.ZERO
 
@@ -150,6 +152,23 @@ func _physics_process(dt: float) -> void:
 ## Um quadro do rig (o laboratório chama direto, quadro a quadro, sem física).
 func passo_rig(dt: float) -> void:
 	_le_estado(dt)
+	# quadro do acerto do MOTOR: a pose de contato entra INTEIRA neste quadro (sem mola), mesmo que o congelamento
+	# (hitstop) comece junto — a face da marreta toca o alvo no quadro em que o golpe acerta
+	var acerto: bool = String(S.get("atk", "")) != "" and bool(S.get("atk_hit", false))
+	if not acerto:
+		hit_visto = false
+	elif not hit_visto and not pose.is_empty():
+		hit_visto = true
+		snap = true
+		fx = float(S.get("facing", 1.0)) if float(S.get("facing", 1.0)) != 0.0 else fx
+		var alvo_h := _alvo(dt)
+		_molas(alvo_h, dt)
+		snap = false
+		_resolve()
+		_secundario(dt)
+		_resolve_xf()
+		queue_redraw()
+		return
 	if float(S.get("hitstop", 0.0)) > 0.0 and not pose.is_empty():   # congelamento do MOTOR: pose parada, tremor de 1 px
 		tremor += 1
 		queue_redraw()
@@ -436,6 +455,10 @@ func _mola_v(k: String, alvo_v: float, f: float, z: float, dt: float) -> float:
 	if not pose.has(k):
 		pose[k] = alvo_v
 		vel_c[k] = 0.0
+	if snap:
+		pose[k] = alvo_v
+		vel_c[k] = 0.0
+		return alvo_v
 	var x := float(pose[k])
 	var vv := float(vel_c[k])
 	vv = _mola_impl(x, vv, alvo_v, TAU * f, z, dt)
@@ -835,6 +858,15 @@ func fantasma(alfa: float) -> void:
 	fantasmas.append([XF.duplicate(), _base(), 0.0, cj, alfa * 0.7])
 	if fantasmas.size() > 5:
 		fantasmas.pop_front()
+
+
+## Centro da cabeça da marreta em coordenadas do ROBÔ (pés na origem; x já espelhado pelo lado) — para os testes
+## conferirem o contato com a área de acerto do motor.
+func marreta_no_robo() -> Vector2:
+	if not J.has("cabo0"):
+		return Vector2.ZERO
+	var c: Vector2 = Transform2D(float(J["ma"]), J["cabo0"]) * _pt("marreta", "centro_cabeca")
+	return Vector2(c.x * fx, c.y)
 
 
 func relatorio() -> Dictionary:

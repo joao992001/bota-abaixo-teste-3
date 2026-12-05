@@ -15,6 +15,7 @@ const Menus := preload("res://ui/menus.gd")
 const Eventos := preload("res://modes/eventos.gd")
 const Laboratorio := preload("res://ui/laboratorio.gd")
 const RigNovo := preload("res://player/rig/rig_novo.gd")
+const RigMp13 := preload("res://player/rig/rig_mp13.gd")
 const T := 64
 
 enum S { JOIN, RUN, SCORE, WIN, MENU, MODES, HOWTO, OPTIONS, ARENAS, AJUSTES, EVENTOS, CONTROLES, INTRO, CONFIGPAD, SELSPELLS, SELEVENTOS, DETONAR, TESTPAD }
@@ -27,6 +28,10 @@ var lab: Node = null
 ## partidas; sem a flag o jogo é o oficial. `--rc05=N` = só o jogador N (os outros Marretões ficam oficiais: comparação).
 var rc05 := false
 var rc05_so := -1
+## MP13 (experimental, reversível): `--mp13` veste o Marretão com o corpo articulado da arte APROVADA (pacote MP13,
+## data/rigs/marretao_mp13.json); sem a flag o jogo é o estável. `--mp13=N` = só o jogador N (comparação lado a lado).
+var mp13 := false
+var mp13_so := -1
 var lab_mode := false        # LABORATÓRIO aberto
 var perf_acc := {}             # tempo gasto por parte (medição --perf)
 var lost_pads: Array = []      # jogadores cujo controle desconectou no meio da partida (índices)
@@ -103,6 +108,13 @@ func _ready() -> void:
 	if OS.get_environment("BA_RC05") != "":
 		rc05 = true
 	robots_root.child_entered_tree.connect(_rc05_anexa)
+	for a in OS.get_cmdline_user_args():
+		if a == "--mp13" or a.begins_with("--mp13="):
+			mp13 = true
+			mp13_so = int(a.substr(7)) - 1 if a.begins_with("--mp13=") else -1
+	if OS.get_environment("BA_MP13") != "":
+		mp13 = true
+	robots_root.child_entered_tree.connect(_mp13_anexa)
 	overlay = Node2D.new()
 	overlay.draw.connect(_draw_overlay)
 	world.add_child(overlay)
@@ -194,6 +206,20 @@ func _rc05_anexa(n: Node) -> void:
 	rg.setup(n, "marretao", "marretao_rc05")
 	rg.relogio_motor = true
 	rg.debug = false
+	rg.no_jogo = true
+	n.add_child(rg)
+	n.vis.rig_ext = rg
+
+## MP13: Marretão entrando na partida → corpo articulado MP13, filho do robô. Só LÊ o estado do robô (física, combate,
+## controle, hitbox intactos); o visual estável cede o desenho do corpo pelo mesmo gancho do RC05 (`vis.rig_ext`).
+func _mp13_anexa(n: Node) -> void:
+	if not mp13 or not (n is CharacterBody2D) or n.get("vis") == null or n.vis.rig_ext != null:
+		return
+	if Data.MODELS[posmod(int(n.vis.model), Data.MODELS.size())] != "marretao" or (mp13_so >= 0 and int(n.pid) != mp13_so):
+		return
+	var rg: Node2D = RigMp13.new()
+	rg.name = "rig_mp13"
+	rg.setup(n)
 	rg.no_jogo = true
 	n.add_child(rg)
 	n.vis.rig_ext = rg

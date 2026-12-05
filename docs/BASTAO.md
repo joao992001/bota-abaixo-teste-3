@@ -46,10 +46,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   - [x] 3. `rig_mp13.gd` (marreta rígida 2 pegas, IK, pés, lenço/antena, 6 rostos mascarados) + prova de guarda × MP11-01
   - [x] 4. Seis montagens (guarda, corrida, compressão, prep. pesado, impacto, comemoração) 1× e ampliado
     (`--mp13lab=DIR`; provas em `art/out/mp13/mp13_*.png`)
-  - [ ] 5. Integração `--mp13` / `--mp13=N` (estados do motor, relógio do motor) + teste `--so=mp13`
+  - [x] 5. Integração `--mp13` / `--mp13=N` (estados do motor, relógio do motor) + teste `--so=mp13` (10/10 ok)
   - [ ] 6. Evidências (vídeos 60 q/s, antigo × novo, luta livre), rubrica, relatório; bateria + desempenho
-- Próximo passo exato: passo 5 — em `main.gd` bloco `--mp13`/`--mp13=N` igual ao `_rc05_anexa` (só Marretão,
-  `n.vis.rig_ext = rg`); teste `--so=mp13` em `tests/driver.gd` (modelo: rc05_test).
+- Próximo passo exato: passo 6 — `--mp13cap=DIR` (tests/mp13_cap.gd: ab, zoom_estavel, zoom_mp13, escuro, luta,
+  luta_zoom) → ffmpeg em `out/videos/mp13_*.mp4`; relatório `docs/revisoes/mp13_marretao_articulado.md`; bateria.
 
 ### DV01 · DIREÇÃO VISUAL DO MARRETÃO — ⏸ SUSPENSA (2026-12-04): proposta NÃO aprovada artisticamente
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04
