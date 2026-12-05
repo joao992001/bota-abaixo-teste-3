@@ -4,8 +4,16 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-04 (RC05 — Marretão articulado integrado no Derruba)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-05 (MP13 — Marretão novo com a arte aprovada, jogável sob flag)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-05, sessão 018QUPBQ…) MP13 — MARRETÃO ARTICULADO COM A ARTE APROVADA, EXPERIMENTAL, aguardando a direção.**
+Pacote oficial em `art/src/mp13/fonte/` (imutável) → derivados `game/assets/robo/mp13/` (`art/src/mp13/deriva.py`) → rig
+próprio `game/player/rig/rig_mp13.gd` + `data/rigs/marretao_mp13.json` (marreta rígida 2 pegas, IK braço/perna, pés
+plantados, 6 rostos mascarados na tela, lenço/antena com atraso). Liga com `-- --mp13` (todos) ou `-- --mp13=1` (só P1);
+**sem a flag o jogo é o estável**. Combate/física/controller intactos (a física das duas pistas é idêntica quadro a quadro).
+Fallback para o visual estável: pendurado/subindo/congelado, armadura/mecha/forma/arma de spell. Provas `art/out/mp13/`,
+vídeos `out/videos/mp13_*.mp4`, teste `--so=mp13`. Registro, rubrica e pendências (cor do jogador no corpo é a principal):
+`docs/revisoes/mp13_marretao_articulado.md`. Só Linux executado; .exe não rodado; nenhuma partida jogada à mão.
 **▶ (2026-12-04, sessão 018QUPBQ…) DV01 SUSPENSA — a proposta (A Operário de brinquedo) NÃO foi aprovada artisticamente.**
 A direção de arte do projeto assume a concepção visual dos personagens (design, proporções, identidade, peças, expressões,
 referências de poses) e enviará o material aprovado; o trabalho seguinte é só a implementação técnica na Godot.
