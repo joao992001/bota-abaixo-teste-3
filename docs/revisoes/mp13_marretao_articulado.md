@@ -85,6 +85,12 @@ degrau, subir o degrau. Telemetria por quadro em cada pasta de captura (`telemet
 - Contato (`--so=mp13`, 13/13): no quadro em que o motor marca o acerto, a cabeça da marreta está sobre o corpo do alvo
   real (P2 parado a 62 px: rápido e pesado; a 40 px: pesado) e, sem alvo, dentro da área de acerto do motor.
 - Custo: 0,30 ms/quadro em média no jogo (máx. 3–4 ms isolados no renderizador por software); 4,7 MB de textura.
+- Protocolo de desempenho (`--perf-derruba`, Canteiro, 4 bots, pior caso, 45 s): 4 Marretões estáveis × 4 MP13, duas
+  rodadas do MP13. CPU do jogo 5,70 → 6,44 / 6,82 ms por quadro (orçamento 8); p99 10,1 → 10,7 / 11,9 ms; quadros
+  acima de 12 ms 0,3 → 0,4 %. Os 4 rigs juntos: lógica 0,82–0,86 ms, desenho 0,36–0,41 ms, e o desenho do estável sai
+  (1,05 → 0,50 ms) — por Marretão ~0,3 ms, abaixo do limite de 0,5 ms do protocolo. Picos dos 4 rigs somados de 7–11 ms
+  em 8–13 quadros por rodada, mas em quadros DIFERENTES nas duas rodadas (mesma semente) = engasgo da máquina, não do
+  rig; o 1º quadro da partida custa ~5 ms (preparação, uma vez). Registrado em `docs/manuais/desempenho.md` §5.
 
 ## 7. Rubrica 0–4 (só o que foi observado; 0 ruim · 1 fraco · 2 experimental · 3 bom · 4 referência)
 | Eixo | Nota | Base |
@@ -98,7 +104,7 @@ degrau, subir o degrau. Telemetria por quadro em cada pasta de captura (`telemet
 | Peso, humor, intenção | 2 | carga inclinando para trás, impacto baixo com rosto de esforço, rostos por evento; corrida e secundário ainda modestos |
 | Transições | 2 | sem saltos nos quadros revistos depois da correção do contato; virada é troca instantânea de lado (como o estável) |
 | Qualidade visual | 3 em pose · 2 em movimento | a arte aprovada inteira, nítida a 1× e ampliada; em movimento a corrida e a virada ainda são simples |
-| Desempenho | 3 | 0,30 ms/quadro; bateria `--so=desempenho` (ver §8) |
+| Desempenho | 3 | ~0,3 ms por Marretão; 4 MP13 no pior caso: +0,7–1,1 ms de CPU, dentro do orçamento; picos não repetem no mesmo quadro |
 
 Contato, Responsividade e Legibilidade-personagem chegam a 3, mas Legibilidade-quem-é-quem (1) e Qualidade visual em
 movimento (2) **não** chegam: **não proponho aprovação final**. Falta também a avaliação humana jogando.

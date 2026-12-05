@@ -81,6 +81,7 @@ quadros com o que estava acontecendo, tabela por partida) e `DIR/quadros.json` (
 | 11-27 | antes (linha de base) | 5,6 ms | 12,7 ms | 2,0 % | bots 14 · eventos 11,4 · engenhocas 7,6 |
 | 11-28 | depois das correções da seção 4 | 7,2 ms* | 11,1 ms | **0,3 %** | bots 3,7 · física 3,5 · engenhocas 2,1 · eventos 2,1 |
 | 11-28 | sessão longa (4–6 partidas seguidas) | estável | — | — | objetos por partida: antes +2,5–3,3 mil → depois +5–20; órfãos 0 |
+| 12-05 | 4 Marretões estáveis (`--modelos=0,0,0,0`) × 4 Marretões MP13 (`--mp13`), 2 rodadas | 5,70 → 6,44 / 6,82 ms | 10,1 → 10,7 / 11,9 ms | 0,3 → 0,4 % | `rig_mp13` (4 rigs) 0,82–0,86 média, máx 7–11 ms em quadros que MUDAM entre rodadas (engasgo da máquina); `rig_mp13_desenho` 0,36–0,41; `draw_robos` cai 1,05 → 0,50 |
 
 \* A média subiu porque o HUD novo (A50: retrato animado, número de dano vivo) entrou entre as duas medições e a máquina
 oscila ±1 ms; os picos (o que o jogador sente como "queda de FPS") caíram.
