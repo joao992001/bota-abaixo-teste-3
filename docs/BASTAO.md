@@ -32,6 +32,23 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
+### MP13 · NOVO MARRETÃO ARTICULADO com a arte APROVADA (pacote MP13 da direção de arte) — EXPERIMENTAL, reversível
+- Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-05
+- Pedido: pacote oficial `art/src/mp13/fonte/` (MP11 poses, MP12 peças + 6 rostos; PROMPT_CLAUDE.md). Corpo articulável
+  fiel à guarda MP11-01, rig hierárquico próprio, jogável sob flag (estável selecionável), provas, vídeos, relatório.
+  NÃO mexer em combate, hitbox, alcance, dano, cooldown, hitstop, física, controller, modos, outros robôs. C3.1/R1/RC05
+  preservadas. Originais imutáveis (só derivados). Nada de arte nova/redesenho.
+- Arquivos reservados: `art/src/mp13/`, `art/out/mp13/`, `game/assets/robo/mp13/`, `game/player/rig/rig_mp13.gd`,
+  `data/rigs/marretao_mp13.json`, `docs/revisoes/mp13*`, `out/videos/mp13_*`; em `main.gd` só o bloco `--mp13`.
+- Passos:
+  - [ ] 1. Pacote no repo (hash conferido) + calibração da guarda (escala/pivô/ordem por peça)
+  - [ ] 2. Derivados para o jogo (alfa tratado sem limiar cego) em `game/assets/robo/mp13/`
+  - [ ] 3. `rig_mp13.gd` (marreta rígida 2 pegas, IK, pés, lenço/antena, 6 rostos mascarados) + prova de guarda × MP11-01
+  - [ ] 4. Seis montagens (guarda, corrida, compressão, prep. pesado, impacto, comemoração) 1× e ampliado
+  - [ ] 5. Integração `--mp13` / `--mp13=N` (estados do motor, relógio do motor) + teste `--so=mp13`
+  - [ ] 6. Evidências (vídeos 60 q/s, antigo × novo, luta livre), rubrica, relatório; bateria + desempenho
+- Próximo passo exato: passo 1 (calibração com janelas locais; `art/src/mp13/calibra.py`).
+
 ### DV01 · DIREÇÃO VISUAL DO MARRETÃO — ⏸ SUSPENSA (2026-12-04): proposta NÃO aprovada artisticamente
 - Quem: sessão 018QUPBQj4sLX3w64QQJCiVt · Desde: 2026-12-04
 - Pedido do usuário (dossiê DV01, `docs/revisoes/dv01/`): "um robô divertido, lutando e articulado". A direção NÃO
