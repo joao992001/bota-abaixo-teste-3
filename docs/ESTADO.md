@@ -4,28 +4,235 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-11-26 (fim da sessão 1 da conta A)
-**Comece por `docs/COMO_TRABALHAR.md`** (como conversar, ordem de trabalho, testes, entregas, passagem de bastão).
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-05 (DV02 — nova direção dos personagens; MP13 encerrado)
+**Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-05, sessão 018QUPBQ…) DV02 — NOVA DIREÇÃO DOS PERSONAGENS; experimentos anteriores ENCERRADOS.**
+A direção descontinuou a aparência e a linguagem corporal usadas até agora (RC05, DV01, MP13). Nova referência de
+PRINCÍPIOS: Ultimate Chicken Horse, sem copiar — pequenos robôs operários improvisados, desajeitados e engraçados, cabeça
+grande, membros elásticos, botas e ferramenta exageradas, cores chapadas, contorno orgânico; movimento cartunesco e vivo
+sem perder controle. Regra prática no topo de `docs/estilo_visual.md`; registro e metodologia (conceito → montagem mínima
+→ demo curta → escala real → validar → ampliar) em `docs/revisoes/dv02/DV02_redirecionamento.md`. **MP13 removido** do
+projeto (último estado `798fff9`); RC03–RC05/DV01 encerradas sem apagar (base técnica). Técnica que fica:
+`docs/manuais/rig.md`; captura A/B geral `--capab=DIR --capab-rig=rc05` (`game/tests/cap_ab.gd`). O jogo estável não
+mudou. **Próximo:** esperar o conceito simplificado do Marretão da direção de arte; até lá, nenhum visual novo de personagem.
+**(antes, encerrado na DV02) MP13 — Marretão articulado com o pacote de arte MP11/MP12**, jogável sob `--mp13`, física
+idêntica ao estável, 13/13 testes; não aprovado (quem-é-quem 1, movimento 2). Removido; registro
+`docs/revisoes/mp13_marretao_articulado.md`, código em `798fff9`.
+**▶ (2026-12-04, sessão 018QUPBQ…) DV01 SUSPENSA — a proposta (A Operário de brinquedo) NÃO foi aprovada artisticamente.**
+A direção de arte do projeto assume a concepção visual dos personagens (design, proporções, identidade, peças, expressões,
+referências de poses) e enviará o material aprovado; o trabalho seguinte é só a implementação técnica na Godot.
+**Não produzir novas versões visuais até receber essa documentação.** Código, infraestrutura, rig e experimentos
+preservados (`art/src/dv01/`, `art/out/dv01/`, `docs/revisoes/dv01_direcao_visual.md`, RC05 e anteriores). Nada no jogo mudou.
 
-**Onde paramos:** reformulação do Derruba v2 IMPLEMENTADA (D1–D5, Fachada, eventos nas 3 cenas, perfil, gangorra,
-Projetos) e a **interface nova "Canteiro vivo" (A21) no jogo** — abertura (robô sorteado marreta, letras caem), menu
-com placas em coluna, mapas no tapume, **ajustes em 5 etapas obrigatórias** (1 Engenhocas → 2 Eventos → 3 Vidas →
-4 Jogadores → 5 Detonar; `game/ui/selecao.gd`, kit `game/ui/obra.gd`). Spells = "Engenhocas" (A20). Último `.exe`
-entregue com isso. Bateria: 443 ok (1 falha da abertura corrigida depois, teste `--so=controles` ok).
+**(antes) RC05 — PRIMEIRO PERSONAGEM COMPLETO E INTEGRADO ENTREGUE (EXPERIMENTAL), não aprovado pela direção.** Marretão articulado com a arte oficial (`data/rigs/marretao_rc05.json`, fonte `art/src/rc05/monta_rc05.py`):
+guarda, locomoção, salto, rápido R1, pesado/carregado C3.1, reações/arremesso/recuperação e esquiva própria. Liga com
+`-- --rc05` (todos) ou `-- --rc05=1` (só P1, para comparar); **sem a flag o jogo é o oficial estável** (nenhum rig é
+criado). Combate, hitboxes e controller sem mudança. Reserva no corpo oficial: armadura/mecha/forma, arma de spell,
+pendurado/subindo/congelado. Vídeos `out/videos/rc05_*.mp4`, pranchas `art/out/rc05/`, zip
+`out/build/windows/Bota-Abaixo-RC05-Marretao.zip` (fora do git). Teste `--so=rc05` (8/8); bateria 734 ok / 0 falhas.
+Registro e pendências (R1 proporção é a principal): `docs/revisoes/rc05_marretao_integrado.md`. Só Linux executado; o
+.exe não foi rodado e não houve partida jogada à mão. Não seguir sem avaliação.
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 2.2 — ATAQUE RÁPIDO (piloto do formato de ação) ENTREGUE, aguardando a
+direção.** R1 = `data/rigs/marretao_rc04r1.json` (C3.1 + rápido novo, `modo: "acao"`, caminho isolado no `rig_novo.gd`;
+combate intacto). Face no alvo a 0,00 px em N+2 de 40 a 108 px, andando, investida, virada e combo; volta à guarda no
+quadro em que o motor devolve o controle. Vídeos `out/videos/rc04_f22_*.mp4`, folhas `art/out/rc04/f22/`, .bat
+`RC04-F22-Rapido-Oficial-C31-R1.bat`, regressão `C31xR1`. Limitações e sequência proposta:
+`docs/revisoes/rc04_f22_ataque_rapido.md` §7–§8. Não seguir sem avaliação.
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 2.1 — AUDITORIA VISUAL DO MARRETÃO ENTREGUE, atividade ENCERRADA.** Só
+diagnóstico: vídeo 60 fps OFICIAL × LAB C3.1 (`out/videos/rc04_f21_auditoria_60fps.mp4`), inventário A/B/C, A–E,
+identidade, ficha do rápido, pendências, parecer do revisor: `docs/revisoes/rc04_f21_auditoria_visual.md`. Maiores
+problemas do LAB: contato do rápido (lógico N+2 × visual N+10), esquiva inexistente, cabo "mastro". Próximo (só com
+aprovação): golpe rápido como piloto do formato de ação.
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 2.0 — INFRAESTRUTURA DE ANIMAÇÃO ENTREGUE, atividade ENCERRADA.** Regressão
+das versões A/C/C2/C3/C3.1 dentro da bateria (telemetria byte a byte, `tests/anim_ref/`), ferramenta única
+`python3 tools/anim.py` (regressao ~31 s, rodar, medir, comparar, folhas, videos, revisao, lancadores, binario), .bat por
+lista, formato de ação especificado (não implementado). Nenhuma animação/rig/combate mudou. Registro, comandos, cobertura,
+demonstração de falha e limitações: `docs/revisoes/rc04_f20_infraestrutura.md`. Próximo (só com aprovação): avaliação
+visual breve das animações do Marretão, depois o golpe rápido como piloto.
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 1 ENCERRADA; transição para a FASE 2 (metodologia).** A direção selecionou
+a C3.1 como referência experimental do pesado (aprovação provisória; sem C3.2; oficial NÃO substituída). Entregue a
+retrospectiva com princípios universais × soluções do Marretão × hipóteses, auditoria das ferramentas, fluxo
+simplificado, inventário das animações do Marretão, cronograma F2 e recomendação: `docs/revisoes/rc04_f2_retrospectiva.md`.
+Pendências D1–D10 + método: `docs/pendencias_animacao.md`. **Não produzir animação nem refatorar antes da avaliação da
+direção.**
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 1.5 — C3.1 ENTREGUE; rodada isolada do pesado ENCERRADA (desenvolvimento
+interrompido por pedido do usuário), aguardando a avaliação prática da direção.** C3.1 = C3 com rebote espalhado em +1…+3
+(E01), volta R02 (E02/E03) e saída para o controle no espaço da TELA (E04: sem molinete, pico ≤ 25°/q); impacto, tempos e
+combate idênticos. `data/rigs/marretao_rc04c31.json` (fonte `art/src/rc04/f15/`), vídeos `out/videos/rc04_f15_*.mp4`,
+folhas `art/out/rc04/f15/quadros/`, .exe `RC04-F15-C3xC31.bat` (`tools/exportar.sh`; zip em `out/build/windows/`).
+Registro, validação (11 situações + 20 interrupções, bateria, editor × binário), defeitos D1–D10 e parecer do revisor
+("precisa de outra rodada; não é regressão"): `docs/revisoes/rc04_f15_c31.md`. Nada no jogo; sem M2; C3.1 não substitui a oficial.
+**▶ (2026-12-04, sessão 017desNJ…) RC04 FASE 1.4 — C3 EXPERIMENTAL NO MOTOR ENTREGUE, fase ENCERRADA, aguardando a
+avaliação do usuário.** C3 = P04 + I01 + apoios, E01 (volta contra alvo IMÓVEL), E02 (I01-alto), E03 (rampa N+17→N+24),
+pés alt/rol/contato na trilha por chaves (isolado do RC04; A/C/C2 iguais), saída quando o motor devolve o controle.
+11 situações C2×C3 no relógio do motor, critérios `art/out/rc04/f14/C2xC3_criterios.csv`, folhas `art/out/rc04/f14/quadros/`,
+vídeos `out/videos/rc04_f14_*.mp4`, .exe controlável `RC04-F14-C2xC3.bat` (gerar com `tools/exportar.sh`). Registro,
+bloqueios restantes e parecer do revisor: `docs/revisoes/rc04_f14_c3.md`. Revisor: NÃO APROVA (N+0→contato da C3 melhor
+que a C2; a volta tem tranco em +1 e laço de 270°). O molinete ao ceder o controle com virada foi corrigido. Nada no jogo;
+sem M2.
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 1.3 — P04 + LIMITES DO RIG ENTREGUES, fase ENCERRADA, aguardando a avaliação
+da direção.** P04 (P03 + trocas pontuais), impacto I01 (−17,5°) × I02 (−7,5°) × I03 (cópias B+/C−/P+), estudos de viseira,
+pés e volta, microtestes T01–T03 (vídeos `out/videos/rc04_f13_*.mp4` + telemetria). Tudo na réplica do rig; nada no jogo.
+Registro, números, problema estrutural da volta contra alvo parado e recomendação para a C3: `docs/revisoes/rc04_f13_sintese.md`
+(fonte `art/src/rc04/f13/`, pranchas `art/out/rc04/f13/`). Não começar C3 sem a direção.
+**▶ (2026-12-04, sessão 018QUPBQ…) RC04 FASE 1.2 — ESTUDO DE POSES-CHAVE ENTREGUE, aguardando a SELEÇÃO do usuário.** Três
+propostas (P01 peso, P02 transferência, P03 síntese) × 10 momentos, estáticas, no rig real (réplica = Godot; prova
+`art/out/rc04/f12/fidelidade_rig_godot_x_replica.png`). Pranchas `art/out/rc04/f12/`, fonte `art/src/rc04/f12/`
+(`python3 art/src/rc04/f12/pranchas.py`), registro + parecer do `revisor-animacao` + recomendação (P03 como base) em
+`docs/revisoes/rc04_f12_poses.md`. Nada entrou no jogo; A/C/C2 intactos; sem C3 funcional até a escolha.
+**▶ (2026-12-03, sessão 018QUPBQ…) RC04 FASE 1.1 — C2 ENTREGUE, aguardando avaliação.** O parecer do usuário aprovou continuar
+(A 20/40, C 26/40) sem consolidar como padrão; C2 = C com outro tempo (sem pausa, descida em 6 quadros, N+24 igual;
+`data/rigs/marretao_rc04c2.json`; vídeos `out/videos/rc04_AxCxC2*.mp4`; tecla 3 no .exe). Depois, um por vez: pose de
+impacto → clarão → recuperação. **Antes (F1):** marretada PESADA do Marretão, A (RC03b) × C (RC04). C = pose por quadro no relógio do motor + IK só de contato (`data/rigs/marretao_rc04.json`, fonte
+`art/src/rc04/poses_pesado.py`); A (`marretao.json`) intocada. Registro, números e como rodar: `docs/revisoes/rc04_marretada.md`.
+Vídeos `out/videos/rc04_AxC*.mp4`, quadros/curva/telemetria `out/estudos/rc04/`, .exe `Bota-Abaixo-RC04-Marretao.zip`
+(`-- --rig04`). Instaladas a skill `direcao-animacao` e o agente `revisor-animacao` (aprovados na F0). Próximo: nota do usuário
+na rubrica; se aprovar, rápido e reações (uma ação por vez). RC03c substituída. Guindaste SUSPENSO; Marretão NÃO é
+esqueleto-mestre; combate do jogo NÃO mudou.
+**▶ (2026-12-03) RC02 — reformulação do combate (PRIORIDADE do usuário): M0 entregue, aguardando decisões** — ver AGUARDANDO
+USUÁRIO no `docs/BASTAO.md` e `docs/revisoes/rc02/M0_auditoria_e_proposta.md`. Diretriz completa enviada pelo usuário (RC02):
+não mexer no combate antes da aprovação; M2 só em laboratório isolado.
+**▶ (2026-12-03, sessão 017desNJ…) Fundação do Canteiro REFEITA — conceito APROVADO, implementação PAUSADA** a pedido do
+usuário (vem uma mudança mais importante). Tudo no item PAUSADO da FILA do `docs/BASTAO.md` (fotografia
+`art/out/fase1/fundacao_v2.png`, conteúdo aprovado e próximo passo exato). Também hoje: manômetro recalibrado (0–100%, 3 faixas
+da regra) e .exe `Bota-Abaixo-windows-2026-12-03-manometro.zip`.
+**▶ A64 (2026-12-02, sessão 017desNJ…):** usuário jogando: combate destrói demais; recusou tirar o dano da luta → **peças com vida ×2** (`canteiro.vida_mult` 2) e **crítico = 4** (era quebra na hora). Bots só lutando, aos 90 s: Canteiro 34→20%, Cargueiro 49→33%. .exe enviado; aguarda ele jogar. Bateria 700 ok + 2 testes ajustados; `renascer` instável com evento G04. A63 segue aguardando aprovação.
+**▶ PASSAGEM (2026-12-02, sessão 01HthQDx…):** em andamento **A63 — engenhocas e eventos do tema do Cargueiro**: o usuário escolheu
+5 eventos (G15 Gaivotas Ladras, G16 Raios, G17 Cardume, G18 Baú do Tesouro, G19 Neblina do Mar) e 7 engenhocas (A09 Bomba de
+Profundidade, A10 Âncora, C06 Arpão, C07 Rede de Pesca, C08 Mangueira de Incêndio, D07 Boia Salva-vidas, T08 Mecha Submarino); fichas em
+`docs/fases/derruba/f2_cargueiro/{eventos,spells}.md`; prancha de conceito `art/out/fase2/elementos_tema.png` ENVIADA, falta ele aprovar
+e escolher a ordem (sugestão: Baú do Tesouro e Arpão primeiro). Ele também está testando o .exe (Cargueiro no menu + A62).
+**▶ FASE 2 (2026-11-29, sessão 01HthQDx…):** plataformas A57 nas 3 cenas (Destroços = A59 mangue com contêineres nos galhos); perigos refeitos no padrão de animação e APROVADOS: M1 contêiner, M2 gancho, M3 onda (A58), M4 maré, M5 boia, M6 rede, M10 tubarão; M7 cúpula virou A60 (a cúpula inteira alaga 13 s e seca; 4 rachas); **transições v2 (A61) aprovadas**: tempestade+raio+clarão → ilha · Kraken afunda o navio → Atlântida (`game/modes/trans_cargueiro.gd`); **M12 Kraken em Atlântida** aprovado (`mec_kraken.gd`). Bateria completa: **702 ok, 0 falhas**. M8 lustre, M9 concha e M11 gêiser também refeitos e aprovados: **todos os perigos M1–M12 aprovados**. **A62 (2026-11-29): combate menos destrutivo no jogo todo** (fontes de dano medidas por `canteiro.estat` + `--estudo-destruicao=N [--estudo-arena=ID]`). **Cargueiro disponível no menu** (eventos G02/G06/G10) e .exe enviado: o usuário vai testar e depois definir engenhocas/eventos novos do mapa. Bateria 703 ok. `tools/captura_etapas.sh`: bot = J (marretada pesada do teclado A); precisa de `xdotool`.
+**▶ FASE 2 · CENA 1 (2026-11-28):** M3 onda refeita como animação procedural e APROVADA (`mec_onda.gd`, manual `docs/manuais/animacao.md`);
+plataformas no tema do mar APROVADAS — **A57: peças do tema + apoio visível, fases recheadas de plataformas** (prancha
+`art/out/fase2/plataformas_cena1_novas.png`, fonte `art/src/cenarios/f2_plataformas.py`). Falta levar ao jogo e refazer M1/M2:
+passos exatos no bloco da Fase 2 do `docs/BASTAO.md`.
+**Comece por `docs/COMO_TRABALHAR.md` e pelo quadro `docs/BASTAO.md` (tarefas em andamento de cada chat, arquivos
+reservados e o próximo passo exato — o gancho de início de sessão já mostra).** Branch de trabalho: `claude/practical-maxwell-hldv9n` (tudo commitado e enviado;
+bateria completa 623 ok, 0 falhas no último commit). O usuário APROVOU todos os visuais até aqui (lotes 1 e 2 + mochila + Corredor).
 
-**PRÓXIMO PASSO (o usuário acabou de avaliar — fazer nesta ordem):** `docs/avaliacoes/2026-11-26_interface/AVALIACAO.md`
-(7 pontos, prints na mesma pasta):
-1. Menu: logo por cima da placa JOGAR (e cabo cruzando o logo) → separar.
-2. Modos: tirar Batata/Rei/Fuga, só DERRUBA, no visual novo (ou pular a tela de modos — perguntar).
-3. Mapas: fazer IGUAL à prancha aprovada `6_referencia_mapas_preferida.png` (Sorteio, Canteiro com capacetes das
-   cenas, 2 cartazes bloqueados de exemplo com lona/cadeado, régua dos Projetos).
-4. Fim da partida: REMOVER a tela antiga de placar ("P1 1 de 5 estrelas") que ainda aparece antes dos resultados.
-5. Recompensas em TELAS PRÓPRIAS animadas antes dos resultados: Gangorra (grande, prêmios nas pontas, agulha vai e
-   volta e termina num lado) e Projetos de Demolição (repensar a evolução; conferir a lógica +1/+2 vs quadrados).
-   → fazer PRANCHA primeiro.
-6. Resultados: estatísticas por jogador + CRONÔMETRO para escolher a opção. Tirar o círculo com estrela (feio).
-7. Pausa: visual novo; propor (A/B) se ganha Configurar mapa / Selecionar mapa.
-Pendentes antigos: limiares 30%/70% (usuário quer testar antes), números PROVISÓRIOS (P1, P3, P4/P6).
+**Ideia em espera (2026-11-28):** online via **Steam Remote Play Together** (sem netcode; anfitrião no PC, convidados em
+PC/Steam Deck/celular/TV pelo Steam Link; consoles não). Só quando o jogo for para a Steam. Netcode próprio: não agora.
+**▶ CORREÇÕES URGENTES DO CANTEIRO (2026-11-28) — A56:** (1) **regra dos 90 s**: só a verificação de tempo decide a rota
+(90 s com 4 vidas, ±15 s por vida; < 35% fica · 35–70% Fachada · ≥ 70% subterrâneo; o A53b virava em ~20 s) — estudo
+`--estudo-destruicao=N [--estudo-nivel=2 --estudo-eventos=3 --estudo-regra]`; (2) **caixas de engenhoca no subterrâneo**
+(`spells.spawn_points` usa o chão firme quando faltam peças); (3) **FPS da G03** (porcas em atlas + teto 24; `--perf-cena=2
+--perf-evento=G03`); (4) **controle principal**: só o 1º controle conectado (e o teclado) mexe nos menus, quem pausou mexe na
+pausa, em MAPEAR/TESTAR o controle escolhido assume até voltar (`PlayerInput.principal`, `menus.dono`, etiqueta PRINCIPAL no hub).
+Testes `--so=caixas_subsolo,principal,verificacao,etapas`. Falta o usuário jogar para confirmar os números.
+**▶ BOTS EDITÁVEIS NA ENTRADA FEITO — A52** (prancha `art/out/ui/jogadores_bots.png`): R1/RB edita o próximo bot (borda e
+etiqueta "P1 EDITANDO"), ▲▼ linha, ◄► ROBÔ/VISUAL/COR/DIFICULDADE (capacetes), TIRAR BOT tira só ele, VOLTAR volta ao próprio
+cartão; Y com a mesa cheia não tira mais todos. `main.gd` (`_proximo_bot`, `_editar_bot`), `hud.gd` (`_bot_card`).
+**▶ FASE 2 · BLOCO C FEITO (2026-11-28):** água + perigos M1–M11 do Cargueiro no jogo (M7 racha, M8 lustre, M9 concha, M11 gêiser
+nesta passada); testes `--so=agua,m1..m11,cargueiro,mapa` verdes; capturas `art/out/fase2/uso/`. Usuário: "faltam muitos ajustes
+visuais, depois a gente lapida" → FILA. **Antes de capturar num contêiner novo: `godot --headless --path game --import`.**
+**▶ BASTÃO CONTÍNUO (2026-11-28):** quadro `docs/BASTAO.md` + gancho `.claude/hooks/session-start.sh` (mostra o quadro em todo
+chat novo) + regras em `docs/COMO_TRABALHAR.md` §6. Até 3 chats na mesma branch: pegue a tarefa no quadro, envie a cada passo.
+**▶ FASE 2 · DOSSIÊ APROVADO (A55) + BLOCO A FEITO** (`levels/cargueiro_perdido.lvl`, manifesto, `--so=cargueiro` verde com as 2 rotas,
+vitrine `--cargueiro=DIR`; fase escondida do menu até ficar jogável). Próximo: bloco B (arte) — ver FILA do `docs/BASTAO.md`.
+**▶ (anterior) FASE 2 · DOSSIÊ COMPLETO** (`docs/fases/derruba/f2_cargueiro/DOSSIE.md`: situação, 5 perguntas,
+plano A–F). Novo nesta passada: fichas das 3 cenas iguais às fotos, fundo vivo, regra da água com números, eventos G15–G19,
+engenhocas na água + A09/D07, skins K16–K20, storyboard das 2 transições `art/out/fase2/transicoes.png`.
+**▶ FASE 2 · CARGUEIRO PERDIDO — biblioteca + esquema (aguardando aprovação)**: tema fundo do mar descendo (APROVADO); 3 cenas
+Cargueiro no Alto-Mar → Destroços do Cargueiro (40%) / Atlântida (65%) (APROVADO); regra-assinatura ÁGUA; estruturas/perigos/eventos
+PROPOSTOS em `docs/fases/derruba/f2_cargueiro/`. Fotografias `art/out/fase2/cena*.png` (fonte `f2_prancha.py`): cena 1 APROVADA (v3, navio = moldura,
+luta em plataformas); 2a/2b refeitas no mesmo princípio, aguardando aprovação. Depois: manifesto + .lvl + arte (blocos A–F).
+**▶ EQUILÍBRIO DA DESTRUIÇÃO — A53b (substituído pelo A56)** (meta 65% a qualquer momento → subterrâneo; 40% no tempo → Fachada; luta quebra mais;
+reação em cadeia). Falta o usuário jogar para confirmar. Também: menus com segurar-repete e o fluxo configurar/selecionar mapa termina
+na escolha dos personagens.
+**▶ PROJETOS DE DEMOLIÇÃO v2 FEITO — A53** (prancha `art/out/ui/projetos_v2.png`, vídeo `out/videos/projetos_v2.mp4`, vitrine
+`--projetos=DIR`): cena única em papel e giz (tickets dos ganhos, prédio do projeto, bola da grua derruba 1 andar por ponto,
+contador de casas; completo = poeira + cartaz LIBERADO!/EM BREVE; sem mapa a liberar = "+N GUARDADOS"). Mapas a liberar em
+`progressao.mapas_a_liberar` (vazio hoje). Arte `art/src/ui/projetos_export.py` → `game/assets/ui/projetos/`. Próximo: perguntar.
+**▶ SESSÃO 7 (cont. 5): CONTROLES PROFISSIONAIS FEITO — A51** (prancha `art/out/ui/controles_v2.png`, aprovada 2026-11-28).
+Modelo pelo fabricante/produto (DualSense, DualShock 4, Xbox Series/One/360, Switch Pro, genérico); OPÇÕES ▸ CONTROLES =
+central com um cartão por aparelho (pisca "é este!" ao apertar) → MAPEAR só aquele aparelho (principal + alternativo, troca
+automática, direções aceitam qualquer analógico/botão, Esc/Shift/Ctrl proibidos, salvar/restaurar) → TESTAR ao vivo (teclado:
+os dois lados + teste de fantasma). Teclado novo: A = WASD + G/Espaço H J Y U; B = setas + numérico 1–5 (notebook K L Ç O P).
+Arte em papel e giz `art/src/ui/controles_arte.py` + `controles_export.py` → `game/assets/ui/controles/`; ícones também nas dicas
+(`Kit.pad_btn`). Bateria 573/573. Falta testar com controles REAIS (só simulados aqui). Próximo: perguntar ao usuário.
+**▶ SESSÃO 7 (cont. 4): HUD DE CIMA VIVO FEITO — A50** (retrato animado, número que pula, maleta da engenhoca com/usando,
+perigo e fora; vídeo `out/videos/hud_vivo.mp4`, vitrine `--hud=DIR`). Próximo: perguntar ao usuário.
+**▶ SESSÃO 7 (cont. 4): DESEMPENHO — 2ª passada FEITA** (protocolo completo em `docs/manuais/desempenho.md`: orçamento,
+sonda `Perf` com marcadores por subsistema, cenário `--perf-derruba` (+ `--perf-partidas=N` sessão longa, `--perf-vaza`),
+regras de ouro, teste `--so=desempenho` na bateria). Corrigido: busca dos bots fatiada, sorteio de eventos espalhado,
+`modos.json` relido a cada chamada (picos de 10 ms em caixa/eliminação), `is_solid` com lista por chamada, renascimento no
+mapa todo, e 2 VAZAMENTOS entre partidas (cache de estilos e formas de colisão órfãs). Quadros acima do pico: 2,2% → 0,3%.
+Próximo alvo de desempenho: cartões do HUD (~1,2 ms/quadro, constante).
+**▶ SESSÃO 7 (cont. 3): DESEMPENHO — 1ª passada FEITA** (protocolo `docs/manuais/desempenho.md`, sonda `Perf` +
+`--perf-derruba=DIR`). Corrigido: corações do placar (triangulação falhando a cada quadro, ~7 ms), chave do cache de estilos
+(`Kit._sb`) e rota dos bots (1 cache para 4 bots → picos de 16–30 ms; agora rota por alvo). Pior caso: CPU 41,8 → 28 ms em
+média, p99 88 → 56 ms (contêiner com GL por software; num PC é 3–5× menos). Próximos alvos listados no manual.
+Obs.: uma sessão paralela tinha refeito o combate (r2) sem ver o A47 — esse trabalho duplicado ficou só no `git stash`
+local ("combate r2 desta sessão"), NÃO entrou na branch.
+**▶ SESSÃO 7 (cont. 2): SKINS v2 FEITAS** — 15 skins (3 por robô) aprovadas e no jogo (`art/src/robos/skins_lote.py --jogo`,
+biblioteca `docs/fases/derruba/f1_canteiro/skins.md`, vídeo `art/out/skins_v2/skins_no_jogo.mp4`). Corrigido: Defesa sumia (config
+salva antes dela → agora engenhoca nova entra acesa) e a tela de engenhocas cabe inteira (grade se ajusta). .exe entregue.
+Próximo: perguntar ao usuário. Pendência menor: joelheiras das skins do Marretão não aparecem no jogo (membros são do código).
+**▶ SESSÃO 7 (cont.): RECOMPENSAS + MAPAS FEITO — A49** (pranchas `art/out/recompensas/g1–g3, m1`, aprovadas 2026-11-27):
+gangorra = A · Balança da grua (`game/ui/fim.gd`, arte `art/src/ui/premio_export.py` → `game/assets/premio/`); caixas sem texto
+que dizem o prêmio (skin = figurino com cabide; engenhoca = maleta de aço; evento = caixote com sirene); presente em 5 tempos
+(decide → sai de cena → voa ao centro → treme e abre → prêmio grande no pedestal com nome e NOVO; vídeo
+`art/out/recompensas/v_gangorra_presente.mp4`). Mapas em grade 3 × 3 com páginas (◄► na borda desliza; `game/ui/menus.gd`).
+Skin revelada aparece com o visual padrão até as skins K1–K5 serem refeitas.
+**▶ SESSÃO 7: D (combate) FEITO — A47; A (animação dos robôs no jogo) FEITO — A48 (poses das animações aprovadas, cabeça com mola, jeito de andar)** (prancha `combate_r3.png`, vídeo `out/videos/combate_r3.mp4`). Pendências que sobram: C) skins K1–K5. (Os 7 pontos da avaliação de interface JÁ estavam feitos desde a sessão 2 — A22–A26; conferido em 2026-11-27, captura `out/videos/interface_atual.png`.) Perguntar ao usuário qual segue.
+**▶ PRÓXIMO PASSO:** Auditoria das engenhocas — ATAQUE CONCLUÍDO (lotes 1–4, A38–A41) e a subida da coluna do A06 REFEITA
+(sessão 6, A42: sai de um buraco em 0,35 s, passa do ponto e assenta com tranco, rachaduras escuras, poeira dos dois lados,
+o rival sobe COLADO no topo e é lançado aos 60% da subida; colisão cresce junto; faixa zebrada grossa; ícone = cravadeira;
+vídeos `out/videos/a06_coluna*.mp4`). **Controle FEITO** (A43: só o C03 Gancho muda — agarrou embaixo/na quina de estrutura alta → sobe por cima; o resto fica).
+**Defesa lote D1 FEITO** (A44: classe nova verde/cúpula/capacete; D01 Âncora de Contrapeso, D02 Airbag de Obra passivo;
+vídeos `out/videos/defesa_lote1*.mp4`) e **lote D2 FEITO** (A45: D03 Para-choque de Mola; D04 Cortina de Poeira — o
+Remendo Rápido foi reprovado; vídeos `out/videos/defesa_lote2*.mp4`) e **lote D3 FEITO** (A46: D05 Capacete de Aço,
+D06 Boneco de Teste; vídeos `out/videos/defesa_lote3*.mp4`). Defesa = 6 engenhocas (D01–D06), APROVADAS pelo usuário. **A auditoria das engenhocas (Ataque, Controle,
+Defesa) está CONCLUÍDA e APROVADA pelo usuário (2026-11-27).** Próximo: o usuário escolher entre as pendências; pendências antigas abaixo (skins K1–K5, prancha de
+combate r2, números provisórios, 7 pontos da avaliação de interface).
+**Lição da sessão 5:** arte copiada para `game/assets` só aparece depois de `godot --headless --path game --import`; conferir
+SEMPRE de perto (recorte) antes de entregar — o usuário reprovou o lote 3 na 1ª entrega por isso.
+APROVADAS em `docs/revisoes/auditoria_engenhocas.md`, seção "Propostas APROVADAS"). Depois lote 4 = A06 Bate-Estaca (vira
+lançador: coluna de concreto que lança para cima e fica de plataforma) + A07 (cada robô arremessa a SUA arma). Depois: pedir
+ao usuário as notas do CONTROLE (C01–C05; proposta: C04 Teleporte → Defesa) e criar a classe nova DEFESA (ideias levadas:
+Âncora de Contrapeso, Airbag de Obra, Para-choque de Mola, Remendo Rápido, Botas Magnéticas; PROIBIDO escudo na mão — S28).
+**Fluxo que o usuário aprovou (repetir igual por lote de 2):**
+1. Prancha 4 tempos (preparo → ação → impacto → resultado) + arte nova da arma em `art/src/robos/eng_ataques.py`
+   (`prancha()` = lote 1, `prancha2()`/`--l2` = lote 2; criar `prancha3()`/`--l3`). Render: `NODE_PATH=$(npm root -g) python3
+   art/src/robos/eng_ataques.py --l3` → `art/out/robos_v2/eng_ataques_l3.png`. Mandar ao usuário e ESPERAR aprovação.
+2. Código em `game/modes/spells.gd` (+ pose em `game/player/robot_visual.gd`), números em `data/modos.json` (edição
+   PONTUAL; nunca regravar o JSON inteiro), arte exportada por `exportar_jogo()` (`--jogo`) no espaço de design 128x64 com
+   a pega/bico de `RobotVis.SPELL_TOOLS` → copiar para `game/assets/spells/`.
+3. Testes em `game/tests/driver.gd` (`spells_test`), rodar `--so=spells,combate,bots`; captura `--spells=DIR
+   --so-spells=ID+...` (há segmentos extras: A01cheio, A02corte) → vídeo com ffmpeg (30 fps = tempo real; 10–12 = lento).
+4. Commit + push, registrar decisão (A40…) em `docs/revisoes/reformulacao_derruba.md`, marcar o lote na auditoria.
+**Lições desta sessão:** impacto tem que parecer do cenário (poeira cor de concreto, lascas com borda escura — o usuário
+reprovou rachadura amarela em zigue-zague e a textura `laje_2` com fita zebrada: peça destruída por engenhoca desaba direto
+com `ct._collapse(p)`); tiros saem do bico DESENHADO (`muzzle()` lê o meta "bico" gravado em `draw_robot`); testes que
+dependem de sorteio precisam de `seed()` (bots e renascer já têm). A laje cai por TRECHO de 4 tiles; o núcleo nunca cai.
+
+**Feito nesta sessão (decisões A28–A35 em `docs/revisoes/reformulacao_derruba.md`):**
+- Elenco A27 no jogo; Guindaste (G2 Lança) e Escavadeira (E2 Trator) refeitos (A28). Ids internos antigos mantidos:
+  picareta=Guindaste, chave=Solda, britadeira=Brita, pa=Escavadeira.
+- Engenhocas em 3 classes (A31): sai Andaime Relâmpago e Controle Remoto; Carga Remota → Ataque; Propulsor → MECHA JATO.
+- ARMADURAS = MECHAS pilotados ameaçadores (A29) com silhueta própria; Bola sem corrente, fica em pé e fecha em bola
+  SEGURANDO o especial. Habilidades (A30): Broca dash furando (segurar), Para-Raios (ex-Soldador) raio em cadeia 3 alvos
+  + metal, Fornalha fogo de partículas 8 direções, Empilhadeira agarra/arremessa, Jato voa. Tamanho ≈ 2 blocos (A32).
+  Modo mecha (A33): atributos recebe/empurrão/causa por mecha (`demolicao.modo_mecha`), golpe LEVE/PESADO próprios.
+- Animação ARTICULADA (A34): `RobotVis._draw_mecha` = esqueleto com IK (coxa/canela/pé, braço/antebraço), pé plantado
+  (`walk_d`), estilos `MECHA_ESTILO` e golpes `MECHA_GOLPES`. Peças: `art/src/robos/armaduras_export.py` → `game/assets/mecha`.
+- Cartucho de Mecha na mão + holograma, ativação cravando no peito, ícones = cartucho, duração +50% (A35).
+- Vitrines: `--mechas=DIR` (grava pos.json para recortar; `MECHAS_SO=T07` filtra), `--equipa=DIR` (inclui kits T01–T06). Vídeos em `out/videos/`.
+- **Sessão 4 (A36):** T07 Minirrobô Veloz virou **MECHA CORREDOR** (variante A Velocista: pernas-lâmina, aerofólio, escapes).
+  Velocidade ×1,7, pulo ×1,15; SEGURAR especial = ARRANCADA (3 s de combustível, sobe parede, atropela). Golpes:
+  joelhada-relâmpago (leve) e voadora deslizante (pesado). Arte `art/src/robos/mecha_corredor.py` (prancha) → export `--so=T07`.
+  `selecao_test` agora calcula as contagens pelos dados (estava desatualizado desde a A31). Vídeo `out/videos/mecha_corredor.mp4`.
+- **Auditoria das engenhocas** (`docs/revisoes/auditoria_engenhocas.md`): Ataque decidido; **lote 1 FEITO (A38: A04 cratera +
+  A01 carregado), lote 2 FEITO (A39: A02 feixe que corta, A05 rajada que prega)**; próximos lotes A08+E02 → A06+A07; depois notas do Controle e a classe nova DEFESA.
+- **A37:** o mecha vai como MOCHILA nas costas antes de ativar (sai o cartucho na mão + holograma). Vitrine:
+  `MECHAS_SO=T07 MECHAS_SEGURA=120 MECHAS_MODELO=0..4 ... --mechas=DIR` (anda carregando, card da seleção, ativação).
+
+**PRÓXIMO passo (esperando o usuário jogar o último .exe):** ajustar o que ele apontar na animação dos mechas
+(estilos/golpes em `robot_visual.gd`), depois os 7 pontos da avaliação de interface (`docs/avaliacoes/2026-11-26_interface/AVALIACAO.md`).
+**Decisões pendentes:** atributos do Corredor (A36) PROVISÓRIOS até o usuário jogar; skins K1–K5 a refazer no
+estilo novo; prancha de combate `r2_combate.png` (A/B) sem resposta; números PROVISÓRIOS (atributos dos mechas, 100/60/35%
+do raio, limiares 30/70%). Animações do elenco (robôs a pé) no jogo ainda usam as poses antigas, não as dos vídeos.
 
 ---
 ### Histórico (sessões anteriores)

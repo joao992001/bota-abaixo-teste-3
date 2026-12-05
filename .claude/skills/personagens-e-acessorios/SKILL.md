@@ -5,6 +5,13 @@ description: "Robôs de Bota-Abaixo (elenco de 5, humanoides, de perfil, ferrame
 
 # Personagens — siga o manual
 
+> **DV02 (2026-12-05):** a aparência dos PERSONAGENS mudou — não use mais papel e giz para robô NOVO. Direção atual: topo de
+> `docs/estilo_visual.md` (princípios de Ultimate Chicken Horse, sem copiar: robôs operários pequenos e desajeitados,
+> cabeça grande, membros elásticos, cores chapadas, contorno orgânico). Personagem novo só a partir do conceito da direção
+> de arte, pela metodologia DV02 (`docs/revisoes/dv02/DV02_redirecionamento.md`); técnica: `docs/manuais/rig.md`.
+> O que está abaixo descreve o elenco ESTÁVEL do jogo atual.
+
+
 **Leia e siga `docs/manuais/personagem.md`** (passo a passo oficial, aprovado pelo usuário em 2026-11-24).
 
 Resumo: elenco de 5 — Marretão (marreta), Picareta, Chave (chave inglesa), Britadeira, Pá. Sempre humanoide, de perfil,

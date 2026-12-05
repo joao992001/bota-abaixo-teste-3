@@ -1,0 +1,18 @@
+{
+ "G0": {
+  "viaveis": 104760,
+  "menor_angulo_face": 0.0
+ },
+ "B+": {
+  "viaveis": 174966,
+  "menor_angulo_face": 0.0
+ },
+ "C-": {
+  "viaveis": 56490,
+  "menor_angulo_face": 0.0
+ },
+ "P+": {
+  "viaveis": 51260,
+  "menor_angulo_face": 0.0
+ }
+}

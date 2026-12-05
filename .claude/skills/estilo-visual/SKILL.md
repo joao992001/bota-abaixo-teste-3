@@ -5,6 +5,11 @@ description: "Direção de arte de Bota-Abaixo: personagens e cenário em papel 
 
 # Estilo visual
 
+> **DV02 (2026-12-05):** para PERSONAGENS novos vale o topo de `docs/estilo_visual.md` (princípios de Ultimate Chicken
+> Horse, sem copiar: cores chapadas, contorno orgânico fino, cabeça grande, membros elásticos, poucos detalhes mecânicos).
+> Papel e giz abaixo = cenário e elenco estável atual. Registro: `docs/revisoes/dv02/DV02_redirecionamento.md`.
+
+
 1. **Personagens e cenário = papel e giz:** formas recortadas **sem contorno preto**, cor chapada com textura de giz/rabisco,
    bordas levemente tremidas, um lado mais escuro dando volume, fundo claro e dessaturado. Helpers prontos em `art/src/papel.py`
    (`shape`, `hatch`, `rough`, `rect_d`, `ellipse_d`) e `art/src/svg.py` (`shade`, `queue`, `render_all`). Use-os; não reinvente.

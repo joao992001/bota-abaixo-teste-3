@@ -1,0 +1,760 @@
+{
+ "nota": "RC03 P1 — rig EXPERIMENTAL do Marretão (peças neutras de teste; só no laboratório --rig-lab). Comprimentos em px (robô ~85 px), ângulos em graus, tempos em s.",
+ "coxa": 18,
+ "canela": 18,
+ "tornozelo_h": 4,
+ "pe_frente": 14,
+ "pe_tras": 6,
+ "quadril_dx": 5,
+ "bacia_h": 41,
+ "tronco": 17,
+ "cintura_w": 24,
+ "peito_w": 32,
+ "pescoco": 3,
+ "cabeca": [
+  21,
+  17
+ ],
+ "ombro": [
+  3,
+  -17
+ ],
+ "ombro_tras": [
+  -5,
+  -18
+ ],
+ "braco": 13,
+ "antebraco": 13,
+ "joelho_max": 150,
+ "cotovelo_max": 155,
+ "ferramenta": {
+  "tipo": "marreta",
+  "comp": 60,
+  "pega1": 4,
+  "pega2": 14,
+  "cabeca": [
+   17,
+   22
+  ]
+ },
+ "porte": {
+  "pivo": [
+   14,
+   -1
+  ],
+  "ang": -145
+ },
+ "passo": {
+  "dur_min": 0.105,
+  "dur_max": 0.26,
+  "apoio_lento": 0.62,
+  "apoio_corrida": 0.36,
+  "altura_min": 4,
+  "altura_max": 12,
+  "passada": 40,
+  "limiar_parado": 7,
+  "largura_parado": 18,
+  "soltura_s": 0.05,
+  "contato_s": 0.07,
+  "rolagem_max": 0.55
+ },
+ "corpo": {
+  "agacha_corrida": 2.5,
+  "agacha_max": 9,
+  "incl_corrida": 12,
+  "incl_acel": 11,
+  "desloc_max": 6,
+  "peso": 1.15,
+  "f_bacia": 7.0,
+  "z_bacia": 0.55,
+  "f_tronco": 4.2,
+  "z_tronco": 0.5,
+  "f_cabeca": 3.2,
+  "z_cabeca": 0.45,
+  "f_ferr": 3.0,
+  "z_ferr": 0.42,
+  "inercia_ferr": 0.018,
+  "compressao": 0.026,
+  "quique_ferr": 0.12
+ },
+ "corpo2": {
+  "nota": "P1.1: tronco em cadeia (bacia gira, lombar, peito mais lento, ombros com inércia) e ferramenta com massa (desvio pela aceleração das mãos, contrapeso). Marretão: marreta PESADA no ombro — o tronco equilibra.",
+  "lombar": 6,
+  "bacia_giro_corrida": 5,
+  "bacia_giro_passo": 5,
+  "f_bacia_giro": 5.0,
+  "z_bacia_giro": 0.55,
+  "impulso_passo": 70,
+  "incl_corrida": 15,
+  "incl_acel": 4,
+  "f_lombar": 5.5,
+  "z_lombar": 0.6,
+  "f_peito": 2.8,
+  "z_peito": 0.42,
+  "f_ombro": 4.5,
+  "z_ombro": 0.42,
+  "ombro_inercia": 0.0011,
+  "ombro_carga": [
+   -0.5,
+   1.5
+  ],
+  "torcao": 5,
+  "f_torcao": 5.5,
+  "cabeca_inercia": 0.0004,
+  "segue_peito": 0.45,
+  "massa_ferr": 0.4,
+  "com_ferr": 0.85,
+  "inercia_ferr": 2.0,
+  "f_ferr": 2.2,
+  "z_ferr": 0.4,
+  "desvio_max": 30,
+  "contrapeso_tronco": 0.22,
+  "contrapeso_bacia": 0.05,
+  "contrapeso_pivo": 0.0,
+  "peito_inercia": 0.35,
+  "agacha_freio": 4,
+  "lombar_parte": 0.5,
+  "lombar_compensa": 0.5,
+  "cab_estab": 0.4,
+  "ombro_lim": [
+   6,
+   5,
+   5
+  ],
+  "pouso_tronco": 0.13,
+  "pouso_ombro": 0.045,
+  "pouso_cabeca": 0.08,
+  "quique_passo": -150,
+  "ferr_acc_v": 7000,
+  "ar_encolhe": [
+   0.55,
+   0.68
+  ],
+  "ar_curva": 6,
+  "virada_cab_f": 12,
+  "virada_esc_min": 0.5,
+  "emenda": true,
+  "nota2": "RC03 direção de animação (2026-12-03): inércia do peito na freada (peito_inercia), bacia desce ao frear, coluna dividida (lombar_parte/compensa), cabeça acompanha (cab_estab), ombros com mais curso (ombro_lim), pouso dobra peito/ombros/cabeça, marreta quica a cada passo (quique_passo) e puxa as mãos (ferr_puxa), decolagem sem hélice (ferr_acc_v), ar encolhe no ápice (ar_encolhe/ar_curva), cabeça lidera a virada (virada_cab_f), golpes emendam (emenda).",
+  "contato_passo": 90,
+  "peito_passo": 45,
+  "ombro_passo": 20,
+  "desvio_suave": true,
+  "ferr_ignora_virada": true,
+  "pega_min": 9
+ },
+ "golpes": {
+  "nota": "P2 (laboratório): chaves de pose com tempo acumulado (s) e curva do segmento que CHEGA nela. ferr = ângulo da ferramenta (graus, lado do robô: 0 frente, −90 cima, 90 baixo); piv_x/piv_y = mãos (relativo à cintura, gira com o peito); incl/giro/cab em graus; bacia_x/agacha/ombro_x/ombro_y em px; pe = planta o pé da frente a pe px da raiz. Chave sem um valor = pose da locomoção. ativo = janela da área (s); raio = área na ponta.",
+  "botoes": {
+   "hammer": "rapido",
+   "heavy": "pesado"
+  },
+  "rapido": {
+   "ativo": [
+    0.1,
+    0.18
+   ],
+   "raio": 12,
+   "empurrao": [
+    240,
+    -80
+   ],
+   "giro": 3.0,
+   "hitstop": 3,
+   "cancela": 0.26,
+   "rebote": 300,
+   "chaves": [
+    {
+     "nome": "carga",
+     "t": 0.07,
+     "curva": "solta",
+     "ferr": -112,
+     "piv_x": 8,
+     "piv_y": -14,
+     "incl": -4,
+     "bacia_giro": 3,
+     "lombar": -5,
+     "peito": -3,
+     "giro": -6,
+     "bacia_x": -3,
+     "agacha": 3,
+     "ombro_y": -2,
+     "cab": 4
+    },
+    {
+     "nome": "golpe",
+     "t": 0.13,
+     "curva": "acelera",
+     "curva_corpo": "solta",
+     "ferr": -32,
+     "piv_x": 18,
+     "piv_y": -6,
+     "incl": 14,
+     "bacia_giro": -3,
+     "lombar": 8,
+     "peito": 6,
+     "giro": 7,
+     "bacia_x": 4,
+     "agacha": 6,
+     "ombro_x": 2,
+     "ombro_y": 2,
+     "cab": -5,
+     "pe": 12
+    },
+    {
+     "nome": "contato",
+     "t": 0.165,
+     "curva": "solta",
+     "ferr": -10,
+     "piv_x": 20,
+     "piv_y": -2,
+     "incl": 16,
+     "bacia_giro": -3,
+     "lombar": 9,
+     "peito": 7,
+     "giro": 8,
+     "bacia_x": 5,
+     "agacha": 6,
+     "ombro_x": 3,
+     "ombro_y": 2,
+     "cab": -6
+    },
+    {
+     "nome": "recuperacao",
+     "t": 0.4,
+     "curva": "lento",
+     "curva_corpo": "solta"
+    }
+   ]
+  },
+  "pesado": {
+   "modo": "trilha",
+   "nota": "RC04: pose por quadro no espaço visível (art/src/rc04/poses_pesado.py gera este bloco). Relógio = motor. guarda = pose viva da locomoção. IK só fecha contatos (mãos, pés, face no alvo).",
+   "empurrao": [
+    460,
+    -220
+   ],
+   "giro": 6.0,
+   "estrela": {
+    "raio": 17
+   },
+   "poses": {
+    "intencao": {
+     "bacia": [
+      -4,
+      -37
+     ],
+     "bgiro": -4,
+     "lombar": 2,
+     "tronco": 2,
+     "cab": 0,
+     "ombro": [
+      -1,
+      1
+     ],
+     "marreta": [
+      -38,
+      -83,
+      -153
+     ]
+    },
+    "sobe": {
+     "bacia": [
+      -6,
+      -39
+     ],
+     "bgiro": -7,
+     "lombar": -8,
+     "tronco": -12,
+     "cab": 8,
+     "ombro": [
+      -1,
+      -2
+     ],
+     "giro": -1,
+     "marreta": [
+      -40,
+      -104,
+      -136
+     ]
+    },
+    "armada": {
+     "bacia": [
+      -7,
+      -39
+     ],
+     "bgiro": -9,
+     "lombar": -14,
+     "tronco": -22,
+     "cab": 14,
+     "ombro": [
+      -1,
+      -3
+     ],
+     "giro": -2,
+     "marreta": [
+      -31,
+      -128,
+      -113
+     ]
+    },
+    "carga": {
+     "bacia": [
+      -9,
+      -38
+     ],
+     "bgiro": -11,
+     "lombar": -17,
+     "tronco": -27,
+     "cab": 17,
+     "ombro": [
+      -2,
+      -3
+     ],
+     "giro": -3,
+     "marreta": [
+      -38,
+      -124,
+      -120
+     ]
+    },
+    "c3": {
+     "bacia": [
+      -1,
+      -37
+     ],
+     "bgiro": -3,
+     "lombar": -6,
+     "tronco": -12,
+     "cab": 9,
+     "ombro": [
+      0,
+      -3
+     ],
+     "giro": -1,
+     "marreta": [
+      -35.5,
+      -129,
+      -112
+     ]
+    },
+    "c2": {
+     "bacia": [
+      6,
+      -33
+     ],
+     "bgiro": 4,
+     "lombar": 6,
+     "tronco": 10,
+     "cab": 0,
+     "ombro": [
+      2,
+      -2
+     ],
+     "giro": 1,
+     "marreta": [
+      -4.5,
+      -130,
+      -98
+     ]
+    },
+    "c1": {
+     "bacia": [
+      10,
+      -30
+     ],
+     "bgiro": 7,
+     "lombar": 15,
+     "tronco": 26,
+     "cab": -8,
+     "ombro": [
+      3,
+      0
+     ],
+     "giro": 2,
+     "marreta": [
+      34.5,
+      -122.5,
+      -73
+     ]
+    },
+    "contato": {
+     "bacia": [
+      12,
+      -29
+     ],
+     "bgiro": 8,
+     "lombar": 20,
+     "tronco": 35,
+     "cab": -14,
+     "ombro": [
+      3,
+      2
+     ],
+     "giro": 3,
+     "marreta": [
+      64,
+      -83,
+      -24
+     ]
+    },
+    "rebote": {
+     "bacia": [
+      11,
+      -30.5
+     ],
+     "bgiro": 7,
+     "lombar": 17,
+     "tronco": 30,
+     "cab": -11,
+     "ombro": [
+      2,
+      1
+     ],
+     "giro": 2,
+     "marreta": [
+      57,
+      -97,
+      -40
+     ]
+    },
+    "assenta": {
+     "bacia": [
+      4,
+      -37
+     ],
+     "bgiro": 2,
+     "lombar": 6,
+     "tronco": 10,
+     "cab": -3,
+     "ombro": [
+      1,
+      -1
+     ],
+     "marreta": [
+      22,
+      -120,
+      -94
+     ]
+    },
+    "passa": {
+     "bacia": [
+      13,
+      -28
+     ],
+     "bgiro": 8,
+     "lombar": 22,
+     "tronco": 40,
+     "cab": -15,
+     "ombro": [
+      3,
+      2
+     ],
+     "giro": 3,
+     "marreta": [
+      72,
+      -60,
+      -2
+     ]
+    },
+    "chao": {
+     "bacia": [
+      14,
+      -26
+     ],
+     "bgiro": 9,
+     "lombar": 26,
+     "tronco": 50,
+     "cab": -18,
+     "ombro": [
+      3,
+      3
+     ],
+     "giro": 3,
+     "marreta": [
+      74,
+      -14,
+      37
+     ]
+    },
+    "cravada": {
+     "bacia": [
+      14,
+      -25.5
+     ],
+     "bgiro": 9,
+     "lombar": 27,
+     "tronco": 52,
+     "cab": -15,
+     "ombro": [
+      3,
+      4
+     ],
+     "giro": 3,
+     "marreta": [
+      74,
+      -14,
+      35
+     ]
+    },
+    "alavanca": {
+     "bacia": [
+      6,
+      -30
+     ],
+     "bgiro": 3,
+     "lombar": 20,
+     "tronco": 34,
+     "cab": -6,
+     "ombro": [
+      1,
+      2
+     ],
+     "marreta": [
+      50,
+      -38,
+      -6
+     ]
+    },
+    "ergue": {
+     "bacia": [
+      -1,
+      -38
+     ],
+     "bgiro": -3,
+     "lombar": 0,
+     "tronco": 2,
+     "cab": 3,
+     "ombro": [
+      0,
+      -1
+     ],
+     "marreta": [
+      -12,
+      -106,
+      -118
+     ]
+    }
+   },
+   "preparo": [
+    [
+     0,
+     "guarda",
+     "linear"
+    ],
+    [
+     3,
+     "intencao",
+     "solta"
+    ],
+    [
+     11,
+     "sobe",
+     "suave"
+    ],
+    [
+     20,
+     "armada",
+     "segura"
+    ]
+   ],
+   "carga": {
+    "pose": "carga",
+    "s": 0.8,
+    "tremor": 0.9
+   },
+   "chicote": [
+    "c3",
+    "c2",
+    "c1"
+   ],
+   "contato": "contato",
+   "contato_erro": "passa",
+   "acerto": [
+    [
+     0,
+     "contato",
+     "linear"
+    ],
+    [
+     3,
+     "rebote",
+     "solta"
+    ],
+    [
+     8,
+     "assenta",
+     "suave"
+    ],
+    [
+     16,
+     "guarda",
+     "suave"
+    ]
+   ],
+   "erro": [
+    [
+     0,
+     "passa",
+     "linear"
+    ],
+    [
+     1,
+     "chao",
+     "linear"
+    ],
+    [
+     10,
+     "cravada",
+     "linear"
+    ],
+    [
+     20,
+     "alavanca",
+     "suave"
+    ],
+    [
+     28,
+     "ergue",
+     "suave"
+    ],
+    [
+     36,
+     "guarda",
+     "suave"
+    ]
+   ],
+   "pes": {
+    "inicio": [
+     -9,
+     9
+    ],
+    "preparo": [
+     [
+      "t",
+      2,
+      8,
+      -19
+     ],
+     [
+      "f",
+      6,
+      12,
+      13
+     ]
+    ],
+    "acerto": [
+     [
+      "t",
+      33,
+      39,
+      -9
+     ],
+     [
+      "f",
+      36,
+      41,
+      9
+     ]
+    ],
+    "erro": [
+     [
+      "t",
+      50,
+      56,
+      -9
+     ],
+     [
+      "f",
+      54,
+      59,
+      9
+     ]
+    ]
+   },
+   "ik_contato": {
+    "max_graus": 30,
+    "recuo_max": 30,
+    "avanco_max": 30,
+    "passo_se_avanco": 6,
+    "fracao": [
+     0.0,
+     0.35,
+     0.7,
+     1.0
+    ]
+   }
+  },
+  "nota_rc03b": "RC03 direção de animação (2026-12-03): chaves por JUNTA — bacia_giro (inclinação da bacia), lombar (rel. à bacia), peito (rel. à lombar), giro (torção ombro×quadril), cab (rel. ao peito), piv_x/piv_y (mãos no referencial do peito), ferr (ângulo da marreta). curva = marreta; curva_corpo = corpo (o corpo lidera, a marreta chega depois). estrela = a cabeça bateu no chão."
+ },
+ "alvo_dist": 62,
+ "reacoes": {
+  "nota": "RC03 reações. dir = para onde o golpe EMPURRA; impulsos (graus/s ou px/s) com sinal do empurrão: tronco/lombar = o peito vai com o golpe; cabeca negativo = a cabeça fica e chicoteia; giro = corpo inteiro (arremesso). pose = alvo somado às molas (incl/cab/bacia_x com o sinal do empurrão; agacha/ombro_y em px). Fases do arremesso: golpe → ar → derrapa (pés escorregam, marreta de freio no chão do lado de quem bateu) → volta. empurrao/stun = só o laboratório (no jogo vem do combate).",
+  "leve": {
+   "empurrao": [
+    300,
+    160
+   ],
+   "stun": 0.16,
+   "tremor": 4,
+   "dur": 0.42,
+   "tronco": 380,
+   "lombar": 160,
+   "cabeca": -520,
+   "bacia": 90,
+   "agacha": 70,
+   "pe": 14,
+   "pe_s": 0.1,
+   "pose": {
+    "incl": 9,
+    "agacha": 4,
+    "cab": -6,
+    "ombro_y": 1.5,
+    "bacia_x": 2
+   }
+  },
+  "arremesso": {
+   "empurrao": [
+    820,
+    720
+   ],
+   "stun": 0.32,
+   "tremor": 6,
+   "dur": 0.4,
+   "tronco": 500,
+   "lombar": 220,
+   "cabeca": -700,
+   "agacha": 60,
+   "giro": 900,
+   "f_giro": 2.4,
+   "z_giro": 0.55,
+   "giro_max": 70,
+   "pose": {
+    "incl": 12,
+    "cab": -8,
+    "agacha": 3
+   },
+   "ar": {
+    "incl": 10,
+    "cab": -10,
+    "pernas_x": 10,
+    "encolhe": 0.8,
+    "desvio_max": 50,
+    "ombro_y": -2
+   },
+   "pouso_agacha": 40,
+   "pouso_tronco": 300,
+   "derrapa": {
+    "agacha": 8,
+    "incl": -14,
+    "cab": 6,
+    "bacia_x": 3,
+    "ferr_chao": true,
+    "ombro_y": 2,
+    "desvio_max": 30
+   },
+   "derrapa_v": 150,
+   "volta_s": 0.45
+  }
+ },
+ "nota_rc04": "RC04 C: igual à RC03b (marretao.json) exceto golpes.pesado = TRILHA. A RC03b segue intocada."
+}

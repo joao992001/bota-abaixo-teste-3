@@ -1,0 +1,1964 @@
+{
+ "nota": "RC03 P1 — rig EXPERIMENTAL do Marretão (peças neutras de teste; só no laboratório --rig-lab). Comprimentos em px (robô ~85 px), ângulos em graus, tempos em s.",
+ "coxa": 18,
+ "canela": 18,
+ "tornozelo_h": 4,
+ "pe_frente": 14,
+ "pe_tras": 6,
+ "quadril_dx": 5,
+ "bacia_h": 41,
+ "tronco": 17,
+ "cintura_w": 24,
+ "peito_w": 32,
+ "pescoco": 3,
+ "cabeca": [
+  21,
+  17
+ ],
+ "ombro": [
+  3,
+  -17
+ ],
+ "ombro_tras": [
+  -5,
+  -18
+ ],
+ "braco": 13,
+ "antebraco": 13,
+ "joelho_max": 150,
+ "cotovelo_max": 155,
+ "ferramenta": {
+  "tipo": "marreta",
+  "comp": 60,
+  "pega1": 4,
+  "pega2": 14,
+  "cabeca": [
+   17,
+   22
+  ]
+ },
+ "porte": {
+  "pivo": [
+   14,
+   -1
+  ],
+  "ang": -145
+ },
+ "passo": {
+  "dur_min": 0.105,
+  "dur_max": 0.26,
+  "apoio_lento": 0.62,
+  "apoio_corrida": 0.36,
+  "altura_min": 4,
+  "altura_max": 12,
+  "passada": 40,
+  "limiar_parado": 7,
+  "largura_parado": 18,
+  "soltura_s": 0.05,
+  "contato_s": 0.07,
+  "rolagem_max": 0.55
+ },
+ "corpo": {
+  "agacha_corrida": 2.5,
+  "agacha_max": 9,
+  "incl_corrida": 12,
+  "incl_acel": 11,
+  "desloc_max": 6,
+  "peso": 1.15,
+  "f_bacia": 7.0,
+  "z_bacia": 0.55,
+  "f_tronco": 4.2,
+  "z_tronco": 0.5,
+  "f_cabeca": 3.2,
+  "z_cabeca": 0.45,
+  "f_ferr": 3.0,
+  "z_ferr": 0.42,
+  "inercia_ferr": 0.018,
+  "compressao": 0.026,
+  "quique_ferr": 0.12
+ },
+ "corpo2": {
+  "nota": "P1.1: tronco em cadeia (bacia gira, lombar, peito mais lento, ombros com inércia) e ferramenta com massa (desvio pela aceleração das mãos, contrapeso). Marretão: marreta PESADA no ombro — o tronco equilibra.",
+  "lombar": 6,
+  "bacia_giro_corrida": 5,
+  "bacia_giro_passo": 5,
+  "f_bacia_giro": 5.0,
+  "z_bacia_giro": 0.55,
+  "impulso_passo": 70,
+  "incl_corrida": 15,
+  "incl_acel": 4,
+  "f_lombar": 5.5,
+  "z_lombar": 0.6,
+  "f_peito": 2.8,
+  "z_peito": 0.42,
+  "f_ombro": 4.5,
+  "z_ombro": 0.42,
+  "ombro_inercia": 0.0011,
+  "ombro_carga": [
+   -0.5,
+   1.5
+  ],
+  "torcao": 5,
+  "f_torcao": 5.5,
+  "cabeca_inercia": 0.0004,
+  "segue_peito": 0.45,
+  "massa_ferr": 0.4,
+  "com_ferr": 0.85,
+  "inercia_ferr": 2.0,
+  "f_ferr": 2.2,
+  "z_ferr": 0.4,
+  "desvio_max": 30,
+  "contrapeso_tronco": 0.22,
+  "contrapeso_bacia": 0.05,
+  "contrapeso_pivo": 0.0,
+  "peito_inercia": 0.35,
+  "agacha_freio": 4,
+  "lombar_parte": 0.5,
+  "lombar_compensa": 0.5,
+  "cab_estab": 0.4,
+  "ombro_lim": [
+   6,
+   5,
+   5
+  ],
+  "pouso_tronco": 0.13,
+  "pouso_ombro": 0.045,
+  "pouso_cabeca": 0.08,
+  "quique_passo": -150,
+  "ferr_acc_v": 7000,
+  "ar_encolhe": [
+   0.55,
+   0.68
+  ],
+  "ar_curva": 6,
+  "virada_cab_f": 12,
+  "virada_esc_min": 0.5,
+  "emenda": true,
+  "nota2": "RC03 direção de animação (2026-12-03): inércia do peito na freada (peito_inercia), bacia desce ao frear, coluna dividida (lombar_parte/compensa), cabeça acompanha (cab_estab), ombros com mais curso (ombro_lim), pouso dobra peito/ombros/cabeça, marreta quica a cada passo (quique_passo) e puxa as mãos (ferr_puxa), decolagem sem hélice (ferr_acc_v), ar encolhe no ápice (ar_encolhe/ar_curva), cabeça lidera a virada (virada_cab_f), golpes emendam (emenda).",
+  "contato_passo": 90,
+  "peito_passo": 45,
+  "ombro_passo": 20,
+  "desvio_suave": true,
+  "ferr_ignora_virada": true,
+  "pega_min": 9
+ },
+ "golpes": {
+  "nota": "P2 (laboratório): chaves de pose com tempo acumulado (s) e curva do segmento que CHEGA nela. ferr = ângulo da ferramenta (graus, lado do robô: 0 frente, −90 cima, 90 baixo); piv_x/piv_y = mãos (relativo à cintura, gira com o peito); incl/giro/cab em graus; bacia_x/agacha/ombro_x/ombro_y em px; pe = planta o pé da frente a pe px da raiz. Chave sem um valor = pose da locomoção. ativo = janela da área (s); raio = área na ponta.",
+  "botoes": {
+   "hammer": "rapido",
+   "heavy": "pesado"
+  },
+  "rapido": {
+   "modo": "acao",
+   "versao": "rc04r1c",
+   "relogio": "motor",
+   "nota": "F2.2 piloto do formato de ação: golpe rápido frontal (variante C). Fonte: art/src/rc04/poses_rapido.py",
+   "trechos": {
+    "preparo": {
+     "ancora": "N",
+     "chaves": [
+      [
+       0,
+       "inicio",
+       null
+      ],
+      [
+       1,
+       "arranque",
+       {
+        "pel": [
+         2,
+         -40.5
+        ],
+        "bac": 0.0524,
+        "lomb": 0.0524,
+        "peito": 0.0698,
+        "cab": -0.0349,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         16.2305,
+         -55.5245
+        ],
+        "ang": -2.0595
+       }
+      ],
+      [
+       2,
+       "passagem",
+       {
+        "pel": [
+         5,
+         -39.5
+        ],
+        "bac": 0.0873,
+        "lomb": 0.1396,
+        "peito": 0.2443,
+        "cab": -0.1396,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         17.9565,
+         -61.9735
+        ],
+        "ang": -1.0472
+       }
+      ],
+      [
+       3,
+       "contato",
+       {
+        "pel": [
+         7,
+         -38.5
+        ],
+        "bac": 0.1047,
+        "lomb": 0.2094,
+        "peito": 0.384,
+        "cab": -0.2443,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         10.2006,
+         -67.4245
+        ],
+        "ang": -0.2094
+       }
+      ]
+     ],
+     "curvas": [
+      [
+       "solta",
+       "acelera_leve",
+       "acelera_leve"
+      ],
+      [
+       "solta",
+       "linear",
+       "linear"
+      ],
+      [
+       "solta",
+       "solta",
+       "linear"
+      ]
+     ],
+     "sem_recuo": true
+    },
+    "acerto": {
+     "ancora": "acerto",
+     "chaves": [
+      [
+       0,
+       "contato",
+       {
+        "pel": [
+         7,
+         -38.5
+        ],
+        "bac": 0.1047,
+        "lomb": 0.2094,
+        "peito": 0.384,
+        "cab": -0.2443,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         10.2006,
+         -67.4245
+        ],
+        "ang": -0.2094
+       }
+      ],
+      [
+       2,
+       "rebote",
+       {
+        "pel": [
+         6.5,
+         -38.8
+        ],
+        "bac": 0.0873,
+        "lomb": 0.1745,
+        "peito": 0.3316,
+        "cab": -0.2094,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         9.1309,
+         -66.7744
+        ],
+        "ang": -0.5585
+       }
+      ],
+      [
+       4,
+       "solta",
+       {
+        "pel": [
+         4,
+         -40
+        ],
+        "bac": 0.0524,
+        "lomb": 0.0873,
+        "peito": 0.1571,
+        "cab": -0.0873,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         7.9961,
+         -49.4783
+        ],
+        "ang": -1.3614
+       }
+      ],
+      [
+       6,
+       "passa",
+       {
+        "pel": [
+         2,
+         -40.6
+        ],
+        "bac": 0.0262,
+        "lomb": 0.0436,
+        "peito": 0.0698,
+        "cab": -0.0349,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         12.9824,
+         -47.7688
+        ],
+        "ang": -2.1293
+       }
+      ],
+      [
+       8,
+       "ombro",
+       {
+        "pel": [
+         0.6,
+         -41
+        ],
+        "bac": 0.0087,
+        "lomb": 0.0175,
+        "peito": 0.0262,
+        "cab": 0.0,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         11.9943,
+         -48.3361
+        ],
+        "ang": -2.4609
+       }
+      ],
+      [
+       12,
+       "guarda",
+       null
+      ]
+     ],
+     "curvas": [
+      [
+       "solta",
+       "solta",
+       "solta"
+      ],
+      [
+       "suave",
+       "acelera_leve",
+       "acelera_leve"
+      ],
+      [
+       "solta",
+       "linear",
+       "linear"
+      ],
+      [
+       "suave",
+       "solta",
+       "solta"
+      ],
+      [
+       "suave",
+       "segura",
+       "segura"
+      ]
+     ]
+    },
+    "erro": {
+     "ancora": "acerto",
+     "chaves": [
+      [
+       0,
+       "contato",
+       {
+        "pel": [
+         7,
+         -38.5
+        ],
+        "bac": 0.1047,
+        "lomb": 0.2094,
+        "peito": 0.384,
+        "cab": -0.2443,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         10.2006,
+         -67.4245
+        ],
+        "ang": -0.2094
+       }
+      ],
+      [
+       2,
+       "embalo",
+       {
+        "pel": [
+         9,
+         -37.5
+        ],
+        "bac": 0.1222,
+        "lomb": 0.2618,
+        "peito": 0.4887,
+        "cab": -0.2793,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         10.0689,
+         -66.8344
+        ],
+        "ang": 0.6632
+       }
+      ],
+      [
+       4,
+       "baixo",
+       {
+        "pel": [
+         6,
+         -38.5
+        ],
+        "bac": 0.0873,
+        "lomb": 0.1571,
+        "peito": 0.2618,
+        "cab": -0.1222,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         13.2946,
+         -73.2467
+        ],
+        "ang": 1.5359
+       }
+      ],
+      [
+       7,
+       "atras",
+       {
+        "pel": [
+         2,
+         -40.3
+        ],
+        "bac": 0.0175,
+        "lomb": 0.0524,
+        "peito": 0.0698,
+        "cab": -0.0175,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         11.4695,
+         -56.2421
+        ],
+        "ang": 2.618
+       }
+      ],
+      [
+       10,
+       "sobe",
+       {
+        "pel": [
+         0.5,
+         -41
+        ],
+        "bac": 0.0,
+        "lomb": 0.0087,
+        "peito": 0.0175,
+        "cab": 0.0,
+        "sf": [
+         3.0,
+         -11.0
+        ],
+        "st": [
+         -5.0,
+         -12.0
+        ],
+        "piv": [
+         12.4572,
+         -49.9218
+        ],
+        "ang": -2.7925
+       }
+      ],
+      [
+       12,
+       "guarda",
+       null
+      ]
+     ],
+     "curvas": [
+      [
+       "solta",
+       "solta",
+       "solta"
+      ],
+      [
+       "suave",
+       "linear",
+       "linear"
+      ],
+      [
+       "linear",
+       "linear",
+       "linear"
+      ],
+      [
+       "suave",
+       "solta",
+       "solta"
+      ],
+      [
+       "suave",
+       "segura",
+       "segura"
+      ]
+     ]
+    }
+   },
+   "eventos": {
+    "contato": {
+     "quadro": "acerto",
+     "fracao": [
+      0.0,
+      0.34,
+      0.67,
+      1.0
+     ],
+     "solta_q": 3
+    }
+   },
+   "ik_contato": {
+    "max_graus": 30,
+    "recuo_max": 14,
+    "avanco_max": 14
+   },
+   "borrao_q": 2,
+   "interrupcoes": {
+    "cede_depois_q": 1
+   },
+   "empurrao": [
+    240,
+    -80
+   ],
+   "giro": 3.0,
+   "saida_controle": 5,
+   "saida_giro_max": 25.0,
+   "saida_tela": true
+  },
+  "pesado": {
+   "modo": "chaves",
+   "nota": "RC04 C3.1 (F1.5, experimental): a C3 com rebote espalhado em +1…+3 (E01), volta R02 (E02/E03) e saída para o controle no espaço da tela (E04). Gerado por art/src/rc04/f15/exporta31.py (não editar à mão).",
+   "empurrao": [
+    460,
+    -220
+   ],
+   "giro": 6.0,
+   "estrela": {
+    "raio": 17
+   },
+   "ik_contato": {
+    "max_graus": 30,
+    "recuo_max": 30,
+    "avanco_max": 30,
+    "passo_se_avanco": 6,
+    "fracao": [
+     0.0,
+     0.35,
+     0.7,
+     1.0
+    ]
+   },
+   "preparo": [
+    [
+     0,
+     "guarda",
+     {
+      "pel": [
+       0.0,
+       -41.0
+      ],
+      "bac": 0.0,
+      "lomb": 0.0,
+      "peito": 0.0,
+      "cab": 0.0,
+      "sf": [
+       3.0,
+       -11.0
+      ],
+      "st": [
+       -5.0,
+       -12.0
+      ],
+      "piv": [
+       13.1491,
+       -46.5854
+      ],
+      "ang": -2.530727
+     }
+    ],
+    [
+     3,
+     "N+3",
+     {
+      "pel": [
+       -1.0,
+       -38.5
+      ],
+      "bac": 0.0,
+      "lomb": 0.034907,
+      "peito": 0.05236,
+      "cab": 0.10472,
+      "sf": [
+       3.0,
+       -11.0
+      ],
+      "st": [
+       -5.0,
+       -12.0
+      ],
+      "piv": [
+       12.8904,
+       -48.8505
+      ],
+      "ang": -2.373648
+     }
+    ],
+    [
+     10,
+     "N+10",
+     {
+      "pel": [
+       0.0,
+       -39.5
+      ],
+      "bac": -0.034907,
+      "lomb": -0.034907,
+      "peito": -0.10472,
+      "cab": 0.139626,
+      "sf": [
+       3.0,
+       -13.0
+      ],
+      "st": [
+       -5.0,
+       -14.0
+      ],
+      "piv": [
+       0.2452,
+       -69.7971
+      ],
+      "ang": -2.129302
+     }
+    ],
+    [
+     16,
+     "N+16",
+     {
+      "pel": [
+       4.0,
+       -39.49
+      ],
+      "bac": -0.10472,
+      "lomb": -0.20944,
+      "peito": -0.349066,
+      "cab": 0.349066,
+      "sf": [
+       0.8,
+       -15.0
+      ],
+      "st": [
+       -4.8,
+       -16.0
+      ],
+      "piv": [
+       -17.3711,
+       -73.1415
+      ],
+      "ang": -1.745329
+     }
+    ],
+    [
+     20,
+     "N+20",
+     {
+      "pel": [
+       0.5,
+       -35.7762
+      ],
+      "bac": 0.040221,
+      "lomb": 0.056767,
+      "peito": 0.071515,
+      "cab": 0.115279,
+      "sf": [
+       2.224,
+       -13.7625
+      ],
+      "st": [
+       -5.794,
+       -14.7625
+      ],
+      "piv": [
+       -10.6556,
+       -70.6786
+      ],
+      "ang": -1.600816
+     }
+    ],
+    [
+     22,
+     "N+22",
+     {
+      "pel": [
+       -4.0,
+       -33.7625
+      ],
+      "bac": 0.088052,
+      "lomb": 0.253509,
+      "peito": 0.400989,
+      "cab": -0.103847,
+      "sf": [
+       4.24,
+       -11.625
+      ],
+      "st": [
+       -3.94,
+       -12.625
+      ],
+      "piv": [
+       -1.2877,
+       -65.9328
+      ],
+      "ang": -1.27409
+     }
+    ],
+    [
+     23,
+     "N+23",
+     {
+      "pel": [
+       -4.0,
+       -36.125
+      ],
+      "bac": 0.09512,
+      "lomb": 0.335976,
+      "peito": 0.554142,
+      "cab": -0.410152,
+      "sf": [
+       6.4,
+       -8.25
+      ],
+      "st": [
+       -3.4,
+       -9.25
+      ],
+      "piv": [
+       6.3778,
+       -62.9276
+      ],
+      "ang": -0.959931
+     }
+    ],
+    [
+     24,
+     "N+24",
+     {
+      "pel": [
+       -4.0,
+       -37.0
+      ],
+      "bac": 0.097738,
+      "lomb": 0.366519,
+      "peito": 0.610865,
+      "cab": -0.523599,
+      "sf": [
+       7.2,
+       -7.0
+      ],
+      "st": [
+       -3.2,
+       -8.0
+      ],
+      "piv": [
+       9.5758,
+       -65.0045
+      ],
+      "ang": -0.305433
+     }
+    ]
+   ],
+   "curvas_preparo": [
+    [
+     "suave",
+     "suave",
+     ""
+    ],
+    [
+     "suave",
+     "suave",
+     ""
+    ],
+    [
+     "suave",
+     "suave",
+     ""
+    ],
+    [
+     "suave",
+     "acelera",
+     ""
+    ],
+    [
+     "solta",
+     "acelera_leve",
+     ""
+    ],
+    [
+     "suave",
+     "suave",
+     ""
+    ],
+    [
+     "suave",
+     "suave",
+     ""
+    ]
+   ],
+   "acerto": [
+    [
+     0,
+     "+0",
+     {
+      "pel": [
+       -4.0,
+       -37.0
+      ],
+      "bac": 0.097738,
+      "lomb": 0.366519,
+      "peito": 0.610865,
+      "cab": -0.523599,
+      "sf": [
+       7.2,
+       -7.0
+      ],
+      "st": [
+       -3.2,
+       -8.0
+      ],
+      "piv": [
+       9.5758,
+       -65.0045
+      ],
+      "ang": -0.305433
+     }
+    ],
+    [
+     3,
+     "+3",
+     {
+      "pel": [
+       -6.0,
+       -39.0
+      ],
+      "bac": 0.097738,
+      "lomb": 0.296706,
+      "peito": 0.960976,
+      "cab": -0.418879,
+      "sf": [
+       7.2,
+       -7.0
+      ],
+      "st": [
+       -3.2,
+       -8.0
+      ],
+      "piv": [
+       18.4206,
+       -42.8165
+      ],
+      "ang": -0.994021
+     }
+    ],
+    [
+     6,
+     "+6",
+     {
+      "pel": [
+       -11.7891,
+       -38.78
+      ],
+      "bac": 0.0,
+      "lomb": 0.034907,
+      "peito": 0.291197,
+      "cab": -0.174533,
+      "sf": [
+       2.0,
+       -11.0
+      ],
+      "st": [
+       -6.0,
+       -12.0
+      ],
+      "piv": [
+       -17.8748,
+       -42.7998
+      ],
+      "ang": -0.623018
+     }
+    ],
+    [
+     8,
+     "+8",
+     {
+      "pel": [
+       -8.8997,
+       -39.62
+      ],
+      "bac": 0.0,
+      "lomb": 0.034907,
+      "peito": 0.382337,
+      "cab": -0.069813,
+      "sf": [
+       2.0,
+       -11.0
+      ],
+      "st": [
+       -6.0,
+       -12.0
+      ],
+      "piv": [
+       -30.8699,
+       -56.7124
+      ],
+      "ang": 0.424692
+     }
+    ],
+    [
+     10,
+     "+10",
+     {
+      "pel": [
+       -1.4952,
+       -41.13
+      ],
+      "bac": 0.05236,
+      "lomb": 0.087266,
+      "peito": 0.620829,
+      "cab": 0.034907,
+      "sf": [
+       4.0,
+       -9.0
+      ],
+      "st": [
+       -4.0,
+       -10.0
+      ],
+      "piv": [
+       14.329,
+       -75.7736
+      ],
+      "ang": 1.609763
+     }
+    ],
+    [
+     13,
+     "+13",
+     {
+      "pel": [
+       -0.6728,
+       -41.0585
+      ],
+      "bac": 0.023562,
+      "lomb": 0.03927,
+      "peito": 0.279427,
+      "cab": 0.015708,
+      "sf": [
+       3.45,
+       -10.1
+      ],
+      "st": [
+       -4.55,
+       -11.1
+      ],
+      "piv": [
+       32.6849,
+       -69.6567
+      ],
+      "ang": 2.748822
+     }
+    ],
+    [
+     16,
+     "guarda",
+     {
+      "pel": [
+       0.0,
+       -41.0
+      ],
+      "bac": 0.0,
+      "lomb": 0.0,
+      "peito": 0.0,
+      "cab": 0.0,
+      "sf": [
+       3.0,
+       -11.0
+      ],
+      "st": [
+       -5.0,
+       -12.0
+      ],
+      "piv": [
+       13.1491,
+       -46.5854
+      ],
+      "ang": -2.530727
+     }
+    ]
+   ],
+   "curvas_acerto": [
+    [
+     "h:1.250:0.868",
+     "h:1.250:0.318",
+     "h:1.250:0.861"
+    ],
+    [
+     "h:0.424:0.000",
+     "h:0.209:1.149",
+     "h:1.598:3.000"
+    ],
+    [
+     "h:0.000:3.000",
+     "h:1.461:0.481",
+     "h:1.309:0.916"
+    ],
+    [
+     "h:1.748:0.000",
+     "h:0.187:0.860",
+     "h:0.810:0.715"
+    ],
+    [
+     "h:0.000:2.273",
+     "h:3.000:0.000",
+     "h:1.116:0.999"
+    ],
+    [
+     "h:2.778:0.000",
+     "h:0.000:0.000",
+     "h:1.134:0.000"
+    ]
+   ],
+   "erro": [
+    [
+     0,
+     "contato",
+     {
+      "pel": [
+       -4.0,
+       -37.0
+      ],
+      "bac": 0.097738,
+      "lomb": 0.366519,
+      "peito": 0.610865,
+      "cab": -0.523599,
+      "sf": [
+       7.2,
+       -7.0
+      ],
+      "st": [
+       -3.2,
+       -8.0
+      ],
+      "piv": [
+       9.5758,
+       -65.0045
+      ],
+      "ang": -0.305433
+     }
+    ],
+    [
+     2,
+     "chao",
+     {
+      "pel": [
+       2.0,
+       -31.0
+      ],
+      "bac": 0.139626,
+      "lomb": 0.453786,
+      "peito": 0.837758,
+      "cab": -0.349066,
+      "sf": [
+       7.8,
+       -7.0
+      ],
+      "st": [
+       -3.8,
+       -8.0
+      ],
+      "piv": [
+       21.7719,
+       -51.4489
+      ],
+      "ang": 0.645772
+     }
+    ],
+    [
+     10,
+     "cravada",
+     {
+      "pel": [
+       2.0,
+       -30.0
+      ],
+      "bac": 0.139626,
+      "lomb": 0.471239,
+      "peito": 0.872665,
+      "cab": -0.279253,
+      "sf": [
+       7.8,
+       -7.0
+      ],
+      "st": [
+       -3.8,
+       -8.0
+      ],
+      "piv": [
+       21.7209,
+       -49.4546
+      ],
+      "ang": 0.610865
+     }
+    ],
+    [
+     20,
+     "alavanca",
+     {
+      "pel": [
+       -3.0,
+       -34.0
+      ],
+      "bac": 0.069813,
+      "lomb": 0.20944,
+      "peito": 0.349066,
+      "cab": -0.139626,
+      "sf": [
+       4.6,
+       -9.0
+      ],
+      "st": [
+       -4.6,
+       -10.0
+      ],
+      "piv": [
+       6.3394,
+       -70.2219
+      ],
+      "ang": 1.151917
+     }
+    ],
+    [
+     25,
+     "baixa",
+     {
+      "pel": [
+       9.2,
+       -35.89
+      ],
+      "bac": 0.034907,
+      "lomb": 0.069813,
+      "peito": 0.10472,
+      "cab": 0.069813,
+      "sf": [
+       4.0,
+       -9.0
+      ],
+      "st": [
+       -4.0,
+       -10.0
+      ],
+      "piv": [
+       14.0866,
+       -74.8028
+      ],
+      "ang": 1.469567
+     }
+    ],
+    [
+     29,
+     "passa",
+     {
+      "pel": [
+       4.6,
+       -40.0
+      ],
+      "bac": 0.017453,
+      "lomb": 0.034907,
+      "peito": 0.05236,
+      "cab": 0.034907,
+      "sf": [
+       3.5,
+       -10.0
+      ],
+      "st": [
+       -4.5,
+       -11.0
+      ],
+      "piv": [
+       28.7942,
+       -66.0
+      ],
+      "ang": 2.617994
+     }
+    ],
+    [
+     34,
+     "guarda",
+     {
+      "pel": [
+       0.0,
+       -41.0
+      ],
+      "bac": 0.0,
+      "lomb": 0.0,
+      "peito": 0.0,
+      "cab": 0.0,
+      "sf": [
+       3.0,
+       -11.0
+      ],
+      "st": [
+       -5.0,
+       -12.0
+      ],
+      "piv": [
+       13.1491,
+       -46.5854
+      ],
+      "ang": -2.530727
+     }
+    ]
+   ],
+   "curvas_erro": [
+    [
+     "linear",
+     "linear",
+     ""
+    ],
+    [
+     "solta",
+     "solta",
+     ""
+    ],
+    [
+     "suave",
+     "suave",
+     ""
+    ],
+    [
+     "h:0.000:0.000",
+     "h:0.000:1.677",
+     ""
+    ],
+    [
+     "h:0.000:0.765",
+     "h:0.371:0.887",
+     ""
+    ],
+    [
+     "h:1.253:0.000",
+     "h:1.122:0.000",
+     ""
+    ]
+   ],
+   "pes_chaves": {
+    "acerto": {
+     "t": [
+      [
+       0,
+       -9.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       6,
+       -17.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       10,
+       -17.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       16,
+       -17,
+       0,
+       0,
+       true
+      ],
+      [
+       20,
+       -17,
+       10,
+       0,
+       true
+      ],
+      [
+       22,
+       -17,
+       14,
+       0,
+       true
+      ],
+      [
+       23,
+       -17,
+       12,
+       0,
+       true
+      ],
+      [
+       24,
+       -17,
+       8,
+       0,
+       true
+      ],
+      [
+       27,
+       -17,
+       4,
+       0,
+       true
+      ],
+      [
+       30,
+       -17,
+       0,
+       0,
+       true
+      ],
+      [
+       32,
+       -17,
+       0,
+       0,
+       true
+      ],
+      [
+       34,
+       -17,
+       0,
+       0,
+       true
+      ],
+      [
+       37,
+       -9,
+       0,
+       0,
+       true
+      ],
+      [
+       40,
+       -9.0,
+       0.0,
+       0.0,
+       true
+      ]
+     ],
+     "f": [
+      [
+       0,
+       9.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       6,
+       9.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       10,
+       12.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       16,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       20,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       22,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       23,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       24,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       27,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       30,
+       12,
+       -8,
+       0,
+       true
+      ],
+      [
+       32,
+       12,
+       -3,
+       0,
+       true
+      ],
+      [
+       34,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       37,
+       12.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       40,
+       9.0,
+       0.0,
+       0.0,
+       true
+      ]
+     ]
+    },
+    "erro": {
+     "t": [
+      [
+       0,
+       -9.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       6,
+       -17.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       10,
+       -17.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       16,
+       -17,
+       0,
+       0,
+       true
+      ],
+      [
+       20,
+       -17,
+       10,
+       0,
+       true
+      ],
+      [
+       22,
+       -17,
+       14,
+       0,
+       true
+      ],
+      [
+       23,
+       -17,
+       12,
+       0,
+       true
+      ],
+      [
+       24,
+       -17,
+       8,
+       0,
+       true
+      ],
+      [
+       26,
+       -17.0,
+       14.0,
+       0.0,
+       true
+      ],
+      [
+       34,
+       -17.0,
+       6.0,
+       0.0,
+       true
+      ],
+      [
+       44,
+       -17.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       49,
+       -17.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       53,
+       -9.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       58,
+       -9.0,
+       0.0,
+       0.0,
+       true
+      ]
+     ],
+     "f": [
+      [
+       0,
+       9.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       6,
+       9.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       10,
+       12.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       16,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       20,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       22,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       23,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       24,
+       12,
+       0,
+       0,
+       true
+      ],
+      [
+       26,
+       12.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       34,
+       12.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       44,
+       12.0,
+       -6.0,
+       0.0,
+       true
+      ],
+      [
+       49,
+       12.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       53,
+       12.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       56,
+       9.0,
+       0.0,
+       0.0,
+       true
+      ],
+      [
+       58,
+       9.0,
+       0.0,
+       0.0,
+       true
+      ]
+     ]
+    },
+    "arco": 4.0
+   },
+   "carga": {
+    "P": {
+     "pel": [
+      3.0,
+      -36.49
+     ],
+     "bac": -0.122173,
+     "lomb": -0.261799,
+     "peito": -0.436332,
+     "cab": 0.383972,
+     "sf": [
+      0.8,
+      -15.0
+     ],
+     "st": [
+      -4.8,
+      -16.0
+     ],
+     "piv": [
+      -17.389,
+      -69.9366
+     ],
+     "ang": -1.884956
+    },
+    "q": 20,
+    "tremor": 0.9,
+    "residuo": [
+     0.6,
+     0.3,
+     0.1
+    ]
+   },
+   "avanco": {
+    "acerto": [
+     10,
+     15
+    ],
+    "erro": [
+     20,
+     30
+    ]
+   },
+   "ik_solta": 3,
+   "alvo_borda": 49.0,
+   "saida_controle": 5,
+   "saida_giro_max": 25.0,
+   "saida_tela": true
+  },
+  "nota_rc03b": "RC03 direção de animação (2026-12-03): chaves por JUNTA — bacia_giro (inclinação da bacia), lombar (rel. à bacia), peito (rel. à lombar), giro (torção ombro×quadril), cab (rel. ao peito), piv_x/piv_y (mãos no referencial do peito), ferr (ângulo da marreta). curva = marreta; curva_corpo = corpo (o corpo lidera, a marreta chega depois). estrela = a cabeça bateu no chão."
+ },
+ "alvo_dist": 62,
+ "reacoes": {
+  "nota": "RC03 reações. dir = para onde o golpe EMPURRA; impulsos (graus/s ou px/s) com sinal do empurrão: tronco/lombar = o peito vai com o golpe; cabeca negativo = a cabeça fica e chicoteia; giro = corpo inteiro (arremesso). pose = alvo somado às molas (incl/cab/bacia_x com o sinal do empurrão; agacha/ombro_y em px). Fases do arremesso: golpe → ar → derrapa (pés escorregam, marreta de freio no chão do lado de quem bateu) → volta. empurrao/stun = só o laboratório (no jogo vem do combate).",
+  "leve": {
+   "empurrao": [
+    300,
+    160
+   ],
+   "stun": 0.16,
+   "tremor": 4,
+   "dur": 0.42,
+   "tronco": 380,
+   "lombar": 160,
+   "cabeca": -520,
+   "bacia": 90,
+   "agacha": 70,
+   "pe": 14,
+   "pe_s": 0.1,
+   "pose": {
+    "incl": 9,
+    "agacha": 4,
+    "cab": -6,
+    "ombro_y": 1.5,
+    "bacia_x": 2
+   }
+  },
+  "arremesso": {
+   "empurrao": [
+    820,
+    720
+   ],
+   "stun": 0.32,
+   "tremor": 6,
+   "dur": 0.4,
+   "tronco": 500,
+   "lombar": 220,
+   "cabeca": -700,
+   "agacha": 60,
+   "giro": 900,
+   "f_giro": 2.4,
+   "z_giro": 0.55,
+   "giro_max": 70,
+   "pose": {
+    "incl": 12,
+    "cab": -8,
+    "agacha": 3
+   },
+   "ar": {
+    "incl": 10,
+    "cab": -10,
+    "pernas_x": 10,
+    "encolhe": 0.8,
+    "desvio_max": 50,
+    "ombro_y": -2
+   },
+   "pouso_agacha": 40,
+   "pouso_tronco": 300,
+   "derrapa": {
+    "agacha": 8,
+    "incl": -14,
+    "cab": 6,
+    "bacia_x": 3,
+    "ferr_chao": true,
+    "ombro_y": 2,
+    "desvio_max": 30
+   },
+   "derrapa_v": 150,
+   "volta_s": 0.45
+  },
+  "esquiva": {
+   "nota": "RC05: dash rasante no chão",
+   "tremor": 0,
+   "flash": 0.0,
+   "dur": 0.2,
+   "tronco": 480,
+   "agacha": 140,
+   "pose": {
+    "incl": 26,
+    "agacha": 14,
+    "cab": 7,
+    "bacia_x": 4
+   },
+   "derrapa": {
+    "incl": 32,
+    "agacha": 18,
+    "cab": 8,
+    "bacia_x": 6,
+    "ombro_y": 3,
+    "desvio_max": 20,
+    "ferr_chao": true
+   },
+   "derrapa_v": 0,
+   "volta_s": 0.16
+  },
+  "esquiva_ar": {
+   "nota": "RC05: esquiva aérea",
+   "tremor": 0,
+   "flash": 0.0,
+   "dur": 0.2,
+   "tronco": 200,
+   "giro": 520,
+   "f_giro": 3.0,
+   "z_giro": 0.6,
+   "giro_max": 40,
+   "pose": {
+    "incl": 16,
+    "cab": 4
+   },
+   "ar": {
+    "incl": 18,
+    "cab": 4,
+    "pernas_x": 10,
+    "encolhe": 0.8,
+    "desvio_max": 30,
+    "ombro_y": -1
+   },
+   "pouso_agacha": 20,
+   "pouso_tronco": 120,
+   "derrapa_v": 0,
+   "volta_s": 0.18
+  }
+ },
+ "nota_rc04": "RC04 F1.5 — C3.1 EXPERIMENTAL (laboratório). Igual à C3 exceto o acerto do golpes.pesado. Igual à C2 exceto golpes.pesado (modo \"chaves\"). RC04 C2: igual à C (marretao_rc04.json) exceto o TEMPO do golpes.pesado (preparo e descida).",
+ "nota_rc04r1": "F2.2: C3.1 + golpe rápido no formato de ação (variante C). Locomoção, pesado e reações = C3.1.",
+ "nota_rc05": "RC05: R1 + pele oficial (cabeça/capacete/rosto/antena, tronco, membros na cor do jogador, mãos, botas e marreta oficiais) + esquiva própria. Fonte: art/src/rc05/monta_rc05.py",
+ "pele": {
+  "cabeca_esc": 0.21,
+  "tronco_esc": 0.4,
+  "tronco_desce": 8.0,
+  "perna_w": 6.5,
+  "braco_w": 4.8,
+  "mao_esc": 0.2,
+  "pe_esc": 0.85,
+  "cabo_w": 1.3
+ }
+}
