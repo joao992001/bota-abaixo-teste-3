@@ -51,5 +51,10 @@ Marretão; até lá, não produzir visual novo de personagem.
 - **Mantido como histórico** (não apagado): registro `docs/revisoes/mp13_marretao_articulado.md`, linha de desempenho
   em `docs/manuais/desempenho.md` §5, linhas RC03–RC05 e DV01 (código, rigs, pranchas, vídeos — não estavam na lista de
   exclusão; a DV01 fica encerrada, sem continuação).
+- **Testes (Linux, xvfb):** `--so=rc05` OK; captura `--capab --capab-rig=rc05` com 1139 quadros e física idêntica (0
+  diferenças); `tools/anim.py regressao` OK; bateria completa 657 ok / 0 falhas até o limite de 50 min, e o resto por
+  `--so=` com 2 falhas que **já existiam antes da limpeza**: (1) `renascer` cena 2 perde 1 vida em 2 de 30 quando roda depois
+  de fachada/moderada/limpa/mecanismos — sozinho passa, e a versão `798fff9` falha igual, nos mesmos pontos; (2) custo do
+  rig RC05 0,273 ms contra o limite de 0,25 (variação desta máquina, já registrada no registro da RC05).
 - Documentação: `docs/estilo_visual.md` (topo), `docs/manuais/personagem.md`, `docs/manuais/rig.md`, `docs/decisoes.md`,
   skills de personagem/estilo/animação e o agente artista-personagens apontam para cá; BASTAO e ESTADO atualizados.
