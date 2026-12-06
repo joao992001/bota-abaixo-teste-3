@@ -43,9 +43,10 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   `art/src/ma02/`, `art/out/ma02/`, `game/player/rig/rig_ma02.gd`, `data/rigs/marretao_ma02.json`, `ma02_*`/`lab01` no `driver.gd`.
 - Passos: [x] 1 laboratório `--lab01` (interativo) e `--lab01cap=DIR` (gravação) [x] 2 Bloco A (gelatina, cabeça/antena
   com mola própria, repouso vivo, corrida com bombeio, empurrão com pé no apoio, ápice, cambalhota do pulo duplo)
-  [ ] 3 Bloco B [ ] 4 Bloco C [ ] 5 vídeos (aproximado, comparativo, 1×, normal/lento) + registro breve
-- **Próximo passo exato:** Bloco B — tirar o `rigida` dos golpes (corpo adianta, cabeça atrasa, marreta exata no relógio),
-  poses rápido/pesado mais fundas (BP02), gelatina no impacto e efeitos; conferir com `LAB01_SO=a05,a06`.
+  [x] 3 Bloco B (corpo adianta 1–2 quadros, marreta no relógio, poses BP02 fundas, achata no acerto, arco/linhas/choque)
+  [x] 4 Bloco C (esquiva amassa e estica, reações sacodem corpo/antena/lenço, recuo leve maior) [ ] 5 vídeos + registro
+- **Próximo passo exato:** gravar `--lab01cap` (duas, ma02, real), montar vídeos normal (60) e lento (15) em
+  `out/videos/lab01_*.mp4`, prancha estável × MA02 em `art/out/ma02/lab01_*.jpg`, registro `docs/revisoes/dv08_01_lab01.md`.
 
 ## AGUARDANDO USUÁRIO
 - **DV08 · OP01 — Marretão V2.0 (pacote MA02) articulado e JOGÁVEL — ENTREGUE (2026-12-06, sessão 017desNJ…), branch
