@@ -74,6 +74,9 @@ var alvo_dx := -1.0
 var vel_ant := Vector2.ZERO
 var acc := Vector2.ZERO
 var contato_err := -1.0          # distância face→alvo no último quadro de acerto (px de jogo; testes)
+var ss := [0.0, 0.0]             # gelatina do corpo inteiro: estica (+) / achata (−), velocidade (LAB01)
+var pes_dec := [Vector2.ZERO, Vector2.ZERO]   # pés no mundo no quadro em que saiu do chão (empurrão do pulo)
+var flip_ant := -1.0
 var rastro: Array = []           # rastro da marretada: [face de cima, face de baixo, idade] (efeito de leitura do golpe)
 
 
@@ -147,6 +150,7 @@ func _le_estado() -> void:
 		"atordoado": float(r.stun_t), "vivo": bool(r.alive), "land_v": float(r.land_v), "protecao": float(r.guard_t),
 		"rolando": bool(vis.tumbling), "giro": float(vis.tumble), "combo": int(r.get("combo_i")) if r.get("combo_i") != null else 0,
 		"baixo": PlayerInput.held(int(r.pid), "down") if r.get("active") else false,
+		"flip": float(vis.flip_t) if vis.get("flip_t") != null else -1.0,
 		"expr": String(vis.expression), "vitoria": String(vis.expression) == "vitoria" or bool(r.get("finished")),
 	}
 
@@ -201,11 +205,18 @@ func passo_rig(dt: float) -> void:
 	acc = acc.lerp((v - vel_ant) / dt, 0.35)
 	vel_ant = v
 	var alvo := _alvo(dt)
+	var vy0 := float(v.y)
+	var ss_alvo := 0.0 if bool(S.get("chao", true)) or float(S.get("flip", -1.0)) >= 0.0 else clampf(absf(vy0) / 9000.0, 0.0, 0.1)
+	ss[1] = _mola_impl(float(ss[0]), float(ss[1]), ss_alvo, TAU * float(D["molas"].get("ss_f", 4.6)), float(D["molas"].get("ss_z", 0.3)), dt)
+	ss[0] = clampf(float(ss[0]) + float(ss[1]) * dt, -0.28, 0.3)
 	_molas(alvo, dt)
 	_resolve()
 	_secundario(dt)
 	_resolve_xf()
 	_rastro(dt)
+	var fl := float(S.get("flip", -1.0))
+	if fl > 0.15 and fl < 0.6 and int(t * 60.0) % 4 == 0:
+		fantasma(0.18)
 	flash = maxf(flash - dt * 6.0, 0.0)
 	for f_ in fantasmas:
 		f_[3] = float(f_[3]) + dt
@@ -216,6 +227,8 @@ func passo_rig(dt: float) -> void:
 func _vira() -> void:
 	var f := float(S.get("facing", 1.0))
 	if f != 0.0:
+		if signf(f) != fx and bool(S.get("chao", true)) and absf(float((S.get("vel", Vector2.ZERO) as Vector2).x)) > 60.0:
+			ss[1] = float(ss[1]) - 2.2   # virada correndo: o corpo amassa na troca de lado
 		fx = signf(f)
 
 # ───────────────────────────── 2. POSE-ALVO ─────────────────────────────
@@ -296,9 +309,18 @@ func _alvo(dt: float) -> Dictionary:
 			if ar_t > 0.0:
 				land_t = 0.0
 				land_k = clampf(maxf(float(S.get("land_v", 0.0)), absf(float(vel_ant.y))) / 1100.0, 0.35, 1.0)
+				ss[1] = float(ss[1]) - 6.0 * land_k   # aterrissou: achata e volta com rebote
 		ar_t = 0.0
 	else:
+		if ar_t == 0.0:   # saiu do chão neste quadro: pés ficam no apoio até a perna esticar (empurrão)
+			pes_dec = [pes_mundo[0], pes_mundo[1]]
+			if float((S.get("vel", Vector2.ZERO) as Vector2).y) < -200.0:
+				ss[1] = float(ss[1]) + 3.2
 		ar_t += dt
+	var fl := float(S.get("flip", -1.0))
+	if fl >= 0.0 and (flip_ant < 0.0 or fl < flip_ant):   # pulo duplo começou: estica forte
+		ss[1] = float(ss[1]) + 4.5
+	flip_ant = fl
 	if land_t >= 0.0:
 		land_t += dt
 		if land_t > 0.22:
@@ -351,11 +373,20 @@ func _locomocao(vx: float, chao: bool, dt: float) -> Dictionary:
 	var vmax := float(Data.ctrl.get("max_run", 576.0))
 	var v: Vector2 = S.get("vel", Vector2.ZERO)
 	if not chao:
-		var ks := smoothstep(-500.0, 300.0, float(v.y))
-		var p := _mix(_pose("sobe"), _pose("cai"), ks)
-		if ar_t < 0.1 and float(v.y) < -200.0:      # impulso: o corpo estica no primeiro instante do pulo
-			p = _mix(_pose("impulso"), p, ar_t / 0.1)
-		p["rosto"] = "susto" if float(v.y) > 1150.0 else ("esforco" if float(v.y) < -300.0 else "normal")
+		# subida → ápice (pendura) → queda; o empurrão sai do agachado com os pés ainda no apoio (ver _pes_da_pose)
+		var vy := float(v.y)
+		var p: Dictionary
+		if vy < -150.0:
+			p = _mix(_pose("sobe"), _pose("topo"), smoothstep(-650.0, -150.0, vy))
+		else:
+			p = _mix(_pose("topo"), _pose("cai"), smoothstep(-150.0, 500.0, vy))
+		var fl := float(S.get("flip", -1.0))
+		if ar_t < 0.13 and vy < -200.0 and fl < 0.0:
+			p = _mix(_pose("impulso"), p, _ease_out(ar_t / 0.13))
+		if fl >= 0.0:   # pulo duplo: chute curto, encolhe abraçado à marreta durante a cambalhota, abre para cair
+			var kt := smoothstep(0.0, 0.22, fl) * (1.0 - smoothstep(0.62, 0.95, fl))
+			p = _mix(p, _pose("pulo2"), kt)
+		p["rosto"] = "susto" if vy > 1150.0 else ("esforco" if vy < -300.0 or fl >= 0.0 else "normal")
 		return p
 	corre_k = lerpf(corre_k, clampf((absf(vx) - 30.0) / (vmax * 0.6), 0.0, 1.0), minf(dt * 12.0, 1.0))
 	var p := _mix(_pose("guarda"), _pose("corrida"), corre_k)
@@ -365,10 +396,23 @@ func _locomocao(vx: float, chao: bool, dt: float) -> Dictionary:
 		p = _mix(p, _pose("freada"), kf)
 	if bool(S.get("baixo", false)) and absf(vx) < 80.0:
 		p = _mix(p, _pose("agacha"), 1.0)
-	# respiração da guarda (pequena; não substitui pose)
-	var resp := sin(t * 3.2) * (1.0 - corre_k)
-	p["bacia"] = [float(p["bacia"][0]), float(p["bacia"][1]) + resp * 0.5]
-	p["m_ang"] = float(p["m_ang"]) + resp * 1.2
+	# REPOUSO vivo: respiração com cada parte atrasada da anterior (bacia → tronco → cabeça → marreta → antena),
+	# peso trocando de perna devagar e uma olhada de vez em quando
+	var idl := 1.0 - corre_k
+	var w := t * 2.4
+	var olha := smoothstep(0.0, 0.25, fposmod(t, 5.3)) - smoothstep(1.1, 1.45, fposmod(t, 5.3))
+	p["bacia"] = [float(p["bacia"][0]) + sin(t * 0.8) * 1.4 * idl, float(p["bacia"][1]) + sin(w) * 1.1 * idl]
+	p["tronco"] = float(p.get("tronco", 0.0)) + sin(w - 0.7) * 2.2 * idl
+	p["cabeca"] = float(p.get("cabeca", 0.0)) + (sin(w - 1.5) * 2.6 - olha * 9.0) * idl
+	p["m_ang"] = float(p["m_ang"]) + sin(w - 1.2) * 3.5 * idl
+	p["antena"] = float(p.get("antena", 0.0)) + sin(w - 2.3) * 8.0 * idl
+	# CORRIDA: o tronco bombeia a cada passo, a cabeça compensa atrasada, a marreta quica depois do corpo;
+	# acelerando o corpo inclina para a frente (transferência de peso)
+	var ph := fase * TAU * 2.0
+	p["tronco"] = float(p["tronco"]) + (sin(ph) * 3.5 + clampf(float(acc.x) * fx / 2600.0, -1.0, 1.0) * 9.0) * corre_k
+	p["cabeca"] = float(p["cabeca"]) - sin(ph - 0.7) * 3.5 * corre_k
+	p["m_pos"] = [float(p["m_pos"][0]), float(p["m_pos"][1]) + cos(ph - 0.9) * 2.5 * corre_k]
+	p["m_ang"] = float(p["m_ang"]) + sin(ph - 1.1) * 7.0 * corre_k
 	if corre_k < 0.5:
 		p["rosto"] = "normal"
 	return p
@@ -457,8 +501,13 @@ func _pes_da_pose(p: Dictionary, dt: float, fixo: bool) -> void:
 	var chao: bool = S.get("chao", true)
 	var v: Vector2 = S.get("vel", Vector2.ZERO)
 	if fixo or not chao or float(S.get("esquiva", 0.0)) > 0.0 or (String(S.get("atk", "")) == "pesado" and bool(S.get("atk_hit", false))):
+		var emp := 0.0   # empurrão: nos primeiros quadros do pulo os pés ficam onde estavam (a perna estica e só então solta)
+		if not chao and not fixo and float(S.get("flip", -1.0)) < 0.0 and float(v.y) < -200.0:
+			emp = 1.0 - smoothstep(0.03, 0.14, ar_t)
 		for i in 2:
 			pes_loc[i] = alvo[i] if fixo or not chao else (pes_loc[i] as Vector2).lerp(alvo[i], minf(dt * 30.0, 1.0))
+			if emp > 0.0:
+				pes_loc[i] = (pes_loc[i] as Vector2).lerp(((pes_dec[i] as Vector2) - pos) * Vector2(fx, 1.0), emp)
 			pes_mundo[i] = pos + Vector2((pes_loc[i] as Vector2).x * fx, (pes_loc[i] as Vector2).y)
 			passo[i] = {}
 		p["pes"] = [[pes_loc[0].x, pes_loc[0].y], [pes_loc[1].x, pes_loc[1].y]]
@@ -544,7 +593,8 @@ func _molas(a: Dictionary, dt: float) -> void:
 	_mola_v("by", b.y, fc, zc, dt)
 	_mola_v("ab", deg_to_rad(float(a.get("ab", 0.0))), fc, zc, dt)
 	_mola_v("tronco", deg_to_rad(float(a.get("tronco", 0.0))), fc, zc, dt)
-	_mola_v("cabeca", deg_to_rad(float(a.get("cabeca", 0.0))), fc * 0.8, zc * 0.8, dt)
+	var lp := lab.has("pose")
+	_mola_v("cabeca", deg_to_rad(float(a.get("cabeca", 0.0))), 60.0 if lp else float(M.get("cabeca_f", 6.0)), 1.0 if lp else float(M.get("cabeca_z", 0.42)), dt)
 	var te := _v(a.get("t_extra", [0, 0]))
 	_mola_v("tex", te.x, fc, 1.0, dt)
 	_mola_v("tey", te.y, fc, 1.0, dt)
@@ -555,7 +605,7 @@ func _molas(a: Dictionary, dt: float) -> void:
 	if pose.has("ma"):   # ângulo pelo caminho mais curto
 		ma = float(pose["ma"]) + wrapf(ma - float(pose["ma"]), -PI, PI)
 	_mola_v("ma", ma, fm, zm, dt)
-	_mola_v("ant", deg_to_rad(float(a.get("antena", 0.0))), fc * 0.7, 0.8, dt)
+	_mola_v("ant", deg_to_rad(float(a.get("antena", 0.0))), 60.0 if lp else 5.0, 1.0 if lp else 0.35, dt)
 	# fitas: a curvatura também tem mola (a borracha balança um pouco depois do corpo)
 	var fb := 60.0 if rig else float(M.get("membro_f", 7.5))
 	var zb := 1.0 if rig else float(M.get("membro_z", 0.42))
@@ -834,6 +884,16 @@ func _rastro(dt: float) -> void:
 func _base() -> Transform2D:
 	var tr := Vector2((1.0 if tremor % 2 == 0 else -1.0) if tremor > 0 else 0.0, 0.0)
 	var b := Transform2D(0.0, Vector2(fx, 1.0), 0.0, tr)
+	var sy := 1.0 + float(ss[0])
+	if absf(sy - 1.0) > 0.002:   # gelatina com volume constante; no chão ancorada nos pés, no ar na bacia
+		var sv := Vector2(1.0 / sqrt(sy), sy)
+		var anc: Vector2 = Vector2.ZERO if bool(S.get("chao", true)) else J.get("bacia", Vector2(0, -30))
+		b = b * Transform2D(0.0, sv, 0.0, anc - anc * sv)
+	var fl := float(S.get("flip", -1.0))
+	if fl >= 0.0:   # pulo duplo: cambalhota para a frente em volta do meio do corpo, rápida no começo e assentando no fim
+		var c0: Vector2 = J.get("bacia", Vector2(0, -30)) + Vector2(0, -12)
+		var g0 := TAU * _ease_out(smoothstep(0.1, 0.78, fl))
+		b = b * Transform2D(g0, c0 - c0.rotated(g0))
 	if bool(S.get("rolando", false)):   # arremesso: o corpo inteiro gira em torno da bacia (giro do visual oficial)
 		var c: Vector2 = J.get("bacia", Vector2(0, -25))
 		var g := float(S.get("giro", 0.0)) * fx

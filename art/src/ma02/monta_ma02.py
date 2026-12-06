@@ -90,20 +90,28 @@ def curvas(parts):
 # contato: {face: impact_lower|impact_upper|frente, alvo: [x, y]} (a face vai ao alvo no quadro do acerto do motor)
 # atras: marreta desenhada atrás do corpo · antena: giro extra da antena sobre a cabeça
 POSES = {
-    'corrida': {'bacia': [4, -26.5], 'ab': 4, 'tronco': 16, 'cabeca': -10, 'm_pos': [25, 6], 'm_ang': -50,
-                'pes': [[-20, -7], [21, 0]], 'pe_ang': [-30, 0], 'rosto': 'esforco', 'antena': -18},
-    'freada': {'bacia': [-4, -22.5], 'ab': -6, 'tronco': -14, 'cabeca': 10, 'm_pos': [10, 4], 'm_ang': -12,
-               'pes': [[-16, 0], [22, 0]], 'rosto': 'susto', 'antena': 14},
+    'corrida': {'bacia': [6, -25], 'ab': 8, 'tronco': 20, 'cabeca': -14, 'm_pos': [24, 2], 'm_ang': -58,
+                'pes': [[-22, -7], [24, 0]], 'pe_ang': [-30, 0], 'rosto': 'esforco', 'antena': -24},
+    # freada (BP: corpo para trás, pé da frente travando; a marreta segue para a frente pela inércia)
+    'freada': {'bacia': [-6, -21], 'ab': -10, 'tronco': -22, 'cabeca': 16, 'm_pos': [18, 4], 'm_ang': 4,
+               'pes': [[-18, 0], [26, 0]], 'pe_ang': [0, -20], 'rosto': 'susto', 'antena': 26},
     'agacha': {'bacia': [0, -20.5], 'ab': 0, 'tronco': 14, 'cabeca': -6, 'm_pos': [8, 6], 'm_ang': -20,
                'pes': [[-13, 0], [17, 0]], 'rosto': 'normal'},
-    'impulso': {'bacia': [1, -29.5], 'ab': 0, 'tronco': 6, 'cabeca': -8, 'm_pos': [25, 4], 'm_ang': -56,
-                'pes': [[-7, 0], [10, 0]], 'rosto': 'esforco', 'antena': 10},
-    'sobe': {'bacia': [0, -30], 'ab': -4, 'tronco': 4, 'cabeca': -6, 'm_pos': [25, -14], 'm_ang': -58,
-             'pes': [[-15, -9], [12, -3]], 'pe_ang': [-24, 10], 'rosto': 'normal', 'antena': 16},
-    'cai': {'bacia': [0, -30], 'ab': 2, 'tronco': -4, 'cabeca': 6, 'm_pos': [24, -4], 'm_ang': -48,
-            'pes': [[-9, 0], [12, -2]], 'pe_ang': [8, 14], 'rosto': 'susto', 'antena': -20},
-    'aterrissa': {'bacia': [0, -19.5], 'ab': 0, 'tronco': 18, 'cabeca': -10, 'm_pos': [18, 14], 'm_ang': -28,
-                  'pes': [[-16, 0], [21, 0]], 'rosto': 'esforco', 'antena': -22},
+    # salto (BP01-P04..P06): AGACHA enrolado (antecipação, 1º instante) → ESTICA subindo → abre no ápice → cai com as
+    # pernas buscando o chão e a marreta erguida → amortece fundo
+    'impulso': {'bacia': [2, -16], 'ab': 6, 'tronco': 26, 'cabeca': -16, 'm_pos': [20, 14], 'm_ang': -20,
+                'pes': [[-14, 0], [16, 0]], 'pe_ang': [0, 0], 'rosto': 'esforco', 'antena': -26},
+    'sobe': {'bacia': [0, -31], 'ab': -6, 'tronco': 8, 'cabeca': -14, 'm_pos': [22, -22], 'm_ang': -72,
+             'pes': [[-15, -9], [13, -17]], 'pe_ang': [-40, 20], 'rosto': 'esforco', 'antena': 30},
+    'topo': {'bacia': [0, -31], 'ab': -2, 'tronco': 0, 'cabeca': -6, 'm_pos': [24, -18], 'm_ang': -66,
+             'pes': [[-19, -10], [19, -14]], 'pe_ang': [-30, 24], 'rosto': 'normal', 'antena': 6},
+    'cai': {'bacia': [0, -31], 'ab': 4, 'tronco': -8, 'cabeca': 12, 'm_pos': [22, -26], 'm_ang': -86,
+            'pes': [[-11, -6], [15, -3]], 'pe_ang': [10, 16], 'rosto': 'susto', 'antena': -30},
+    'aterrissa': {'bacia': [0, -15], 'ab': 4, 'tronco': 30, 'cabeca': -18, 'm_pos': [20, 18], 'm_ang': -6,
+                  'pes': [[-19, 0], [24, 0]], 'rosto': 'esforco', 'antena': -34},
+    # pulo duplo: ENCOLHE abraçado à marreta (joelhos no peito) enquanto o corpo dá uma cambalhota para a frente
+    'pulo2': {'bacia': [0, -38], 'ab': 10, 'tronco': 34, 'cabeca': -18, 'm_pos': [8, -2], 'm_ang': -140,
+              'pes': [[-4, -20], [10, -18]], 'pe_ang': [-50, -30], 'rosto': 'esforco', 'antena': -40},
     # golpe rápido (BP02-P01..P03): puxa a marreta para trás/cima, varre horizontal, volta
     'rapido_prep': {'bacia': [-2, -24], 'ab': -6, 'tronco': -8, 'cabeca': 6, 'm_pos': [-4, 14], 'm_ang': -168,
                     'pes': [[-16, 0], [18, 0]], 'rosto': 'esforco', 'antena': 12},
@@ -209,7 +217,7 @@ def main():
         'braco': {'tex': 'CA01-04_faixa', 'larg': N['braco_proximo']['width_game'], 'L': round(sum(L['braco']) / 2, 4),
                   'estica': 2.5, 'pref': [PREF['braco_perto'], PREF['braco_longe']]},
         'perna': {'tex': 'CA01-05_faixa', 'larg': N['perna_proxima']['width_game'], 'L': round(sum(L['perna']) / 2, 4),
-                  'estica': 1.6, 'pref': [PREF['perna_perto'], PREF['perna_longe']]},
+                  'estica': 2.0, 'pref': [PREF['perna_perto'], PREF['perna_longe']]},
     }
 
     # ── GUARDA → parâmetros de pose (reproduz a montagem da MA02 com a mesma conta do rig)
@@ -274,10 +282,13 @@ def main():
         # cor do jogador: o vermelho destas peças vira a cor do jogador (variantes geradas por deriva.py)
         'cor_jogador': {'pecas': ['CA01-01', 'CA01-06', 'CA01-06_frente', 'CA02-06']},
         'poses': poses,
-        'corrida': {'meia_passada_max': 16, 'freq_min': 2.6, 'freq_max': 3.6, 'erguer': 8, 'quique': 1.6, 'duty_min': 0.2,
-                    'duty_max': 0.58},
-        'molas': {'membro_f': 7.5, 'membro_z': 0.42, 'corpo_f': 13, 'corpo_z': 0.62, 'marreta_f': 10, 'marreta_z': 0.55, 'antena_f': 4.5, 'antena_z': 0.18,
-                  'lenco_f': 3.2, 'lenco_z': 0.22},
+        'corrida': {'meia_passada_max': 22, 'freq_min': 2.4, 'freq_max': 3.2, 'erguer': 13, 'quique': 3.2, 'duty_min': 0.2,
+                    'duty_max': 0.56},
+        # molas (LAB01): corpo e marreta mais soltos (continuação e arrasto), CABEÇA com mola própria mais lenta
+        # (sobreposição: a cabeça chega depois do tronco), compressão/extensão do corpo inteiro (gelatina) com rebote
+        'molas': {'membro_f': 6.5, 'membro_z': 0.38, 'corpo_f': 10, 'corpo_z': 0.5, 'cabeca_f': 6.0, 'cabeca_z': 0.42,
+                  'marreta_f': 7.5, 'marreta_z': 0.45, 'antena_f': 4.0, 'antena_z': 0.15,
+                  'lenco_f': 3.0, 'lenco_z': 0.2, 'ss_f': 4.6, 'ss_z': 0.3},
     }
     os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
     json.dump(dados, open(SAIDA, 'w'), indent=1, ensure_ascii=False)
