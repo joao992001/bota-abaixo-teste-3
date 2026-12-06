@@ -118,6 +118,8 @@ func _head(i: int, c: Vector2, r: float, ring := Kit.INK, bg := Kit.CREAM, expr 
 	var h = _heads[_heads_used]
 	_heads_used += 1
 	h.look = _look(main.players[i])
+	if main.get("ma02") and Data.MODELS[posmod(int(h.look["model"]), Data.MODELS.size())] == "marretao" and (int(main.ma02_so) < 0 or int(main.ma02_so) == i):
+		h.look["ma02"] = true   # DV08: retrato com a cabeça do Marretão V2.0 (só com --ma02)
 	h.position = c
 	h.radius = r
 	h.ring = ring

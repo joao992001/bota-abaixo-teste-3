@@ -931,6 +931,22 @@ func _desenha_corpo(xf: Dictionary, rb: Dictionary, b: Transform2D, tinta: Color
 			_mao(b, xf, "perto", tinta)
 
 
+## Retrato do HUD (DV08): antena + capacete-TV + rosto da MA02 desenhados em OUTRO CanvasItem (o retrato redondo).
+## b = transformação do retrato com a origem no CENTRO da cabeça. Só desenho (não lê nem muda o robô).
+func desenha_cabeca(ci: CanvasItem, b: Transform2D, rosto_k: String, ant: float) -> void:
+	var dp: Dictionary = D["pecas"]["CA01-01"]
+	var tam := Vector2(float(dp["larg"]), float(dp["larg"]) * float(dp["asp"]))
+	var xc := Transform2D(0.0, -(Vector2(0.5, 0.5) - _v(dp["piv"])) * tam)   # centro da cabeça → pivô da peça
+	var xa := Transform2D(ant, xc * _pt("CA01-01", "antenna"))
+	var face: Texture2D = TXR.get(rosto_k, TXR.get("normal"))
+	for par in [["CA02-04", xa, _tex("CA02-04")], ["CA01-01", xc, _tex("CA01-01")], ["CA01-01", xc, face]]:
+		if par[2] == null:
+			continue
+		ci.draw_set_transform_matrix(b * (par[1] as Transform2D) * (PC[String(par[0])]["xf"] as Transform2D))
+		ci.draw_texture(par[2], Vector2.ZERO)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
 func _mao(b: Transform2D, xf: Dictionary, lado: String, tinta: Color) -> void:
 	var forma := String(J.get("forma_" + lado, "pega"))
 	_peca(b, xf, "CA02-02" if forma == "pega" else "CA02-01", "mao_" + lado, tinta)
