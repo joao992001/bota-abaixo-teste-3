@@ -40,8 +40,9 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   SÓ no laboratório; sem mudar dano/alcance/hitbox/física/controles/tempos; sem combo novo no jogo.
 - Arquivos reservados: `game/player/rig/rig_ma02.gd`, `art/src/ma02/monta_ma02.py`, `data/rigs/marretao_ma02.json`,
   `game/tests/lab01.gd`, `art/out/ma02/lab02_*`.
-- Passos: [ ] 1 trilhas de golpe + continuidade [ ] 2 efeitos [ ] 3 ações b01–b08 + gravações + registro
-- **Próximo passo exato:** trilhas com poses-chave no relógio do motor em `rig_ma02.gd` (`_golpe_em`) + poses al1/al2/al3/ap2 no `monta_ma02.py`.
+- Passos: [x] 1 trilhas de golpe + continuidade (AP02 escolhido como padrão) [x] 2 efeitos [ ] 3 gravações + registro
+- **Próximo passo exato:** gravar `LAB01_SO=b01..b08` com `LAB01_CAM=ma02` (com e `LAB01_FX=0` sem efeitos) e `real`;
+  vídeos `out/videos/lab02_*.mp4` normal/lento; pranchas `art/out/ma02/lab02_*.jpg`; registro `docs/revisoes/lab02_01_ataques.md`.
 
 ## AGUARDANDO USUÁRIO
 - **DV08.01 · LAB01 — laboratório e animações do Marretão V2.0 (MA02) — ENTREGUE (2026-12-06, sessão 017desNJ…), branch

@@ -154,8 +154,60 @@ POSES = {
     'pesado_hit': {'bacia': [8, -16], 'ab': 12, 'tronco': 40, 'cabeca': -22, 'm_pos': [18, 16], 'm_ang': 8,
                    'pes': [[-21, 0], [28, 0]], 'rosto': 'esforco', 'antena': -36, 'ss': -0.1,
                    'contato': {'face': 'impact_lower', 'alvo': [60, 0]}},
-    'pesado_rec': {'bacia': [6, -18], 'ab': 8, 'tronco': 30, 'cabeca': -2, 'm_pos': [18, 15], 'm_ang': 16,
-                   'pes': [[-20, 0], [27, 0]], 'rosto': 'esforco', 'antena': 10},
+    'pesado_rec': {'bacia': [2, -21], 'ab': 2, 'tronco': 14, 'cabeca': -4, 'm_pos': [18, 10], 'm_ang': 30,
+                   'pes': [[-19, 0], [24, 0]], 'rosto': 'esforco', 'antena': 14, 'ss': 0.04, 'giro': -3},
+    # LAB02 · pesado: AP01 ganha a subida da marreta pela frente (ergue) e a continuação com DESEQUILÍBRIO (a marreta fica
+    # cravada no chão e puxa o corpo: pé de trás sai do chão), depois rebote para trás (rec) e assenta (fim)
+    'ap1_ergue': {'bacia': [0, -25], 'ab': -2, 'tronco': 2, 'cabeca': 6, 'm_pos': [12, -22], 'm_ang': -92,
+                  'pes': [[-17, 0], [20, 0]], 'rosto': 'esforco', 'antena': 18, 'ss': 0.05},
+    'pesado_seg': {'bacia': [12, -17], 'ab': 14, 'tronco': 46, 'cabeca': -6, 'm_pos': [18, 16], 'm_ang': 14,
+                   'pes': [[-12, -7], [28, 0]], 'pe_ang': [-30, 0], 'rosto': 'susto', 'antena': -30, 'ss': -0.04, 'giro': 6,
+                   'contato': {'face': 'impact_lower', 'alvo': [64, 2]}},
+    'pesado_fim': {'bacia': [2, -23], 'ab': 0, 'tronco': 12, 'cabeca': -4, 'm_pos': [16, 8], 'm_ang': -22,
+                   'pes': [[-12, 0], [20, 0]], 'rosto': 'normal', 'antena': -6},
+    # AP02 · preparo CIRCULAR: a marreta cai à frente, passa por baixo para trás, sobe atrás da cabeça (corpo gira e
+    # arqueia, balança no calcanhar) e desce pela frente — volta completa (≈300°) antes do impacto
+    'ap2_a': {'bacia': [4, -19], 'ab': 8, 'tronco': 26, 'cabeca': -10, 'm_pos': [18, 4], 'm_ang': 58,
+              'pes': [[-16, 0], [21, 0]], 'rosto': 'esforco', 'antena': -18, 'ss': -0.06, 'giro': 3},
+    'ap2_b': {'bacia': [-4, -21], 'ab': -4, 'tronco': 4, 'cabeca': 6, 'm_pos': [-16, 4], 'm_ang': 150,
+              'pes': [[-18, 0], [20, 0]], 'atras': True, 'rosto': 'esforco', 'antena': 12, 'giro': -4},
+    'ap2_c': {'bacia': [-6, -25], 'ab': -12, 'tronco': -24, 'cabeca': 14, 'm_pos': [-28, -8], 'm_ang': 205,
+              'pes': [[-18, 0], [19, 0]], 'pe_ang': [0, -16], 'atras': True, 'rosto': 'esforco', 'antena': 30, 'ss': 0.06,
+              'giro': -8},
+    # LAB02 · três leves com silhuetas e trajetórias próprias (sequência do motor: combo 0, 1, 2)
+    # AL01 VARREDURA: marreta engatilhada atrás e baixa, tronco torcido para trás → varre por baixo até a frente com o peso
+    # passando para o pé da frente → continua subindo e o tronco passa do ponto
+    'al1_prep': {'bacia': [-6, -22], 'ab': -10, 'tronco': -12, 'cabeca': 10, 'm_pos': [-20, 12], 'm_ang': 160,
+                 'pes': [[-16, 0], [18, 0]], 'atras': True, 'rosto': 'esforco', 'antena': 20, 'ss': 0.03, 'giro': -4},
+    'al1_hit': {'bacia': [8, -21], 'ab': 10, 'tronco': 22, 'cabeca': -12, 'm_pos': [16, 2], 'm_ang': 0,
+                'pes': [[-20, 0], [27, 0]], 'rosto': 'esforco', 'antena': -24, 'ss': -0.04,
+                'contato': {'face': 'frente', 'alvo': [62, -36]}},
+    'al1_seg': {'bacia': [10, -21], 'ab': 12, 'tronco': 30, 'cabeca': -4, 'm_pos': [14, -12], 'm_ang': -62,
+                'pes': [[-21, 0], [27, 0]], 'rosto': 'esforco', 'antena': -10, 'giro': 5},
+    'al1_fim': {'bacia': [6, -23], 'ab': 6, 'tronco': 18, 'cabeca': -8, 'm_pos': [16, -8], 'm_ang': -58,
+                'pes': [[-18, 0], [25, 0]], 'rosto': 'normal', 'antena': 4},
+    # AL02 RETORNO: aproveita a marreta alta do AL01, sobe por cima do ombro e corta na diagonal para baixo; o quadril
+    # RECUA enquanto o tronco dobra (compensa); a cabeça vai por conta própria (olha o alvo, depois levanta)
+    'al2_prep': {'bacia': [-7, -24], 'ab': -8, 'tronco': -6, 'cabeca': 14, 'm_pos': [6, -22], 'm_ang': -112,
+                 'pes': [[-17, 0], [22, 0]], 'rosto': 'esforco', 'antena': 22, 'ss': 0.05, 'giro': -3},
+    'al2_hit': {'bacia': [-2, -21], 'ab': 6, 'tronco': 30, 'cabeca': -4, 'm_pos': [18, 8], 'm_ang': 34,
+                'pes': [[-18, 0], [24, 0]], 'rosto': 'esforco', 'antena': -20, 'ss': -0.05,
+                'contato': {'face': 'impact_lower', 'alvo': [58, -20]}},
+    'al2_seg': {'bacia': [-3, -20], 'ab': 8, 'tronco': 34, 'cabeca': -18, 'm_pos': [14, 6], 'm_ang': 58,
+                'pes': [[-18, 0], [24, 0]], 'rosto': 'esforco', 'antena': -6, 'giro': 3},
+    'al2_fim': {'bacia': [0, -20], 'ab': 6, 'tronco': 24, 'cabeca': -10, 'm_pos': [16, 4], 'm_ang': 46,
+                'pes': [[-17, 0], [22, 0]], 'rosto': 'esforco', 'antena': -4},
+    # AL03 FINALIZAÇÃO ASCENDENTE: comprime fundo com a marreta para baixo → explode para cima (gancho), as pernas
+    # empurram até os pés quase saírem do chão → pose final com a marreta no alto → cai de volta amassando
+    'al3_prep': {'bacia': [2, -14], 'ab': 10, 'tronco': 32, 'cabeca': -14, 'm_pos': [12, 6], 'm_ang': 78,
+                 'pes': [[-17, 0], [19, 0]], 'rosto': 'esforco', 'antena': -30, 'ss': -0.1},
+    'al3_hit': {'bacia': [6, -30], 'ab': -8, 'tronco': -8, 'cabeca': -18, 'm_pos': [20, -14], 'm_ang': -10,
+                'pes': [[-14, 0], [20, 0]], 'pe_ang': [-30, -10], 'rosto': 'esforco', 'antena': 26, 'ss': 0.1,
+                'contato': {'face': 'impact_upper', 'alvo': [58, -50]}},
+    'al3_seg': {'bacia': [4, -32], 'ab': -10, 'tronco': -16, 'cabeca': -24, 'm_pos': [12, -34], 'm_ang': -100,
+                'pes': [[-13, -3], [19, -2]], 'pe_ang': [-34, -20], 'rosto': 'vitoria', 'antena': 34, 'ss': 0.16, 'giro': -3},
+    'al3_fim': {'bacia': [3, -19], 'ab': 4, 'tronco': 18, 'cabeca': -2, 'm_pos': [18, 4], 'm_ang': -30,
+                'pes': [[-16, 0], [22, 0]], 'rosto': 'esforco', 'antena': -16, 'ss': -0.08},
     'pesado_cima_hit': {'bacia': [1, -28], 'ab': -4, 'tronco': -14, 'cabeca': -14, 'm_pos': [24, -28], 'm_ang': -112,
                         'rosto': 'esforco', 'antena': 22, 'contato': {'face': 'frente', 'alvo': [14, -98]}},
     # esquivas (BP03-P01/P02): mergulho rasante com a marreta arrastada atrás; no ar, encolhe abraçado à marreta
@@ -269,11 +321,14 @@ def main():
     }
     neutro.setdefault('ss', 0.0)
     guarda.setdefault('ss', 0.0)
+    neutro.setdefault('giro', 0.0)
+    guarda.setdefault('giro', 0.0)
     poses = {'neutro': neutro, 'guarda': guarda}
     for k, v in POSES.items():
         p = dict(v)
         p.setdefault('curva', guarda['curva'])
         p.setdefault('ss', 0.0)
+        p.setdefault('giro', 0.0)
         poses[k] = p
 
     dados = {

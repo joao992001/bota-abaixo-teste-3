@@ -32,6 +32,20 @@ const ACOES := {
 	"a08": ["A08 Reações (leve, forte/arremesso)", [[20, {}], [1, {"acerto": "leve"}], [60, {}], [1, {"acerto": "forte", "dano": 140.0}], [110, {}]]],
 	"a09": ["Transições: corre → golpes → esquiva → degrau", [[18, {"right": true}], [2, {"right": true, "hammer": true}], [14, {}], [2, {"dodge": true, "right": true}],
 		[16, {}], [2, {"heavy": true}], [64, {}], [10, {"right": true}], [10, {"right": true, "jump": true}], [24, {"right": true}], [30, {}]]],
+	# LAB02.01 · coreografia dos ataques (3º item = ajuste do rig só no laboratório: variação do leve por golpe, pesado AP01/AP02).
+	# O alvo de treino não é robô: o motor não encadeia o combo nele, então a sequência AL01→AL02→AL03 é forçada no visual.
+	"b01": ["AL01 Varredura lateral (isolado)", [[20, {}], [2, {"hammer": true}], [60, {}], [2, {"hammer": true}], [60, {}]], {"seq": [0]}],
+	"b02": ["AL02 Golpe de retorno (isolado)", [[20, {}], [2, {"hammer": true}], [60, {}], [2, {"hammer": true}], [60, {}]], {"seq": [1]}],
+	"b03": ["AL03 Finalização ascendente (isolado)", [[20, {}], [2, {"hammer": true}], [60, {}], [2, {"hammer": true}], [60, {}]], {"seq": [2]}],
+	"b04": ["Sequência AL01 → AL02 → AL03", [[20, {}], [2, {"hammer": true}], [18, {}], [2, {"hammer": true}], [18, {}], [2, {"hammer": true}], [70, {}],
+		[2, {"hammer": true}], [18, {}], [2, {"hammer": true}], [18, {}], [2, {"hammer": true}], [60, {}]], {"seq": [0, 1, 2]}],
+	"b05": ["AP01 Pesado descendente (normal e carregado)", [[20, {}], [2, {"heavy": true}], [80, {}], [44, {"heavy": true}], [80, {}]], {"pesado": "AP01"}],
+	"b06": ["AP02 Pesado circular (normal e carregado)", [[20, {}], [2, {"heavy": true}], [80, {}], [44, {"heavy": true}], [80, {}]], {"pesado": "AP02"}],
+	"b07": ["Leves × pesado", [[20, {}], [2, {"hammer": true}], [18, {}], [2, {"hammer": true}], [18, {}], [2, {"hammer": true}], [26, {}],
+		[2, {"heavy": true}], [84, {}]], {"seq": [0, 1, 2]}],
+	"b08": ["Interrupções (golpe→esquiva, pesado→esquiva, golpe→pulo)", [[20, {}], [2, {"hammer": true}], [6, {}], [2, {"dodge": true, "right": true}],
+		[34, {}], [2, {"heavy": true}], [12, {}], [2, {"dodge": true, "right": true}], [40, {}], [2, {"hammer": true}], [8, {}], [6, {"jump": true}],
+		[56, {}]], {"seq": [0, 1, 2]}],
 }
 const CAMS := ["duas", "ma02", "estavel", "real"]
 
@@ -55,6 +69,11 @@ var _teclas := {}
 var _hit_ant := [false, false]
 var info: Label
 var ajuda: Label
+var banco := "a"              # teclas 1–9: banco "a" (LAB01) ou "b" (LAB02 · ataques) — B troca
+var efeitos := true           # E liga/desliga os efeitos do rig (avaliar só o corpo)
+var pesado_manual := ""       # P alterna AP01/AP02 no controle manual
+var _impactos := 0
+var _sem_leve := 0
 
 
 func _init(driver) -> void:
@@ -79,7 +98,7 @@ func abre(inter: bool) -> void:
 	cab._limpa_cl()
 	info = cab._rotulo("", Vector2(30, 1036), 24, Color("#f4efe6"), Color(0.16, 0.15, 0.2, 0.85))
 	if interativo:
-		ajuda = cab._rotulo("1-9 ação · 0/M manual · R recomeça · ESPAÇO pausa · . quadro · L lento · TAB câmera · H leve · G forte · ESC sai",
+		ajuda = cab._rotulo("B banco LAB01/LAB02 · 1-9 ação · E efeitos · P AP01/AP02 · 0/M manual · R recomeça · ESPAÇO pausa · . quadro · L lento · TAB câmera · H leve · G forte · ESC sai",
 			Vector2(30, 994), 20, Color("#f4efe6"), Color(0.16, 0.15, 0.2, 0.7))
 	recomeca()
 
@@ -106,6 +125,22 @@ func recomeca() -> void:
 		if rb.get("atk") != null:
 			rb.set("atk", "")
 		(alvos[k] as Node2D).coloca(Vector2(X_ALVO, CHAO[k]))
+	_config_rig()
+
+
+func _rig():
+	return rs[1].get_node_or_null("rig_ma02") if rs.size() > 1 and is_instance_valid(rs[1]) else null
+
+
+func _config_rig() -> void:
+	var rg = _rig()
+	if rg == null:
+		return
+	var cfg: Dictionary = ACOES[acao][2] if ACOES[acao].size() > 2 else {}
+	rg.lab_seq_rapido = [0, 1, 2] if manual else Array(cfg.get("seq", []))
+	rg.lab_pesado = pesado_manual if manual else String(cfg.get("pesado", ""))
+	rg.n_rapidos = 0
+	rg.efeitos = efeitos
 
 
 func _cmd_do_quadro() -> Dictionary:
@@ -160,8 +195,16 @@ func _physics_process(_dt: float) -> void:
 	quadro += 1
 	_camera()
 	_alvo_acerto()
+	var rg = _rig()
+	if rg != null:
+		if int(rg.impactos_n) > _impactos and efeitos:   # tremor de câmera no impacto (só no laboratório)
+			main.shake(9.0 if String(rs[1].atk) == "pesado" else 2.5)
+		_impactos = int(rg.impactos_n)
+		_sem_leve = 0 if String(rs[1].atk) == "rapido" else _sem_leve + 1
+		if manual and _sem_leve > 30:
+			rg.n_rapidos = 0
 	info.text = "%s   ·   %s   ·   câmera: %s%s%s   ·   quadro %d" % [("MANUAL" if manual else String(ACOES[acao][0])),
-		"cima ESTÁVEL · baixo MA02" if cam in ["duas", "real"] else ("MA02" if cam == "ma02" else "ESTÁVEL"), cam,
+		("cima ESTÁVEL · baixo MA02" if cam in ["duas", "real"] else ("MA02" if cam == "ma02" else "ESTÁVEL")) + ("" if efeitos else " · SEM EFEITOS"), cam,
 		"   ·   LENTO ¼" if lento else "", "   ·   PAUSA" if pausado else "", quadro]
 	if pausado and passo_q > 0:
 		passo_q -= 1
@@ -207,13 +250,23 @@ func _tecla(nomes: Array) -> bool:
 
 func _teclado() -> void:
 	var nums := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
+	var lista := ACOES.keys().filter(func(k): return String(k).begins_with(banco))
 	for i in nums.size():
-		if _tecla([nums[i]]) and i < ACOES.size():
-			acao = ACOES.keys()[i]
+		if _tecla([nums[i]]) and i < lista.size():
+			acao = lista[i]
 			manual = false
 			recomeca()
+	if _tecla([KEY_B]):
+		banco = "b" if banco == "a" else "a"
+	if _tecla([KEY_E]):
+		efeitos = not efeitos
+		_config_rig()
+	if _tecla([KEY_P]):
+		pesado_manual = "AP02" if pesado_manual != "AP02" else "AP01"
+		_config_rig()
 	if _tecla([KEY_0]) or _tecla([KEY_M]):
 		manual = true
+		_config_rig()
 	if _tecla([KEY_R]):
 		recomeca()
 	if _tecla([KEY_TAB]):
@@ -248,6 +301,7 @@ func grava(dir: String) -> void:
 	var cs := OS.get_environment("LAB01_CAM")
 	var lista: Array = ACOES.keys() if so == "" else Array(so.split(","))
 	var cams: Array = ["duas", "ma02"] if cs == "" else Array(cs.split(","))
+	efeitos = OS.get_environment("LAB01_FX") != "0"
 	for a in lista:
 		for c in cams:
 			acao = String(a)
