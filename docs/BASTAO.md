@@ -31,7 +31,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 ```
 
 ## EM ANDAMENTO
-(nada)
+
+### LAB02.04 · redesenho anatômico das pernas do MA02 — branch EXPERIMENTAL `claude/dv08-marretao-ma02`
+- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-06
+- Pedido: pernas finas/esticadas/projetadas → tubo robusto e compacto como a referência 83296.png (arco "( )", gomos largos,
+  encaixe no quadril e na bota, perna de trás sustentando, sem ficar horizontal). Só pernas; animações aprovadas intactas.
+  1 vídeo anterior × novo (perto e 1×).
+- Arquivos reservados: `game/player/rig/rig_ma02.gd`, `art/src/ma02/monta_ma02.py`, `data/rigs/marretao_ma02.json`, `game/tests/lab01.gd`.
+- Passos: [ ] 1 gravar "anterior" [ ] 2 perna nova (espessura, gomos, comprimento, arco, encaixes, pelve mínima) [ ] 3 vídeo
+- **Próximo passo exato:** passo 1 (anterior perto já existe no scratchpad `depois/`; falta escala real).
 
 ## AGUARDANDO USUÁRIO
 - **LAB02.03 · pernas do MA02 corrigidas — ENTREGUE (2026-12-06, sessão 017desNJ…), branch EXPERIMENTAL, só laboratório.**
