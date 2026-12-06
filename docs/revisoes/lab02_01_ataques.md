@@ -69,3 +69,14 @@ alcance (o pé dá passo para onde alcança); joelho de trás dobra para a frent
 bota gira na ponta (calcanhar sobe) ou no calcanhar; pé travado no mundo também no pesado, erguido só quando a pose pede;
 `giro` só da pelve para cima. Teste `--so=ma02` 13/13, custo 0,43 ms. Vídeo `out/videos/lab02_03_pernas.mp4` (antes × depois,
 normal + lento). Nova ação `b10` (virado para a esquerda).
+
+## LAB02.04 — redesenho anatômico das pernas (2026-12-06)
+Referência: imagem 83296.png do usuário (pernas em tubo grosso arqueadas "( )", botas grandes). Sem arte nova: a textura
+CA01-05 foi reaproveitada mais grossa (largura 1,75× a do pacote), com 3,5 dos 7 gomos por perna (gomos maiores,
+proporcionais) e sobreposição de 1,5 px no quadril e 2 px dentro da bota. Perna em repouso 15 px; de lado no máximo 1,25×.
+Arco para FORA nas duas pernas (some quando a perna estica, limitado a ±0,55); largura mantida na deformação (0,92–1,05).
+Perna de longe 7% mais fina e mais escura (profundidade). Pelve com piso mínimo (quadril ≥ 7,5 px acima do tornozelo, piso
+macio) para a perna nunca virar mola achatada; perna apoiada nunca passa de ~58° da vertical e o alvo dos pés (também do pé
+erguido) é limitado a esse cone → a perna de trás fica sob o corpo empurrando, não deitada. Pesado AP02: pé de trás ergue
+menos ([-8,-3]). Animações, relógio, física e hitbox intactos. `--so=ma02` 13/13, custo 0,50 ms.
+Vídeo: `out/videos/lab02_04_pernas.mp4` (anterior × novo; perto, escala real 1× e ¼).

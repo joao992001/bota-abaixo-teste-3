@@ -4,8 +4,11 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-06 (LAB02.03 — pernas do MA02, branch experimental)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-06 (LAB02.04 — pernas do MA02 em tubo robusto, branch experimental)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-06, sessão 017desNJ…) LAB02.04 · PERNAS DO MA02 REDESENHADAS (só laboratório).** Tubo grosso e compacto
+com a mesma textura; registro: seção LAB02.04 de `docs/revisoes/lab02_01_ataques.md`; vídeo `out/videos/lab02_04_pernas.mp4`.
+**Próximo:** avaliação do usuário.
 **▶ (2026-12-06, sessão 017desNJ…) LAB02.03 · PERNAS DO MA02 CORRIGIDAS (só laboratório).** Registro: seção LAB02.03 de
 `docs/revisoes/lab02_01_ataques.md`; vídeo `out/videos/lab02_03_pernas.mp4`. **Próximo:** avaliação do usuário.
 **▶ (2026-12-06, sessão 017desNJ…) LAB02.02 · AJUSTE FINO DO COMBATE DO MA02 ENTREGUE (só laboratório).** Continuidade

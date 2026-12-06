@@ -32,16 +32,13 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### LAB02.04 · redesenho anatômico das pernas do MA02 — branch EXPERIMENTAL `claude/dv08-marretao-ma02`
-- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-06
-- Pedido: pernas finas/esticadas/projetadas → tubo robusto e compacto como a referência 83296.png (arco "( )", gomos largos,
-  encaixe no quadril e na bota, perna de trás sustentando, sem ficar horizontal). Só pernas; animações aprovadas intactas.
-  1 vídeo anterior × novo (perto e 1×).
-- Arquivos reservados: `game/player/rig/rig_ma02.gd`, `art/src/ma02/monta_ma02.py`, `data/rigs/marretao_ma02.json`, `game/tests/lab01.gd`.
-- Passos: [ ] 1 gravar "anterior" [ ] 2 perna nova (espessura, gomos, comprimento, arco, encaixes, pelve mínima) [ ] 3 vídeo
-- **Próximo passo exato:** passo 1 (anterior perto já existe no scratchpad `depois/`; falta escala real).
-
 ## AGUARDANDO USUÁRIO
+- **LAB02.04 · pernas do MA02 redesenhadas (tubo robusto) — ENTREGUE (2026-12-06, sessão 017desNJ…), branch EXPERIMENTAL, só
+  laboratório.** Mesma textura CA01-05 (sem arte nova), 1,75× mais grossa, 3,5 gomos maiores por perna, perna mais curta
+  (repouso 15 px), arco "( )" para fora nas duas, encaixe sobreposto no quadril e na bota, perna de longe mais escura e
+  fina, pelve com piso mínimo acima do tornozelo, perna no chão nunca passa de ~58° da vertical (perna de trás não deita).
+  `--so=ma02` 13/13 (0,50 ms). Vídeo `out/videos/lab02_04_pernas.mp4` (anterior × novo: perto, escala real 1×, lento).
+  Registro: seção LAB02.04 de `docs/revisoes/lab02_01_ataques.md`. **Aguarda o usuário.**
 - **LAB02.03 · pernas do MA02 corrigidas — ENTREGUE (2026-12-06, sessão 017desNJ…), branch EXPERIMENTAL, só laboratório.**
   Comprimento máx. por direção, joelho de trás para a frente, bota gira na ponta/calcanhar, pé travado (também no pesado),
   giro só do corpo de cima, sinais do ângulo da bota corrigidos. `--so=ma02` 13/13 (0,43 ms). Vídeo

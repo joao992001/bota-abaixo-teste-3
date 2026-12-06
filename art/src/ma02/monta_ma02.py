@@ -161,7 +161,7 @@ POSES = {
     'ap1_ergue': {'bacia': [0, -25], 'ab': -2, 'tronco': 2, 'cabeca': 6, 'm_pos': [12, -22], 'm_ang': -92,
                   'pes': [[-17, 0], [20, 0]], 'rosto': 'esforco', 'antena': 18, 'ss': 0.05},
     'pesado_seg': {'bacia': [13, -16], 'ab': 16, 'tronco': 52, 'cabeca': -14, 'm_pos': [18, 16], 'm_ang': 14,
-                   'pes': [[-12, -5], [28, 0]], 'pe_ang': [34, 0], 'rosto': 'susto', 'antena': -40, 'ss': -0.05, 'giro': 10,
+                   'pes': [[-8, -3], [28, 0]], 'pe_ang': [34, 0], 'rosto': 'susto', 'antena': -40, 'ss': -0.05, 'giro': 10,
                    'contato': {'face': 'impact_lower', 'alvo': [64, 2]}},
     'pesado_fim': {'bacia': [2, -23], 'ab': 0, 'tronco': 12, 'cabeca': -4, 'm_pos': [16, 8], 'm_ang': -22,
                    'pes': [[-12, 0], [20, 0]], 'rosto': 'normal', 'antena': -6},
@@ -274,7 +274,9 @@ def main():
     membros = {
         'braco': {'tex': 'CA01-04_faixa', 'larg': N['braco_proximo']['width_game'], 'L': round(sum(L['braco']) / 2, 4),
                   'estica': 2.5, 'pref': [PREF['braco_perto'], PREF['braco_longe']]},
-        'perna': {'tex': 'CA01-05_faixa', 'larg': N['perna_proxima']['width_game'], 'L': round(sum(L['perna']) / 2, 4),
+        # LAB02.04 · perna ROBUSTA (referência 83296): tubo 1,75× mais grosso e repouso um pouco mais longo (15 px), para a
+        # perna CURVAR em arco "( )" nas bases largas em vez de esticar fina; gomos largos (ver GOMOS no rig)
+        'perna': {'tex': 'CA01-05_faixa', 'larg': round(N['perna_proxima']['width_game'] * 1.75, 4), 'L': 15.0,
                   'estica': 2.0, 'pref': [PREF['perna_perto'], PREF['perna_longe']]},
     }
 

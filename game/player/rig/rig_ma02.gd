@@ -20,7 +20,10 @@ const PECA := {
 	"pelve": ["CA01-03", "pelve"], "tronco": ["CA01-02", "tronco"], "pescoco": ["CA02-05", "pescoco"],
 	"antena": ["CA02-04", "antena"], "cabeca": ["CA01-01", "cabeca"], "marreta": ["CA02-03", "marreta"],
 }
-const PERNA_MAX := 1.4          # LAB02.03 · C01: perna estica no máximo 1,4× o comprimento neutro (antes 2×)
+const PERNA_MAX := 1.25         # LAB02.03/04 · C01: de lado a perna estica no máximo 1,25× o repouso (repouso 15 px)
+const GOMOS := 3.5              # LAB02.04 · gomos visíveis por perna (a textura tem 7; antes todos os 7 em 3,8 px de largura)
+const PERNA_TAN := 1.6           # LAB02.04 · perna no chão nunca passa de ~58° da vertical (|dx| ≤ 1,6·altura do quadril)
+const PELVE_FOLGA := 7.5        # LAB02.04 · no chão o quadril fica pelo menos ~6 px acima do tornozelo (perna nunca deitada)
 const BOTA_PONTA := 8.5         # LAB02.03 · C03: da sola (meio) até a ponta / o calcanhar da bota, para girar no apoio certo
 const BOTA_CALC := 8.5
 const FITA := {"perna_distante": "perna_longe", "perna_proxima": "perna_perto", "braco_distante": "braco_longe", "braco_proximo": "braco_perto"}
@@ -651,13 +654,11 @@ func _alcance_pes(p: Dictionary, alvo: Array) -> void:
 	var tq := Transform2D(ab, bac)
 	var pa: Array = p.get("pe_ang", [0, 0])
 	for i in 2:
-		if float(alvo[i].y) < -1.5:
-			continue
 		var hp: Vector2 = tq * _pt("CA01-03", "hip_near" if i == 0 else "hip_far")
-		var tz: Vector2 = _tornozelo(alvo[i], deg_to_rad(float(pa[i])), true)[1]
+		var tz: Vector2 = _tornozelo(alvo[i], deg_to_rad(float(pa[i])), float(alvo[i].y) > -1.5)[1]
 		var dy := tz.y - hp.y
 		var Lh := L * PERNA_MAX
-		var R := sqrt(maxf(Lh * Lh - dy * dy, 16.0))
+		var R := minf(sqrt(maxf(Lh * Lh - dy * dy, 16.0)), maxf(PERNA_TAN * dy, 4.0))
 		alvo[i] = Vector2(alvo[i].x + clampf(tz.x, hp.x - R, hp.x + R) - tz.x, alvo[i].y)
 
 
@@ -673,7 +674,7 @@ func _tornozelo(pe: Vector2, pa: float, no_chao: bool) -> Array:
 ## (o esticão cartunesco para cima, nos pulos e no golpe ascendente).
 func _perna_max(d: Vector2) -> float:
 	var c2 := d.y * d.y / maxf(d.length_squared(), 0.001)
-	return float(D["membros"]["perna"]["L"]) * (PERNA_MAX + 0.25 * c2)
+	return float(D["membros"]["perna"]["L"]) * (PERNA_MAX + 0.2 * c2)
 
 
 func _pes_da_pose(p: Dictionary, dt: float, fixo: bool) -> void:
@@ -857,6 +858,11 @@ func _resolve() -> void:
 			pv = Vector2(maxf(p0.x, p1.x) if gi > 0.0 else minf(p0.x, p1.x), 0.0)
 		bac = pv + (bac - pv).rotated(gi)
 		ab += gi
+	if bool(S.get("chao", true)):   # LAB02.04 · pelve mínima (suave): as poses fundas param antes da perna ficar horizontal
+		var lim := -(float(_v(M["sola"]).y) + PELVE_FOLGA)
+		var ex := bac.y - (lim - 2.0)
+		if ex > 0.0:
+			bac.y = lim - 2.0 + 2.0 * (1.0 - exp(-ex / 2.0))
 	var at := ab + float(pose["tronco"])
 	var ac := at + float(pose["cabeca"])
 	var tp := bac + _v(M["tronco_na_pelve"]).rotated(ab) + Vector2(float(pose["tex"]), float(pose["tey"]))
@@ -949,7 +955,13 @@ func _resolve() -> void:
 		pe = tzq[0]
 		var tz: Vector2 = tzq[1]
 		var hp: Vector2 = J["quadril_" + lado]
-		var Lp := float(mp_["L"]) * 1.75 if empurra else _perna_max(tz - hp)
+		var Lp := float(mp_["L"]) * 1.6 if empurra else _perna_max(tz - hp)
+		if chao_r:   # LAB02.04 · ângulo máximo: o pé fica no piso, mais para baixo do quadril (a perna nunca deita)
+			var dxm := maxf(PERNA_TAN * (tz.y - hp.y), 4.0)
+			if absf(tz.x - hp.x) > dxm:
+				var nx2 := hp.x + signf(tz.x - hp.x) * dxm
+				pe.x += nx2 - tz.x
+				tz.x = nx2
 		if tz.distance_to(hp) > Lp:
 			var dy := tz.y - hp.y
 			if no_chao and absf(dy) < Lp:
@@ -1033,6 +1045,11 @@ func _resolve_xf() -> void:
 ## preferido do membro de forma contínua); comprimida, abaula (o arco nunca encolhe abaixo de 85% do repouso).
 ## Amostrada em NF segmentos; a textura corre pelo comprimento do arco (v) e atravessa a largura (u).
 func _fita(nome: String, a: Vector2, b: Vector2, m: Dictionary, i: int) -> void:
+	var perna := nome.begins_with("perna")
+	if perna:   # LAB02.04 · encaixe: o tubo entra um pouco na pelve e na boca da bota (que são desenhadas por cima)
+		var ue := (b - a).normalized()
+		a -= ue * 1.5
+		b += ue * 2.0
 	var dv := b - a
 	var d := maxf(dv.length(), 0.001)
 	var u := dv / d
@@ -1043,14 +1060,10 @@ func _fita(nome: String, a: Vector2, b: Vector2, m: Dictionary, i: int) -> void:
 	var skew := float(pose.get("cs_" + nome, 0.0))
 	var L0 := float(m["L"])
 	var lmin := L0 * 0.85
-	var perna := nome.begins_with("perna")
-	if perna:   # LAB02.03 · C02 joelho: esticada = reta (a curva de estilo some acima de 1,1×); perna de trás com o pé longe
-		# da vertical dobra o joelho PARA A FRENTE (antes dobrava para trás e para cima, como joelho invertido); passa
-		# pela perna reta, sem virar de repente
-		bow *= 1.0 - smoothstep(L0 * 1.0, L0 * 1.12, d)
-		skew *= 1.0 - smoothstep(L0 * 1.0, L0 * 1.12, d)
-		if i == 0:
-			sg = lerpf(sg, -1.0, smoothstep(0.3, 0.55, absf(atan2(u.x, u.y))))
+	if perna:   # LAB02.04 · arco "( )" da referência: cada perna curva PARA FORA do corpo (trás para trás, frente para a
+		# frente); comprimida, curva mais (preserva o comprimento); esticada, endireita aos poucos
+		bow *= 1.0 - smoothstep(L0 * 1.05, L0 * 1.22, d)
+		skew *= 1.0 - smoothstep(L0 * 1.05, L0 * 1.22, d)
 	if d < lmin:
 		bow = signf(bow if bow != 0.0 else 1.0) * maxf(absf(bow), 2.0 * sqrt(3.0 * d * (lmin - d) / 8.0) / d)
 	bow = clampf(bow, -0.55, 0.55) if perna else clampf(bow, -0.8, 0.8)
@@ -1067,6 +1080,10 @@ func _fita(nome: String, a: Vector2, b: Vector2, m: Dictionary, i: int) -> void:
 		ls[k] = ls[k - 1] + P[k].distance_to(P[k - 1])
 	var tot := maxf(ls[NF], 0.001)
 	var hw := float(m["larg"]) * clampf(sqrt(L0 / tot), 0.8, 1.1) * 0.5
+	var vk := 1.0
+	if perna:   # largura quase constante (tubo, não mangueira); a de trás no desenho (distante) um pouco mais fina
+		hw = float(m["larg"]) * clampf(sqrt(L0 / tot), 0.92, 1.05) * 0.5 * (0.93 if i == 1 else 1.0)
+		vk = GOMOS / 7.0
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	pts.resize(2 * (NF + 1))
@@ -1075,7 +1092,7 @@ func _fita(nome: String, a: Vector2, b: Vector2, m: Dictionary, i: int) -> void:
 		var tt := float(k) / NF
 		var tg := (c - a) * (1.0 - tt) + (b - c) * tt
 		var nn := Vector2(-tg.y, tg.x).normalized() if tg.length_squared() > 1e-8 else n
-		var vv := ls[k] / tot
+		var vv := ls[k] / tot * vk
 		pts[2 * k] = P[k] - nn * hw
 		uvs[2 * k] = Vector2(0.0, vv)
 		pts[2 * k + 1] = P[k] + nn * hw
@@ -1405,7 +1422,8 @@ func _desenha_corpo(xf: Dictionary, rb: Dictionary, b: Transform2D, tinta: Color
 				continue
 			_peca(b, xf, PECA[it][0], PECA[it][1], tinta)
 		elif FITA.has(it):
-			_desenha_fita(b, rb, FITA[it], "CA01-04_faixa" if it.begins_with("braco") else "CA01-05_faixa", tinta)
+			var tf := tinta * Color(0.86, 0.86, 0.9) if it == "perna_distante" else tinta   # LAB02.04: profundidade
+			_desenha_fita(b, rb, FITA[it], "CA01-04_faixa" if it.begins_with("braco") else "CA01-05_faixa", tf)
 		elif it == "expressao":
 			_peca(b, xf, "CA01-01", "cabeca", tinta, TXR.get(rosto, TXR.get("normal")))
 		elif it == "lenco":
