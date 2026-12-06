@@ -7,7 +7,7 @@ visual estável, para comparar na mesma partida). Lançadores no zip: `MA02-Marr
 
 **Executado:** Linux x86_64, Godot 4.7.1 (xvfb + opengl3 por software): laboratório `--ma02lab`, teste `--so=ma02`,
 captura A/B `cap_ab.gd`, partidas reais no Canteiro com 4 bots gravadas quadro a quadro, `--perf-derruba` com e sem
-rig, bateria completa, exportação Windows/Linux.
+rig, bateria completa, exportação Windows/Linux e o teste `--so=ma02` dentro do binário Linux exportado.
 **NÃO executado:** o `.exe` no Windows e nenhum jogo manual com controle (sem nota de resposta sentida).
 
 **Nada mudou** em mecânica, hitbox 48×72, física, `controller.json`, controles, regras de combate ou nos outros robôs.
@@ -58,6 +58,7 @@ O rig continua calculando por trás e reaparece sem salto.
 | Partida real Canteiro, 4 bots (`luta` 1440 q · `luta_zoom` 1440 q) | rodou inteira; 14 e 11 reações a golpes reais; troca de cena e renascimento sem erro do rig |
 | Bateria completa `--autotest` (sem flag) | **746 ok / 1 falha** — a falha é a JÁ CONHECIDA `renascer` cena 2 (perde 1 vida em 2 de 30 quando roda depois de outras cenas; registrada na DV02, a versão `798fff9` falha igual). Rodado isolado: `--so=renascer` 3/3 ok |
 | Depois do retrato do HUD | `--so=menus,ma02` **33/33 ok** (o teste `ma02` agora fixa 4 vidas: depois do teste de menus a partida ficava com 1 vida e o P1 arremessado não renascia — o teste parava no meio sem acusar; corrigido para acusar) |
+| Binário EXPORTADO (Linux, mesmo pacote do .exe) | `Bota-Abaixo.x86_64 -- --autotest --so=ma02` **13/13 ok** (arte e rig empacotados; custo 0,32 ms) |
 | Caminho oficial sem flag | coberto pelo 1º item do `--so=ma02` e pela bateria (que roda sem `--ma02`) |
 
 Observado na partida e **fora do rig** (pré-existente, código de spells): `spells.gd:3061` acessa `main.robots[pid]` com a
