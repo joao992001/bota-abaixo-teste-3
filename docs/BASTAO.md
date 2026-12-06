@@ -32,7 +32,16 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-(nenhuma)
+### LAB02.01 · coreografia, expressividade e impacto dos ataques do Marretão V2.0 (MA02) — branch EXPERIMENTAL `claude/dv08-marretao-ma02`
+- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-06
+- Pedido: 3 leves distintos (AL01 varredura, AL02 retorno, AL03 ascendente) isolados e em sequência; 2 pesados (AP01
+  descendente amplo, AP02 preparo circular) e escolher um; continuidade entre golpes; efeitos (smear, arcos reais, impacto,
+  choque, poeira, tremor no laboratório) leve ≠ pesado, em traço de giz; gravações com e sem efeitos, normal/lento, 1×.
+  SÓ no laboratório; sem mudar dano/alcance/hitbox/física/controles/tempos; sem combo novo no jogo.
+- Arquivos reservados: `game/player/rig/rig_ma02.gd`, `art/src/ma02/monta_ma02.py`, `data/rigs/marretao_ma02.json`,
+  `game/tests/lab01.gd`, `art/out/ma02/lab02_*`.
+- Passos: [ ] 1 trilhas de golpe + continuidade [ ] 2 efeitos [ ] 3 ações b01–b08 + gravações + registro
+- **Próximo passo exato:** trilhas com poses-chave no relógio do motor em `rig_ma02.gd` (`_golpe_em`) + poses al1/al2/al3/ap2 no `monta_ma02.py`.
 
 ## AGUARDANDO USUÁRIO
 - **DV08.01 · LAB01 — laboratório e animações do Marretão V2.0 (MA02) — ENTREGUE (2026-12-06, sessão 017desNJ…), branch
