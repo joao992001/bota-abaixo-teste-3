@@ -31,7 +31,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 ```
 
 ## EM ANDAMENTO
-(nada)
+
+### LAB02.03 · correção anatômica e cinemática das pernas do MA02 — branch EXPERIMENTAL `claude/dv08-marretao-ma02`
+- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-06
+- Pedido: perna traseira estica demais, curva estranha, bota mal orientada, apoio/peso pouco convincentes. C01 limites de
+  comprimento · C02 direção/curvatura do joelho · C03 pivô/ângulo da bota · C04 pé travado no apoio · C05 pernas ativas na
+  transferência de peso · C06 encaixes pelve/perna/bota. Sem mexer em coreografia, efeitos, arte, física. 1 vídeo antes×depois.
+- Arquivos reservados: `game/player/rig/rig_ma02.gd`, `art/src/ma02/monta_ma02.py`, `data/rigs/marretao_ma02.json`, `game/tests/lab01.gd`.
+- Passos: [ ] 1 diagnóstico (medir perna/bota nos golpes) [ ] 2 correções C01–C06 [ ] 3 vídeo antes×depois
+- **Próximo passo exato:** passo 1.
 
 ## AGUARDANDO USUÁRIO
 - **LAB02.02 · ajuste fino do combate do MA02 — ENTREGUE (2026-12-06, sessão 017desNJ…), branch EXPERIMENTAL, só laboratório.**
