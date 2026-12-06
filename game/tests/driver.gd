@@ -645,6 +645,7 @@ func demolicao_test() -> void:
 	await rig_test()
 	await anim_regressao_test()
 	await rc05_test()
+	await ma02_test()
 
 func menus_test() -> void:
 	print("== Menus e pausa")
@@ -8437,6 +8438,96 @@ func _rc05_partida() -> void:
 	main.arena_choice = "canteiro_obras"
 	main.start_match()
 	await demo_round()
+
+## DV08 · MA02 (experimental, reversível): Marretão V2.0 articulado só com --ma02 (rig_ma02.gd, só LÊ o motor).
+## Contatos: mãos presas às pegas, pés no chão, face da marreta no alvo no quadro do acerto do motor. --so=ma02
+func ma02_test() -> void:
+	print("== DV08 MA02: Marretão V2.0 articulado (só com --ma02)")
+	main.ma02 = false
+	await _rc05_partida()
+	check(main.robots.size() >= 2 and main.robots.all(func(x): return x.get_node_or_null("rig_ma02") == null),
+		"sem --ma02 a partida é a oficial (nenhum rig anexado)")
+	main.ma02 = true
+	main.ma02_so = 0   # = --ma02=1
+	await _rc05_partida()
+	var r = main.robots[0]
+	var r2 = main.robots[1]
+	var rg = r.get_node_or_null("rig_ma02")
+	check(rg != null and r.vis.rig_ext == rg and r2.get_node_or_null("rig_ma02") == null, "--ma02=1: só o P1 ganha o rig (o P2 Marretão fica oficial, para comparar)")
+	if rg == null:
+		main.ma02 = false
+		return
+	for i in 90:
+		if r.is_on_floor():
+			break
+		await frames(1)
+	await frames(20)
+	var tx_ok := true
+	for k in ["normal", "piscar", "esforco", "susto", "vitoria", "eliminado"]:
+		tx_ok = tx_ok and rg.TXR.get(k) != null
+	check(tx_ok and rg.TXC.size() == 4 and rg.cor_idx == int(r.vis.color_idx), "6 rostos carregados; cabeça, botas e lenço na cor do jogador (%d variantes)" % rg.TXC.size())
+	check(r.vis._rig_ativo() and rg.visible and rg.topo_y < -86.0, "rig visível no lugar do corpo oficial; etiqueta acima da antena (topo %.0f)" % rg.topo_y)
+	var pe_max := 0.0
+	for i in 2:
+		pe_max = maxf(pe_max, absf(float(rg.J["pe_" + ["perto", "longe"][i]].y)))
+	check(pe_max < 0.5, "parado: as duas solas no chão (%.2f px)" % pe_max)
+	# percurso: corre, vira, pula, golpes — as mãos nunca saem das pegas
+	var desl := 0.0
+	var rostos := {}
+	var fx_ok := true
+	var roteiro := [["right", 40], ["", 10], ["left", 12], ["", 20], ["jump", 2], ["", 50], ["hammer", 2], ["", 30], ["heavy", 2], ["", 60]]
+	for passo_ in roteiro:
+		for q in int(passo_[1]):
+			for k in ["left", "right", "jump", "hammer", "heavy"]:
+				vset("v0", k, k == String(passo_[0]))
+			await frames(1)
+			desl = maxf(desl, rg.deslize_maos())
+			rostos[rg.rosto] = true
+			fx_ok = fx_ok and absf(rg.fx - float(r.facing)) < 0.01
+	for k in ["left", "right", "jump", "hammer", "heavy"]:
+		vset("v0", k, false)
+	check(desl < 0.05, "mãos fechadas presas às pegas da marreta em todo o percurso (deslize máx %.3f px)" % desl)
+	check(fx_ok, "o rig vira no MESMO quadro que o motor")
+	check(rostos.has("esforco") and rostos.size() >= 2, "rostos trocam com a ação (%s)" % ", ".join(rostos.keys()))
+	# pesado com um robô à frente: no quadro em que o motor acerta, a face da marreta está no alvo
+	await frames(40)
+	r.heavy_cd = 0.0
+	put(r2, r.position + Vector2(60.0 * float(r.facing), 0.0))
+	r2.velocity = Vector2.ZERO
+	await frames(30)
+	var face_hit := Vector2.ZERO
+	var achou := false
+	await tap("v0", "heavy")
+	for i in 60:
+		await frames(1)
+		if String(r.atk) == "pesado" and bool(r.atk_hit) and not achou:
+			achou = true
+			face_hit = rg.marreta_no_robo("impact_lower") * Vector2(float(r.facing), 1.0)   # x para a frente
+	var alc := float(Data.ctrl["ataque_pesado"]["alcance_px"])
+	check(achou and face_hit.x > 20.0 and face_hit.x <= alc and face_hit.y > -40.0 and rg.contato_err >= 0.0 and rg.contato_err < 1.0,
+		"no quadro do acerto do motor a face da marreta está no alvo (face em %.0f,%.0f; erro %.2f px; alcance %.0f)" % [face_hit.x, face_hit.y, rg.contato_err, alc])
+	await frames(40)
+	r.invuln = 0.0
+	r.guard_t = 0.0
+	var n0: int = rg.reacoes_n
+	var levou: bool = r.take_hit(-1, "rapido", 1)
+	await frames(2)
+	check(levou and rg.reacoes_n > n0 and rg.rosto == "susto", "golpe recebido de verdade → reação do rig com rosto de susto (%s)" % String(rg.reacao.get("tipo", "-")))
+	await frames(70)
+	r.dodge_cd = 0.0
+	r.stun_t = 0.0
+	await tap("v0", "dodge")
+	await frames(3)
+	check(rg.fantasmas.size() > 0, "esquiva do motor → rastro do rig")
+	await frames(30)
+	r.hanging = true
+	var cedeu: bool = not r.vis._rig_ativo() and not rg.visible
+	r.hanging = false
+	check(cedeu and r.vis._rig_ativo() and rg.visible, "pendurado na borda: o corpo oficial volta e o rig retoma depois (alternativa estável preservada)")
+	var rp: Dictionary = rg.relatorio()
+	check(float(rp["ms_medio"]) < 0.8, "custo do rig no jogo %.3f ms/quadro (máx %.3f)" % [rp["ms_medio"], rp["ms_max"]])
+	main.ma02 = false
+	main.ma02_so = -1
 
 func rc05_test() -> void:
 	print("== RC05: Marretão articulado no Derruba (só com --rc05)")

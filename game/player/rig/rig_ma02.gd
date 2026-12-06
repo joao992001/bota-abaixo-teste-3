@@ -177,8 +177,8 @@ func passo_rig(dt: float) -> void:
 		_vira()
 		var alvo_h := _alvo(dt)
 		_molas(alvo_h, dt)
-		snap = false
 		_resolve()
+		snap = false
 		_secundario(dt)
 		_resolve_xf()
 		queue_redraw()
@@ -580,6 +580,8 @@ func _molas(a: Dictionary, dt: float) -> void:
 		rr = "susto"
 	elif ex == "piscar" and rr == "normal":
 		rr = "piscar"
+	if lab.has("rosto"):   # laboratório: rosto forçado
+		rr = String(lab["rosto"])
 	if rr != rosto:
 		rosto_t += dt
 		if rosto_t > 0.05 or rig:     # rosto muda por evento, sem piscar entre dois
@@ -640,7 +642,7 @@ func _resolve() -> void:
 		if alvo_dx > 0.0 and al.x > 30.0:   # golpe para a frente com robô na frente: a face vai à borda do corpo dele
 			al.x = clampf(alvo_dx - 20.0, 30.0, al.x)
 		ref += (al - fp) * float(pose.get("contato_k", 1.0))
-		if hit_visto:
+		if snap:   # quadro do acerto do motor
 			contato_err = (Transform2D(ma, ref) * _pt("CA02-03", String(ct["face"]))).distance_to(al)
 	J["m_ref"] = ref
 	J["ma"] = ma
@@ -749,7 +751,8 @@ func _resolve_xf() -> void:
 		_fita("braco_" + lado, J["ombro_" + lado], w, mb, i)
 		_fita("perna_" + lado, J["quadril_" + lado], J["tornozelo_" + lado], mp_, i)
 	var topo_c: Vector2 = XF["cabeca"] * Vector2(0.0, -33.0)
-	topo_y = minf(topo_c.y, (XF["antena"] as Transform2D).origin.y - 6.0)
+	var ponta: Vector2 = XF["antena"] * Vector2(5.0, -13.5)   # bolinha da antena (CA02-04)
+	topo_y = minf(topo_c.y, ponta.y) - 2.0
 
 
 ## Fita contínua a→b: Bézier quadrática com a curvatura da pose (bow/skew relativos à corda, dobra para o lado

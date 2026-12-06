@@ -97,6 +97,21 @@
     "RC05 (EXPERIMENTAL): so o jogador 1 fica articulado; os outros Marretoes ficam oficiais (comparacao lado a lado na partida).",
     "Sem este lancador (Bota-Abaixo.exe) o jogo e o oficial estavel."
    ]
+  },
+  {
+   "arquivo": "MA02-Marretao-V2.bat",
+   "args": "--ma02",
+   "comentario": [
+    "DV08 MA02: jogo normal com o Marretao V2.0 ARTICULADO (todos os Marretoes da partida).",
+    "Escolha o Marretao na tela de entrada. Sem esta flag (Bota-Abaixo.exe direto) o jogo e o oficial."
+   ]
+  },
+  {
+   "arquivo": "MA02-Marretao-V2-so-P1.bat",
+   "args": "--ma02=1",
+   "comentario": [
+    "DV08 MA02: so o JOGADOR 1 fica com o Marretao V2.0 articulado; os outros Marretoes ficam no visual estavel (comparacao)."
+   ]
   }
  ]
 }

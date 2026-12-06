@@ -130,7 +130,8 @@ func escala(dir: String) -> void:
 		for nome in ["guarda", "neutro"]:
 			for z in [1.0, 0.727]:
 				var zs := "%.3f" % z
-				_preview("%s_zoom_%s.png" % [nome, zs], Vector2(x, 300), 1.0)   # os previews de zoom já vêm na escala de tela
+				# os previews de zoom da MA02 já vêm na escala de tela (1 px = 1 px): só alinhar a origem (chão)
+				_imagem(FONTE + "previews/%s_zoom_%s.png" % [nome, zs], Vector2(x, 300) - PREV_O * PREV_K * float(z), 1.0)
 				var rg := _rig(Vector2(x + 130.0, 300), z)
 				_roda(rg, 60, _estado(), nome)
 				_texto("%s %s× · MA02 | rig" % [nome, zs], Vector2(x - 60, 330), 18, cor_t)
@@ -190,14 +191,11 @@ func rostos(dir: String) -> void:
 	var nomes := ["normal", "piscar", "esforco", "susto", "vitoria", "eliminado"]
 	for i in 6:
 		var x := 170.0 + i * 300.0
-		var rg := _rig(Vector2(x, 620), 5.0)
-		_roda(rg, 30, _estado({"expr": nomes[i] if nomes[i] in ["eliminado", "vitoria", "susto", "piscar"] else ""}), "guarda")
-		rg.rosto = nomes[i]
-		rg.queue_redraw()
-		var r1 := _rig(Vector2(x, 900), 1.0)
-		_roda(r1, 30, _estado(), "guarda")
-		r1.rosto = nomes[i]
-		r1.queue_redraw()
+		for k in [[5.0, 620.0], [1.0, 900.0]]:
+			var rg := _rig(Vector2(x, float(k[1])), float(k[0]))
+			rg.lab = {"estado": _estado(), "pose": "guarda", "rosto": nomes[i]}
+			for q in 30:
+				rg.passo_rig(DT)
 		_texto("%s (EF01-0%d)" % [nomes[i], i + 1], Vector2(x - 90, 960), 20)
 	_texto("Expressões no visor (mesma transformação da cabeça) · ×5 e 1×", Vector2(40, 8), 26)
 	await _salva(dir, "ma02_rostos.png")
