@@ -57,3 +57,15 @@ real) · as três em `_lento` (0,25×). Sequência nos vídeos: AL01, AL02, AL03
 - Vídeos: `out/videos/lab02_02_coreografia.mp4` (+`_lento`) = sequência, tipos de acerto, AP02, AP01 (perto);
   `lab02_02_livre.mp4` (25 s, câmera meio). Pranchas `art/out/ma02/lab02_02_*.jpg`.
 - Limitação: a demonstração "livre" é entrada improvisada por sorteio, não uma pessoa jogando (não há controle aqui).
+
+## LAB02.03 — pernas (2026-12-06)
+Vídeo de referência `83278.mp4` não estava no contêiner; diagnóstico feito nos quadros gravados. Causas achadas no rig:
+perna podia esticar até 2× (pé subia junto quando não alcançava); o `giro` girava o corpo INTEIRO (o pé de apoio saía do
+chão); sinal do ângulo da bota invertido em AL03, pesado (continuação), esquiva e pulo (ponta para cima onde era para ser
+calcanhar); joelho de trás dobrava para trás e para cima com o pé atrás; no pesado os pés deslizavam junto com o corpo.
+Correções (`rig_ma02.gd` + sinais em `monta_ma02.py`, coreografias e efeitos intactos): comprimento máx. por direção (1,4×
+de lado, até 1,65× na vertical; 1,75× só no empurrão do pulo) e no chão o pé fica no piso; alvo de cada pé limitado ao
+alcance (o pé dá passo para onde alcança); joelho de trás dobra para a frente fora da vertical, curva some quando estica;
+bota gira na ponta (calcanhar sobe) ou no calcanhar; pé travado no mundo também no pesado, erguido só quando a pose pede;
+`giro` só da pelve para cima. Teste `--so=ma02` 13/13, custo 0,43 ms. Vídeo `out/videos/lab02_03_pernas.mp4` (antes × depois,
+normal + lento). Nova ação `b10` (virado para a esquerda).

@@ -38,8 +38,8 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
   comprimento · C02 direção/curvatura do joelho · C03 pivô/ângulo da bota · C04 pé travado no apoio · C05 pernas ativas na
   transferência de peso · C06 encaixes pelve/perna/bota. Sem mexer em coreografia, efeitos, arte, física. 1 vídeo antes×depois.
 - Arquivos reservados: `game/player/rig/rig_ma02.gd`, `art/src/ma02/monta_ma02.py`, `data/rigs/marretao_ma02.json`, `game/tests/lab01.gd`.
-- Passos: [ ] 1 diagnóstico (medir perna/bota nos golpes) [ ] 2 correções C01–C06 [ ] 3 vídeo antes×depois
-- **Próximo passo exato:** passo 1.
+- Passos: [x] 1 diagnóstico [x] 2 correções C01–C06 (commit LAB02.03) [ ] 3 vídeo antes×depois
+- **Próximo passo exato:** gravar "depois" (`LAB01_SO=a02,a03,b04,b05,b06,b10 LAB01_CAM=ma02`), compor com o "antes" (scratchpad `compara.py`) → `out/videos/lab02_03_pernas.mp4`.
 
 ## AGUARDANDO USUÁRIO
 - **LAB02.02 · ajuste fino do combate do MA02 — ENTREGUE (2026-12-06, sessão 017desNJ…), branch EXPERIMENTAL, só laboratório.**
