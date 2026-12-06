@@ -4,8 +4,12 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-06 (DV08 — Marretão V2.0 / MA02 jogável, branch experimental)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-06 (DV08.01 LAB01 — animações do MA02 no laboratório, branch experimental)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-06, sessão 017desNJ…) DV08.01 · LAB01 — ANIMAÇÕES DO MA02 REFEITAS EM LABORATÓRIO ISOLADO, ENTREGUE na branch
+experimental (não reintegrado).** Usuário aprovou identidade e montagem do MA02 e reprovou a animação. Laboratório
+`-- --lab01` (`game/tests/lab01.gd`); rig e poses refeitos (registro `docs/revisoes/dv08_01_lab01.md`, vídeos
+`out/videos/lab01_*.mp4`). **Próximo:** só com a avaliação do usuário por ação (A01–A09).
 **▶ (2026-12-06, sessão 017desNJ…) DV08 · OP01 — MARRETÃO V2.0 (pacote MA02) ARTICULADO E JOGÁVEL, ENTREGUE na branch
 EXPERIMENTAL `claude/dv08-marretao-ma02`; aguardando a avaliação do usuário.** Primeiro personagem da nova direção (DV02)
 feito a partir do pacote da direção de arte, sem redesenho. Liga com `-- --ma02` (todos os Marretões) ou `-- --ma02=1`

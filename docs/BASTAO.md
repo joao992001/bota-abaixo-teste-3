@@ -32,23 +32,16 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### DV08.01 · LAB01 — laboratório de animação do Marretão V2.0 (MA02) — branch EXPERIMENTAL `claude/dv08-marretao-ma02`
-- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-06
-- Pedido: identidade e montagem MA02 APROVADAS; animação REPROVADA (rígida, truncada, sem sobreposição, ataques rasos,
-  efeitos fracos; o estável anima melhor). Fazer um LABORATÓRIO isolado (piso, alvo, obstáculo, estável × MA02, câmera
-  aproximada, 1×, seleção de ação, lento, pausa/quadro a quadro, reinício, controle manual) e refazer as animações em 3 blocos
-  (A repouso/corrida/freada/pulo/pulo duplo · B rápido/pesado + efeitos · C esquivas/reações/transições). Sem reintegrar no jogo,
-  sem mexer em mecânica/arena/modos; testes só do que mudou.
-- Arquivos reservados: os do DV08 (abaixo) + `game/tests/lab01.gd`.
-  `art/src/ma02/`, `art/out/ma02/`, `game/player/rig/rig_ma02.gd`, `data/rigs/marretao_ma02.json`, `ma02_*`/`lab01` no `driver.gd`.
-- Passos: [x] 1 laboratório `--lab01` (interativo) e `--lab01cap=DIR` (gravação) [x] 2 Bloco A (gelatina, cabeça/antena
-  com mola própria, repouso vivo, corrida com bombeio, empurrão com pé no apoio, ápice, cambalhota do pulo duplo)
-  [x] 3 Bloco B (corpo adianta 1–2 quadros, marreta no relógio, poses BP02 fundas, achata no acerto, arco/linhas/choque)
-  [x] 4 Bloco C (esquiva amassa e estica, reações sacodem corpo/antena/lenço, recuo leve maior) [ ] 5 vídeos + registro
-- **Próximo passo exato:** gravar `--lab01cap` (duas, ma02, real), montar vídeos normal (60) e lento (15) em
-  `out/videos/lab01_*.mp4`, prancha estável × MA02 em `art/out/ma02/lab01_*.jpg`, registro `docs/revisoes/dv08_01_lab01.md`.
+(nenhuma)
 
 ## AGUARDANDO USUÁRIO
+- **DV08.01 · LAB01 — laboratório e animações do Marretão V2.0 (MA02) — ENTREGUE (2026-12-06, sessão 017desNJ…), branch
+  EXPERIMENTAL `claude/dv08-marretao-ma02`, NÃO reintegrado ao jogo.** Laboratório `-- --lab01` (estável × MA02, ações
+  1–9, manual, lento, pausa/quadro, câmeras); gravação `-- --lab01cap=DIR`. Blocos A/B/C refeitos em `rig_ma02.gd` +
+  `monta_ma02.py` (sobreposição, gelatina, poses BP mais fundas, empurrão do pulo, cambalhota do pulo duplo, efeitos de
+  golpe). `--so=ma02` 13/13; rig 0,37–0,41 ms. Registro: `docs/revisoes/dv08_01_lab01.md`; vídeos `out/videos/lab01_*.mp4`;
+  pranchas `art/out/ma02/lab01_ab_*.jpg`. **Aguarda o usuário** avaliar as animações (aprovar/reprovar por ação) antes de
+  qualquer reintegração.
 - **DV08 · OP01 — Marretão V2.0 (pacote MA02) articulado e JOGÁVEL — ENTREGUE (2026-12-06, sessão 017desNJ…), branch
   EXPERIMENTAL `claude/dv08-marretao-ma02`** (não foi para a branch principal). Registro completo:
   `docs/revisoes/dv08_marretao_ma02.md`. Liga com `-- --ma02` (todos os Marretões) ou `-- --ma02=1` (só P1); sem a flag o
