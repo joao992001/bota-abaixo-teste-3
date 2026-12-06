@@ -82,8 +82,9 @@ lista vazia (âncora D01 no fim da partida) e `spells.gd:2963` manda um polígon
    desenho; levar para o MA02 = desenhar a arma na mão do rig com a MESMA conta do bico. Também voltam ao estável:
    pendurado/subindo a borda, congelado, armadura/mecha/forma.
 2. Retrato do HUD: **resolvido** — com `--ma02` o cartão do jogador mostra a cabeça MA02 (cor do jogador, rosto do pacote
-   conforme o estado do cartão, antena balançando; `game/ui/retrato.gd` + `desenha_cabeca` do rig). Telas de seleção e de
-   vitória que desenham o corpo inteiro continuam com o estável.
+   conforme o estado do cartão, antena balançando; `game/ui/retrato.gd` + `desenha_cabeca` do rig). Onde o corpo inteiro é
+   desenhado fora da partida (menus/entrada `menus.gd`, tela final `fim.gd`, robôs desenhados pelo HUD e por spells)
+   continua o estável.
 3. **Dano visível (Amassômetro):** o pacote MA02 não tem arte de amassados; faísca, fumaça e parafusos do jogo continuam.
 4. **Virada** é espelho instantâneo no quadro do motor (correto para o controle; sem pose de transição).
 5. **Braços esticam até 2,5×** o comprimento da mola em golpes de alcance (a textura da mola estica junto).

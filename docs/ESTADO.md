@@ -4,8 +4,17 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-05 (DV02 — nova direção dos personagens; MP13 encerrado)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-06 (DV08 — Marretão V2.0 / MA02 jogável, branch experimental)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-06, sessão 017desNJ…) DV08 · OP01 — MARRETÃO V2.0 (pacote MA02) ARTICULADO E JOGÁVEL, ENTREGUE na branch
+EXPERIMENTAL `claude/dv08-marretao-ma02`; aguardando a avaliação do usuário.** Primeiro personagem da nova direção (DV02)
+feito a partir do pacote da direção de arte, sem redesenho. Liga com `-- --ma02` (todos os Marretões) ou `-- --ma02=1`
+(só P1); **sem a flag o jogo é o estável** (nenhum rig criado). Mecânica, hitbox, física, controle e combate intactos
+(A/B `fisica_diferente_em=0`). Peças: arte `art/src/ma02/` → `game/assets/robo/ma02/`; montagem `data/rigs/marretao_ma02.json`;
+rig `game/player/rig/rig_ma02.gd`; laboratório `--ma02lab=DIR`; teste `--so=ma02`; captura `--capab=DIR --capab-rig=ma02`;
+retrato do HUD em `game/ui/retrato.gd`. Registro, desempenho e pendências: `docs/revisoes/dv08_marretao_ma02.md`
+(nº 1: arma de spell na mão devolve o corpo estável). **Próximo:** só com a avaliação do usuário; não ampliar para outros
+personagens sem aprovação.
 **▶ (2026-12-05, sessão 018QUPBQ…) DV02 — NOVA DIREÇÃO DOS PERSONAGENS; experimentos anteriores ENCERRADOS.**
 A direção descontinuou a aparência e a linguagem corporal usadas até agora (RC05, DV01, MP13). Nova referência de
 PRINCÍPIOS: Ultimate Chicken Horse, sem copiar — pequenos robôs operários improvisados, desajeitados e engraçados, cabeça

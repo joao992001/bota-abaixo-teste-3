@@ -32,27 +32,19 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-### DV08 · OP01 — Marretão V2.0 (pacote MA02) articulado e JOGÁVEL — branch EXPERIMENTAL `claude/dv08-marretao-ma02`
-- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-06
-- Pedido do usuário: "Transformar o Marretão V2.0 em um personagem efetivamente articulado, animado e jogável dentro da
-  Godot" (pacote MA02 V2.0 da direção de arte = o conceito que a DV02 esperava). Branch experimental; sem mudar mecânica,
-  hitbox, física, controle ou combate; estável preservado (flag reversível `--ma02` / `--ma02=N`); só o Marretão.
-- **O trabalho e o bloco detalhado (passos, próximo passo) estão na branch `claude/dv08-marretao-ma02`.** Base técnica:
-  rig compacto do MP13 (`798fff9`) + kit `docs/manuais/rig.md` (RC03–RC05).
-- Arquivos reservados (na branch experimental): `art/src/ma02/`, `art/out/ma02/`, `game/assets/robo/ma02/`,
-  `game/player/rig/rig_ma02.gd`, `data/rigs/marretao_ma02.json`, bloco `--ma02` do `game/main.gd`, `ma02_*` no `driver.gd`,
-  `game/tests/ma02_lab.gd`, entradas `MA02-*` de `tools/anim_lancadores.json`.
-- Passos: [x] 1 arte ativa (`art/src/ma02/deriva.py` → `game/assets/robo/ma02/`, + variantes de cor de jogador)
-  [x] 2 montagem do `rig_ma02.json` (`art/src/ma02/monta_ma02.py` → `data/rigs/marretao_ma02.json`; neutro/guarda = MA02)
-  [x] 3 pivôs/escala a 1× e 0,727× (`--ma02lab=DIR`) [x] 4–7 fitas, mãos nas pegas, 6 rostos, antena/lenço
-  [x] 8–9 poses no relógio do motor + contato no quadro do acerto [x] 10 `--ma02` no Canteiro com bots
-  [x] 11a `--so=ma02` 13/13 ok · A/B `fisica_diferente_em=0` [ ] 11b luta gravada, desempenho, bateria, .exe, registro
-- **Próximo passo exato:** terminar a captura `--capab=DIR --capab-rig=ma02` (CAPAB_SO=luta,luta_zoom), medir
-  `--perf-derruba` 4×Marretão com/sem `--ma02`, bateria completa, `tools/exportar.sh` (ZIP), registro
-  `docs/revisoes/dv08_marretao_ma02.md`, entregar.
+(nenhum)
 
 ## AGUARDANDO USUÁRIO
-- **DV02 · NOVA DIREÇÃO DOS PERSONAGENS (2026-12-05, sessão 018QUPBQ…) — o CONCEITO chegou (MA02 V2.0, 2026-12-06): ver DV08 em EM ANDAMENTO.** Antes: aguardava o conceito simplificado do Marretão
+- **DV08 · OP01 — Marretão V2.0 (pacote MA02) articulado e JOGÁVEL — ENTREGUE (2026-12-06, sessão 017desNJ…), branch
+  EXPERIMENTAL `claude/dv08-marretao-ma02`** (não foi para a branch principal). Registro completo:
+  `docs/revisoes/dv08_marretao_ma02.md`. Liga com `-- --ma02` (todos os Marretões) ou `-- --ma02=1` (só P1); sem a flag o
+  jogo é o estável. Arte do pacote sem redesenho (`art/src/ma02/deriva.py`, `monta_ma02.py` → `data/rigs/marretao_ma02.json`),
+  rig `game/player/rig/rig_ma02.gd` (fitas, mãos nas pegas, 6 rostos, antena/lenço, 33 poses no relógio do motor, contato no
+  quadro do acerto, efeitos do golpe), retrato do HUD. Testes: `--so=ma02` 13/13, A/B `fisica_diferente_em=0`, bateria (ver
+  registro), desempenho ≈ 0,41 ms por Marretão. Enviados: zip `Bota-Abaixo-DV08-MA02.zip`, vídeos `out/videos/ma02_*.mp4`,
+  pranchas `art/out/ma02/`. **Aguarda o usuário:** avaliar no jogo e decidir o próximo passo (pendência nº 1: arma de spell
+  na mão ainda devolve o corpo estável; depois pendurar/subir, amassados, outros personagens só com aprovação).
+- **DV02 · NOVA DIREÇÃO DOS PERSONAGENS (2026-12-05, sessão 018QUPBQ…) — o CONCEITO chegou (MA02 V2.0, 2026-12-06): ver DV08 acima (entregue na branch experimental).** Antes: aguardava o conceito simplificado do Marretão
   que a direção de arte vai mandar. Direção: topo de `docs/estilo_visual.md`; registro e metodologia:
   `docs/revisoes/dv02/DV02_redirecionamento.md`. **Não criar personagem definitivo nem visual novo antes disso.**
   Ao chegar o conceito (passo 2 da metodologia): montagem articulável MÍNIMA com o kit `docs/manuais/rig.md` (nó filho
