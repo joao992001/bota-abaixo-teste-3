@@ -93,10 +93,18 @@ var atk_t_ant := 0.0
 var rabo_de := {}                # cauda visual depois do golpe do motor (volta à guarda sem corte)
 var rabo_t := -1.0
 var rabo_dur := 0.22
-var choques: Array = []          # impactos fixos no mundo: [ponto (mundo), idade, força, no_chao]
+var choques: Array = []          # impactos fixos no mundo: [ponto (mundo), idade, força, no_chao, semente, tipo]
 var linhas: Array = []           # linhas de velocidade da cabeça da marreta: [centro local, direção, idade]
 var m_c_ant := Vector2.ZERO
 var fx_at_ant := -1.0
+var tipo_imp := ""             # LAB02.02: "alvo" (pegou alguém/o alvo), "chao" (pesado no chão), "vazio" (no ar)
+var lab_alvos: Array = []        # laboratório: alvos de treino desta pista (mesmo critério de acerto do laboratório)
+var rabo_espera := 0.0           # LAB02.02: a cauda SEGURA a pose final um instante (é o preparo visual do próximo leve)
+var _vz := {}
+var alvo_lab := false
+var borda := PackedVector2Array()
+var borda_c := PackedColorArray()
+var borda_pes := false
 var impactos_n := 0           # rastro da marretada: [face de cima, face de baixo, idade] (efeito de leitura do golpe)
 
 
@@ -394,12 +402,15 @@ func _alvo(dt: float) -> Dictionary:
 		rabo_de.erase("contato")
 		rabo_t = 0.0
 		rabo_dur = 0.3 if atk_ant == "pesado" or (atk_ant == "rapido" and var_rap == 2) else 0.22
+		rabo_espera = 0.05 if atk_ant == "pesado" else (0.06 if var_rap == 2 else 0.13)
 	if rabo_t >= 0.0:
 		rabo_t += dt
-		if atk != "" or esq > 0.0 or not reacao.is_empty() or not chao or rabo_t >= rabo_dur:
+		var corre := absf(vx) > 150.0
+		var esp := 0.0 if corre else rabo_espera
+		if atk != "" or esq > 0.0 or not reacao.is_empty() or not chao or rabo_t >= esp + rabo_dur:
 			rabo_t = -1.0
-		else:
-			var kr := smoothstep(0.0, 1.0, rabo_t / (rabo_dur * (0.5 if absf(vx) > 150.0 else 1.0)))
+		else:   # segura a pose final (assenta 15%) e só então volta à guarda
+			var kr := 0.15 * smoothstep(0.0, esp, rabo_t) if rabo_t < esp else 0.15 + 0.85 * smoothstep(0.0, 1.0, (rabo_t - esp) / (rabo_dur * (0.5 if corre else 1.0)))
 			p = _mix(rabo_de, p, kr)
 	if land_t >= 0.0 and chao and atk == "" and esq <= 0.0:
 		var kl := land_k * (1.0 - smoothstep(0.03, 0.22, land_t))
@@ -417,6 +428,7 @@ func _inicio_golpe(atk: String) -> void:
 	golpe_de.erase("contato")
 	golpe_de.erase("contato_k")
 	rabo_t = -1.0
+	tipo_imp = ""
 	if atk == "rapido":
 		var_rap = clampi(int(S.get("combo", 0)), 0, 2)
 		if not lab_seq_rapido.is_empty():
@@ -517,7 +529,8 @@ func _golpe_em(atk: String, at: float, hit: bool) -> Dictionary:
 				p = _trilha([[0.0, "_de"], [prep * 0.6, n + "_prep", "out"], [prep, n + "_hit", "in3"]], at)
 			else:
 				var ts := ativo + (0.07 if var_rap == 2 else 0.04)
-				p = _trilha([[0.0, n + "_hit"], [0.035, n + "_hit", "lin"], [ts, n + "_seg", "out"], [ativo + rec, n + "_fim", "io"]], at - prep)
+				var sg := ("_v:" if tipo_imp == "vazio" else "") + n + "_seg"   # no vazio nada segura a marreta: passa do ponto
+				p = _trilha([[0.0, n + "_hit"], [0.035 if tipo_imp != "vazio" else 0.0, n + "_hit", "lin"], [ts, sg, "out"], [ativo + rec, n + "_fim", "io"]], at - prep)
 				p["rec"] = at - prep > ativo
 			p["golpe"] = true
 			return p
@@ -561,8 +574,10 @@ func _golpe_em(atk: String, at: float, hit: bool) -> Dictionary:
 		if dirg == "cima":   # pesado para cima: desce a marreta pela frente até a guarda (sem passar pelo chão)
 			p = _pose(hit_n).duplicate() if kr <= 0.0 else _mix(_pose(hit_n), _pose("guarda"), smoothstep(0.0, 1.0, kr))
 		else:
-			p = _trilha([[0.0, hit_n], [0.045, hit_n, "lin"], [ativo + 0.06, "pesado_seg", "out"], [ativo + rec * 0.55, "pesado_rec", "io"],
-				[ativo + rec, "pesado_fim", "io"]], at - prep)
+			var t_seg := ativo + minf(0.06, rec * 0.3)
+			var sgp := "_v:pesado_seg" if tipo_imp == "vazio" else "pesado_seg"
+			p = _trilha([[0.0, hit_n], [0.045, hit_n, "lin"], [t_seg, sgp, "out"], [t_seg + minf(0.08, rec * 0.2), sgp, "lin"],
+				[ativo + rec * 0.6, "pesado_rec", "io"], [ativo + rec, "pesado_fim", "io"]], at - prep)
 		if bool(S.get("atk_landed", false)) and kr > 0.0 and kr < 0.6:
 			p["rosto"] = "vitoria"
 		p["rec"] = kr > 0.0
@@ -573,6 +588,20 @@ func _golpe_em(atk: String, at: float, hit: bool) -> Dictionary:
 func _pk(nome: String) -> Dictionary:
 	if nome == "_de":
 		return golpe_de if not golpe_de.is_empty() else _pose("guarda")
+	if nome.begins_with("_v:"):   # golpe no VAZIO: a continuação passa do ponto (marreta, tronco e giro) e o rosto assusta
+		var k := nome.substr(3)
+		if not _vz.has(k):
+			var q: Dictionary = _pose(k).duplicate()
+			var hn := k.replace("_seg", "_hit")
+			var mh := float(_pose(hn).get("m_ang", q["m_ang"])) if D["poses"].has(hn) else float(q["m_ang"]) - 20.0
+			q["m_ang"] = float(q["m_ang"]) + wrapf(float(q["m_ang"]) - mh, -180.0, 180.0) * 0.35
+			q["tronco"] = float(q.get("tronco", 0.0)) + 9.0
+			q["cabeca"] = float(q.get("cabeca", 0.0)) - 6.0
+			q["giro"] = float(q.get("giro", 0.0)) + 4.0
+			q["rosto"] = "susto"
+			q.erase("contato")
+			_vz[k] = q
+		return _vz[k]
 	return _pose(nome)
 
 
@@ -1026,12 +1055,36 @@ func _rastro(dt: float) -> void:
 	fx_at_ant = at
 
 
-## Traço de giz: linha com um segundo risco mais fino deslocado (borda irregular, como cera no papel).
+## Traço de GIZ DE CERA (LAB02.02): risco principal levemente torto (meio deslocado), 2º passe mais fino e falhado
+## ao lado (a cera pula no papel) e ponta que afina — irregular mas estável (semente pela posição).
 func _giz(a: Vector2, b: Vector2, c: Color, w: float) -> void:
-	var n := (b - a).orthogonal().normalized()
-	var j := sin(a.x * 12.9898 + a.y * 78.233) * 0.6
-	draw_line(a, b, c, w, true)
-	draw_line(a + n * (w * 0.45 + j), b + n * (w * 0.45 - j), Color(c.r, c.g, c.b, c.a * 0.45), maxf(w * 0.5, 1.0), true)
+	var d := b - a
+	var L := d.length()
+	if L < 0.5:
+		return
+	var n := d.orthogonal() / L
+	var sd := floorf(a.x * 0.37) * 0.173 + floorf(a.y * 0.37) * 0.291
+	var m := a.lerp(b, 0.45 + 0.1 * _hash(sd)) + n * (_hash(sd + 0.7) - 0.5) * minf(w * 1.2, L * 0.15)
+	draw_polyline(PackedVector2Array([a, m, b]), c, w, true)
+	var cc := Color(minf(c.r * 1.05, 1.0), minf(c.g * 1.05, 1.0), c.b, c.a * 0.5)
+	var o := n * w * (0.4 + 0.35 * _hash(sd + 1.3))
+	var g := 0.25 + 0.4 * _hash(sd + 2.1)
+	var w2 := maxf(w * 0.42, 1.0)
+	draw_line(a + o, a.lerp(b, g) + o, cc, w2, true)
+	if L > 10.0:
+		draw_line(a.lerp(b, g + 0.14) - o * 0.7, b - o * 0.5, cc, w2, true)
+
+
+## Contorno de giz fechado: o polígono ganha um 2º passe torto (cada vértice desviado), como desenho à mão.
+func _giz_contorno(pts: PackedVector2Array, c: Color, w: float, sd: float) -> void:
+	var a := pts.duplicate()
+	a.append(pts[0])
+	draw_polyline(a, c, w, true)
+	var b := PackedVector2Array()
+	for i in a.size():
+		var j := _hash(sd + float(i % pts.size()) * 3.1) - 0.5
+		b.append(a[i] + Vector2(j, _hash(sd + float(i) * 1.7) - 0.5) * w * 1.6)
+	draw_polyline(b, Color(c.r, c.g, c.b, c.a * 0.55), maxf(w * 0.5, 1.0), true)
 
 
 func _hash(x: float) -> float:
@@ -1121,10 +1174,30 @@ func _desenha_efeitos(b: Transform2D) -> void:
 		else:
 			c = Color(1.0, 0.97, 0.88, (0.42 if pes else 0.3) * a)
 		draw_primitive(PackedVector2Array([e0[0], e0[1], e1[1], e1[0]]), PackedColorArray([c, c, c, c]), PackedVector2Array())
-		# borda de fora (a mais longe do corpo) em traço de giz, afinando para o rabo
-		var f0: Vector2 = e0[0] if (e0[0] as Vector2).distance_to(cen) > (e0[1] as Vector2).distance_to(cen) else e0[1]
-		var f1: Vector2 = e1[0] if (e1[0] as Vector2).distance_to(cen) > (e1[1] as Vector2).distance_to(cen) else e1[1]
-		_giz(f0, f1, Color(1, 1, 1, 0.9 * a), (5.0 if pes else 3.0) * float(i) / float(n) + 0.5)
+		if borda.is_empty():
+			borda.append(e0[0] if (e0[0] as Vector2).distance_to(cen) > (e0[1] as Vector2).distance_to(cen) else e0[1])
+			borda_c.append(Color(1, 1, 1, 0.0))
+		borda.append(e1[0] if (e1[0] as Vector2).distance_to(cen) > (e1[1] as Vector2).distance_to(cen) else e1[1])
+		borda_c.append(Color(1, 1, 1, 0.9 * a))
+		borda_pes = pes
+	# borda de fora do arco em GIZ DE CERA (LAB02.02): risco fino na metade velha e cheio na nova (afina para o rabo),
+	# 2º passe falhado ao lado (a cera pula no papel) — 3 chamadas de desenho para o arco inteiro
+	if borda.size() >= 3:
+		var w := 5.0 if borda_pes else 3.0
+		var h := borda.size() / 2
+		draw_polyline_colors(borda.slice(0, h + 1), borda_c.slice(0, h + 1), w * 0.45, true)
+		draw_polyline_colors(borda.slice(h), borda_c.slice(h), w, true)
+		var fal := PackedVector2Array()
+		for i in range(1, borda.size()):
+			if i % 3 == 2:
+				continue
+			var o := (borda[i] - borda[i - 1]).orthogonal().normalized() * w * (0.5 + 0.4 * _hash(float(i) * 1.3 + floorf(borda[i].x * 0.3)))
+			fal.append(borda[i - 1] + o)
+			fal.append(borda[i] + o * 0.7)
+		if fal.size() >= 2:
+			draw_multiline(fal, Color(1, 0.97, 0.88, 0.45 * borda_c[borda_c.size() - 1].a), maxf(w * 0.4, 1.0), true)
+	borda.clear()
+	borda_c.clear()
 	for e in linhas:   # linhas de velocidade atrás da cabeça da marreta (pesado 3, leve 2)
 		var k := 1.0 - float(e[2]) / 0.09
 		var d: Vector2 = e[1]
@@ -1158,9 +1231,9 @@ func _desenha_efeitos(b: Transform2D) -> void:
 			draw_set_transform_matrix(b)
 
 
-## Impacto: 1º o QUADRO DE IMPACTO (estouro chapado com contorno escuro, preso durante o congelamento do motor), depois
-## estrela de traços, faíscas, e no pesado no chão: onda de choque, cascalho voando (a poeira é a do jogo).
-## Leve = pequeno, branco, rápido · pesado = grande, amarelo com contorno, onda e cascalho.
+## Impacto (LAB02.02, por tipo): ALVO = quadro de impacto (estouro chapado com contorno de giz, preso no congelamento do
+## motor) → estrela de traços e faíscas; CHÃO = estouro RASTEIRO achatado no piso → rachadura, onda, cascalho (poeira do
+## jogo); VAZIO = só o sopro (arcos de ar). Leve = pequeno, branco · pesado = grande, amarelo com contorno escuro.
 func _desenha_choque(e: Array, c: Vector2) -> void:
 	var f := float(e[2])
 	var pes := f >= 1.0
@@ -1168,48 +1241,77 @@ func _desenha_choque(e: Array, c: Vector2) -> void:
 	var age := float(e[1])
 	var u := age / vida
 	var sd := float(e[4])
+	var tipo := String(e[5]) if e.size() > 5 else "alvo"
 	var tinta := Color(0.17, 0.13, 0.2)
+	var al := 1.0 - u
+	if tipo == "vazio":   # sopro: dois arcos de ar abrindo na ponta da marreta, nada de estouro
+		var rv := (10.0 + 30.0 * _ease_out(u)) * (1.4 if pes else 1.0)
+		for j in 2:
+			var a0 := sd + float(j) * 2.4
+			draw_arc(c, rv * (1.0 - 0.3 * j), a0, a0 + 1.5, 8, Color(1, 1, 1, 0.6 * al), 2.0, true)
+		return
+	var gy := Vector2(c.x, 0.0)
+	if tipo == "chao" or bool(e[3]):   # rachadura no piso: fica o tempo todo, desbotando
+		var rx := 0.0
+		for sgn in [-1.0, 1.0]:
+			var pts := PackedVector2Array([gy + Vector2(0, -1)])
+			rx = 0.0
+			for k in 4:
+				rx += 9.0 + 7.0 * _hash(sd + float(k) * 2.9 + sgn)
+				pts.append(gy + Vector2(sgn * rx * minf(u * 4.0 + 0.4, 1.0), -1.0 - 3.0 * (_hash(sd + float(k) + sgn * 5.0))))
+			draw_polyline(pts, Color(tinta.r, tinta.g, tinta.b, 0.7 * al), 2.5, true)
 	if age < 0.05:   # quadro de impacto
 		var R := 44.0 if pes else 22.0
 		var nq := 12 if pes else 8
+		var esc := Vector2(1.0, 1.0)
+		var cc := c
+		if tipo == "chao":   # rasteiro: largo e baixo, apoiado no piso
+			R = 40.0
+			esc = Vector2(1.5, 0.5)
+			cc = gy + Vector2(0, -10)
 		var pts := PackedVector2Array()
 		for i in nq * 2:
 			var a := TAU * float(i) / float(nq * 2) + sd
-			var rr := R * ((1.0 if i % 2 == 0 else 0.42) * (0.8 + 0.4 * _hash(sd + float(i))))
-			pts.append(c + Vector2.from_angle(a) * rr)
-		draw_colored_polygon(pts, Color(1.0, 0.85, 0.25) if pes else Color(1, 1, 1, 0.95))
-		var cont := pts.duplicate()
-		cont.append(pts[0])
-		draw_polyline(cont, tinta if pes else Color(1.0, 0.82, 0.3), 3.0 if pes else 2.0, true)
+			var rr := R * ((1.0 if i % 2 == 0 else 0.42) * (0.75 + 0.5 * _hash(sd + float(i))))
+			pts.append(cc + Vector2.from_angle(a) * rr * esc)
+		var cor := Color(1.0, 0.85, 0.25) if pes else Color(1, 1, 1, 0.95)
+		if tipo == "chao":
+			cor = Color(0.95, 0.86, 0.62)
+		draw_colored_polygon(pts, cor)
+		_giz_contorno(pts, tinta if pes else Color(1.0, 0.82, 0.3), 3.0 if pes else 2.0, sd)
 		if pes:
 			var p2 := PackedVector2Array()
 			for pt in pts:
-				p2.append(c + (pt - c) * 0.5)
+				p2.append(cc + (pt - cc) * 0.5)
 			draw_colored_polygon(p2, Color(1, 1, 0.95))
+			for j in 3:   # hachura de cera dentro do estouro
+				var hy := float(j - 1) * R * 0.22 * esc.y
+				_giz(cc + Vector2(-R * 0.3, hy), cc + Vector2(R * 0.25, hy - R * 0.12 * esc.y), Color(1.0, 0.75, 0.2, 0.8), 2.0)
 		return
-	var al := 1.0 - u
 	var rr0 := (16.0 + 46.0 * _ease_out(u * 1.5)) * (1.0 if pes else 0.5)
-	for j in (10 if pes else 6):   # estrela de traços que abre
-		var a := TAU * float(j) / (10.0 if pes else 6.0) + sd
-		var d := Vector2.from_angle(a)
-		if bool(e[3]) and d.y > 0.25:
-			continue
-		_giz(c + d * rr0 * 0.5, c + d * rr0, Color(1, 0.93, 0.55, al), 4.0 if pes else 2.2)
-	for j in (6 if pes else 4):   # faíscas voando
-		var a := TAU * _hash(sd * 3.0 + float(j)) - (PI * 0.5 if bool(e[3]) else 0.0) * 0.5
-		var d := Vector2.from_angle(a if not bool(e[3]) else -PI * (0.1 + 0.8 * _hash(sd + float(j) * 7.0)))
-		var p0 := c + d * (rr0 * 0.6 + 120.0 * age) + Vector2(0, 300.0 * age * age)
-		_giz(p0, p0 + d * (10.0 if pes else 6.0) * al, Color(1.0, 0.8, 0.25, al), 2.5)
-	if bool(e[3]):   # pesado no chão: onda de choque e cascalho
-		var gy := Vector2(c.x, 0.0)
-		var wx := 24.0 + 110.0 * _ease_out(u)
+	if tipo == "alvo":
+		for j in (10 if pes else 6):   # estrela de traços que abre
+			var a := TAU * float(j) / (10.0 if pes else 6.0) + sd
+			var d := Vector2.from_angle(a)
+			if bool(e[3]) and d.y > 0.25:
+				continue
+			_giz(c + d * rr0 * 0.5, c + d * rr0 * (0.85 + 0.3 * _hash(sd + float(j))), Color(1, 0.93, 0.55, al), 4.0 if pes else 2.2)
+		for j in (6 if pes else 4):   # faíscas voando
+			var a := TAU * _hash(sd * 3.0 + float(j))
+			var d := Vector2.from_angle(a if not bool(e[3]) else -PI * (0.1 + 0.8 * _hash(sd + float(j) * 7.0)))
+			var p0 := c + d * (rr0 * 0.6 + 120.0 * age) + Vector2(0, 300.0 * age * age)
+			_giz(p0, p0 + d * (10.0 if pes else 6.0) * al, Color(1.0, 0.8, 0.25, al), 2.5)
+	if bool(e[3]):   # pesado no chão: onda de choque e cascalho (no CHÃO puro, maiores)
+		var forte := 1.3 if tipo == "chao" else 1.0
+		var wx := (24.0 + 110.0 * _ease_out(u)) * forte
 		for sgn in [-1.0, 1.0]:   # duas ondas correndo pelo chão, uma para cada lado
-			var pts := PackedVector2Array([gy + Vector2(sgn * wx * 0.3, -2.0), gy + Vector2(sgn * wx * 0.65, -10.0 * (1.0 - u)), gy + Vector2(sgn * wx, -2.0)])
+			var pts := PackedVector2Array([gy + Vector2(sgn * wx * 0.3, -2.0), gy + Vector2(sgn * wx * 0.65, -12.0 * forte * (1.0 - u)), gy + Vector2(sgn * wx, -2.0)])
 			draw_polyline(pts, Color(1, 1, 1, 0.85 * al), 3.0, true)
-		for j in 7:
+			draw_polyline(pts, Color(1, 1, 1, 0.35 * al), 1.5, true)
+		for j in (10 if tipo == "chao" else 7):
 			var a := -PI * (0.12 + 0.76 * _hash(sd + float(j) * 1.7))
-			var v0 := Vector2.from_angle(a) * (170.0 + 170.0 * _hash(sd + float(j) * 2.3))
-			var pc := c + v0 * age + Vector2(0, 1100.0 * age * age)
+			var v0 := Vector2.from_angle(a) * (170.0 + 190.0 * _hash(sd + float(j) * 2.3)) * forte
+			var pc := gy + Vector2(0, -6) + v0 * age + Vector2(0, 1100.0 * age * age)
 			if pc.y > 2.0:
 				continue
 			var sz := 3.0 + 4.0 * _hash(sd + float(j))
@@ -1337,21 +1439,31 @@ func reagir(tipo: String, dirp: float, _ponto := Vector2.ZERO) -> bool:
 
 
 ## Quadro do acerto: o corpo achata NA HORA (aparece durante o congelamento) e o impacto fica marcado no mundo.
+## LAB02.02 · três leituras do acerto, no MESMO quadro em que o motor marca o impacto (face no ponto de contato):
+## ALVO (pegou robô/peça ou o alvo de treino): achata, quadro de impacto, estrela, faíscas, tremor forte;
+## CHÃO (pesado sem alvo): achata mais, estouro rasteiro, rachadura, onda, cascalho e poeira; VAZIO (nada): não achata,
+## sem estouro nem tremor — só o sopro do ar e o corpo passando do ponto.
 func _impacto() -> void:
 	var pesado := String(S.get("atk", "")) == "pesado"
-	ss[0] = -0.13 if pesado else -0.05
 	ss[1] = 0.0
 	linhas.clear()
 	if not XF.has("marreta") or pose.get("contato", {}).is_empty():
+		ss[0] = -0.13 if pesado else -0.05
 		return
 	var fl: Vector2 = (XF["marreta"] as Transform2D) * _pt("CA02-03", String(pose["contato"]["face"]))
 	var pos: Vector2 = S.get("pos", Vector2.ZERO)
 	var pw := pos + Vector2(fl.x * fx, fl.y)
-	var chao := pesado and fl.y > -14.0
-	impactos_n += 1
-	choques.append([pw, 0.0, 1.0 if pesado else 0.5, chao, _hash(float(impactos_n) * 1.37 + t) * TAU])
+	var chao := pesado and fl.y > -14.0 and bool(S.get("chao", true))
+	tipo_imp = "alvo" if (bool(S.get("atk_landed", false)) or alvo_lab) else ("chao" if chao else "vazio")
+	match tipo_imp:
+		"alvo": ss[0] = -0.13 if pesado else -0.06
+		"chao": ss[0] = -0.17
+		_: ss[0] = 0.05 if pesado else 0.03
+	if tipo_imp != "vazio":
+		impactos_n += 1
+	choques.append([pw, 0.0, 1.0 if pesado else 0.5, chao, _hash(float(choques.size()) * 1.37 + t) * TAU, tipo_imp])
 	if efeitos and chao and r != null and is_instance_valid(r) and r.get("main") != null:
-		r.main.dust(Vector2(pw.x, pos.y), 1.0)
+		r.main.dust(Vector2(pw.x, pos.y), 1.0 if tipo_imp == "chao" else 0.6)
 
 
 ## Rastro (esquiva): cópia da pose atual na cor do jogador, some em 0,28 s.
@@ -1379,6 +1491,16 @@ func _alvo_perto() -> float:
 			continue
 		if melhor < 0.0 or dx < melhor:
 			melhor = dx
+	alvo_lab = false
+	for a in lab_alvos:   # laboratório: o alvo de treino conta como alvo com o MESMO critério do laboratório (borda dele)
+		if not is_instance_valid(a):
+			continue
+		var ax := float(a.base.x) + float(a.dx)
+		if absf(ax - (r.position.x + fx * 50.0)) < 75.0 and absf(float(a.base.y) - r.position.y) < 60.0:
+			var de := (ax - r.position.x) * fx - 13.0 + 20.0
+			if de > 0.0 and (melhor < 0.0 or de < melhor):
+				melhor = de
+				alvo_lab = true
 	return melhor
 
 

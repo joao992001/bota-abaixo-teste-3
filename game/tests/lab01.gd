@@ -14,7 +14,7 @@ const CapAb := preload("res://tests/cap_ab.gd")
 const AlvoTreino := preload("res://player/rig/alvo_treino.gd")
 const CHAO := [512.0, 1088.0]
 const X0 := 224.0
-const X_ALVO := 330.0
+const X_ALVO := 293.0   # LAB02.02: borda do alvo no ponto de contato dos golpes (antes ficava ~30 px além da face)
 const TECLAS := ["left", "right", "up", "down", "jump", "hammer", "heavy", "dodge"]
 ## Roteiros: [quadros, comandos]; comandos especiais: "acerto": "leve"/"forte" (golpe recebido nos dois robôs no mesmo quadro),
 ## "dano": % do Amassômetro antes do golpe (arremesso visível). Cada ação recomeça do mesmo lugar (x = 224, virado à direita).
@@ -46,8 +46,12 @@ const ACOES := {
 	"b08": ["Interrupções (golpe→esquiva, pesado→esquiva, golpe→pulo)", [[20, {}], [2, {"hammer": true}], [6, {}], [2, {"dodge": true, "right": true}],
 		[34, {}], [2, {"heavy": true}], [12, {}], [2, {"dodge": true, "right": true}], [40, {}], [2, {"hammer": true}], [8, {}], [6, {"jump": true}],
 		[56, {}]], {"seq": [0, 1, 2]}],
+	# LAB02.02 · o mesmo golpe em três situações: no ALVO, no VAZIO (de costas para o alvo) e o pesado no CHÃO × no alvo
+	"b09": ["Tipos de acerto: alvo · vazio · chão", [[20, {}], [2, {"hammer": true}], [34, {}], [3, {"left": true}], [24, {}],
+		[2, {"hammer": true}], [34, {}], [2, {"heavy": true}], [84, {}], [3, {"right": true}], [24, {}], [2, {"heavy": true}], [84, {}]],
+		{"seq": [0]}],
 }
-const CAMS := ["duas", "ma02", "estavel", "real"]
+const CAMS := ["duas", "ma02", "meio", "estavel", "real"]
 
 var d
 var main
@@ -74,6 +78,7 @@ var efeitos := true           # E liga/desliga os efeitos do rig (avaliar só o 
 var pesado_manual := ""       # P alterna AP01/AP02 no controle manual
 var _impactos := 0
 var _sem_leve := 0
+var acoes := ACOES.duplicate()   # + "c01" (livre), gerada com semente fixa
 
 
 func _init(driver) -> void:
@@ -83,6 +88,77 @@ func _init(driver) -> void:
 	cab.rig = "ma02"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_physics_priority = -100   # comandos do quadro ANTES da física dos robôs
+	acoes["c01"] = ["LIVRE (entrada improvisada, não coreografada)", _gera_livre(), {"livre": true}]
+
+
+## LAB02.02 · roteiro LIVRE: comandos improvisados por sorteio (semente fixa), pelo mesmo caminho do controle manual —
+## corre, vira, pula, esquiva, golpeia perto e longe do alvo, leves soltos e em rajada, pesado normal e carregado.
+## Não é coreografia: a variação do leve segue a regra do manual (AL01→AL02→AL03, zera após 0,5 s sem leve).
+func _gera_livre() -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261206
+	var rt: Array = [[20, {}]]
+	var x := 0.0      # deslocamento estimado desde o começo (px)
+	var lado := 1.0   # para onde está virado
+	var n := 20
+	while n < 1500:
+		var k := rng.randf()
+		var seg: Array = []
+		var para := 1.0 if x < 40.0 else -1.0   # o alvo fica ~70 px à frente do começo
+		if k < 0.3:   # leves: 1 a 3, ritmo irregular (às vezes vira antes para o alvo)
+			if lado != para and rng.randf() < 0.7:
+				seg.append([3, {("right" if para > 0 else "left"): true}])
+				lado = para
+			for i in rng.randi_range(1, 3):
+				seg.append([2, {"hammer": true}])
+				seg.append([rng.randi_range(13, 26), {}])
+		elif k < 0.44:   # pesado, às vezes carregado
+			if lado != para:
+				seg.append([3, {("right" if para > 0 else "left"): true}])
+				lado = para
+			seg.append([rng.randi_range(30, 50) if rng.randf() < 0.35 else 2, {"heavy": true}])
+			seg.append([rng.randi_range(36, 60), {}])
+		elif k < 0.64:   # corre (e às vezes golpeia correndo)
+			var dd := (-1.0 if x > 220.0 else (1.0 if x < -120.0 else (1.0 if rng.randf() < 0.5 else -1.0)))
+			var q := rng.randi_range(8, 30)
+			var nome := "right" if dd > 0 else "left"
+			seg.append([q, {nome: true}])
+			x += dd * q * 8.0
+			lado = dd
+			if rng.randf() < 0.45:
+				seg.append([2, {nome: true, "hammer": true}])
+				seg.append([16, {}])
+			else:
+				seg.append([rng.randi_range(6, 20), {}])
+		elif k < 0.76:   # pulo (curto ou alto), às vezes golpe no ar ou pulo duplo
+			seg.append([rng.randi_range(4, 14), {"jump": true}])
+			seg.append([rng.randi_range(6, 14), {}])
+			var z := rng.randf()
+			if z < 0.35:
+				seg.append([2, {"hammer": true}])
+			elif z < 0.6:
+				seg.append([8, {"jump": true}])
+			elif z < 0.75:
+				seg.append([2, {"down": true, "hammer": true}])
+			seg.append([36, {}])
+		elif k < 0.88:   # esquiva, às vezes logo depois de um golpe (interrupção que o motor permite)
+			if rng.randf() < 0.4:
+				seg.append([2, {"hammer": true}])
+				seg.append([rng.randi_range(5, 9), {}])
+			var dd := -1.0 if x > 150.0 else 1.0 if x < -60.0 else (1.0 if rng.randf() < 0.5 else -1.0)
+			seg.append([2, {"dodge": true, ("right" if dd > 0 else "left"): true}])
+			x += dd * 110.0
+			seg.append([rng.randi_range(18, 30), {}])
+		elif k < 0.93:   # golpe para cima
+			seg.append([2, {"up": true, "hammer": true}])
+			seg.append([26, {"up": true}])
+			seg.append([8, {}])
+		else:
+			seg.append([rng.randi_range(14, 40), {}])
+		for sg in seg:
+			n += int(sg[0])
+		rt.append_array(seg)
+	return rt
 
 
 func abre(inter: bool) -> void:
@@ -98,7 +174,7 @@ func abre(inter: bool) -> void:
 	cab._limpa_cl()
 	info = cab._rotulo("", Vector2(30, 1036), 24, Color("#f4efe6"), Color(0.16, 0.15, 0.2, 0.85))
 	if interativo:
-		ajuda = cab._rotulo("B banco LAB01/LAB02 · 1-9 ação · E efeitos · P AP01/AP02 · 0/M manual · R recomeça · ESPAÇO pausa · . quadro · L lento · TAB câmera · H leve · G forte · ESC sai",
+		ajuda = cab._rotulo("B banco LAB01/LAB02/livre · 1-9 ação · E efeitos · P AP01/AP02 · 0/M manual · R recomeça · ESPAÇO pausa · . quadro · L lento · TAB câmera · H leve · G forte · ESC sai",
 			Vector2(30, 994), 20, Color("#f4efe6"), Color(0.16, 0.15, 0.2, 0.7))
 	recomeca()
 
@@ -136,8 +212,10 @@ func _config_rig() -> void:
 	var rg = _rig()
 	if rg == null:
 		return
-	var cfg: Dictionary = ACOES[acao][2] if ACOES[acao].size() > 2 else {}
-	rg.lab_seq_rapido = [0, 1, 2] if manual else Array(cfg.get("seq", []))
+	var cfg: Dictionary = acoes[acao][2] if acoes[acao].size() > 2 else {}
+	var livre := manual or bool(cfg.get("livre", false))
+	rg.lab_alvos = [alvos[1]] if alvos.size() > 1 else []
+	rg.lab_seq_rapido = [0, 1, 2] if livre else Array(cfg.get("seq", []))
 	rg.lab_pesado = pesado_manual if manual else String(cfg.get("pesado", ""))
 	rg.n_rapidos = 0
 	rg.efeitos = efeitos
@@ -159,7 +237,7 @@ func _cmd_do_quadro() -> Dictionary:
 				if bool(lido.get(a, false)):
 					s[a] = true
 		return s
-	var roteiro: Array = ACOES[acao][1]
+	var roteiro: Array = acoes[acao][1]
 	if seg_i >= roteiro.size():
 		recomeca()
 	var seg: Array = roteiro[seg_i]
@@ -197,13 +275,14 @@ func _physics_process(_dt: float) -> void:
 	_alvo_acerto()
 	var rg = _rig()
 	if rg != null:
-		if int(rg.impactos_n) > _impactos and efeitos:   # tremor de câmera no impacto (só no laboratório)
-			main.shake(9.0 if String(rs[1].atk) == "pesado" else 2.5)
+		if int(rg.impactos_n) > _impactos and efeitos:   # tremor de câmera no impacto (só no laboratório): alvo > chão; vazio não treme
+			var pz := String(rs[1].atk) == "pesado"
+			main.shake((9.0 if pz else 2.5) if String(rg.tipo_imp) == "alvo" else 6.0)
 		_impactos = int(rg.impactos_n)
 		_sem_leve = 0 if String(rs[1].atk) == "rapido" else _sem_leve + 1
-		if manual and _sem_leve > 30:
+		if (manual or acao == "c01") and _sem_leve > 30:
 			rg.n_rapidos = 0
-	info.text = "%s   ·   %s   ·   câmera: %s%s%s   ·   quadro %d" % [("MANUAL" if manual else String(ACOES[acao][0])),
+	info.text = "%s   ·   %s   ·   câmera: %s%s%s   ·   quadro %d" % [("MANUAL" if manual else String(acoes[acao][0])),
 		("cima ESTÁVEL · baixo MA02" if cam in ["duas", "real"] else ("MA02" if cam == "ma02" else "ESTÁVEL")) + ("" if efeitos else " · SEM EFEITOS"), cam,
 		"   ·   LENTO ¼" if lento else "", "   ·   PAUSA" if pausado else "", quadro]
 	if pausado and passo_q > 0:
@@ -217,9 +296,12 @@ func _alvo_acerto() -> void:
 	for k in 2:
 		var rb = rs[k]
 		var h := String(rb.atk) != "" and bool(rb.atk_hit)
-		if h and not _hit_ant[k] and absf(X_ALVO - (rb.position.x + float(rb.facing) * 50.0)) < 75.0:
+		var al: Node2D = alvos[k]
+		var ax := float(al.base.x) + float(al.dx)
+		if h and not _hit_ant[k] and absf(ax - (rb.position.x + float(rb.facing) * 50.0)) < 75.0 and absf(float(al.base.y) - rb.position.y) < 60.0:
 			var pes := String(rb.atk) == "pesado"
-			(alvos[k] as Node).atinge(Vector2(float(rb.facing) * (420.0 if pes else 220.0), 0.0), float(rb.facing) * (4.0 if pes else 2.0), 6 if pes else 3)
+			# congela o MESMO tempo do congelamento do motor (pesado 0,085 s ≈ 5 quadros, leve 0,035 s ≈ 2)
+			al.atinge(Vector2(float(rb.facing) * (420.0 if pes else 220.0), 0.0), float(rb.facing) * (4.0 if pes else 2.0), 5 if pes else 2)
 		_hit_ant[k] = h
 
 
@@ -231,6 +313,9 @@ func _camera() -> void:
 		"ma02", "estavel":
 			z = 3.0
 			alvo_c = rb.global_position + Vector2(40.0, -60.0)
+		"meio":
+			z = 2.0
+			alvo_c = Vector2(rb.global_position.x + 30.0, rb.global_position.y - 70.0)
 		"real":
 			z = 1.0
 			alvo_c = Vector2(maxf(rb.global_position.x, 760.0), 800.0)
@@ -250,14 +335,14 @@ func _tecla(nomes: Array) -> bool:
 
 func _teclado() -> void:
 	var nums := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
-	var lista := ACOES.keys().filter(func(k): return String(k).begins_with(banco))
+	var lista := acoes.keys().filter(func(k): return String(k).begins_with(banco))
 	for i in nums.size():
 		if _tecla([nums[i]]) and i < lista.size():
 			acao = lista[i]
 			manual = false
 			recomeca()
 	if _tecla([KEY_B]):
-		banco = "b" if banco == "a" else "a"
+		banco = {"a": "b", "b": "c", "c": "a"}[banco]
 	if _tecla([KEY_E]):
 		efeitos = not efeitos
 		_config_rig()
@@ -299,7 +384,7 @@ func _teclado() -> void:
 func grava(dir: String) -> void:
 	var so := OS.get_environment("LAB01_SO")
 	var cs := OS.get_environment("LAB01_CAM")
-	var lista: Array = ACOES.keys() if so == "" else Array(so.split(","))
+	var lista: Array = acoes.keys() if so == "" else Array(so.split(","))
 	var cams: Array = ["duas", "ma02"] if cs == "" else Array(cs.split(","))
 	efeitos = OS.get_environment("LAB01_FX") != "0"
 	for a in lista:
@@ -311,7 +396,7 @@ func grava(dir: String) -> void:
 			while aquece > 0:
 				await d.frames(1)
 			var n := 0
-			for seg in ACOES[acao][1]:
+			for seg in acoes[acao][1]:
 				n += int(seg[0])
 			var sub := dir.path_join("%s_%s" % [acao, cam])
 			DirAccess.make_dir_recursive_absolute(sub)
