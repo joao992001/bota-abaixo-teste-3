@@ -31,17 +31,14 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 ```
 
 ## EM ANDAMENTO
-
-### LAB02.03 · correção anatômica e cinemática das pernas do MA02 — branch EXPERIMENTAL `claude/dv08-marretao-ma02`
-- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-06
-- Pedido: perna traseira estica demais, curva estranha, bota mal orientada, apoio/peso pouco convincentes. C01 limites de
-  comprimento · C02 direção/curvatura do joelho · C03 pivô/ângulo da bota · C04 pé travado no apoio · C05 pernas ativas na
-  transferência de peso · C06 encaixes pelve/perna/bota. Sem mexer em coreografia, efeitos, arte, física. 1 vídeo antes×depois.
-- Arquivos reservados: `game/player/rig/rig_ma02.gd`, `art/src/ma02/monta_ma02.py`, `data/rigs/marretao_ma02.json`, `game/tests/lab01.gd`.
-- Passos: [x] 1 diagnóstico [x] 2 correções C01–C06 (commit LAB02.03) [ ] 3 vídeo antes×depois
-- **Próximo passo exato:** gravar "depois" (`LAB01_SO=a02,a03,b04,b05,b06,b10 LAB01_CAM=ma02`), compor com o "antes" (scratchpad `compara.py`) → `out/videos/lab02_03_pernas.mp4`.
+(nada)
 
 ## AGUARDANDO USUÁRIO
+- **LAB02.03 · pernas do MA02 corrigidas — ENTREGUE (2026-12-06, sessão 017desNJ…), branch EXPERIMENTAL, só laboratório.**
+  Comprimento máx. por direção, joelho de trás para a frente, bota gira na ponta/calcanhar, pé travado (também no pesado),
+  giro só do corpo de cima, sinais do ângulo da bota corrigidos. `--so=ma02` 13/13 (0,43 ms). Vídeo
+  `out/videos/lab02_03_pernas.mp4` (antes × depois, normal + ¼). Registro: seção LAB02.03 de
+  `docs/revisoes/lab02_01_ataques.md`. **Aguarda o usuário** avaliar (o vídeo `83278.mp4` citado não estava no contêiner).
 - **LAB02.02 · ajuste fino do combate do MA02 — ENTREGUE (2026-12-06, sessão 017desNJ…), branch EXPERIMENTAL, só laboratório.**
   Cauda segura a pose final (AL01→AL02→AL03 encadeados), AP02 com mais corpo, peso/desequilíbrio no pesado, acerto
   ALVO/CHÃO/VAZIO, giz de cera, alvo no ponto de contato, roteiro livre (banco "livre") e câmera "meio". `--so=ma02` 13/13.
