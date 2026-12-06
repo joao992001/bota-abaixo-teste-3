@@ -1178,8 +1178,8 @@ func _impacto() -> void:
 
 ## Rastro (esquiva): cópia da pose atual na cor do jogador, some em 0,28 s.
 func fantasma(alfa: float) -> void:
-	if XF.is_empty() or (String(S.get("atk", "")) == "pesado" and bool(S.get("atk_hit", false))):
-		return   # impacto do pesado: o rig tem efeito próprio (cópias do corpo parado só borravam a pose)
+	if XF.is_empty() or String(S.get("atk", "")) != "":
+		return   # golpes: o rig tem arco, linhas e impacto próprios (cópias do corpo só borravam a pose)
 	var cj := Color(0.6, 0.8, 1.0)
 	if r != null and is_instance_valid(r) and r.get("vis") != null:
 		cj = Data.COLORS[clampi(int(r.vis.color_idx), 0, 3) % Data.COLORS.size()]
