@@ -31,20 +31,15 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 ```
 
 ## EM ANDAMENTO
-
-### LAB02.01 · coreografia, expressividade e impacto dos ataques do Marretão V2.0 (MA02) — branch EXPERIMENTAL `claude/dv08-marretao-ma02`
-- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-06
-- Pedido: 3 leves distintos (AL01 varredura, AL02 retorno, AL03 ascendente) isolados e em sequência; 2 pesados (AP01
-  descendente amplo, AP02 preparo circular) e escolher um; continuidade entre golpes; efeitos (smear, arcos reais, impacto,
-  choque, poeira, tremor no laboratório) leve ≠ pesado, em traço de giz; gravações com e sem efeitos, normal/lento, 1×.
-  SÓ no laboratório; sem mudar dano/alcance/hitbox/física/controles/tempos; sem combo novo no jogo.
-- Arquivos reservados: `game/player/rig/rig_ma02.gd`, `art/src/ma02/monta_ma02.py`, `data/rigs/marretao_ma02.json`,
-  `game/tests/lab01.gd`, `art/out/ma02/lab02_*`.
-- Passos: [x] 1 trilhas de golpe + continuidade (AP02 escolhido como padrão) [x] 2 efeitos [ ] 3 gravações + registro
-- **Próximo passo exato:** gravar `LAB01_SO=b01..b08` com `LAB01_CAM=ma02` (com e `LAB01_FX=0` sem efeitos) e `real`;
-  vídeos `out/videos/lab02_*.mp4` normal/lento; pranchas `art/out/ma02/lab02_*.jpg`; registro `docs/revisoes/lab02_01_ataques.md`.
+(nada)
 
 ## AGUARDANDO USUÁRIO
+- **LAB02.01 · coreografia e impacto dos ataques do Marretão V2.0 (MA02) — ENTREGUE (2026-12-06, sessão 017desNJ…), branch
+  EXPERIMENTAL `claude/dv08-marretao-ma02`, só laboratório.** Leves AL01 varredura / AL02 retorno / AL03 ascendente e pesados
+  AP01 / AP02 (AP02 escolhido) como trilhas de poses-chave no relógio do motor, continuidade entre golpes, smear no arco real,
+  quadro de impacto, choque/cascalho/poeira, tremor só no lab. Lab: `-- --lab01` → **B** banco LAB02, 1–8, **E** efeitos, **P**
+  AP01/AP02. `--so=ma02` 13/13; rig 0,41 ms (lab ~0,49). Registro `docs/revisoes/lab02_01_ataques.md`; vídeos
+  `out/videos/lab02_*.mp4`; pranchas `art/out/ma02/lab02_*.jpg`. **Aguarda o usuário** avaliar cada golpe.
 - **DV08.01 · LAB01 — laboratório e animações do Marretão V2.0 (MA02) — ENTREGUE (2026-12-06, sessão 017desNJ…), branch
   EXPERIMENTAL `claude/dv08-marretao-ma02`, NÃO reintegrado ao jogo.** Laboratório `-- --lab01` (estável × MA02, ações
   1–9, manual, lento, pausa/quadro, câmeras); gravação `-- --lab01cap=DIR`. Blocos A/B/C refeitos em `rig_ma02.gd` +

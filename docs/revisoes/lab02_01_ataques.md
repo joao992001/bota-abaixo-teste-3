@@ -28,7 +28,8 @@ combo nele), então no laboratório a variação de cada leve é escolhida pela 
 ## Entregas (`out/videos/`, fora do git)
 `lab02_ataques.mp4` (perto, com efeitos) · `lab02_ataques_sem_efeitos.mp4` (perto, só o corpo) · `lab02_1x.mp4` (escala
 real) · as três em `_lento` (0,25×). Sequência nos vídeos: AL01, AL02, AL03 isolados → sequência → AP01 → AP02 → leves × pesado
-→ interrupções. Pranchas: `art/out/ma02/lab02_*.jpg`.
+→ interrupções. Pranchas (`art/out/ma02/`): `lab02_leves` (AL01/AL02/AL03 lado a lado), `lab02_sequencia`, `lab02_pesado_ap01`,
+`lab02_pesado_ap02`, `lab02_leve_x_pesado_sem_efeitos`, `lab02_interrupcoes`.
 
 ## Limitações
 - Os leves têm só 3 quadros de preparo no motor: a antecipação é curta por regra; o smear carrega a passagem.
