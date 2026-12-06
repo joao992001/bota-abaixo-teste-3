@@ -81,6 +81,15 @@ func _run() -> void:
 		if a == "--rig-lab":   # RC03 P1: demonstração CONTROLÁVEL (não fecha sozinha; ESC sai)
 			await rig_interativo()
 			return
+		if a == "--lab01" or a.begins_with("--lab01cap="):   # DV08.01: laboratório de animação do Marretão V2.0 (tests/lab01.gd)
+			get_window().size = Vector2i(1920, 1080)
+			var l01 = load("res://tests/lab01.gd").new(self)
+			await l01.abre(a == "--lab01")
+			if a == "--lab01":
+				return
+			await l01.grava(a.trim_prefix("--lab01cap="))
+			get_tree().quit()
+			return
 		if a.begins_with("--capab="):   # captura A/B: corpo experimental × estável, mesmos comandos (tests/cap_ab.gd)
 			var cap = load("res://tests/cap_ab.gd").new(self)
 			await cap.provas(a.trim_prefix("--capab="))
