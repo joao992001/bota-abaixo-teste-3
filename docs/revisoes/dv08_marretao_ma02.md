@@ -36,18 +36,19 @@ Origem no chão entre os pés; altura 90 com a antena (escala do pacote). Montag
 | Esquivas (chão, ar, para trás), reações (leve, pesada), arremesso, levantar, comemorar | poses + rastro do corpo articulado + anel de proteção |
 | Efeitos de leitura do golpe | rastro da marretada, brilho no fim do preparo do pesado, aura e anel da carga (recriados no rig) |
 | Canteiro | `--ma02` na partida real com bots, câmera adaptativa, troca de cena e renascimento |
-| HUD | retrato redondo do cartão com a cabeça MA02 (só com a flag) |
+| HUD | retrato redondo do cartão com a cabeça MA02: cor do jogador, rosto conforme o cartão (susto no golpe, esforço em perigo, eliminado), antena balançando (`game/ui/retrato.gd` + `desenha_cabeca` do rig; só com a flag) |
 
 **Reserva (o corpo ESTÁVEL volta):** pendurado/subindo a borda, congelado, armadura/mecha/forma e arma de spell na mão.
 O rig continua calculando por trás e reaparece sem salto.
 
 ## 3. Evidências (`art/out/ma02/`)
-- `ma02_identidade.jpg` — CH01 / AN01 × rig na Godot (guarda e neutro) × jogo a 1×.
+- `ma02_identidade.jpg` — CH01 / AN01 × rig na Godot (guarda e neutro) × partida real (câmera aproximada, MA02 ao lado do estável).
 - `ma02_montagem.jpg`, `ma02_escala_claro/escuro.jpg` — sobreposição com os previews do pacote, 1× e 0,727×.
 - `ma02_poses_1/2/3.jpg` — as poses do jogo; `ma02_rostos.jpg` — 6 rostos no visor; `ma02_cores_claro/escuro.jpg` — 4 cores.
 - `ma02_ab_quadros.jpg` — estável (em cima) × MA02 (embaixo), mesma entrada, quadros-chave.
 - `ma02_jogo_quadros.jpg` — quadros da partida real (Canteiro, 4 bots).
-- Vídeos (entregues à parte): `ma02_luta.mp4` (partida inteira), `ma02_luta_zoom.mp4` (P1 ampliado), `ma02_ab.mp4`.
+- Vídeos (`out/videos/`, fora do git, entregues à parte): `ma02_luta.mp4` (partida, câmera do jogo), `ma02_luta_zoom.mp4`
+  (câmera aproximada; P1 = MA02, P2 = estável), `ma02_ab.mp4` e `ma02_zoom_novo.mp4` (A/B com os mesmos comandos).
 
 ## 4. Testes
 | Teste | Resultado |
@@ -55,7 +56,8 @@ O rig continua calculando por trás e reaparece sem salto.
 | `--autotest --so=ma02` (13 verificações) | **13/13 ok**: sem flag nenhum rig; `--ma02=1` só no P1; 6 rostos + 4 cores; topo da antena −91; solas no chão 0,00 px; deslize das mãos 0,000 px; vira no mesmo quadro do motor; rostos trocam; **face no alvo no quadro do acerto (erro 0,00 px)**; reação + susto; rastro da esquiva; reserva pendurado; custo 0,37 ms |
 | A/B física `cap_ab.gd` (`ab` e `zoom_novo`, 1139 quadros, mesmos comandos) | **`fisica_diferente_em=0`** nos dois |
 | Partida real Canteiro, 4 bots (`luta` 1440 q · `luta_zoom` 1440 q) | rodou inteira; 14 e 11 reações a golpes reais; troca de cena e renascimento sem erro do rig |
-| Bateria completa `--autotest` | BATERIA |
+| Bateria completa `--autotest` (sem flag) | **746 ok / 1 falha** — a falha é a JÁ CONHECIDA `renascer` cena 2 (perde 1 vida em 2 de 30 quando roda depois de outras cenas; registrada na DV02, a versão `798fff9` falha igual). Rodado isolado: `--so=renascer` 3/3 ok |
+| Depois do retrato do HUD | `--so=menus,ma02` **33/33 ok** (o teste `ma02` agora fixa 4 vidas: depois do teste de menus a partida ficava com 1 vida e o P1 arremessado não renascia — o teste parava no meio sem acusar; corrigido para acusar) |
 | Caminho oficial sem flag | coberto pelo 1º item do `--so=ma02` e pela bateria (que roda sem `--ma02`) |
 
 Observado na partida e **fora do rig** (pré-existente, código de spells): `spells.gd:3061` acessa `main.robots[pid]` com a
@@ -81,10 +83,8 @@ lista vazia (âncora D01 no fim da partida) e `spells.gd:2963` manda um polígon
    com o corpo antigo. Cada uma das 10 armas tem mira própria (feixe, canal, coice) e o "bico" de onde saem os tiros vem do
    desenho; levar para o MA02 = desenhar a arma na mão do rig com a MESMA conta do bico. Também voltam ao estável:
    pendurado/subindo a borda, congelado, armadura/mecha/forma.
-2. Retrato do HUD: **resolvido** — com `--ma02` o cartão do jogador mostra a cabeça MA02 (cor do jogador, rosto do pacote
-   conforme o estado do cartão, antena balançando; `game/ui/retrato.gd` + `desenha_cabeca` do rig). Onde o corpo inteiro é
-   desenhado fora da partida (menus/entrada `menus.gd`, tela final `fim.gd`, robôs desenhados pelo HUD e por spells)
-   continua o estável.
+2. **Fora da partida o corpo ainda é o estável:** menus/entrada (`menus.gd`), tela final (`fim.gd`) e robôs desenhados
+   pelo HUD/spells. (O retrato redondo do cartão já é o MA02.)
 3. **Dano visível (Amassômetro):** o pacote MA02 não tem arte de amassados; faísca, fumaça e parafusos do jogo continuam.
 4. **Virada** é espelho instantâneo no quadro do motor (correto para o controle; sem pose de transição).
 5. **Braços esticam até 2,5×** o comprimento da mola em golpes de alcance (a textura da mola estica junto).

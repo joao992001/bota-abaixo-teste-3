@@ -8449,6 +8449,7 @@ func ma02_test() -> void:
 		"sem --ma02 a partida é a oficial (nenhum rig anexado)")
 	main.ma02 = true
 	main.ma02_so = 0   # = --ma02=1
+	main.demo.lives_setting = 4   # independe do teste anterior (o de menus deixa 1 vida: arremessado, não renasceria)
 	await _rc05_partida()
 	var r = main.robots[0]
 	var r2 = main.robots[1]
@@ -8514,6 +8515,15 @@ func ma02_test() -> void:
 	await frames(2)
 	check(levou and rg.reacoes_n > n0 and rg.rosto == "susto", "golpe recebido de verdade → reação do rig com rosto de susto (%s)" % String(rg.reacao.get("tipo", "-")))
 	await frames(70)
+	if not is_instance_valid(r) or not r.alive:   # o golpe pode ter jogado o P1 para fora (renasce como robô novo): pega o atual
+		await frames(150)
+		r = main.robots[0] if main.robots.size() > 0 else null
+		rg = r.get_node_or_null("rig_ma02") if r != null and is_instance_valid(r) else null
+	if r == null or not is_instance_valid(r) or rg == null:
+		check(false, "o P1 (com rig) segue na partida depois do golpe recebido")
+		main.ma02 = false
+		main.ma02_so = -1
+		return
 	r.dodge_cd = 0.0
 	r.stun_t = 0.0
 	await tap("v0", "dodge")
