@@ -35,3 +35,25 @@ real) · as três em `_lento` (0,25×). Sequência nos vídeos: AL01, AL02, AL03
 - Os leves têm só 3 quadros de preparo no motor: a antecipação é curta por regra; o smear carrega a passagem.
 - No jogo o combo só avança quando o golpe acerta um robô (regra atual); sem acerto, todo leve é AL01.
 - Não testado com controle à mão.
+
+## LAB02.02 — ajuste fino (2026-12-06, aprovado o LAB02.01)
+- **Continuidade:** depois do leve a cauda SEGURA a pose final 0,13 s (AL03 0,06; pesado 0,05) antes de voltar à guarda; os
+  fins foram aproximados do preparo seguinte (AL01 termina com a marreta alta = preparo do corte do AL02; AL02 termina baixa
+  e comprimida = preparo do gancho do AL03). Correndo, não segura.
+- **Pesados:** AP02 com mais corpo (giro 7/−8/−14, cabeça atrasada: olha o alvo → procura a marreta → é jogada, pernas
+  afundam embaixo e sobem no calcanhar). Peso: a marreta fica cravada mais tempo, tronco passa mais do ponto, pé de trás
+  sobe mais, rebote para trás com a cabeça chicoteando. AP01 preservado (P alterna).
+- **Sincronia / tipos de acerto** (decididos no quadro do acerto do motor, nada da mecânica mudou): ALVO (motor acertou robô/
+  peça, ou o alvo de treino pelo MESMO critério do laboratório) = achata, estouro, estrela, faíscas, tremor forte, alvo
+  congela o mesmo tempo do hitstop (5/2 quadros); CHÃO (pesado sem alvo) = estouro rasteiro, rachadura, onda, cascalho,
+  poeira, tremor médio; VAZIO = sem estouro nem tremor, só sopro de ar e o corpo passa do ponto (rosto de susto).
+  O alvo de treino foi trazido para a borda bater no ponto de contato da face (antes ficava ~30 px além).
+- **Giz de cera:** traço com meio torto + 2º passe falhado; contorno do estouro com 2º passe torto e hachura no pesado;
+  borda do smear em 3 chamadas (mais barato que antes).
+- **Livre:** `-- --lab01` → **B** até o banco "livre" → **1** (roteiro improvisado por sorteio com semente fixa, pelo caminho do
+  manual) ou **M** para jogar à mão. TAB tem câmera nova "meio" (2,5×). Ação **b09** = mesmo golpe no alvo / vazio / chão.
+- Testes `--so=ma02` 13/13 (erro de contato 0,00 px); custo no teste 0,45 ms; no laboratório com golpes sem parar 0,50–0,54 ms
+  (no limite do protocolo; efeitos de impacto somam).
+- Vídeos: `out/videos/lab02_02_coreografia.mp4` (+`_lento`) = sequência, tipos de acerto, AP02, AP01 (perto);
+  `lab02_02_livre.mp4` (25 s, câmera meio). Pranchas `art/out/ma02/lab02_02_*.jpg`.
+- Limitação: a demonstração "livre" é entrada improvisada por sorteio, não uma pessoa jogando (não há controle aqui).

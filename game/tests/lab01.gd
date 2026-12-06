@@ -283,7 +283,7 @@ func _physics_process(_dt: float) -> void:
 		if (manual or acao == "c01") and _sem_leve > 30:
 			rg.n_rapidos = 0
 	info.text = "%s   ·   %s   ·   câmera: %s%s%s   ·   quadro %d" % [("MANUAL" if manual else String(acoes[acao][0])),
-		("cima ESTÁVEL · baixo MA02" if cam in ["duas", "real"] else ("MA02" if cam == "ma02" else "ESTÁVEL")) + ("" if efeitos else " · SEM EFEITOS"), cam,
+		("cima ESTÁVEL · baixo MA02" if cam in ["duas", "real"] else ("MA02" if cam in ["ma02", "meio"] else "ESTÁVEL")) + ("" if efeitos else " · SEM EFEITOS"), cam,
 		"   ·   LENTO ¼" if lento else "", "   ·   PAUSA" if pausado else "", quadro]
 	if pausado and passo_q > 0:
 		passo_q -= 1
@@ -314,8 +314,8 @@ func _camera() -> void:
 			z = 3.0
 			alvo_c = rb.global_position + Vector2(40.0, -60.0)
 		"meio":
-			z = 2.0
-			alvo_c = Vector2(rb.global_position.x + 30.0, rb.global_position.y - 70.0)
+			z = 2.5
+			alvo_c = Vector2(rb.global_position.x + 30.0, minf(rb.global_position.y - 60.0, 1088.0 - 150.0))
 		"real":
 			z = 1.0
 			alvo_c = Vector2(maxf(rb.global_position.x, 760.0), 800.0)

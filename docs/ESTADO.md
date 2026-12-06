@@ -4,8 +4,11 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-06 (LAB02.01 — ataques do MA02 no laboratório, branch experimental)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-06 (LAB02.02 — ajuste fino do combate do MA02, branch experimental)
 **Claude novo? `docs/COMO_TRABALHAR.md` §9 (passo a passo de quem assume) + §8 (kit de ferramentas). Prompt para colar: `docs/PROMPT_UNIVERSAL.md`.**
+**▶ (2026-12-06, sessão 017desNJ…) LAB02.02 · AJUSTE FINO DO COMBATE DO MA02 ENTREGUE (só laboratório).** Continuidade
+dos leves, AP02 com mais corpo, acerto alvo/chão/vazio, giz de cera, roteiro livre. Registro: seção LAB02.02 de
+`docs/revisoes/lab02_01_ataques.md`. **Próximo:** homologação do usuário → encerrar o piloto e consolidar a metodologia.
 **▶ (2026-12-06, sessão 017desNJ…) LAB02.01 · ATAQUES DO MA02 COREOGRAFADOS NO LABORATÓRIO, ENTREGUE na branch experimental
 (não reintegrado).** 3 leves distintos (AL01–AL03) + 2 pesados (AP01, AP02 escolhido), continuidade e efeitos; só visual
 (motor intacto). Lab `-- --lab01` → B (banco LAB02). Registro `docs/revisoes/lab02_01_ataques.md`; vídeos `out/videos/lab02_*.mp4`.

@@ -31,19 +31,14 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 ```
 
 ## EM ANDAMENTO
-
-### LAB02.02 · ajuste fino e homologação do combate do MA02 — branch EXPERIMENTAL `claude/dv08-marretao-ma02`
-- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-06
-- Pedido: LAB02.01 aprovado; refinar continuidade AL01→AL02→AL03 (fim de um = preparo do outro), AP02 com mais tronco/pernas/
-  cabeça, peso/inércia/desequilíbrio; sincronia marreta×impacto×contato×reação×efeitos; distinguir acerto em adversário,
-  no chão e no vazio; efeitos mais giz de cera; controle manual livre no lab. 2 vídeos curtos (coreografia perto; livre).
-  Só laboratório, sem mecânica/arte nova.
-- Arquivos reservados: `game/player/rig/rig_ma02.gd`, `art/src/ma02/monta_ma02.py`, `data/rigs/marretao_ma02.json`,
-  `game/tests/lab01.gd`, `art/out/ma02/lab02_*`.
-- Passos: [ ] 1 continuidade + AP02 + peso [ ] 2 sincronia e tipos de impacto [ ] 3 efeitos giz [ ] 4 manual livre + 2 vídeos
-- **Próximo passo exato:** passo 1.
+(nada)
 
 ## AGUARDANDO USUÁRIO
+- **LAB02.02 · ajuste fino do combate do MA02 — ENTREGUE (2026-12-06, sessão 017desNJ…), branch EXPERIMENTAL, só laboratório.**
+  Cauda segura a pose final (AL01→AL02→AL03 encadeados), AP02 com mais corpo, peso/desequilíbrio no pesado, acerto
+  ALVO/CHÃO/VAZIO, giz de cera, alvo no ponto de contato, roteiro livre (banco "livre") e câmera "meio". `--so=ma02` 13/13.
+  Registro: seção LAB02.02 de `docs/revisoes/lab02_01_ataques.md`; vídeos `out/videos/lab02_02_*.mp4`. **Aguarda o usuário**
+  (homologar e encerrar o piloto; depois consolidar a metodologia para os demais).
 - **LAB02.01 · coreografia e impacto dos ataques do Marretão V2.0 (MA02) — ENTREGUE (2026-12-06, sessão 017desNJ…), branch
   EXPERIMENTAL `claude/dv08-marretao-ma02`, só laboratório.** Leves AL01 varredura / AL02 retorno / AL03 ascendente e pesados
   AP01 / AP02 (AP02 escolhido) como trilhas de poses-chave no relógio do motor, continuidade entre golpes, smear no arco real,
