@@ -85,7 +85,7 @@ def curvas(parts):
 # ─────────────── POSES (intenção: BP01/BP02/BP03; formato = o da guarda derivada) ───────────────
 # bacia: pivô da pelve · ab: giro da pelve · tronco: giro do tronco sobre a pelve · cabeca: giro da cabeça sobre o tronco
 # m_pos: pivô da marreta em relação ao PEITO (meio dos ombros) · m_ang: ângulo do cabo (−35 = guarda; 0 = cabeça à frente)
-# pes: solas [perto (atrás), longe (à frente)] · pe_ang · maos: "pega" (fechada no cabo) | "aberta" | "punho" (livre)
+# pes: solas [perto (atrás), longe (à frente)] · pe_ang: + = calcanhar sobe (na ponta do pé), − = ponta sobe · maos: "pega" (fechada no cabo) | "aberta" | "punho" (livre)
 # livre: punho livre em relação ao ombro · curva: {membro: [bow, skew]} · rosto: normal|piscar|esforco|susto|vitoria|eliminado
 # contato: {face: impact_lower|impact_upper|frente, alvo: [x, y]} (a face vai ao alvo no quadro do acerto do motor)
 # atras: marreta desenhada atrás do corpo · antena: giro extra da antena sobre a cabeça
@@ -102,9 +102,9 @@ POSES = {
     'impulso': {'bacia': [2, -16], 'ab': 6, 'tronco': 26, 'cabeca': -16, 'm_pos': [20, 14], 'm_ang': -20,
                 'pes': [[-14, 0], [16, 0]], 'pe_ang': [0, 0], 'rosto': 'esforco', 'antena': -26},
     'sobe': {'bacia': [0, -31], 'ab': -6, 'tronco': 8, 'cabeca': -14, 'm_pos': [22, -22], 'm_ang': -72,
-             'pes': [[-15, -9], [13, -17]], 'pe_ang': [-40, 20], 'rosto': 'esforco', 'antena': 30},
+             'pes': [[-15, -9], [13, -17]], 'pe_ang': [34, -8], 'rosto': 'esforco', 'antena': 30},
     'topo': {'bacia': [0, -31], 'ab': -2, 'tronco': 0, 'cabeca': -6, 'm_pos': [24, -18], 'm_ang': -66,
-             'pes': [[-19, -10], [19, -14]], 'pe_ang': [-30, 24], 'rosto': 'normal', 'antena': 6},
+             'pes': [[-19, -10], [19, -14]], 'pe_ang': [22, 10], 'rosto': 'normal', 'antena': 6},
     'cai': {'bacia': [0, -31], 'ab': 4, 'tronco': -8, 'cabeca': 12, 'm_pos': [22, -26], 'm_ang': -86,
             'pes': [[-11, -6], [15, -3]], 'pe_ang': [10, 16], 'rosto': 'susto', 'antena': -30},
     'aterrissa': {'bacia': [0, -15], 'ab': 4, 'tronco': 30, 'cabeca': -18, 'm_pos': [20, 18], 'm_ang': -6,
@@ -161,7 +161,7 @@ POSES = {
     'ap1_ergue': {'bacia': [0, -25], 'ab': -2, 'tronco': 2, 'cabeca': 6, 'm_pos': [12, -22], 'm_ang': -92,
                   'pes': [[-17, 0], [20, 0]], 'rosto': 'esforco', 'antena': 18, 'ss': 0.05},
     'pesado_seg': {'bacia': [13, -16], 'ab': 16, 'tronco': 52, 'cabeca': -14, 'm_pos': [18, 16], 'm_ang': 14,
-                   'pes': [[-9, -12], [28, 0]], 'pe_ang': [-42, 0], 'rosto': 'susto', 'antena': -40, 'ss': -0.05, 'giro': 10,
+                   'pes': [[-12, -5], [28, 0]], 'pe_ang': [34, 0], 'rosto': 'susto', 'antena': -40, 'ss': -0.05, 'giro': 10,
                    'contato': {'face': 'impact_lower', 'alvo': [64, 2]}},
     'pesado_fim': {'bacia': [2, -23], 'ab': 0, 'tronco': 12, 'cabeca': -4, 'm_pos': [16, 8], 'm_ang': -22,
                    'pes': [[-12, 0], [20, 0]], 'rosto': 'normal', 'antena': -6},
@@ -202,17 +202,17 @@ POSES = {
     'al3_prep': {'bacia': [2, -14], 'ab': 10, 'tronco': 32, 'cabeca': -14, 'm_pos': [12, 6], 'm_ang': 78,
                  'pes': [[-17, 0], [19, 0]], 'rosto': 'esforco', 'antena': -30, 'ss': -0.1},
     'al3_hit': {'bacia': [6, -30], 'ab': -8, 'tronco': -8, 'cabeca': -18, 'm_pos': [20, -14], 'm_ang': -10,
-                'pes': [[-14, 0], [20, 0]], 'pe_ang': [-30, -10], 'rosto': 'esforco', 'antena': 26, 'ss': 0.1,
+                'pes': [[-14, 0], [20, 0]], 'pe_ang': [28, 10], 'rosto': 'esforco', 'antena': 26, 'ss': 0.1,
                 'contato': {'face': 'impact_upper', 'alvo': [58, -50]}},
     'al3_seg': {'bacia': [4, -32], 'ab': -10, 'tronco': -16, 'cabeca': -24, 'm_pos': [12, -34], 'm_ang': -100,
-                'pes': [[-13, -3], [19, -2]], 'pe_ang': [-34, -20], 'rosto': 'vitoria', 'antena': 34, 'ss': 0.16, 'giro': -3},
+                'pes': [[-13, 0], [19, 0]], 'pe_ang': [32, 18], 'rosto': 'vitoria', 'antena': 34, 'ss': 0.16, 'giro': -3},
     'al3_fim': {'bacia': [3, -19], 'ab': 4, 'tronco': 18, 'cabeca': -2, 'm_pos': [18, 4], 'm_ang': -30,
                 'pes': [[-16, 0], [22, 0]], 'rosto': 'esforco', 'antena': -16, 'ss': -0.08},
     'pesado_cima_hit': {'bacia': [1, -28], 'ab': -4, 'tronco': -14, 'cabeca': -14, 'm_pos': [24, -28], 'm_ang': -112,
                         'rosto': 'esforco', 'antena': 22, 'contato': {'face': 'frente', 'alvo': [14, -98]}},
     # esquivas (BP03-P01/P02): mergulho rasante com a marreta arrastada atrás; no ar, encolhe abraçado à marreta
     'esquiva': {'bacia': [-2, -17.5], 'ab': 10, 'tronco': 46, 'cabeca': -26, 'm_pos': [-26, 14], 'm_ang': 176,
-                'pes': [[-28, 0], [14, 0]], 'pe_ang': [-24, 0], 'atras': True, 'rosto': 'normal', 'antena': -34, 'ss': -0.12},
+                'pes': [[-28, 0], [14, 0]], 'pe_ang': [26, 0], 'atras': True, 'rosto': 'normal', 'antena': -34, 'ss': -0.12},
     'esquiva_tras': {'bacia': [-3, -27], 'ab': -10, 'tronco': -16, 'cabeca': 10, 'm_pos': [24, 0], 'm_ang': -62,
                      'pes': [[-16, -6], [12, -4]], 'pe_ang': [-14, 10], 'rosto': 'susto', 'antena': 22, 'ss': 0.05},
     'esquiva_ar': {'bacia': [0, -32], 'ab': 12, 'tronco': 26, 'cabeca': -12, 'm_pos': [-4, -18], 'm_ang': -128,

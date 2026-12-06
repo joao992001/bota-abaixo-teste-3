@@ -50,6 +50,9 @@ const ACOES := {
 	"b09": ["Tipos de acerto: alvo · vazio · chão", [[20, {}], [2, {"hammer": true}], [34, {}], [3, {"left": true}], [24, {}],
 		[2, {"hammer": true}], [34, {}], [2, {"heavy": true}], [84, {}], [3, {"right": true}], [24, {}], [2, {"heavy": true}], [84, {}]],
 		{"seq": [0]}],
+	# LAB02.03 · pernas no OUTRO sentido: vira para a esquerda, guarda, três leves, pesado circular
+	"b10": ["Virado para a esquerda: leves + pesado", [[4, {"left": true}], [26, {}], [2, {"hammer": true}], [18, {}], [2, {"hammer": true}],
+		[18, {}], [2, {"hammer": true}], [44, {}], [2, {"heavy": true}], [84, {}]], {"seq": [0, 1, 2], "pesado": "AP02"}],
 }
 const CAMS := ["duas", "ma02", "meio", "estavel", "real"]
 

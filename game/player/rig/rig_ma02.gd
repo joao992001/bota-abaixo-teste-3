@@ -20,6 +20,9 @@ const PECA := {
 	"pelve": ["CA01-03", "pelve"], "tronco": ["CA01-02", "tronco"], "pescoco": ["CA02-05", "pescoco"],
 	"antena": ["CA02-04", "antena"], "cabeca": ["CA01-01", "cabeca"], "marreta": ["CA02-03", "marreta"],
 }
+const PERNA_MAX := 1.4          # LAB02.03 · C01: perna estica no máximo 1,4× o comprimento neutro (antes 2×)
+const BOTA_PONTA := 8.5         # LAB02.03 · C03: da sola (meio) até a ponta / o calcanhar da bota, para girar no apoio certo
+const BOTA_CALC := 8.5
 const FITA := {"perna_distante": "perna_longe", "perna_proxima": "perna_perto", "braco_distante": "braco_longe", "braco_proximo": "braco_perto"}
 
 static var _cache := {}   # JSON do rig e manifesto lidos UMA vez por sessão (o robô renasce sem ler arquivo)
@@ -639,13 +642,47 @@ func _trilha(ch: Array, tt: float) -> Dictionary:
 
 ## Pés: no chão ficam PLANTADOS no mundo e dão passos (ou seguem o ciclo da corrida, sincronizado com a velocidade);
 ## no ar seguem a pose. Saída em pose["pes"] (local).
+## LAB02.03 · C01/C04: o alvo de cada pé no chão fica ao ALCANCE da perna a partir do quadril da pose (≤ PERNA_MAX), então o
+## pé plantado dá um passo para um lugar que a perna alcança (em vez de esticar a perna até 2× ou arrastar o pé).
+func _alcance_pes(p: Dictionary, alvo: Array) -> void:
+	var L := float(D["membros"]["perna"]["L"]) * 0.96
+	var bac := _v(p.get("bacia", [0, -24]))
+	var ab := deg_to_rad(float(p.get("ab", 0.0)))
+	var tq := Transform2D(ab, bac)
+	var pa: Array = p.get("pe_ang", [0, 0])
+	for i in 2:
+		if float(alvo[i].y) < -1.5:
+			continue
+		var hp: Vector2 = tq * _pt("CA01-03", "hip_near" if i == 0 else "hip_far")
+		var tz: Vector2 = _tornozelo(alvo[i], deg_to_rad(float(pa[i])), true)[1]
+		var dy := tz.y - hp.y
+		var Lh := L * PERNA_MAX
+		var R := sqrt(maxf(Lh * Lh - dy * dy, 16.0))
+		alvo[i] = Vector2(alvo[i].x + clampf(tz.x, hp.x - R, hp.x + R) - tz.x, alvo[i].y)
+
+
+## Sola → [sola depois do giro do pé, tornozelo]. No chão a bota gira na PONTA (calcanhar sobe, +) ou no CALCANHAR.
+func _tornozelo(pe: Vector2, pa: float, no_chao: bool) -> Array:
+	if no_chao and absf(pa) > 0.001:
+		var piv := pe + Vector2(BOTA_PONTA if pa > 0.0 else -BOTA_CALC, 0.0)
+		pe = piv + (pe - piv).rotated(pa)
+	return [pe, pe - _v(D["monta"]["sola"]).rotated(pa)]
+
+
+## C01: comprimento máximo da perna pela direção — de lado 1,4× (nunca a perna "esparramada"), na vertical até 1,65×
+## (o esticão cartunesco para cima, nos pulos e no golpe ascendente).
+func _perna_max(d: Vector2) -> float:
+	var c2 := d.y * d.y / maxf(d.length_squared(), 0.001)
+	return float(D["membros"]["perna"]["L"]) * (PERNA_MAX + 0.25 * c2)
+
+
 func _pes_da_pose(p: Dictionary, dt: float, fixo: bool) -> void:
 	var base_pes: Array = p.get("pes", _pose("guarda")["pes"])
 	var alvo := [_v(base_pes[0]), _v(base_pes[1])]
 	var pos: Vector2 = S.get("pos", Vector2.ZERO)
 	var chao: bool = S.get("chao", true)
 	var v: Vector2 = S.get("vel", Vector2.ZERO)
-	if fixo or not chao or float(S.get("esquiva", 0.0)) > 0.0 or (String(S.get("atk", "")) == "pesado" and bool(S.get("atk_hit", false))):
+	if fixo or not chao or float(S.get("esquiva", 0.0)) > 0.0:
 		var emp := 0.0   # empurrão: nos primeiros quadros do pulo os pés ficam onde estavam (a perna estica e só então solta)
 		if not chao and not fixo and float(S.get("flip", -1.0)) < 0.0 and float(v.y) < -200.0:
 			emp = 1.0 - smoothstep(0.02, 0.1, ar_t)
@@ -685,8 +722,16 @@ func _pes_da_pose(p: Dictionary, dt: float, fixo: bool) -> void:
 		p["bacia"] = [float(p["bacia"][0]), float(p["bacia"][1]) - qk * float(C["quique"])]
 		p["pe_ang"] = [-14.0 * sin(fase * TAU), -14.0 * sin(fase * TAU + PI)]
 	else:
+		_alcance_pes(p, alvo)
 		for i in 2:
 			var loc: Vector2 = ((pes_mundo[i] as Vector2) - pos) * Vector2(fx, 1.0)
+			if float(alvo[i].y) < -1.5:   # LAB02.03 · C04: pé erguido DE PROPÓSITO pela coreografia (sai do chão e volta)
+				passo[i] = {}
+				pes_loc[i] = loc.lerp(alvo[i], minf(dt * 22.0, 1.0))
+				pes_mundo[i] = pos + Vector2((pes_loc[i] as Vector2).x * fx, (pes_loc[i] as Vector2).y)
+				continue
+			if (passo[i] as Dictionary).is_empty() and loc.y < -0.5:   # descendo de um erguido: pousa com passo curto
+				passo[i] = {"de": loc, "para": alvo[i], "u": 0.4}
 			if (passo[i] as Dictionary).is_empty():
 				pes_loc[i] = Vector2(loc.x, 0.0)
 				var outro_no_ar: bool = not (passo[1 - i] as Dictionary).is_empty()
@@ -801,6 +846,17 @@ func _resolve() -> void:
 	var M: Dictionary = D["monta"]
 	var bac := Vector2(float(pose["bx"]), float(pose["by"]))
 	var ab := float(pose["ab"])
+	# LAB02.03 · GIRO só do corpo de cima (pelve para cima, marreta junto): balança sobre o pé da frente (+) ou o de trás (−);
+	# os pés ficam plantados (antes o corpo INTEIRO girava e o pé de apoio saía do chão)
+	var gi := float(pose.get("giro", 0.0))
+	if absf(gi) > 0.002:
+		var pv := bac
+		if bool(S.get("chao", true)):
+			var p0 := _v(pose["pes"][0])
+			var p1 := _v(pose["pes"][1])
+			pv = Vector2(maxf(p0.x, p1.x) if gi > 0.0 else minf(p0.x, p1.x), 0.0)
+		bac = pv + (bac - pv).rotated(gi)
+		ab += gi
 	var at := ab + float(pose["tronco"])
 	var ac := at + float(pose["cabeca"])
 	var tp := bac + _v(M["tronco_na_pelve"]).rotated(ab) + Vector2(float(pose["tex"]), float(pose["tey"]))
@@ -825,8 +881,8 @@ func _resolve() -> void:
 	var Lb := float(mb["L"])
 	var alcance := Lb * float(mb["estica"])
 	var peito: Vector2 = ((J["ombro_perto"] as Vector2) + (J["ombro_longe"] as Vector2)) * 0.5
-	var ma: float = float(pose["ma"]) + float(m_lag[0])
-	var ref := peito + Vector2(float(pose["mx"]), float(pose["my"]))
+	var ma: float = float(pose["ma"]) + float(m_lag[0]) + gi
+	var ref := peito + Vector2(float(pose["mx"]), float(pose["my"])).rotated(gi)
 	var mang: Array = M["mao_ang"]
 	var g_nome := ["grip_rear", "grip_front"]
 	var gl: Vector2 = _pt("CA02-02", "grip")
@@ -878,19 +934,32 @@ func _resolve() -> void:
 		J["forma_" + lado] = "aberta" if k >= 0.5 else "pega"
 		J["mao_ang_" + lado] = ang if k < 0.5 else lerp_angle(ang, ang_livre, smoothstep(0.0, 1.0, k))
 	# pernas: pé (sola no chão) → tornozelo; perna esticada demais = o pé sobe junto (a fita nunca passa do limite)
+	# LAB02.03 · C01 comprimento: no máximo 1,4× o neutro (1,75× só no empurrão do pulo, de propósito); no chão o pé
+	# DESLIZA para baixo do quadril sem sair do piso (antes subia junto e a perna chegava a 2×). C03 bota: no chão gira
+	# na PONTA (calcanhar sobe, +) ou no CALCANHAR (ponta sobe, −), nunca afunda no piso.
 	var mp_: Dictionary = D["membros"]["perna"]
-	var Lp := float(mp_["L"]) * float(mp_["estica"])
-	var sola := _v(M["sola"])
+	var chao_r: bool = S.get("chao", true)
+	var empurra := not chao_r and ar_t < 0.12
 	for i in 2:
 		var lado := "perto" if i == 0 else "longe"
 		var pe := _v(pose["pes"][i])
 		var pa := float(pose["pa%d" % i])
-		var tz := pe - sola.rotated(pa)
+		var no_chao := chao_r and pe.y > -2.0
+		var tzq := _tornozelo(pe, pa, no_chao)
+		pe = tzq[0]
+		var tz: Vector2 = tzq[1]
 		var hp: Vector2 = J["quadril_" + lado]
+		var Lp := float(mp_["L"]) * 1.75 if empurra else _perna_max(tz - hp)
 		if tz.distance_to(hp) > Lp:
-			var novo := hp + (tz - hp).normalized() * Lp
-			pe += novo - tz
-			tz = novo
+			var dy := tz.y - hp.y
+			if no_chao and absf(dy) < Lp:
+				var nx := hp.x + signf(tz.x - hp.x) * sqrt(Lp * Lp - dy * dy)
+				pe.x += nx - tz.x
+				tz.x = nx
+			else:
+				var novo := hp + (tz - hp).normalized() * Lp
+				pe += novo - tz
+				tz = novo
 		J["tornozelo_" + lado] = tz
 		J["pe_" + lado] = pe
 		J["pa_" + lado] = pa
@@ -974,9 +1043,17 @@ func _fita(nome: String, a: Vector2, b: Vector2, m: Dictionary, i: int) -> void:
 	var skew := float(pose.get("cs_" + nome, 0.0))
 	var L0 := float(m["L"])
 	var lmin := L0 * 0.85
+	var perna := nome.begins_with("perna")
+	if perna:   # LAB02.03 · C02 joelho: esticada = reta (a curva de estilo some acima de 1,1×); perna de trás com o pé longe
+		# da vertical dobra o joelho PARA A FRENTE (antes dobrava para trás e para cima, como joelho invertido); passa
+		# pela perna reta, sem virar de repente
+		bow *= 1.0 - smoothstep(L0 * 1.0, L0 * 1.12, d)
+		skew *= 1.0 - smoothstep(L0 * 1.0, L0 * 1.12, d)
+		if i == 0:
+			sg = lerpf(sg, -1.0, smoothstep(0.3, 0.55, absf(atan2(u.x, u.y))))
 	if d < lmin:
 		bow = signf(bow if bow != 0.0 else 1.0) * maxf(absf(bow), 2.0 * sqrt(3.0 * d * (lmin - d) / 8.0) / d)
-	bow = clampf(bow, -0.8, 0.8)
+	bow = clampf(bow, -0.55, 0.55) if perna else clampf(bow, -0.8, 0.8)
 	var c := (a + b) * 0.5 + u * clampf(skew, -0.5, 0.5) * d + n * bow * sg * d
 	var P := PackedVector2Array()
 	var ls := PackedFloat32Array()
@@ -1101,11 +1178,6 @@ func _base() -> Transform2D:
 		var sv := Vector2(1.0 / sqrt(sy), sy)
 		var anc: Vector2 = Vector2.ZERO if bool(S.get("chao", true)) else J.get("bacia", Vector2(0, -30))
 		b = b * Transform2D(0.0, sv, 0.0, anc - anc * sv)
-	var gi := float(pose.get("giro", 0.0))
-	if absf(gi) > 0.002:   # corpo inteiro balança: para a frente apoiado no pé da frente, para trás no calcanhar de trás
-		var px := maxf((pes_loc[0] as Vector2).x, (pes_loc[1] as Vector2).x) if gi > 0.0 else minf((pes_loc[0] as Vector2).x, (pes_loc[1] as Vector2).x)
-		var pv: Vector2 = Vector2(px, 0.0) if bool(S.get("chao", true)) else J.get("bacia", Vector2(0, -30))
-		b = b * Transform2D(gi, pv - pv.rotated(gi))
 	var fl := float(S.get("flip", -1.0))
 	if fl >= 0.0:   # pulo duplo: cambalhota para a frente em volta do meio do corpo, rápida no começo e assentando no fim
 		var c0: Vector2 = J.get("bacia", Vector2(0, -30)) + Vector2(0, -12)
