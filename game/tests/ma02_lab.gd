@@ -170,6 +170,19 @@ func poses(dir: String) -> void:
 		_texto("Poses do rig (direita, ×3) × intenção BP01–BP03 (esquerda) — %d/2" % (folha + 1), Vector2(20, 8), 24)
 		await _salva(dir, "ma02_poses_%d.png" % (folha + 1))
 		await _limpa()
+	# poses sem prancha BP (combo, cima/baixo, freada, carga, esquiva para trás, comemoração)
+	fundo.color = Color("#d9d4ca")
+	var resto := ["freada", "agacha", "cai", "pesado_ante", "pesado_desce", "rapido2_prep", "rapido2_hit", "rapido3_prep",
+		"rapido3_hit", "rapido_cima_prep", "rapido_cima_hit", "rapido_baixo_hit", "pesado_cima_hit", "esquiva_tras", "comemora"]
+	for c in resto.size():
+		var cx := 190.0 + (c % 5) * 380.0
+		var cy := 330.0 + floorf(c / 5.0) * 345.0
+		var rg := _rig(Vector2(cx, cy), 3.0)
+		_roda(rg, 60, _estado(), String(resto[c]))
+		_texto(String(resto[c]), Vector2(cx - 120.0, cy + 2.0), 20)
+	_texto("Poses do rig sem prancha BP (×3)", Vector2(20, 8), 24)
+	await _salva(dir, "ma02_poses_3.png")
+	await _limpa()
 
 
 func rostos(dir: String) -> void:

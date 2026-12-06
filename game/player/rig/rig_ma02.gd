@@ -399,8 +399,11 @@ func _golpe(atk: String) -> Dictionary:
 			p = _mix(_pose("guarda"), prep_p, _ease_out(at / maxf(prep * 0.66, 0.001)))
 		else:
 			var kr := (at - prep - ativo) / maxf(rec, 0.001)
-			p = _mix(hit_p, _pose("rapido_rec"), smoothstep(0.0, 0.45, kr))
-			p = _mix(p, _pose("guarda"), smoothstep(0.45, 1.0, kr))
+			if dirg == "cima" or dirg == "baixo":   # golpe vertical: volta direto para a guarda
+				p = _mix(hit_p, _pose("guarda"), smoothstep(0.0, 1.0, kr))
+			else:
+				p = _mix(hit_p, _pose("rapido_rec"), smoothstep(0.0, 0.45, kr))
+				p = _mix(p, _pose("guarda"), smoothstep(0.45, 1.0, kr))
 		p["rigida"] = true
 		return p
 	# pesado: antecipação → ergue atrás (carga presa em 0,85·preparo) → desce nos últimos quadros → impacto → recuperação
@@ -426,8 +429,11 @@ func _golpe(atk: String) -> Dictionary:
 			p = _pose(hit_n).duplicate(true)
 		else:
 			var kr := (at - prep - ativo) / maxf(rec, 0.001)
-			p = _mix(_pose(hit_n), _pose("pesado_rec"), smoothstep(0.0, 0.35, kr))
-			p = _mix(p, _pose("guarda"), smoothstep(0.5, 1.0, kr))
+			if dirg == "cima":   # pesado para cima: desce a marreta pela frente até a guarda (sem passar pelo chão)
+				p = _mix(_pose(hit_n), _pose("guarda"), smoothstep(0.0, 1.0, kr))
+			else:
+				p = _mix(_pose(hit_n), _pose("pesado_rec"), smoothstep(0.0, 0.35, kr))
+				p = _mix(p, _pose("guarda"), smoothstep(0.5, 1.0, kr))
 			if bool(S.get("atk_landed", false)) and kr < 0.6:
 				p["rosto"] = "vitoria"
 	p["rigida"] = true

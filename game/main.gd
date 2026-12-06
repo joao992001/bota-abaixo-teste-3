@@ -15,6 +15,7 @@ const Menus := preload("res://ui/menus.gd")
 const Eventos := preload("res://modes/eventos.gd")
 const Laboratorio := preload("res://ui/laboratorio.gd")
 const RigNovo := preload("res://player/rig/rig_novo.gd")
+const RigMa02 := preload("res://player/rig/rig_ma02.gd")
 const T := 64
 
 enum S { JOIN, RUN, SCORE, WIN, MENU, MODES, HOWTO, OPTIONS, ARENAS, AJUSTES, EVENTOS, CONTROLES, INTRO, CONFIGPAD, SELSPELLS, SELEVENTOS, DETONAR, TESTPAD }
@@ -27,6 +28,10 @@ var lab: Node = null
 ## partidas; sem a flag o jogo é o oficial. `--rc05=N` = só o jogador N (os outros Marretões ficam oficiais: comparação).
 var rc05 := false
 var rc05_so := -1
+## DV08 · MA02 (experimental, reversível): `--ma02` veste o Marretão com o rig da arte MA02 V2.0 (data/rigs/marretao_ma02.json,
+## game/player/rig/rig_ma02.gd); sem a flag o jogo é o oficial. `--ma02=N` = só o jogador N (comparação lado a lado).
+var ma02 := false
+var ma02_so := -1
 var lab_mode := false        # LABORATÓRIO aberto
 var perf_acc := {}             # tempo gasto por parte (medição --perf)
 var lost_pads: Array = []      # jogadores cujo controle desconectou no meio da partida (índices)
@@ -103,6 +108,13 @@ func _ready() -> void:
 	if OS.get_environment("BA_RC05") != "":
 		rc05 = true
 	robots_root.child_entered_tree.connect(_rc05_anexa)
+	for a in OS.get_cmdline_user_args():
+		if a == "--ma02" or a.begins_with("--ma02="):
+			ma02 = true
+			ma02_so = int(a.substr(7)) - 1 if a.begins_with("--ma02=") else -1
+	if OS.get_environment("BA_MA02") != "":
+		ma02 = true
+	robots_root.child_entered_tree.connect(_ma02_anexa)
 	overlay = Node2D.new()
 	overlay.draw.connect(_draw_overlay)
 	world.add_child(overlay)
@@ -181,6 +193,21 @@ func _sandbox_join() -> void:
 			add_player(dev)
 			_spawn_robot_for(players.size() - 1)
 			return
+
+## DV08 · MA02: robô Marretão entrando na partida → rig articulado da arte MA02 V2.0, filho do robô (some com ele).
+## O robô (física, combate, controle) não muda: o rig só LÊ o estado dele; o visual oficial cede o desenho do corpo
+## (e retoma sozinho nos casos que o rig não cobre: pendurado, escalando, armadura/mecha, armas de spell).
+func _ma02_anexa(n: Node) -> void:
+	if not ma02 or not (n is CharacterBody2D) or n.get("vis") == null or n.vis.rig_ext != null:
+		return
+	if Data.MODELS[posmod(int(n.vis.model), Data.MODELS.size())] != "marretao" or (ma02_so >= 0 and int(n.pid) != ma02_so):
+		return
+	var rg: Node2D = RigMa02.new()
+	rg.name = "rig_ma02"
+	rg.setup(n)
+	rg.no_jogo = true
+	n.add_child(rg)
+	n.vis.rig_ext = rg
 
 ## RC05: robô Marretão entrando na partida → rig articulado vestido com a arte oficial, filho do robô (some com ele).
 ## O robô (física, combate, controle) não muda: o rig só LÊ o estado dele; o visual oficial cede o desenho do corpo.
