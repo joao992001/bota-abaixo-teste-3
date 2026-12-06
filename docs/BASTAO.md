@@ -32,7 +32,18 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-(nenhum)
+### DV08.01 · LAB01 — laboratório de animação do Marretão V2.0 (MA02) — branch EXPERIMENTAL `claude/dv08-marretao-ma02`
+- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-06
+- Pedido: identidade e montagem MA02 APROVADAS; animação REPROVADA (rígida, truncada, sem sobreposição, ataques rasos,
+  efeitos fracos; o estável anima melhor). Fazer um LABORATÓRIO isolado (piso, alvo, obstáculo, estável × MA02, câmera
+  aproximada, 1×, seleção de ação, lento, pausa/quadro a quadro, reinício, controle manual) e refazer as animações em 3 blocos
+  (A repouso/corrida/freada/pulo/pulo duplo · B rápido/pesado + efeitos · C esquivas/reações/transições). Sem reintegrar no jogo,
+  sem mexer em mecânica/arena/modos; testes só do que mudou.
+- Arquivos reservados: os do DV08 (abaixo) + `game/tests/lab01.gd`.
+  `art/src/ma02/`, `art/out/ma02/`, `game/player/rig/rig_ma02.gd`, `data/rigs/marretao_ma02.json`, `ma02_*`/`lab01` no `driver.gd`.
+- Passos: [ ] 1 laboratório `--lab01` (interativo) e `--lab01cap=DIR` (gravação) [ ] 2 Bloco A [ ] 3 Bloco B [ ] 4 Bloco C
+  [ ] 5 vídeos (aproximado, comparativo, 1×, normal/lento) + registro breve
+- **Próximo passo exato:** criar `game/tests/lab01.gd` sobre a pista dupla do `cap_ab.gd` (rig_lab) e o gancho no driver.
 
 ## AGUARDANDO USUÁRIO
 - **DV08 · OP01 — Marretão V2.0 (pacote MA02) articulado e JOGÁVEL — ENTREGUE (2026-12-06, sessão 017desNJ…), branch
