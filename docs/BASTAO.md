@@ -32,10 +32,18 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 
 ## EM ANDAMENTO
 
-(nenhum bloco — a direção antiga dos personagens foi encerrada na DV02; veja AGUARDANDO USUÁRIO.)
+### DV08 · OP01 — Marretão V2.0 (pacote MA02) articulado e JOGÁVEL — branch EXPERIMENTAL `claude/dv08-marretao-ma02`
+- Quem: sessão 017desNJLabnbh98EwrZ9vQj · Desde: 2026-12-06
+- Pedido do usuário: "Transformar o Marretão V2.0 em um personagem efetivamente articulado, animado e jogável dentro da
+  Godot" (pacote MA02 V2.0 da direção de arte = o conceito que a DV02 esperava). Branch experimental; sem mudar mecânica,
+  hitbox, física, controle ou combate; estável preservado (flag reversível `--ma02` / `--ma02=N`); só o Marretão.
+- **O trabalho e o bloco detalhado (passos, próximo passo) estão na branch `claude/dv08-marretao-ma02`.** Base técnica:
+  rig compacto do MP13 (`798fff9`) + kit `docs/manuais/rig.md` (RC03–RC05).
+- Arquivos reservados (na branch experimental): `art/src/ma02/`, `art/out/ma02/`, `game/assets/robo/ma02/`,
+  `game/player/rig/rig_ma02.gd`, `data/rigs/marretao_ma02.json`, bloco `--ma02` do `game/main.gd`, `ma02_*` no `driver.gd`.
 
 ## AGUARDANDO USUÁRIO
-- **DV02 · NOVA DIREÇÃO DOS PERSONAGENS (2026-12-05, sessão 018QUPBQ…) — aguarda o CONCEITO simplificado do Marretão**
+- **DV02 · NOVA DIREÇÃO DOS PERSONAGENS (2026-12-05, sessão 018QUPBQ…) — o CONCEITO chegou (MA02 V2.0, 2026-12-06): ver DV08 em EM ANDAMENTO.** Antes: aguardava o conceito simplificado do Marretão
   que a direção de arte vai mandar. Direção: topo de `docs/estilo_visual.md`; registro e metodologia:
   `docs/revisoes/dv02/DV02_redirecionamento.md`. **Não criar personagem definitivo nem visual novo antes disso.**
   Ao chegar o conceito (passo 2 da metodologia): montagem articulável MÍNIMA com o kit `docs/manuais/rig.md` (nó filho
