@@ -84,6 +84,9 @@ func abre(inter: bool) -> void:
 	recomeca()
 
 
+var aquece := 0
+
+
 func recomeca() -> void:
 	seg_i = 0
 	seg_q = 0
@@ -97,10 +100,20 @@ func recomeca() -> void:
 		rb.facing = 1
 		rb.dmg = 0.0
 		rb.invuln = 0.0
+		for campo in ["atk_t", "atk_cd", "stun_t", "dodge_t", "heavy_charge", "hitstop", "buffer", "push_vx", "guard_t"]:
+			if rb.get(campo) != null:
+				rb.set(campo, 0.0)
+		if rb.get("atk") != null:
+			rb.set("atk", "")
 		(alvos[k] as Node2D).coloca(Vector2(X_ALVO, CHAO[k]))
 
 
 func _cmd_do_quadro() -> Dictionary:
+	if aquece > 0:   # gravação: quadros parados antes de cada tomada (o estado da tomada anterior assenta)
+		aquece -= 1
+		if aquece == 0:
+			recomeca()
+		return {}
 	if manual:
 		var s := {}
 		for dev in PlayerInput.all_devices():
@@ -240,6 +253,9 @@ func grava(dir: String) -> void:
 			acao = String(a)
 			cam = String(c)
 			recomeca()
+			aquece = 40
+			while aquece > 0:
+				await d.frames(1)
 			var n := 0
 			for seg in ACOES[acao][1]:
 				n += int(seg[0])
