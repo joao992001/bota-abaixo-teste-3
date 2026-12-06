@@ -22,6 +22,8 @@ const PECA := {
 }
 const FITA := {"perna_distante": "perna_longe", "perna_proxima": "perna_perto", "braco_distante": "braco_longe", "braco_proximo": "braco_perto"}
 
+static var _cache := {}   # JSON do rig e manifesto lidos UMA vez por sessão (o robô renasce sem ler arquivo)
+
 var r: CharacterBody2D = null
 var no_jogo := false
 var D := {}
@@ -29,6 +31,7 @@ var PC := {}            # código → {tex, xf (textura → peça, px de jogo, p
 var TXR := {}           # rosto → textura (mesma tela da cabeça)
 var TXC := {}           # código → textura na cor do jogador (variantes geradas por deriva.py)
 var IDX := PackedInt32Array()
+var IDX_L := PackedInt32Array()
 var cor_idx := -1
 var S := {}
 var pose := {}
@@ -71,12 +74,15 @@ var alvo_dx := -1.0
 var vel_ant := Vector2.ZERO
 var acc := Vector2.ZERO
 var contato_err := -1.0          # distância face→alvo no último quadro de acerto (px de jogo; testes)
+var rastro: Array = []           # rastro da marretada: [face de cima, face de baixo, idade] (efeito de leitura do golpe)
 
 
 func setup(robo: CharacterBody2D, arquivo := "marretao_ma02") -> void:
 	r = robo
-	D = Data.read_json("data/rigs/%s.json" % arquivo)   # lido UMA vez, ao montar (nunca no meio da partida)
-	var man: Dictionary = Data.read_json("assets/robo/ma02/manifesto.json")
+	if not _cache.has(arquivo):   # lido UMA vez por sessão (nunca a cada renascimento no meio da partida)
+		_cache[arquivo] = [Data.read_json("data/rigs/%s.json" % arquivo), Data.read_json("assets/robo/ma02/manifesto.json")]
+	D = _cache[arquivo][0]
+	var man: Dictionary = _cache[arquivo][1]
 	for cod in D["pecas"]:
 		PC[cod] = _prepara(cod, man)
 	for m in D["membros"].values():   # fitas dos membros: só a textura (a geometria é a da curva)
@@ -138,7 +144,7 @@ func _le_estado() -> void:
 		"atk": String(r.atk), "atk_t": float(r.atk_t), "atk_hit": bool(r.atk_hit), "atk_landed": bool(r.atk_landed),
 		"atk_dir": String(r.atk_dir), "carga": float(r.heavy_charge), "hitstop": float(r.hitstop),
 		"esquiva": float(r.dodge_t), "esq_dir": r.dodge_dir if r.get("dodge_dir") != null else Vector2(r.facing, 0),
-		"atordoado": float(r.stun_t), "vivo": bool(r.alive), "land_v": float(r.land_v),
+		"atordoado": float(r.stun_t), "vivo": bool(r.alive), "land_v": float(r.land_v), "protecao": float(r.guard_t),
 		"rolando": bool(vis.tumbling), "giro": float(vis.tumble), "combo": int(r.get("combo_i")) if r.get("combo_i") != null else 0,
 		"baixo": PlayerInput.held(int(r.pid), "down") if r.get("active") else false,
 		"expr": String(vis.expression), "vitoria": String(vis.expression) == "vitoria" or bool(r.get("finished")),
@@ -181,6 +187,7 @@ func passo_rig(dt: float) -> void:
 		snap = false
 		_secundario(dt)
 		_resolve_xf()
+		_rastro(0.0)
 		queue_redraw()
 		return
 	if float(S.get("hitstop", 0.0)) > 0.0 and not pose.is_empty():   # congelamento do MOTOR: pose parada, tremor de 1 px
@@ -198,6 +205,7 @@ func passo_rig(dt: float) -> void:
 	_resolve()
 	_secundario(dt)
 	_resolve_xf()
+	_rastro(dt)
 	flash = maxf(flash - dt * 6.0, 0.0)
 	for f_ in fantasmas:
 		f_[3] = float(f_[3]) + dt
@@ -218,7 +226,7 @@ func _pose(nome: String) -> Dictionary:
 
 func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 	k = clampf(k, 0.0, 1.0)
-	var o := a.duplicate(true)
+	var o := a.duplicate()   # rasa: valores são SUBSTITUÍDOS, nunca alterados no lugar (as poses do JSON ficam intactas)
 	for key in b:
 		if key == "contato" or key == "contato_k":
 			continue
@@ -255,7 +263,7 @@ func _mix_v(va, vb, k: float):
 				o2.append(_mix_v(va[i], vb[i], k))
 			return o2
 	if va is Dictionary and vb is Dictionary:
-		var od: Dictionary = va.duplicate(true)
+		var od: Dictionary = va.duplicate()
 		for kk in vb:
 			od[kk] = _mix_v(va[kk], vb[kk], k) if va.has(kk) else vb[kk]
 		return od
@@ -275,7 +283,7 @@ func _ease_in(x: float) -> float:
 ## Pose-alvo do quadro. "rigida" = sem mola no corpo (golpes: a pose É a do relógio do motor).
 func _alvo(dt: float) -> Dictionary:
 	if lab.has("pose"):
-		var pf: Dictionary = _pose(String(lab["pose"])).duplicate(true)
+		var pf: Dictionary = _pose(String(lab["pose"])).duplicate()
 		pf["rigida"] = true
 		_pes_da_pose(pf, dt, true)
 		return pf
@@ -300,7 +308,7 @@ func _alvo(dt: float) -> Dictionary:
 	var p: Dictionary
 	var esq := float(S.get("esquiva", 0.0))
 	if not bool(S.get("vivo", true)):
-		p = _pose("arremesso").duplicate(true)
+		p = _pose("arremesso").duplicate()
 		p["rosto"] = "eliminado"
 	elif bool(S.get("rolando", false)) or (reacao.get("tipo", "") == "arremesso" and float(reacao["t"]) < 0.5 and not chao):
 		p = _mix(_pose("dano_pesado"), _pose("arremesso"), smoothstep(0.0, 0.14, float(reacao.get("t", 1.0))))
@@ -367,7 +375,7 @@ func _locomocao(vx: float, chao: bool, dt: float) -> Dictionary:
 
 
 func _comemora() -> Dictionary:
-	var p: Dictionary = _pose("comemora").duplicate(true)
+	var p: Dictionary = _pose("comemora").duplicate()
 	var k := fposmod(t * 1.6, 1.0)
 	var pulo := -absf(sin(k * PI)) * 4.0
 	p["bacia"] = [float(p["bacia"][0]), float(p["bacia"][1]) + pulo]
@@ -418,7 +426,7 @@ func _golpe(atk: String) -> Dictionary:
 			p = _mix(_pose("pesado_prep"), _pose("pesado_desce"), _ease_in((at - topo) / maxf(prep - topo, 0.001)))
 		if carga > 0.0 and at >= topo - 0.001:   # segurando: treme e ergue mais um pouco
 			var kc := clampf(carga / 0.8, 0.0, 1.0)
-			p = _pose("pesado_prep").duplicate(true)
+			p = _pose("pesado_prep").duplicate()
 			p["bacia"] = [float(p["bacia"][0]) + sin(t * 70.0) * 0.5 * kc, float(p["bacia"][1]) + 1.2 * kc]
 			p["m_ang"] = float(p["m_ang"]) - 8.0 * kc
 			p["rosto"] = "esforco"
@@ -426,7 +434,7 @@ func _golpe(atk: String) -> Dictionary:
 		var kh := (at - prep) / maxf(ativo, 0.001)
 		var hit_n := "pesado_cima_hit" if dirg == "cima" else "pesado_hit"
 		if kh <= 1.0:
-			p = _pose(hit_n).duplicate(true)
+			p = _pose(hit_n).duplicate()
 		else:
 			var kr := (at - prep - ativo) / maxf(rec, 0.001)
 			if dirg == "cima":   # pesado para cima: desce a marreta pela frente até a guarda (sem passar pelo chão)
@@ -800,6 +808,27 @@ func _fita(nome: String, a: Vector2, b: Vector2, m: Dictionary, i: int) -> void:
 		uvs[2 * k + 1] = Vector2(1.0, vv)
 	RB[nome] = [pts, uvs]
 
+## Rastro da marretada (o mesmo papel do "smear" do visual oficial): a faixa varrida pela cabeça da marreta nos últimos
+## quadros do golpe, só quando ela anda rápido (descida/varrida), some em 0,1 s.
+func _rastro(dt: float) -> void:
+	for e in rastro:
+		e[2] = float(e[2]) + dt
+	rastro = rastro.filter(func(e): return float(e[2]) < 0.1)
+	if String(S.get("atk", "")) == "" or not XF.has("marreta") or bool(pose.get("sem_marreta", false)):
+		return
+	var xm: Transform2D = XF["marreta"]
+	var a: Vector2 = xm * _pt("CA02-03", "impact_upper")
+	var b: Vector2 = xm * _pt("CA02-03", "impact_lower")
+	if rastro.size() > 0:
+		var u: Array = rastro[rastro.size() - 1]
+		if ((a + b) * 0.5).distance_to(((u[0] as Vector2) + (u[1] as Vector2)) * 0.5) < 5.0:
+			return
+	elif not hit_visto and String(S.get("atk", "")) == "pesado" and float(S.get("atk_t", 0.0)) < float(Data.ctrl["ataque_pesado"]["preparo"]) * 0.85:
+		return   # preparo lento do pesado: sem rastro (só a descida e o impacto)
+	rastro.append([a, b, 0.0])
+	if rastro.size() > 7:
+		rastro.pop_front()
+
 # ───────────────────────────── 5. DESENHO ─────────────────────────────
 
 func _base() -> Transform2D:
@@ -835,9 +864,44 @@ func _draw() -> void:
 	for f_ in fantasmas:
 		var c0: Color = f_[4]
 		_desenha_corpo(f_[0], f_[1], f_[2], Color(c0.r, c0.g, c0.b, float(f_[5]) * (1.0 - float(f_[3]) / 0.28)))
-	_desenha_corpo(XF, RB, _base(), Color(1, 1, 1).lerp(Color(1.8, 1.8, 1.7), flash))
+	var b := _base()
+	_desenha_corpo(XF, RB, b, Color(1, 1, 1).lerp(Color(1.8, 1.8, 1.7), flash))
+	_desenha_efeitos(b)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	Perf.add("rig_ma02_desenho", _pf)
+
+
+## Efeitos de leitura do combate que o visual oficial desenha junto com o corpo (e que somem quando o rig assume):
+## rastro da marretada, brilho no fim do preparo do pesado, aura + anel da carga e o contorno da janela de proteção.
+func _desenha_efeitos(b: Transform2D) -> void:
+	draw_set_transform_matrix(b)
+	var n := rastro.size()
+	for i in range(1, n):
+		var e0: Array = rastro[i - 1]
+		var e1: Array = rastro[i]
+		var al := 0.55 * (1.0 - float(e1[2]) / 0.1) * float(i) / float(n)
+		if al > 0.01:
+			draw_colored_polygon(PackedVector2Array([e0[0], e0[1], e1[1], e1[0]]), Color(1.0, 0.98, 0.9, al))
+	if XF.has("marreta") and String(S.get("atk", "")) == "pesado" and not bool(S.get("atk_hit", false)):
+		var hp: Dictionary = Data.ctrl["ataque_pesado"]
+		var prep := float(hp["preparo"])
+		var at := float(S.get("atk_t", 0.0))
+		var cab: Vector2 = (XF["marreta"] as Transform2D) * _pt("CA02-03", "centro")
+		var gl := clampf((at / prep - 0.5) / 0.35, 0.0, 1.0)
+		var chg := clampf(float(S.get("carga", 0.0)) / float(hp.get("carga_max_s", 0.8)), 0.0, 1.0)
+		if float(S.get("carga", 0.0)) > 0.0:
+			gl = 1.0
+			draw_circle(cab, 10.0 + 16.0 * chg, Color(1.0, 0.7, 0.25, 0.25 + 0.3 * chg))
+			draw_arc(cab, 26.0, -PI / 2.0, -PI / 2.0 + TAU * chg, 24, Color(1.0, 0.85, 0.3, 0.9), 3.0, true)
+		var st := Data.tex("cenario/brilho")
+		if gl > 0.0 and st != null:
+			draw_set_transform_matrix(b * Transform2D(t * 5.0, cab))
+			var sz := 10.0 + 18.0 * gl
+			draw_texture_rect(st, Rect2(-sz / 2.0, -sz / 2.0, sz, sz), false, Color(1, 1, 0.8, gl))
+			draw_set_transform_matrix(b)
+	var gd := clampf(float(S.get("protecao", 0.0)) / 0.13, 0.0, 1.0)
+	if gd > 0.0:
+		draw_arc(Vector2(0, -44), 46.0, 0, TAU, 32, Color(1, 1, 1, 0.45 * gd), 3.0, true)
 
 
 func _desenha_corpo(xf: Dictionary, rb: Dictionary, b: Transform2D, tinta: Color) -> void:
@@ -914,16 +978,16 @@ func _desenha_lenco(b: Transform2D, xf: Dictionary, tinta: Color) -> void:
 			var ang := (float(lenco[0]) + sin(t * 8.0 + w * 3.0 + q.y * 0.15) * flut) * w
 			pts.append(xl * (no_ + (q - no_).rotated(ang)))
 			uvs.append(uv)
-	var idx := PackedInt32Array()
-	for j in linhas:
-		for i in cols:
-			var a := j * (cols + 1) + i
-			idx.append_array([a, a + 1, a + cols + 2, a, a + cols + 2, a + cols + 1])
+	if IDX_L.is_empty():
+		for j in linhas:
+			for i in cols:
+				var a := j * (cols + 1) + i
+				IDX_L.append_array([a, a + 1, a + cols + 2, a, a + cols + 2, a + cols + 1])
 	var cores := PackedColorArray()
 	cores.resize(pts.size())
 	cores.fill(tinta)
 	draw_set_transform_matrix(b)
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cores, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), IDX_L, pts, cores, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
 
 # ───────────────────────────── ganchos do visual oficial ─────────────────────────────
 
@@ -944,7 +1008,7 @@ func fantasma(alfa: float) -> void:
 	if r != null and is_instance_valid(r) and r.get("vis") != null:
 		cj = Data.COLORS[clampi(int(r.vis.color_idx), 0, 3) % Data.COLORS.size()]
 	fantasmas.append([XF.duplicate(), RB.duplicate(), _base(), 0.0, cj, alfa * 0.7])
-	if fantasmas.size() > 5:
+	if fantasmas.size() > 4:
 		fantasmas.pop_front()
 
 
