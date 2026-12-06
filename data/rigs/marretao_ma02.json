@@ -1,0 +1,1862 @@
+{
+ "versao": "DV08-OP01",
+ "fonte": "art/src/ma02/fonte/MA02/rig_ma02.json (montagem neutra e guarda da direção de arte, sem mudança)",
+ "nota": "gerado por art/src/ma02/monta_ma02.py — não editar à mão",
+ "pecas": {
+  "CA01-01": {
+   "larg": 50.7246,
+   "piv": [
+    0.54,
+    0.92
+   ],
+   "asp": 0.71647,
+   "pts": {
+    "antenna": [
+     0.53,
+     0.065
+    ]
+   }
+  },
+  "CA01-02": {
+   "larg": 24.058,
+   "piv": [
+    0.55,
+    0.87
+   ],
+   "asp": 0.80067,
+   "pts": {
+    "shoulder_near": [
+     0.15,
+     0.385
+    ],
+    "shoulder_far": [
+     0.875,
+     0.295
+    ],
+    "neck": [
+     0.51,
+     0.16
+    ]
+   }
+  },
+  "CA01-03": {
+   "larg": 15.6522,
+   "piv": [
+    0.51,
+    0.33
+   ],
+   "asp": 0.44975,
+   "pts": {
+    "hip_near": [
+     0.145,
+     0.47
+    ],
+    "hip_far": [
+     0.85,
+     0.48
+    ]
+   }
+  },
+  "CA01-06": {
+   "larg": 20.1449,
+   "piv": [
+    0.35,
+    0.14
+   ],
+   "asp": 0.82427,
+   "pts": {
+    "sole": [
+     0.53,
+     0.99
+    ]
+   }
+  },
+  "CA02-01": {
+   "larg": 16.6667,
+   "piv": [
+    0.12,
+    0.58
+   ],
+   "asp": 0.85657,
+   "pts": {}
+  },
+  "CA02-02": {
+   "larg": 12.7536,
+   "piv": [
+    0.16,
+    0.66
+   ],
+   "asp": 0.93059,
+   "pts": {
+    "grip": [
+     0.58,
+     0.51
+    ]
+   }
+  },
+  "CA02-03": {
+   "larg": 53.6232,
+   "piv": [
+    0.36,
+    0.5
+   ],
+   "asp": 0.51386,
+   "pts": {
+    "grip_rear": [
+     0.23,
+     0.5
+    ],
+    "grip_front": [
+     0.48,
+     0.5
+    ],
+    "impact_lower": [
+     0.82,
+     0.975
+    ],
+    "impact_upper": [
+     0.82,
+     0.03
+    ],
+    "frente": [
+     0.99,
+     0.5
+    ],
+    "centro": [
+     0.8,
+     0.5
+    ]
+   }
+  },
+  "CA02-04": {
+   "larg": 8.6957,
+   "piv": [
+    0.18,
+    0.96
+   ],
+   "asp": 1.71649,
+   "pts": {}
+  },
+  "CA02-05": {
+   "larg": 5.3623,
+   "piv": [
+    0.5,
+    0.89
+   ],
+   "asp": 1.43856,
+   "pts": {
+    "top": [
+     0.5,
+     0.1
+    ]
+   }
+  },
+  "CA02-06": {
+   "larg": 26.5217,
+   "piv": [
+    0.7,
+    0.27
+   ],
+   "asp": 0.6574,
+   "pts": {
+    "knot": [
+     0.46,
+     0.31
+    ]
+   }
+  },
+  "CA01-06_frente": {
+   "larg": 20.1449,
+   "piv": [
+    0.35,
+    0.14
+   ],
+   "asp": 0.82427,
+   "pts": {
+    "sole": [
+     0.53,
+     0.99
+    ]
+   }
+  }
+ },
+ "monta": {
+  "tronco_na_pelve": [
+   0.0,
+   -1.3043
+  ],
+  "pescoco": [
+   0.0,
+   2.029
+  ],
+  "lenco": [
+   0.1449,
+   -0.2898
+  ],
+  "cabeca": [
+   0.7246,
+   -4.6376
+  ],
+  "sola": [
+   3.6261,
+   14.3478
+  ],
+  "mao_ang": [
+   35,
+   27
+  ],
+  "mao_larg_aberta": [
+   15.6522,
+   16.6667
+  ],
+  "mao_larg_pega": 12.7536
+ },
+ "membros": {
+  "braco": {
+   "tex": "CA01-04_faixa",
+   "larg": 3.3333,
+   "L": 14.7958,
+   "estica": 1.75,
+   "pref": [
+    [
+     -0.5,
+     1.0
+    ],
+    [
+     -0.5,
+     1.0
+    ]
+   ]
+  },
+  "perna": {
+   "tex": "CA01-05_faixa",
+   "larg": 3.7681,
+   "L": 12.6835,
+   "estica": 1.6,
+   "pref": [
+    [
+     -1.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ "ordem": [
+  "bota_distante",
+  "bota_proxima",
+  "perna_distante",
+  "perna_proxima",
+  "bota_distante_frente",
+  "bota_proxima_frente",
+  "braco_distante",
+  "pelve",
+  "tronco",
+  "braco_proximo",
+  "lenco",
+  "pescoco",
+  "antena",
+  "cabeca",
+  "expressao",
+  "marreta",
+  "mao_distante",
+  "mao_proxima"
+ ],
+ "rostos": {
+  "normal": "EF01-01",
+  "piscar": "EF01-02",
+  "esforco": "EF01-03",
+  "susto": "EF01-04",
+  "vitoria": "EF01-05",
+  "eliminado": "EF01-06"
+ },
+ "cor_jogador": {
+  "pecas": [
+   "CA01-01",
+   "CA01-06",
+   "CA01-06_frente",
+   "CA02-06"
+  ]
+ },
+ "poses": {
+  "neutro": {
+   "bacia": [
+    0.0,
+    -25.0725
+   ],
+   "ab": 0,
+   "tronco": 0,
+   "cabeca": 0,
+   "m_pos": [
+    16.4629,
+    7.3445
+   ],
+   "m_ang": -35,
+   "pes": [
+    [
+     -8.4029,
+     0.0
+    ],
+    [
+     16.3797,
+     0.0
+    ]
+   ],
+   "pe_ang": [
+    0,
+    0
+   ],
+   "maos": [
+    "aberta",
+    "aberta"
+   ],
+   "sem_marreta": true,
+   "curva": {
+    "braco_perto": [
+     0.2814,
+     0.0933
+    ],
+    "braco_longe": [
+     0.3997,
+     -0.0784
+    ],
+    "perna_perto": [
+     0.27,
+     0.1066
+    ],
+    "perna_longe": [
+     0.3615,
+     0.1077
+    ]
+   },
+   "punho_livre": [
+    [
+     -20.1449,
+     -28.9855
+    ],
+    [
+     22.1739,
+     -33.1884
+    ]
+   ],
+   "mao_livre_ang": [
+    150,
+    -5
+   ],
+   "rosto": "normal",
+   "antena": 0
+  },
+  "guarda": {
+   "bacia": [
+    1.1594,
+    -24.6377
+   ],
+   "ab": -3,
+   "tronco": 10,
+   "cabeca": -3,
+   "t_extra": [
+    0.648,
+    -0.2917
+   ],
+   "m_pos": [
+    16.4629,
+    7.3445
+   ],
+   "m_ang": -35,
+   "pes": [
+    [
+     -10.4319,
+     0.0
+    ],
+    [
+     19.1333,
+     0.0
+    ]
+   ],
+   "pe_ang": [
+    0,
+    0
+   ],
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   },
+   "rosto": "normal",
+   "antena": -11
+  },
+  "corrida": {
+   "bacia": [
+    4,
+    -26.5
+   ],
+   "ab": 4,
+   "tronco": 16,
+   "cabeca": -10,
+   "m_pos": [
+    6,
+    2
+   ],
+   "m_ang": -48,
+   "rosto": "esforco",
+   "antena": -18,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "freada": {
+   "bacia": [
+    -4,
+    -22.5
+   ],
+   "ab": -6,
+   "tronco": -14,
+   "cabeca": 10,
+   "m_pos": [
+    10,
+    4
+   ],
+   "m_ang": -12,
+   "pes": [
+    [
+     -16,
+     0
+    ],
+    [
+     22,
+     0
+    ]
+   ],
+   "rosto": "susto",
+   "antena": 14,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "agacha": {
+   "bacia": [
+    0,
+    -20.5
+   ],
+   "ab": 0,
+   "tronco": 14,
+   "cabeca": -6,
+   "m_pos": [
+    8,
+    6
+   ],
+   "m_ang": -20,
+   "pes": [
+    [
+     -13,
+     0
+    ],
+    [
+     17,
+     0
+    ]
+   ],
+   "rosto": "normal",
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "impulso": {
+   "bacia": [
+    1,
+    -29.5
+   ],
+   "ab": 0,
+   "tronco": 6,
+   "cabeca": -8,
+   "m_pos": [
+    4,
+    0
+   ],
+   "m_ang": -55,
+   "pes": [
+    [
+     -7,
+     0
+    ],
+    [
+     10,
+     0
+    ]
+   ],
+   "rosto": "esforco",
+   "antena": 10,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "sobe": {
+   "bacia": [
+    0,
+    -30
+   ],
+   "ab": -4,
+   "tronco": 4,
+   "cabeca": -6,
+   "m_pos": [
+    2,
+    -2
+   ],
+   "m_ang": -62,
+   "pes": [
+    [
+     -13,
+     -9
+    ],
+    [
+     11,
+     -3
+    ]
+   ],
+   "pe_ang": [
+    -24,
+    10
+   ],
+   "rosto": "normal",
+   "antena": 16,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "cai": {
+   "bacia": [
+    0,
+    -30
+   ],
+   "ab": 2,
+   "tronco": -4,
+   "cabeca": 6,
+   "m_pos": [
+    6,
+    -4
+   ],
+   "m_ang": -40,
+   "pes": [
+    [
+     -9,
+     0
+    ],
+    [
+     12,
+     -2
+    ]
+   ],
+   "pe_ang": [
+    8,
+    14
+   ],
+   "rosto": "susto",
+   "antena": -20,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "aterrissa": {
+   "bacia": [
+    0,
+    -19.5
+   ],
+   "ab": 0,
+   "tronco": 18,
+   "cabeca": -10,
+   "m_pos": [
+    10,
+    10
+   ],
+   "m_ang": -8,
+   "pes": [
+    [
+     -16,
+     0
+    ],
+    [
+     21,
+     0
+    ]
+   ],
+   "rosto": "esforco",
+   "antena": -22,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "rapido_prep": {
+   "bacia": [
+    -2,
+    -24
+   ],
+   "ab": -6,
+   "tronco": -10,
+   "cabeca": 6,
+   "m_pos": [
+    -14,
+    -6
+   ],
+   "m_ang": -150,
+   "atras": true,
+   "rosto": "esforco",
+   "antena": 12,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "rapido_hit": {
+   "bacia": [
+    5,
+    -23
+   ],
+   "ab": 6,
+   "tronco": 20,
+   "cabeca": -8,
+   "m_pos": [
+    16,
+    2
+   ],
+   "m_ang": 0,
+   "pes": [
+    [
+     -16,
+     0
+    ],
+    [
+     24,
+     0
+    ]
+   ],
+   "rosto": "esforco",
+   "antena": -16,
+   "contato": {
+    "face": "frente",
+    "alvo": [
+     62,
+     -30
+    ]
+   },
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "rapido_rec": {
+   "bacia": [
+    3,
+    -24
+   ],
+   "ab": 2,
+   "tronco": 10,
+   "cabeca": -4,
+   "m_pos": [
+    14,
+    6
+   ],
+   "m_ang": 16,
+   "pes": [
+    [
+     -15,
+     0
+    ],
+    [
+     22,
+     0
+    ]
+   ],
+   "rosto": "normal",
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "rapido2_prep": {
+   "bacia": [
+    1,
+    -23.5
+   ],
+   "ab": 2,
+   "tronco": 16,
+   "cabeca": -4,
+   "m_pos": [
+    6,
+    12
+   ],
+   "m_ang": 62,
+   "pes": [
+    [
+     -15,
+     0
+    ],
+    [
+     21,
+     0
+    ]
+   ],
+   "rosto": "esforco",
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "rapido2_hit": {
+   "bacia": [
+    4,
+    -25.5
+   ],
+   "ab": 0,
+   "tronco": 0,
+   "cabeca": -10,
+   "m_pos": [
+    16,
+    -6
+   ],
+   "m_ang": -28,
+   "pes": [
+    [
+     -15,
+     0
+    ],
+    [
+     23,
+     0
+    ]
+   ],
+   "rosto": "esforco",
+   "antena": 14,
+   "contato": {
+    "face": "frente",
+    "alvo": [
+     60,
+     -46
+    ]
+   },
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "rapido3_prep": {
+   "bacia": [
+    -2,
+    -25.5
+   ],
+   "ab": -4,
+   "tronco": -12,
+   "cabeca": 8,
+   "m_pos": [
+    -4,
+    -14
+   ],
+   "m_ang": -112,
+   "pes": [
+    [
+     -15,
+     0
+    ],
+    [
+     20,
+     0
+    ]
+   ],
+   "atras": true,
+   "rosto": "esforco",
+   "antena": 16,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "rapido3_hit": {
+   "bacia": [
+    5,
+    -22
+   ],
+   "ab": 6,
+   "tronco": 26,
+   "cabeca": -12,
+   "m_pos": [
+    16,
+    8
+   ],
+   "m_ang": 14,
+   "pes": [
+    [
+     -16,
+     0
+    ],
+    [
+     24,
+     0
+    ]
+   ],
+   "rosto": "esforco",
+   "antena": -20,
+   "contato": {
+    "face": "impact_lower",
+    "alvo": [
+     58,
+     -14
+    ]
+   },
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "rapido_cima_prep": {
+   "bacia": [
+    0,
+    -23
+   ],
+   "ab": 0,
+   "tronco": 10,
+   "cabeca": 0,
+   "m_pos": [
+    10,
+    8
+   ],
+   "m_ang": 30,
+   "rosto": "esforco",
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "rapido_cima_hit": {
+   "bacia": [
+    1,
+    -28
+   ],
+   "ab": 0,
+   "tronco": -8,
+   "cabeca": -18,
+   "m_pos": [
+    4,
+    -10
+   ],
+   "m_ang": -95,
+   "rosto": "esforco",
+   "antena": 20,
+   "contato": {
+    "face": "frente",
+    "alvo": [
+     10,
+     -86
+    ]
+   },
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "rapido_baixo_hit": {
+   "bacia": [
+    2,
+    -27
+   ],
+   "ab": 2,
+   "tronco": 24,
+   "cabeca": -10,
+   "m_pos": [
+    6,
+    12
+   ],
+   "m_ang": 80,
+   "pes": [
+    [
+     -10,
+     -6
+    ],
+    [
+     12,
+     -8
+    ]
+   ],
+   "rosto": "esforco",
+   "contato": {
+    "face": "frente",
+    "alvo": [
+     10,
+     18
+    ]
+   },
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "pesado_ante": {
+   "bacia": [
+    1,
+    -23.5
+   ],
+   "ab": 2,
+   "tronco": 12,
+   "cabeca": -4,
+   "m_pos": [
+    10,
+    8
+   ],
+   "m_ang": 10,
+   "pes": [
+    [
+     -15,
+     0
+    ],
+    [
+     20,
+     0
+    ]
+   ],
+   "rosto": "esforco",
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "pesado_prep": {
+   "bacia": [
+    -3,
+    -25.5
+   ],
+   "ab": -8,
+   "tronco": -20,
+   "cabeca": 12,
+   "m_pos": [
+    -10,
+    -14
+   ],
+   "m_ang": -128,
+   "pes": [
+    [
+     -15,
+     0
+    ],
+    [
+     19,
+     0
+    ]
+   ],
+   "atras": true,
+   "rosto": "esforco",
+   "antena": 24,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "pesado_desce": {
+   "bacia": [
+    2,
+    -24.5
+   ],
+   "ab": 2,
+   "tronco": 14,
+   "cabeca": -6,
+   "m_pos": [
+    10,
+    -12
+   ],
+   "m_ang": -70,
+   "pes": [
+    [
+     -16,
+     0
+    ],
+    [
+     21,
+     0
+    ]
+   ],
+   "rosto": "esforco",
+   "antena": -10,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "pesado_hit": {
+   "bacia": [
+    6,
+    -20.5
+   ],
+   "ab": 8,
+   "tronco": 34,
+   "cabeca": -18,
+   "m_pos": [
+    18,
+    14
+   ],
+   "m_ang": 24,
+   "pes": [
+    [
+     -17,
+     0
+    ],
+    [
+     24,
+     0
+    ]
+   ],
+   "rosto": "esforco",
+   "antena": -28,
+   "contato": {
+    "face": "impact_lower",
+    "alvo": [
+     62,
+     0
+    ]
+   },
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "pesado_rec": {
+   "bacia": [
+    3,
+    -22.5
+   ],
+   "ab": 4,
+   "tronco": 20,
+   "cabeca": -6,
+   "m_pos": [
+    16,
+    12
+   ],
+   "m_ang": 18,
+   "pes": [
+    [
+     -16,
+     0
+    ],
+    [
+     22,
+     0
+    ]
+   ],
+   "rosto": "esforco",
+   "antena": -8,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "pesado_cima_hit": {
+   "bacia": [
+    1,
+    -28
+   ],
+   "ab": -4,
+   "tronco": -14,
+   "cabeca": -20,
+   "m_pos": [
+    2,
+    -14
+   ],
+   "m_ang": -100,
+   "rosto": "esforco",
+   "antena": 22,
+   "contato": {
+    "face": "frente",
+    "alvo": [
+     6,
+     -92
+    ]
+   },
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "esquiva": {
+   "bacia": [
+    -2,
+    -17.5
+   ],
+   "ab": 10,
+   "tronco": 46,
+   "cabeca": -26,
+   "m_pos": [
+    -26,
+    14
+   ],
+   "m_ang": 176,
+   "pes": [
+    [
+     -26,
+     0
+    ],
+    [
+     12,
+     0
+    ]
+   ],
+   "pe_ang": [
+    -24,
+    0
+   ],
+   "atras": true,
+   "rosto": "normal",
+   "antena": -34,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "esquiva_tras": {
+   "bacia": [
+    -3,
+    -27
+   ],
+   "ab": -10,
+   "tronco": -16,
+   "cabeca": 10,
+   "m_pos": [
+    12,
+    -2
+   ],
+   "m_ang": -58,
+   "pes": [
+    [
+     -16,
+     -6
+    ],
+    [
+     12,
+     -4
+    ]
+   ],
+   "pe_ang": [
+    -14,
+    10
+   ],
+   "rosto": "susto",
+   "antena": 22,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "esquiva_ar": {
+   "bacia": [
+    0,
+    -32
+   ],
+   "ab": 12,
+   "tronco": 30,
+   "cabeca": -12,
+   "m_pos": [
+    -6,
+    2
+   ],
+   "m_ang": -120,
+   "pes": [
+    [
+     -10,
+     -14
+    ],
+    [
+     10,
+     -10
+    ]
+   ],
+   "pe_ang": [
+    -30,
+    -20
+   ],
+   "rosto": "piscar",
+   "antena": -24,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "dano": {
+   "bacia": [
+    -4,
+    -24.5
+   ],
+   "ab": -8,
+   "tronco": -18,
+   "cabeca": 16,
+   "m_pos": [
+    12,
+    -2
+   ],
+   "m_ang": -60,
+   "pes": [
+    [
+     -15,
+     0
+    ],
+    [
+     16,
+     -5
+    ]
+   ],
+   "pe_ang": [
+    0,
+    -18
+   ],
+   "rosto": "susto",
+   "antena": 26,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "dano_pesado": {
+   "bacia": [
+    -6,
+    -27
+   ],
+   "ab": -14,
+   "tronco": -26,
+   "cabeca": 22,
+   "m_pos": [
+    14,
+    -6
+   ],
+   "m_ang": -70,
+   "maos": [
+    "pega",
+    "aberta"
+   ],
+   "livre": [
+    [
+     0,
+     0
+    ],
+    [
+     14,
+     -14
+    ]
+   ],
+   "pes": [
+    [
+     -14,
+     -4
+    ],
+    [
+     14,
+     -10
+    ]
+   ],
+   "pe_ang": [
+    -10,
+    -24
+   ],
+   "rosto": "susto",
+   "antena": 34,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "arremesso": {
+   "bacia": [
+    0,
+    -31
+   ],
+   "ab": -10,
+   "tronco": -24,
+   "cabeca": 24,
+   "m_pos": [
+    -16,
+    -10
+   ],
+   "m_ang": -160,
+   "maos": [
+    "pega",
+    "aberta"
+   ],
+   "livre": [
+    [
+     0,
+     0
+    ],
+    [
+     16,
+     -16
+    ]
+   ],
+   "pes": [
+    [
+     -12,
+     -8
+    ],
+    [
+     14,
+     -14
+    ]
+   ],
+   "pe_ang": [
+    20,
+    30
+   ],
+   "atras": true,
+   "rosto": "susto",
+   "antena": 30,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "levanta": {
+   "bacia": [
+    -2,
+    -20
+   ],
+   "ab": 2,
+   "tronco": 20,
+   "cabeca": -4,
+   "m_pos": [
+    16,
+    12
+   ],
+   "m_ang": 14,
+   "pes": [
+    [
+     -14,
+     0
+    ],
+    [
+     16,
+     0
+    ]
+   ],
+   "rosto": "susto",
+   "antena": -6,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  },
+  "comemora": {
+   "bacia": [
+    0,
+    -26
+   ],
+   "ab": 0,
+   "tronco": -6,
+   "cabeca": -10,
+   "m_pos": [
+    4,
+    -16
+   ],
+   "m_ang": -92,
+   "maos": [
+    "pega",
+    "aberta"
+   ],
+   "livre": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     -16
+    ]
+   ],
+   "pes": [
+    [
+     -12,
+     0
+    ],
+    [
+     14,
+     0
+    ]
+   ],
+   "rosto": "vitoria",
+   "antena": 10,
+   "curva": {
+    "braco_perto": [
+     0.4138,
+     -0.4176
+    ],
+    "braco_longe": [
+     0.3437,
+     0.308
+    ],
+    "perna_perto": [
+     0.2738,
+     0.2573
+    ],
+    "perna_longe": [
+     0.3641,
+     0.1787
+    ]
+   }
+  }
+ },
+ "corrida": {
+  "meia_passada_max": 16,
+  "freq_min": 2.6,
+  "freq_max": 3.6,
+  "erguer": 8,
+  "quique": 1.6,
+  "duty_min": 0.2,
+  "duty_max": 0.58
+ },
+ "molas": {
+  "membro_f": 7.5,
+  "membro_z": 0.42,
+  "corpo_f": 13,
+  "corpo_z": 0.62,
+  "marreta_f": 10,
+  "marreta_z": 0.55,
+  "antena_f": 4.5,
+  "antena_z": 0.18,
+  "lenco_f": 3.2,
+  "lenco_z": 0.22
+ }
+}

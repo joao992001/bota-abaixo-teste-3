@@ -1,0 +1,7 @@
+BOTA ABAIXO — MA02 V2.0 — EDIÇÃO COMPACTA
+
+Comece por MA02/docs/LEIA_PRIMEIRO.md.
+Todos os PNGs da MA02 foram preservados sem perda ou redimensionamento; os scripts e JSONs estão intactos.
+As 20 referências visuais independentes foram convertidas para WebP com compressão com perdas e transparência; são apenas para consulta.
+Os dois arquivos ZIP de histórico não foram incluídos. O pacote completo original permanece inalterado.
+SHA256SUMS.txt verifica todos os arquivos desta edição, exceto o próprio manifesto.

@@ -86,6 +86,11 @@ func _run() -> void:
 			await cap.provas(a.trim_prefix("--capab="))
 			get_tree().quit()
 			return
+		if a.begins_with("--ma02lab="):   # DV08: pranchas do Marretão V2.0 articulado (montagem, escala, poses, rostos, cores)
+			var lab02 = load("res://tests/ma02_lab.gd").new(self)
+			await lab02.provas(a.trim_prefix("--ma02lab="))
+			get_tree().quit()
+			return
 		if a.begins_with("--rig04="):   # RC04: experimento A×C da marretada pesada (relógio do motor), quadros + telemetria
 			await rig04_frames(a.trim_prefix("--rig04="))
 			get_tree().quit()

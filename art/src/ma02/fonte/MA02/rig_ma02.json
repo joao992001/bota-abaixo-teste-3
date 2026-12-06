@@ -1,0 +1,1232 @@
+{
+  "status": "calibracao candidata; validacao Godot pendente",
+  "coordinates": "Godot: x direita, y baixo; origem nos pes; valores em unidades de jogo",
+  "preview_canvas": [
+    880,
+    690
+  ],
+  "origin_preview": [
+    315,
+    643
+  ],
+  "scale_preview_to_game": 0.14492753623188406,
+  "hitbox": [
+    48,
+    72
+  ],
+  "native_anchor_uv": {
+    "CA01-01": {
+      "pivot": [
+        0.54,
+        0.92
+      ],
+      "antenna": [
+        0.53,
+        0.065
+      ]
+    },
+    "CA01-02": {
+      "pivot": [
+        0.55,
+        0.87
+      ],
+      "shoulder_near": [
+        0.15,
+        0.385
+      ],
+      "shoulder_far": [
+        0.875,
+        0.295
+      ],
+      "neck": [
+        0.51,
+        0.16
+      ]
+    },
+    "CA01-03": {
+      "pivot": [
+        0.51,
+        0.33
+      ],
+      "hip_near": [
+        0.145,
+        0.47
+      ],
+      "hip_far": [
+        0.85,
+        0.48
+      ]
+    },
+    "CA01-06": {
+      "pivot": [
+        0.35,
+        0.14
+      ],
+      "sole": [
+        0.53,
+        0.99
+      ]
+    },
+    "CA02-01": {
+      "pivot": [
+        0.12,
+        0.58
+      ]
+    },
+    "CA02-02": {
+      "pivot": [
+        0.16,
+        0.66
+      ],
+      "grip": [
+        0.58,
+        0.51
+      ]
+    },
+    "CA02-03": {
+      "pivot": [
+        0.36,
+        0.5
+      ],
+      "grip_rear": [
+        0.23,
+        0.5
+      ],
+      "grip_front": [
+        0.48,
+        0.5
+      ],
+      "impact_lower": [
+        0.82,
+        0.975
+      ],
+      "impact_upper": [
+        0.82,
+        0.03
+      ]
+    },
+    "CA02-04": {
+      "pivot": [
+        0.18,
+        0.96
+      ]
+    },
+    "CA02-05": {
+      "pivot": [
+        0.5,
+        0.89
+      ],
+      "top": [
+        0.5,
+        0.1
+      ]
+    },
+    "CA02-06": {
+      "pivot": [
+        0.7,
+        0.27
+      ],
+      "knot": [
+        0.46,
+        0.31
+      ]
+    }
+  },
+  "face_alignment": {
+    "EF01-05": {
+      "rect_head_px": [
+        599,
+        309,
+        436,
+        355
+      ],
+      "canvas_head_px": [
+        1245,
+        892
+      ],
+      "fraction_opaque_on_green": 1.0
+    },
+    "EF01-01": {
+      "rect_head_px": [
+        605,
+        285,
+        423,
+        376
+      ],
+      "canvas_head_px": [
+        1245,
+        892
+      ],
+      "fraction_opaque_on_green": 1.0
+    },
+    "EF01-03": {
+      "rect_head_px": [
+        599,
+        295,
+        436,
+        374
+      ],
+      "canvas_head_px": [
+        1245,
+        892
+      ],
+      "fraction_opaque_on_green": 1.0
+    },
+    "EF01-02": {
+      "rect_head_px": [
+        605,
+        367,
+        423,
+        280
+      ],
+      "canvas_head_px": [
+        1245,
+        892
+      ],
+      "fraction_opaque_on_green": 1.0
+    },
+    "EF01-04": {
+      "rect_head_px": [
+        605,
+        293,
+        423,
+        368
+      ],
+      "canvas_head_px": [
+        1245,
+        892
+      ],
+      "fraction_opaque_on_green": 1.0
+    },
+    "EF01-06": {
+      "rect_head_px": [
+        605,
+        327,
+        423,
+        328
+      ],
+      "canvas_head_px": [
+        1245,
+        892
+      ],
+      "fraction_opaque_on_green": 1.0
+    }
+  },
+  "poses": {
+    "neutro": {
+      "layers_back_to_front": [
+        "bota_distante",
+        "bota_proxima",
+        "perna_distante",
+        "perna_proxima",
+        "bota_distante_frente",
+        "bota_proxima_frente",
+        "braco_distante",
+        "pelve",
+        "tronco",
+        "braco_proximo",
+        "lenco",
+        "pescoco",
+        "antena",
+        "cabeca",
+        "expressao",
+        "mao_distante",
+        "mao_proxima"
+      ],
+      "layer_aliases": {
+        "bota_distante_frente": {
+          "transform_of": "bota_distante",
+          "sprite": "CA01-06_frente"
+        },
+        "bota_proxima_frente": {
+          "transform_of": "bota_proxima",
+          "sprite": "CA01-06_frente"
+        }
+      },
+      "parts": {
+        "bota_distante": {
+          "sprite": "CA01-06",
+          "pivot_uv": [
+            0.35,
+            0.14
+          ],
+          "pivot_game": [
+            12.7536,
+            -14.3478
+          ],
+          "width_game": 20.1449,
+          "angle_clockwise_deg": 0,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.11631799163179916,
+              0.0,
+              354.35
+            ],
+            [
+              0.0,
+              0.11631799163179916,
+              527.9597489539749
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              12.7536,
+              -14.3478
+            ],
+            "sole": [
+              16.3797,
+              -0.2337
+            ]
+          }
+        },
+        "bota_proxima": {
+          "sprite": "CA01-06",
+          "pivot_uv": [
+            0.35,
+            0.14
+          ],
+          "pivot_game": [
+            -12.029,
+            -14.3478
+          ],
+          "width_game": 20.1449,
+          "angle_clockwise_deg": 0,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.11631799163179916,
+              0.0,
+              183.35
+            ],
+            [
+              0.0,
+              0.11631799163179916,
+              527.9597489539749
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              -12.029,
+              -14.3478
+            ],
+            "sole": [
+              -8.4029,
+              -0.2337
+            ]
+          }
+        },
+        "perna_distante": {
+          "sprite": "CA01-05_faixa",
+          "bezier_game": [
+            [
+              5.3217,
+              -24.0165
+            ],
+            [
+              13.3333,
+              -20.8281
+            ],
+            [
+              12.7536,
+              -14.3478
+            ]
+          ],
+          "width_game": 3.7681,
+          "uv_direction": "top to bottom"
+        },
+        "perna_proxima": {
+          "sprite": "CA01-05_faixa",
+          "bezier_game": [
+            [
+              -5.713,
+              -24.0869
+            ],
+            [
+              -12.1739,
+              -19.884
+            ],
+            [
+              -12.029,
+              -14.3478
+            ]
+          ],
+          "width_game": 3.7681,
+          "uv_direction": "top to bottom"
+        },
+        "braco_distante": {
+          "sprite": "CA01-04_faixa",
+          "bezier_game": [
+            [
+              7.8188,
+              -37.4527
+            ],
+            [
+              12.1667,
+              -29.9165
+            ],
+            [
+              22.1739,
+              -33.1884
+            ]
+          ],
+          "width_game": 3.3333,
+          "uv_direction": "top to bottom"
+        },
+        "pelve": {
+          "sprite": "CA01-03",
+          "pivot_uv": [
+            0.51,
+            0.33
+          ],
+          "pivot_game": [
+            0.0,
+            -25.0725
+          ],
+          "width_game": 15.6522,
+          "angle_clockwise_deg": 0,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.17792421746293247,
+              0.0,
+              259.92
+            ],
+            [
+              0.0,
+              0.17792421746293247,
+              453.9708072487644
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              0.0,
+              -25.0725
+            ],
+            "hip_near": [
+              -5.713,
+              -24.0869
+            ],
+            "hip_far": [
+              5.3217,
+              -24.0165
+            ]
+          }
+        },
+        "tronco": {
+          "sprite": "CA01-02",
+          "pivot_uv": [
+            0.55,
+            0.87
+          ],
+          "pivot_game": [
+            0.0,
+            -26.3768
+          ],
+          "width_game": 24.058,
+          "angle_clockwise_deg": 0,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.18485523385300667,
+              0.0,
+              223.7
+            ],
+            [
+              0.0,
+              0.18485523385300667,
+              345.36750556792873
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              0.0,
+              -26.3768
+            ],
+            "shoulder_near": [
+              -9.6232,
+              -35.7191
+            ],
+            "shoulder_far": [
+              7.8188,
+              -37.4527
+            ],
+            "neck": [
+              -0.9623,
+              -40.0532
+            ]
+          }
+        },
+        "braco_proximo": {
+          "sprite": "CA01-04_faixa",
+          "bezier_game": [
+            [
+              -9.6232,
+              -35.7191
+            ],
+            [
+              -13.971,
+              -28.7626
+            ],
+            [
+              -20.1449,
+              -28.9855
+            ]
+          ],
+          "width_game": 3.3333,
+          "uv_direction": "top to bottom"
+        },
+        "lenco": {
+          "sprite": "CA02-06",
+          "pivot_uv": [
+            0.7,
+            0.27
+          ],
+          "pivot_game": [
+            -0.8174,
+            -40.343
+          ],
+          "width_game": 26.5217,
+          "angle_clockwise_deg": 0,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.13749060856498874,
+              0.0,
+              181.26000000000002
+            ],
+            [
+              0.0,
+              0.13749060856498874,
+              332.1510953969
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              -0.8174,
+              -40.343
+            ],
+            "knot": [
+              -7.1826,
+              -39.6456
+            ]
+          }
+        },
+        "pescoco": {
+          "sprite": "CA02-05",
+          "pivot_uv": [
+            0.5,
+            0.89
+          ],
+          "pivot_game": [
+            -0.9623,
+            -38.0242
+          ],
+          "width_game": 5.3623,
+          "angle_clockwise_deg": 0,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.07838983050847458,
+              0.0,
+              289.86
+            ],
+            [
+              0.0,
+              0.07838983050847458,
+              333.26149319580236
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              -0.9623,
+              -38.0242
+            ],
+            "top": [
+              -0.9623,
+              -44.1182
+            ]
+          }
+        },
+        "antena": {
+          "sprite": "CA02-04",
+          "pivot_uv": [
+            0.18,
+            0.96
+          ],
+          "pivot_game": [
+            -0.7449,
+            -75.7636
+          ],
+          "width_game": 8.6957,
+          "angle_clockwise_deg": 0,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.09244992295839753,
+              0.0,
+              299.06
+            ],
+            [
+              0.0,
+              0.09244992295839753,
+              21.361196423195764
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              -0.7449,
+              -75.7636
+            ]
+          }
+        },
+        "cabeca": {
+          "sprite": "CA01-01",
+          "pivot_uv": [
+            0.54,
+            0.92
+          ],
+          "pivot_game": [
+            -0.2377,
+            -44.6908
+          ],
+          "width_game": 50.7246,
+          "angle_clockwise_deg": 0,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.28112449799196787,
+              0.0,
+              124.35999999999999
+            ],
+            [
+              0.0,
+              0.28112449799196787,
+              103.93124363825012
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              -0.2377,
+              -44.6908
+            ],
+            "antenna": [
+              -0.7449,
+              -75.7636
+            ]
+          }
+        },
+        "expressao": {
+          "sprite": "EF01-01_alinhado",
+          "same_transform_as": "cabeca"
+        },
+        "mao_distante": {
+          "sprite": "CA02-01",
+          "pivot_uv": [
+            0.12,
+            0.58
+          ],
+          "pivot_game": [
+            22.1739,
+            -33.1884
+          ],
+          "width_game": 16.6667,
+          "angle_clockwise_deg": -5,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.11410596641489117,
+              0.009982978501972797,
+              449.27300348954986
+            ],
+            [
+              -0.009982978501972797,
+              0.11410596641489117,
+              358.28669320217
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              22.1739,
+              -33.1884
+            ]
+          }
+        },
+        "mao_proxima": {
+          "sprite": "CA02-01",
+          "pivot_uv": [
+            0.12,
+            0.58
+          ],
+          "pivot_game": [
+            -20.1449,
+            -28.9855
+          ],
+          "width_game": 15.6522,
+          "angle_clockwise_deg": 150,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              -0.09315811116406313,
+              -0.05378486055776892,
+              214.05157767926147
+            ],
+            [
+              0.05378486055776892,
+              -0.09315811116406313,
+              482.9872658486347
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              -20.1449,
+              -28.9855
+            ]
+          }
+        }
+      },
+      "bbox_preview": [
+        90,
+        22,
+        568,
+        643
+      ]
+    },
+    "guarda": {
+      "layers_back_to_front": [
+        "bota_distante",
+        "bota_proxima",
+        "perna_distante",
+        "perna_proxima",
+        "bota_distante_frente",
+        "bota_proxima_frente",
+        "braco_distante",
+        "pelve",
+        "tronco",
+        "braco_proximo",
+        "lenco",
+        "pescoco",
+        "antena",
+        "cabeca",
+        "expressao",
+        "marreta",
+        "mao_distante",
+        "mao_proxima"
+      ],
+      "layer_aliases": {
+        "bota_distante_frente": {
+          "transform_of": "bota_distante",
+          "sprite": "CA01-06_frente"
+        },
+        "bota_proxima_frente": {
+          "transform_of": "bota_proxima",
+          "sprite": "CA01-06_frente"
+        }
+      },
+      "parts": {
+        "bota_distante": {
+          "sprite": "CA01-06",
+          "pivot_uv": [
+            0.35,
+            0.14
+          ],
+          "pivot_game": [
+            15.5072,
+            -14.3478
+          ],
+          "width_game": 20.1449,
+          "angle_clockwise_deg": 0,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.11631799163179916,
+              0.0,
+              373.35
+            ],
+            [
+              0.0,
+              0.11631799163179916,
+              527.9597489539749
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              15.5072,
+              -14.3478
+            ],
+            "sole": [
+              19.1333,
+              -0.2337
+            ]
+          }
+        },
+        "bota_proxima": {
+          "sprite": "CA01-06",
+          "pivot_uv": [
+            0.35,
+            0.14
+          ],
+          "pivot_game": [
+            -14.058,
+            -14.3478
+          ],
+          "width_game": 20.1449,
+          "angle_clockwise_deg": 0,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.11631799163179916,
+              0.0,
+              169.35
+            ],
+            [
+              0.0,
+              0.11631799163179916,
+              527.9597489539749
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              -14.058,
+              -14.3478
+            ],
+            "sole": [
+              -10.4319,
+              -0.2337
+            ]
+          }
+        },
+        "perna_distante": {
+          "sprite": "CA01-05_faixa",
+          "bezier_game": [
+            [
+              6.5291,
+              -23.8617
+            ],
+            [
+              16.087,
+              -20.6733
+            ],
+            [
+              15.5072,
+              -14.3478
+            ]
+          ],
+          "width_game": 3.7681,
+          "uv_direction": "top to bottom"
+        },
+        "perna_proxima": {
+          "sprite": "CA01-05_faixa",
+          "bezier_game": [
+            [
+              -4.4942,
+              -23.3545
+            ],
+            [
+              -14.2029,
+              -19.1516
+            ],
+            [
+              -14.058,
+              -14.3478
+            ]
+          ],
+          "width_game": 3.7681,
+          "uv_direction": "top to bottom"
+        },
+        "braco_distante": {
+          "sprite": "CA01-04_faixa",
+          "bezier_game": [
+            [
+              10.8495,
+              -36.2724
+            ],
+            [
+              15.1973,
+              -28.7361
+            ],
+            [
+              18.7652,
+              -30.3129
+            ]
+          ],
+          "width_game": 3.3333,
+          "uv_direction": "top to bottom"
+        },
+        "pelve": {
+          "sprite": "CA01-03",
+          "pivot_uv": [
+            0.51,
+            0.33
+          ],
+          "pivot_game": [
+            1.1594,
+            -24.6377
+          ],
+          "width_game": 15.6522,
+          "angle_clockwise_deg": -3,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.17768037850657986,
+              0.009311834059700057,
+              267.1565820952797
+            ],
+            [
+              -0.009311834059700057,
+              0.17768037850657986,
+              459.87543917020355
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              1.1594,
+              -24.6377
+            ],
+            "hip_near": [
+              -4.4942,
+              -23.3545
+            ],
+            "hip_far": [
+              6.5291,
+              -23.8617
+            ]
+          }
+        },
+        "tronco": {
+          "sprite": "CA01-02",
+          "pivot_uv": [
+            0.55,
+            0.87
+          ],
+          "pivot_game": [
+            1.7391,
+            -26.2319
+          ],
+          "width_game": 24.058,
+          "angle_clockwise_deg": 7,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.1834773509715584,
+              -0.022528185974670913,
+              250.4725925278832
+            ],
+            [
+              0.022528185974670913,
+              0.1834773509715584,
+              336.1027415938711
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              1.7391,
+              -26.2319
+            ],
+            "shoulder_near": [
+              -6.6738,
+              -36.6773
+            ],
+            "shoulder_far": [
+              10.8495,
+              -36.2724
+            ],
+            "neck": [
+              2.4507,
+              -39.9236
+            ]
+          }
+        },
+        "braco_proximo": {
+          "sprite": "CA01-04_faixa",
+          "bezier_game": [
+            [
+              -6.6738,
+              -36.6773
+            ],
+            [
+              -11.0216,
+              -29.7208
+            ],
+            [
+              7.4839,
+              -23.3518
+            ]
+          ],
+          "width_game": 3.3333,
+          "uv_direction": "top to bottom"
+        },
+        "lenco": {
+          "sprite": "CA02-06",
+          "pivot_uv": [
+            0.7,
+            0.27
+          ],
+          "pivot_game": [
+            2.5956,
+            -40.2134
+          ],
+          "width_game": 26.5217,
+          "angle_clockwise_deg": 7,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.13646577441800295,
+              -0.01675589019018932,
+              209.7233242434903
+            ],
+            [
+              0.01675589019018932,
+              0.13646577441800295,
+              317.6759325658664
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              2.5956,
+              -40.2134
+            ],
+            "knot": [
+              -3.8071,
+              -40.2969
+            ]
+          }
+        },
+        "pescoco": {
+          "sprite": "CA02-05",
+          "pivot_uv": [
+            0.5,
+            0.89
+          ],
+          "pivot_game": [
+            2.4507,
+            -37.8946
+          ],
+          "width_game": 5.3623,
+          "angle_clockwise_deg": 7,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.07780552459900193,
+              -0.009553317173708595,
+              319.3209685071908
+            ],
+            [
+              0.009553317173708595,
+              0.07780552459900193,
+              332.2541952389009
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              2.4507,
+              -37.8946
+            ],
+            "top": [
+              3.1934,
+              -43.9432
+            ]
+          }
+        },
+        "antena": {
+          "sprite": "CA02-04",
+          "pivot_uv": [
+            0.18,
+            0.96
+          ],
+          "pivot_game": [
+            4.8369,
+            -75.5937
+          ],
+          "width_game": 8.6957,
+          "angle_clockwise_deg": -7,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.09176081525189417,
+              0.011266811408796377,
+              325.60571186328156
+            ],
+            [
+              -0.011266811408796377,
+              0.09176081525189417,
+              24.586653505502312
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              4.8369,
+              -75.5937
+            ]
+          }
+        },
+        "cabeca": {
+          "sprite": "CA01-01",
+          "pivot_uv": [
+            0.54,
+            0.92
+          ],
+          "pivot_game": [
+            3.1753,
+            -44.5612
+          ],
+          "width_game": 50.7246,
+          "angle_clockwise_deg": 4,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.2804396928441273,
+              -0.019610253663007112,
+              164.46326027821476
+            ],
+            [
+              0.019610253663007112,
+              0.2804396928441273,
+              92.20343158907468
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              3.1753,
+              -44.5612
+            ],
+            "antenna": [
+              4.8369,
+              -75.5937
+            ]
+          }
+        },
+        "expressao": {
+          "sprite": "EF01-01_alinhado",
+          "same_transform_as": "cabeca"
+        },
+        "marreta": {
+          "sprite": "CA02-03",
+          "pivot_uv": [
+            0.36,
+            0.5
+          ],
+          "pivot_game": [
+            18.5507,
+            -29.1304
+          ],
+          "width_game": 53.6232,
+          "angle_clockwise_deg": -35,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.17881195067075337,
+              0.12520547578164426,
+              279.3619629978002
+            ],
+            [
+              -0.12520547578164426,
+              0.17881195067075337,
+              440.5277768048462
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              18.5507,
+              -29.1304
+            ],
+            "grip_rear": [
+              12.8404,
+              -25.132
+            ],
+            "grip_front": [
+              23.8218,
+              -32.8213
+            ],
+            "impact_lower": [
+              46.2638,
+              -32.5571
+            ],
+            "impact_upper": [
+              31.3282,
+              -53.8874
+            ]
+          }
+        },
+        "mao_distante": {
+          "sprite": "CA02-02",
+          "pivot_uv": [
+            0.58,
+            0.51
+          ],
+          "pivot_game": [
+            23.8218,
+            -32.8213
+          ],
+          "width_game": 12.7536,
+          "angle_clockwise_deg": -8,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.09451582434843621,
+              0.013283332846513838,
+              423.01454775088393
+            ],
+            [
+              -0.013283332846513838,
+              0.09451582434843621,
+              382.27836688062655
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              18.7652,
+              -30.3129
+            ],
+            "grip": [
+              23.8218,
+              -32.8213
+            ]
+          }
+        },
+        "mao_proxima": {
+          "sprite": "CA02-02",
+          "pivot_uv": [
+            0.58,
+            0.51
+          ],
+          "pivot_game": [
+            12.8404,
+            -25.132
+          ],
+          "width_game": 12.7536,
+          "angle_clockwise_deg": 0,
+          "flip_x": false,
+          "matrix_preview": [
+            [
+              0.09544468546637744,
+              0.0,
+              352.5587866696995
+            ],
+            [
+              0.0,
+              0.09544468546637744,
+              427.82434112210785
+            ]
+          ],
+          "anchors_game": {
+            "pivot": [
+              7.4839,
+              -23.3518
+            ],
+            "grip": [
+              12.8404,
+              -25.132
+            ]
+          }
+        }
+      },
+      "bbox_preview": [
+        156,
+        20,
+        670,
+        643
+      ]
+    }
+  }
+}

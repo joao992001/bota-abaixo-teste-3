@@ -1,0 +1,190 @@
+{
+  "status": "proposta preliminar; pontos estimados visualmente; não homologado na Godot",
+  "referencia": "AN01_Marretao_V1.0.png",
+  "referencia_resolucao": [
+    1312,
+    1199
+  ],
+  "bbox_alpha_maior_128_xyxy": [
+    164,
+    4,
+    1095,
+    1178
+  ],
+  "altura_ref_px": 1174,
+  "altura_visual_nominal_jogo_px": 90,
+  "escala_ref_para_jogo": 0.07666098807495741,
+  "origem_ref_px": [
+    605.39,
+    1176.52
+  ],
+  "eixos": "x para direita, y para baixo; origem na linha dos pés, aproximadamente entre eles",
+  "hitbox_jogo_px": [
+    48,
+    72
+  ],
+  "tile_jogo_px": 64,
+  "pivos_estimados": {
+    "base_antena": {
+      "ref_px": [
+        663.5,
+        164.86
+      ],
+      "jogo_px": [
+        4.45,
+        -77.55
+      ]
+    },
+    "pivo_cabeca": {
+      "ref_px": [
+        569.78,
+        563.9
+      ],
+      "jogo_px": [
+        -2.73,
+        -46.96
+      ]
+    },
+    "pescoco_inferior": {
+      "ref_px": [
+        562.29,
+        620.11
+      ],
+      "jogo_px": [
+        -3.3,
+        -42.66
+      ]
+    },
+    "ombro_proximo": {
+      "ref_px": [
+        455.45,
+        668.82
+      ],
+      "jogo_px": [
+        -11.49,
+        -38.92
+      ]
+    },
+    "ombro_distante": {
+      "ref_px": [
+        684.11,
+        665.07
+      ],
+      "jogo_px": [
+        6.04,
+        -39.21
+      ]
+    },
+    "punho_proximo": {
+      "ref_px": [
+        331.75,
+        813.07
+      ],
+      "jogo_px": [
+        -20.98,
+        -27.86
+      ]
+    },
+    "punho_distante": {
+      "ref_px": [
+        879.04,
+        758.74
+      ],
+      "jogo_px": [
+        20.98,
+        -32.03
+      ]
+    },
+    "pivo_pelve": {
+      "ref_px": [
+        597.9,
+        828.06
+      ],
+      "jogo_px": [
+        -0.57,
+        -26.71
+      ]
+    },
+    "quadril_proximo": {
+      "ref_px": [
+        528.55,
+        841.17
+      ],
+      "jogo_px": [
+        -5.89,
+        -25.71
+      ]
+    },
+    "quadril_distante": {
+      "ref_px": [
+        659.75,
+        839.3
+      ],
+      "jogo_px": [
+        4.17,
+        -25.85
+      ]
+    },
+    "tornozelo_proximo": {
+      "ref_px": [
+        438.58,
+        983.55
+      ],
+      "jogo_px": [
+        -12.79,
+        -14.79
+      ]
+    },
+    "tornozelo_distante": {
+      "ref_px": [
+        755.34,
+        983.55
+      ],
+      "jogo_px": [
+        11.5,
+        -14.79
+      ]
+    },
+    "apoio_proximo": {
+      "ref_px": [
+        406.72,
+        1176.52
+      ],
+      "jogo_px": [
+        -15.23,
+        -0.0
+      ]
+    },
+    "apoio_distante": {
+      "ref_px": [
+        783.45,
+        1176.52
+      ],
+      "jogo_px": [
+        13.65,
+        -0.0
+      ]
+    },
+    "visor_centro": {
+      "ref_px": [
+        704.73,
+        378.43
+      ],
+      "jogo_px": [
+        7.62,
+        -61.18
+      ]
+    },
+    "no_lenco": {
+      "ref_px": [
+        451.7,
+        597.63
+      ],
+      "jogo_px": [
+        -11.78,
+        -44.38
+      ]
+    }
+  },
+  "aviso": "Pontos da referência anatômica, não pivôs locais dos sprites individuais. Calibrar após montar as peças."
+}

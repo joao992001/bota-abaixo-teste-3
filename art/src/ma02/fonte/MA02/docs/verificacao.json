@@ -1,0 +1,10 @@
+{
+  "mao_proxima_erro_pega": 0.0,
+  "mao_proxima_erro_punho": 0.0,
+  "mao_distante_erro_pega": 0.0,
+  "mao_distante_erro_punho": 0.0,
+  "altura_neutra_unidades": 90.0,
+  "altura_guarda_bbox_unidades": 90.28985507246377,
+  "overlays_alinhados": 6,
+  "validacao_Godot": "nao executada"
+}

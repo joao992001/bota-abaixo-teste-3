@@ -1,0 +1,409 @@
+{
+ "CA01-01": {
+  "origem": [
+   1245,
+   892
+  ],
+  "textura": [
+   304,
+   218
+  ],
+  "largura_jogo": 50.7246
+ },
+ "CA01-02": {
+  "origem": [
+   898,
+   719
+  ],
+  "textura": [
+   144,
+   116
+  ],
+  "largura_jogo": 24.058
+ },
+ "CA01-03": {
+  "origem": [
+   607,
+   273
+  ],
+  "textura": [
+   94,
+   42
+  ],
+  "largura_jogo": 15.6522
+ },
+ "CA01-04_faixa": {
+  "origem": [
+   228,
+   1150
+  ],
+  "textura": [
+   27,
+   135
+  ],
+  "largura_jogo": 3.3333
+ },
+ "CA01-05_faixa": {
+  "origem": [
+   263,
+   1238
+  ],
+  "textura": [
+   30,
+   142
+  ],
+  "largura_jogo": 3.7681
+ },
+ "CA01-06": {
+  "origem": [
+   1195,
+   985
+  ],
+  "textura": [
+   121,
+   100
+  ],
+  "largura_jogo": 20.1449
+ },
+ "CA01-06_frente": {
+  "origem": [
+   1195,
+   985
+  ],
+  "textura": [
+   121,
+   100
+  ],
+  "largura_jogo": 20.1449
+ },
+ "CA02-01": {
+  "origem": [
+   1004,
+   860
+  ],
+  "textura": [
+   100,
+   86
+  ],
+  "largura_jogo": 16.6667
+ },
+ "CA02-02": {
+  "origem": [
+   922,
+   858
+  ],
+  "textura": [
+   77,
+   71
+  ],
+  "largura_jogo": 12.7536
+ },
+ "CA02-03": {
+  "origem": [
+   1695,
+   871
+  ],
+  "textura": [
+   322,
+   165
+  ],
+  "largura_jogo": 53.6232
+ },
+ "CA02-04": {
+  "origem": [
+   649,
+   1114
+  ],
+  "textura": [
+   52,
+   90
+  ],
+  "largura_jogo": 8.6957
+ },
+ "CA02-05": {
+  "origem": [
+   472,
+   679
+  ],
+  "textura": [
+   32,
+   46
+  ],
+  "largura_jogo": 5.3623
+ },
+ "CA02-06": {
+  "origem": [
+   1331,
+   875
+  ],
+  "textura": [
+   159,
+   105
+  ],
+  "largura_jogo": 26.5217
+ },
+ "CA01-01_c0": {
+  "origem": [
+   1245,
+   892
+  ],
+  "textura": [
+   304,
+   218
+  ],
+  "largura_jogo": 50.7246,
+  "cor": "#4f86d9"
+ },
+ "CA01-01_c1": {
+  "origem": [
+   1245,
+   892
+  ],
+  "textura": [
+   304,
+   218
+  ],
+  "largura_jogo": 50.7246,
+  "cor": "#5cc45c"
+ },
+ "CA01-01_c2": {
+  "origem": [
+   1245,
+   892
+  ],
+  "textura": [
+   304,
+   218
+  ],
+  "largura_jogo": 50.7246,
+  "cor": "#f06aa8"
+ },
+ "CA01-01_c3": {
+  "origem": [
+   1245,
+   892
+  ],
+  "textura": [
+   304,
+   218
+  ],
+  "largura_jogo": 50.7246,
+  "cor": "#f2c84b"
+ },
+ "CA01-06_c0": {
+  "origem": [
+   1195,
+   985
+  ],
+  "textura": [
+   121,
+   100
+  ],
+  "largura_jogo": 20.1449,
+  "cor": "#4f86d9"
+ },
+ "CA01-06_c1": {
+  "origem": [
+   1195,
+   985
+  ],
+  "textura": [
+   121,
+   100
+  ],
+  "largura_jogo": 20.1449,
+  "cor": "#5cc45c"
+ },
+ "CA01-06_c2": {
+  "origem": [
+   1195,
+   985
+  ],
+  "textura": [
+   121,
+   100
+  ],
+  "largura_jogo": 20.1449,
+  "cor": "#f06aa8"
+ },
+ "CA01-06_c3": {
+  "origem": [
+   1195,
+   985
+  ],
+  "textura": [
+   121,
+   100
+  ],
+  "largura_jogo": 20.1449,
+  "cor": "#f2c84b"
+ },
+ "CA01-06_frente_c0": {
+  "origem": [
+   1195,
+   985
+  ],
+  "textura": [
+   121,
+   100
+  ],
+  "largura_jogo": 20.1449,
+  "cor": "#4f86d9"
+ },
+ "CA01-06_frente_c1": {
+  "origem": [
+   1195,
+   985
+  ],
+  "textura": [
+   121,
+   100
+  ],
+  "largura_jogo": 20.1449,
+  "cor": "#5cc45c"
+ },
+ "CA01-06_frente_c2": {
+  "origem": [
+   1195,
+   985
+  ],
+  "textura": [
+   121,
+   100
+  ],
+  "largura_jogo": 20.1449,
+  "cor": "#f06aa8"
+ },
+ "CA01-06_frente_c3": {
+  "origem": [
+   1195,
+   985
+  ],
+  "textura": [
+   121,
+   100
+  ],
+  "largura_jogo": 20.1449,
+  "cor": "#f2c84b"
+ },
+ "CA02-06_c0": {
+  "origem": [
+   1331,
+   875
+  ],
+  "textura": [
+   159,
+   105
+  ],
+  "largura_jogo": 26.5217,
+  "cor": "#4f86d9"
+ },
+ "CA02-06_c1": {
+  "origem": [
+   1331,
+   875
+  ],
+  "textura": [
+   159,
+   105
+  ],
+  "largura_jogo": 26.5217,
+  "cor": "#5cc45c"
+ },
+ "CA02-06_c2": {
+  "origem": [
+   1331,
+   875
+  ],
+  "textura": [
+   159,
+   105
+  ],
+  "largura_jogo": 26.5217,
+  "cor": "#f06aa8"
+ },
+ "CA02-06_c3": {
+  "origem": [
+   1331,
+   875
+  ],
+  "textura": [
+   159,
+   105
+  ],
+  "largura_jogo": 26.5217,
+  "cor": "#f2c84b"
+ },
+ "EF01-01": {
+  "origem": [
+   1245,
+   892
+  ],
+  "textura": [
+   304,
+   218
+  ],
+  "largura_jogo": 50.7246,
+  "mesma_tela": "CA01-01"
+ },
+ "EF01-02": {
+  "origem": [
+   1245,
+   892
+  ],
+  "textura": [
+   304,
+   218
+  ],
+  "largura_jogo": 50.7246,
+  "mesma_tela": "CA01-01"
+ },
+ "EF01-03": {
+  "origem": [
+   1245,
+   892
+  ],
+  "textura": [
+   304,
+   218
+  ],
+  "largura_jogo": 50.7246,
+  "mesma_tela": "CA01-01"
+ },
+ "EF01-04": {
+  "origem": [
+   1245,
+   892
+  ],
+  "textura": [
+   304,
+   218
+  ],
+  "largura_jogo": 50.7246,
+  "mesma_tela": "CA01-01"
+ },
+ "EF01-05": {
+  "origem": [
+   1245,
+   892
+  ],
+  "textura": [
+   304,
+   218
+  ],
+  "largura_jogo": 50.7246,
+  "mesma_tela": "CA01-01"
+ },
+ "EF01-06": {
+  "origem": [
+   1245,
+   892
+  ],
+  "textura": [
+   304,
+   218
+  ],
+  "largura_jogo": 50.7246,
+  "mesma_tela": "CA01-01"
+ }
+}

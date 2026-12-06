@@ -1,0 +1,983 @@
+extends Node2D
+## DV08 · MA02 V2.0 — Marretão articulado com a arte da direção de arte (pacote MA02, art/src/ma02/fonte). EXPERIMENTAL:
+## só entra com --ma02 (ou no laboratório --ma02lab). Nada aqui muda física, hitbox, alcance, dano, recarga, hitstop,
+## controle ou regra: o rig só LÊ o robô. Base técnica: rig compacto do MP13 (798fff9) + kit docs/manuais/rig.md.
+##   1. LEITURA  _le_estado(): copia o estado do robô (só leitura) para S; no laboratório S vem de um roteiro.
+##   2. POSE     _alvo(): poses de data/rigs/marretao_ma02.json (neutro e guarda = montagens da MA02, sem mudança;
+##               as outras são intenção da BP01–BP03) misturadas pelo estado e pelo RELÓGIO DO MOTOR (atk_t/atk_hit).
+##   3. MOLAS    _molas(): inércia do corpo, da marreta e das fitas (borracha).
+##   4. JUNTAS   _resolve(): pelve → tronco → pescoço/lenço/cabeça (encaixes da montagem neutra); a MARRETA (rígida) vem
+##               primeiro, as mãos fechadas saem das pegas (punho e ponto de pegada separados), e só então os braços;
+##               braços e pernas = fitas contínuas (Bézier) ombro→punho e quadril→tornozelo.
+##   5. DESENHO  _draw(): camadas da MA02 (bota de frente por cima da perna), rosto com a transformação da cabeça, fitas
+##               amostradas pelo comprimento do arco, lenço em malha que deforma em volta do nó, espelho pelo lado.
+
+const TEX_DIR := "robo/ma02/"
+const NF := 12   # segmentos de cada fita
+const PECA := {
+	"bota_distante": ["CA01-06", "bota_longe"], "bota_proxima": ["CA01-06", "bota_perto"],
+	"bota_distante_frente": ["CA01-06_frente", "bota_longe"], "bota_proxima_frente": ["CA01-06_frente", "bota_perto"],
+	"pelve": ["CA01-03", "pelve"], "tronco": ["CA01-02", "tronco"], "pescoco": ["CA02-05", "pescoco"],
+	"antena": ["CA02-04", "antena"], "cabeca": ["CA01-01", "cabeca"], "marreta": ["CA02-03", "marreta"],
+}
+const FITA := {"perna_distante": "perna_longe", "perna_proxima": "perna_perto", "braco_distante": "braco_longe", "braco_proximo": "braco_perto"}
+
+var r: CharacterBody2D = null
+var no_jogo := false
+var D := {}
+var PC := {}            # código → {tex, xf (textura → peça, px de jogo, pivô na origem), pts{nome: Vector2}}
+var TXR := {}           # rosto → textura (mesma tela da cabeça)
+var TXC := {}           # código → textura na cor do jogador (variantes geradas por deriva.py)
+var IDX := PackedInt32Array()
+var cor_idx := -1
+var S := {}
+var pose := {}
+var vel_c := {}
+var J := {}
+var XF := {}
+var RB := {}            # fitas: nome → [pontos, uvs]
+var fx := 1.0
+var t := 0.0
+var rosto := "normal"
+var rosto_t := 0.0
+var topo_y := -100.0
+var lab := {}           # laboratório: {"estado": {...}, "pose": nome, "cor": idx}
+var reacao := {}
+var reacoes_n := 0
+var fantasmas: Array = []
+var pes_mundo := [Vector2.ZERO, Vector2.ZERO]
+var pes_loc := [Vector2.ZERO, Vector2.ZERO]
+var passo := [{}, {}]
+var fase := 0.0
+var corre_k := 0.0
+var ar_t := 0.0
+var land_t := -1.0
+var land_k := 0.0
+var mao_k := [0.0, 0.0]          # 0 = fechada na pega · 1 = aberta/livre (troca suave)
+var antena := [0.0, 0.0]         # ângulo, velocidade
+var lenco := [0.0, 0.0]          # giro das pontas em volta do nó, velocidade
+var m_lag := [0.0, 0.0]
+var cab_vel_ant := Vector2.ZERO
+var cab_pos_ant := Vector2.ZERO
+var ok := false
+var ms_soma := 0.0
+var ms_max := 0.0
+var ms_n := 0
+var tremor := 0
+var flash := 0.0
+var hit_visto := false
+var snap := false
+var alvo_dx := -1.0
+var vel_ant := Vector2.ZERO
+var acc := Vector2.ZERO
+var contato_err := -1.0          # distância face→alvo no último quadro de acerto (px de jogo; testes)
+
+
+func setup(robo: CharacterBody2D, arquivo := "marretao_ma02") -> void:
+	r = robo
+	D = Data.read_json("data/rigs/%s.json" % arquivo)   # lido UMA vez, ao montar (nunca no meio da partida)
+	var man: Dictionary = Data.read_json("assets/robo/ma02/manifesto.json")
+	for cod in D["pecas"]:
+		PC[cod] = _prepara(cod, man)
+	for m in D["membros"].values():   # fitas dos membros: só a textura (a geometria é a da curva)
+		PC[String(m["tex"])] = {"tex": Data.tex(TEX_DIR + String(m["tex"])), "xf": Transform2D.IDENTITY, "pts": {}}
+	for k in D["rostos"]:
+		TXR[k] = Data.tex(TEX_DIR + String(D["rostos"][k]))
+	for k in NF:
+		var a := 2 * k
+		IDX.append_array([a, a + 1, a + 3, a, a + 3, a + 2])
+	if r != null and r.get("vis") != null:
+		usa_cor(int(r.vis.color_idx))
+	process_physics_priority = 100   # depois da física do robô, no MESMO quadro (zero atraso de controle)
+	z_index = 1
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	ok = true
+
+
+## Cor do jogador: as peças listadas em cor_jogador trocam o vermelho do conceito pela cor do jogador (-1 = original).
+func usa_cor(idx: int) -> void:
+	cor_idx = idx
+	TXC.clear()
+	if idx < 0:
+		return
+	for cod in D.get("cor_jogador", {}).get("pecas", []):
+		var tx := Data.tex(TEX_DIR + "%s_c%d" % [cod, idx % 4])
+		if tx != null:
+			TXC[String(cod)] = tx
+
+
+func _v(a) -> Vector2:
+	return Vector2(float(a[0]), float(a[1]))
+
+
+func _prepara(cod: String, man: Dictionary) -> Dictionary:
+	var dp: Dictionary = D["pecas"][cod]
+	var larg := float(dp["larg"])
+	var alt := larg * float(dp["asp"])
+	var piv := _v(dp["piv"])
+	var tex := Data.tex(TEX_DIR + cod)
+	var ts := _v(man[cod]["textura"])
+	var pts := {}
+	for k in dp["pts"]:
+		pts[k] = (_v(dp["pts"][k]) - piv) * Vector2(larg, alt)
+	return {"tex": tex, "xf": Transform2D(0.0, Vector2(larg / ts.x, alt / ts.y), 0.0, -piv * Vector2(larg, alt)), "pts": pts}
+
+
+func _pt(cod: String, p: String) -> Vector2:
+	return PC[cod]["pts"][p]
+
+# ───────────────────────────── 1. LEITURA ─────────────────────────────
+
+func _le_estado() -> void:
+	if not lab.get("estado", {}).is_empty():
+		S = lab["estado"].duplicate()
+		return
+	var vis = r.vis
+	S = {
+		"pos": r.global_position, "vel": r.velocity, "chao": r.is_on_floor(), "facing": float(r.facing),
+		"atk": String(r.atk), "atk_t": float(r.atk_t), "atk_hit": bool(r.atk_hit), "atk_landed": bool(r.atk_landed),
+		"atk_dir": String(r.atk_dir), "carga": float(r.heavy_charge), "hitstop": float(r.hitstop),
+		"esquiva": float(r.dodge_t), "esq_dir": r.dodge_dir if r.get("dodge_dir") != null else Vector2(r.facing, 0),
+		"atordoado": float(r.stun_t), "vivo": bool(r.alive), "land_v": float(r.land_v),
+		"rolando": bool(vis.tumbling), "giro": float(vis.tumble), "combo": int(r.get("combo_i")) if r.get("combo_i") != null else 0,
+		"baixo": PlayerInput.held(int(r.pid), "down") if r.get("active") else false,
+		"expr": String(vis.expression), "vitoria": String(vis.expression) == "vitoria" or bool(r.get("finished")),
+	}
+
+# ───────────────────────────── ciclo ─────────────────────────────
+
+func _physics_process(dt: float) -> void:
+	if not ok or dt <= 0.0:
+		return
+	if lab.is_empty() and (r == null or not is_instance_valid(r)):
+		return
+	var _pf := Perf.t0()
+	var u0 := Time.get_ticks_usec()
+	passo_rig(dt)
+	var ms := float(Time.get_ticks_usec() - u0) / 1000.0
+	ms_soma += ms
+	ms_max = maxf(ms_max, ms)
+	ms_n += 1
+	Perf.add("rig_ma02", _pf)
+
+
+## Um quadro do rig (o laboratório chama direto, quadro a quadro, sem física).
+func passo_rig(dt: float) -> void:
+	_le_estado()
+	# quadro do acerto do MOTOR: a pose de contato entra INTEIRA neste quadro (sem mola) — a face toca o alvo no quadro
+	# em que o golpe acerta, mesmo que o congelamento (hitstop) comece junto
+	var acerto: bool = String(S.get("atk", "")) != "" and bool(S.get("atk_hit", false))
+	if not acerto:
+		hit_visto = false
+		alvo_dx = -1.0
+	elif not hit_visto and not pose.is_empty():
+		hit_visto = true
+		alvo_dx = _alvo_perto()
+		snap = true
+		_vira()
+		var alvo_h := _alvo(dt)
+		_molas(alvo_h, dt)
+		snap = false
+		_resolve()
+		_secundario(dt)
+		_resolve_xf()
+		queue_redraw()
+		return
+	if float(S.get("hitstop", 0.0)) > 0.0 and not pose.is_empty():   # congelamento do MOTOR: pose parada, tremor de 1 px
+		tremor += 1
+		queue_redraw()
+		return
+	tremor = 0
+	t += dt
+	_vira()
+	var v: Vector2 = S.get("vel", Vector2.ZERO)
+	acc = acc.lerp((v - vel_ant) / dt, 0.35)
+	vel_ant = v
+	var alvo := _alvo(dt)
+	_molas(alvo, dt)
+	_resolve()
+	_secundario(dt)
+	_resolve_xf()
+	flash = maxf(flash - dt * 6.0, 0.0)
+	for f_ in fantasmas:
+		f_[3] = float(f_[3]) + dt
+	fantasmas = fantasmas.filter(func(f_): return float(f_[3]) < 0.28)
+	queue_redraw()
+
+
+func _vira() -> void:
+	var f := float(S.get("facing", 1.0))
+	if f != 0.0:
+		fx = signf(f)
+
+# ───────────────────────────── 2. POSE-ALVO ─────────────────────────────
+
+func _pose(nome: String) -> Dictionary:
+	return D["poses"][nome] if D["poses"].has(nome) else D["poses"]["guarda"]
+
+
+func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
+	k = clampf(k, 0.0, 1.0)
+	var o := a.duplicate(true)
+	for key in b:
+		if key == "contato" or key == "contato_k":
+			continue
+		if not a.has(key):
+			o[key] = b[key]
+			continue
+		o[key] = _mix_v(a[key], b[key], k)
+	# contato (face da marreta presa a um ponto): entra e SAI com peso, nunca de uma vez
+	var ca: Dictionary = a.get("contato", {})
+	var cb: Dictionary = b.get("contato", {})
+	var wa := float(a.get("contato_k", 1.0)) * (1.0 - k) if not ca.is_empty() else 0.0
+	var wb := float(b.get("contato_k", 1.0)) * k if not cb.is_empty() else 0.0
+	if wa > 0.0 or wb > 0.0:
+		o["contato"] = ca if wa >= wb else cb
+		o["contato_k"] = maxf(wa, wb) if ca.is_empty() or cb.is_empty() else clampf(wa + wb, 0.0, 1.0)
+	else:
+		o.erase("contato")
+		o.erase("contato_k")
+	return o
+
+
+func _mix_v(va, vb, k: float):
+	if (va is float or va is int) and (vb is float or vb is int):
+		return lerpf(float(va), float(vb), k)
+	if va is Array and vb is Array and va.size() == vb.size() and va.size() > 0:
+		if va[0] is float or va[0] is int:
+			var o := []
+			for i in va.size():
+				o.append(lerpf(float(va[i]), float(vb[i]), k))
+			return o
+		if va[0] is Array:
+			var o2 := []
+			for i in va.size():
+				o2.append(_mix_v(va[i], vb[i], k))
+			return o2
+	if va is Dictionary and vb is Dictionary:
+		var od: Dictionary = va.duplicate(true)
+		for kk in vb:
+			od[kk] = _mix_v(va[kk], vb[kk], k) if va.has(kk) else vb[kk]
+		return od
+	return vb if k >= 0.5 else va
+
+
+func _ease_out(x: float) -> float:
+	x = clampf(x, 0.0, 1.0)
+	return 1.0 - (1.0 - x) * (1.0 - x)
+
+
+func _ease_in(x: float) -> float:
+	x = clampf(x, 0.0, 1.0)
+	return x * x
+
+
+## Pose-alvo do quadro. "rigida" = sem mola no corpo (golpes: a pose É a do relógio do motor).
+func _alvo(dt: float) -> Dictionary:
+	if lab.has("pose"):
+		var pf: Dictionary = _pose(String(lab["pose"])).duplicate(true)
+		pf["rigida"] = true
+		_pes_da_pose(pf, dt, true)
+		return pf
+	var chao: bool = S.get("chao", true)
+	var v: Vector2 = S.get("vel", Vector2.ZERO)
+	var vx := float(v.x) * fx
+	var atk := String(S.get("atk", ""))
+	if chao:
+		if ar_t > 0.12 or float(S.get("land_v", 0.0)) > 300.0:
+			if ar_t > 0.0:
+				land_t = 0.0
+				land_k = clampf(maxf(float(S.get("land_v", 0.0)), absf(float(vel_ant.y))) / 1100.0, 0.35, 1.0)
+		ar_t = 0.0
+	else:
+		ar_t += dt
+	if land_t >= 0.0:
+		land_t += dt
+		if land_t > 0.22:
+			land_t = -1.0
+	if reacao.size() > 0:
+		reacao["t"] = float(reacao["t"]) + dt
+	var p: Dictionary
+	var esq := float(S.get("esquiva", 0.0))
+	if not bool(S.get("vivo", true)):
+		p = _pose("arremesso").duplicate(true)
+		p["rosto"] = "eliminado"
+	elif bool(S.get("rolando", false)) or (reacao.get("tipo", "") == "arremesso" and float(reacao["t"]) < 0.5 and not chao):
+		p = _mix(_pose("dano_pesado"), _pose("arremesso"), smoothstep(0.0, 0.14, float(reacao.get("t", 1.0))))
+	elif esq > 0.0:
+		var k := 1.0 - esq / float(Data.ctrl.get("esquiva", {}).get("duracao", 0.17))
+		var ed: Vector2 = S.get("esq_dir", Vector2(fx, 0))
+		var nome := "esquiva_ar" if not chao else ("esquiva_tras" if float(ed.x) * fx < -0.1 else "esquiva")
+		p = _mix(_pose(nome), _locomocao(vx, chao, dt), smoothstep(0.7, 1.0, k))
+		p["rigida"] = k < 0.25
+	elif atk != "":
+		p = _golpe(atk)
+	elif reacao.get("tipo", "") == "leve" and float(reacao["t"]) < 0.26:
+		var k := float(reacao["t"]) / 0.26
+		p = _mix(_pose("dano"), _pose("guarda"), smoothstep(0.35, 1.0, k))
+	elif reacao.get("tipo", "") == "arremesso" and chao and float(reacao["t"]) < 0.9:
+		if not reacao.has("t_chao"):
+			reacao["t_chao"] = 0.0
+		reacao["t_chao"] = float(reacao["t_chao"]) + dt
+		var k := float(reacao["t_chao"]) / 0.45
+		if absf(vx) > 120.0 or k >= 1.0:   # controle de volta: corta a recuperação (nunca atrasa o comando)
+			reacao.clear()
+			p = _locomocao(vx, chao, dt)
+		else:
+			p = _mix(_pose("levanta"), _pose("guarda"), smoothstep(0.55, 1.0, k))
+	elif float(S.get("atordoado", 0.0)) > 0.0 and chao:
+		p = _mix(_pose("guarda"), _pose("levanta"), 0.7)
+		p["rosto"] = "susto"
+	elif bool(S.get("vitoria", false)) and chao and absf(vx) < 60.0:
+		p = _comemora()
+	else:
+		p = _locomocao(vx, chao, dt)
+	if land_t >= 0.0 and chao and atk == "" and esq <= 0.0:
+		var kl := land_k * (1.0 - smoothstep(0.03, 0.22, land_t))
+		p = _mix(p, _pose("aterrissa"), kl)
+	_pes_da_pose(p, dt, false)
+	return p
+
+
+func _locomocao(vx: float, chao: bool, dt: float) -> Dictionary:
+	var vmax := float(Data.ctrl.get("max_run", 576.0))
+	var v: Vector2 = S.get("vel", Vector2.ZERO)
+	if not chao:
+		var ks := smoothstep(-500.0, 300.0, float(v.y))
+		var p := _mix(_pose("sobe"), _pose("cai"), ks)
+		if ar_t < 0.1 and float(v.y) < -200.0:      # impulso: o corpo estica no primeiro instante do pulo
+			p = _mix(_pose("impulso"), p, ar_t / 0.1)
+		p["rosto"] = "susto" if float(v.y) > 1150.0 else ("esforco" if float(v.y) < -300.0 else "normal")
+		return p
+	corre_k = lerpf(corre_k, clampf((absf(vx) - 30.0) / (vmax * 0.6), 0.0, 1.0), minf(dt * 12.0, 1.0))
+	var p := _mix(_pose("guarda"), _pose("corrida"), corre_k)
+	var dec := -float(acc.x) * signf(float(v.x)) if absf(float(v.x)) > 60.0 else 0.0
+	var kf := smoothstep(900.0, 2600.0, dec) * smoothstep(80.0, 260.0, absf(float(v.x)))
+	if kf > 0.01:
+		p = _mix(p, _pose("freada"), kf)
+	if bool(S.get("baixo", false)) and absf(vx) < 80.0:
+		p = _mix(p, _pose("agacha"), 1.0)
+	# respiração da guarda (pequena; não substitui pose)
+	var resp := sin(t * 3.2) * (1.0 - corre_k)
+	p["bacia"] = [float(p["bacia"][0]), float(p["bacia"][1]) + resp * 0.5]
+	p["m_ang"] = float(p["m_ang"]) + resp * 1.2
+	if corre_k < 0.5:
+		p["rosto"] = "normal"
+	return p
+
+
+func _comemora() -> Dictionary:
+	var p: Dictionary = _pose("comemora").duplicate(true)
+	var k := fposmod(t * 1.6, 1.0)
+	var pulo := -absf(sin(k * PI)) * 4.0
+	p["bacia"] = [float(p["bacia"][0]), float(p["bacia"][1]) + pulo]
+	var lv: Array = p.get("livre", [[0, 0], [10, -16]])
+	p["livre"] = [lv[0], [float(lv[1][0]) + sin(t * 9.0) * 2.0, float(lv[1][1]) + cos(t * 9.0) * 1.5]]
+	p["pes"] = [[-12, pulo * 0.7], [14, pulo * 0.7]]
+	return p
+
+
+## Golpes no RELÓGIO DO MOTOR: a pose de contato aparece no quadro em que o motor marca o impacto (atk_hit).
+func _golpe(atk: String) -> Dictionary:
+	var at := float(S.get("atk_t", 0.0))
+	var hit: bool = S.get("atk_hit", false)
+	var dirg := String(S.get("atk_dir", "frente"))
+	var cf: Dictionary = Data.ctrl.get("ataque_rapido" if atk == "rapido" else "ataque_pesado", {})
+	var prep := float(cf.get("preparo", 0.05 if atk == "rapido" else 0.4))
+	var ativo := float(cf.get("ativo", 0.06 if atk == "rapido" else 0.07))
+	var rec := float(cf.get("recupera", 0.13)) if atk == "rapido" else float(cf.get("recupera_acerto" if bool(S.get("atk_landed", false)) else "recupera_erro", 0.5))
+	var p: Dictionary
+	if atk == "rapido":
+		var n := "rapido"
+		if dirg == "cima":
+			n = "rapido_cima"
+		elif dirg == "frente":
+			n = ["rapido", "rapido2", "rapido3"][clampi(int(S.get("combo", 0)), 0, 2)]
+		var prep_p: Dictionary = _pose(n + "_prep") if D["poses"].has(n + "_prep") else _pose("rapido_prep")
+		var hit_p: Dictionary = _pose("rapido_baixo_hit") if dirg == "baixo" else _pose(n + "_hit")
+		if not hit:
+			p = _mix(_pose("guarda"), prep_p, _ease_out(at / maxf(prep * 0.66, 0.001)))
+		else:
+			var kr := (at - prep - ativo) / maxf(rec, 0.001)
+			p = _mix(hit_p, _pose("rapido_rec"), smoothstep(0.0, 0.45, kr))
+			p = _mix(p, _pose("guarda"), smoothstep(0.45, 1.0, kr))
+		p["rigida"] = true
+		return p
+	# pesado: antecipação → ergue atrás (carga presa em 0,85·preparo) → desce nos últimos quadros → impacto → recuperação
+	var carga := float(S.get("carga", 0.0))
+	var topo := prep * 0.85
+	if not hit:
+		if at < prep * 0.22:
+			p = _mix(_pose("guarda"), _pose("pesado_ante"), _ease_out(at / (prep * 0.22)))
+		elif at < topo:
+			p = _mix(_pose("pesado_ante"), _pose("pesado_prep"), smoothstep(0.0, 1.0, (at - prep * 0.22) / (topo - prep * 0.22)))
+		else:
+			p = _mix(_pose("pesado_prep"), _pose("pesado_desce"), _ease_in((at - topo) / maxf(prep - topo, 0.001)))
+		if carga > 0.0 and at >= topo - 0.001:   # segurando: treme e ergue mais um pouco
+			var kc := clampf(carga / 0.8, 0.0, 1.0)
+			p = _pose("pesado_prep").duplicate(true)
+			p["bacia"] = [float(p["bacia"][0]) + sin(t * 70.0) * 0.5 * kc, float(p["bacia"][1]) + 1.2 * kc]
+			p["m_ang"] = float(p["m_ang"]) - 8.0 * kc
+			p["rosto"] = "esforco"
+	else:
+		var kh := (at - prep) / maxf(ativo, 0.001)
+		var hit_n := "pesado_cima_hit" if dirg == "cima" else "pesado_hit"
+		if kh <= 1.0:
+			p = _pose(hit_n).duplicate(true)
+		else:
+			var kr := (at - prep - ativo) / maxf(rec, 0.001)
+			p = _mix(_pose(hit_n), _pose("pesado_rec"), smoothstep(0.0, 0.35, kr))
+			p = _mix(p, _pose("guarda"), smoothstep(0.5, 1.0, kr))
+			if bool(S.get("atk_landed", false)) and kr < 0.6:
+				p["rosto"] = "vitoria"
+	p["rigida"] = true
+	return p
+
+
+## Pés: no chão ficam PLANTADOS no mundo e dão passos (ou seguem o ciclo da corrida, sincronizado com a velocidade);
+## no ar seguem a pose. Saída em pose["pes"] (local).
+func _pes_da_pose(p: Dictionary, dt: float, fixo: bool) -> void:
+	var base_pes: Array = p.get("pes", _pose("guarda")["pes"])
+	var alvo := [_v(base_pes[0]), _v(base_pes[1])]
+	var pos: Vector2 = S.get("pos", Vector2.ZERO)
+	var chao: bool = S.get("chao", true)
+	var v: Vector2 = S.get("vel", Vector2.ZERO)
+	if fixo or not chao or float(S.get("esquiva", 0.0)) > 0.0 or (String(S.get("atk", "")) == "pesado" and bool(S.get("atk_hit", false))):
+		for i in 2:
+			pes_loc[i] = alvo[i] if fixo or not chao else (pes_loc[i] as Vector2).lerp(alvo[i], minf(dt * 30.0, 1.0))
+			pes_mundo[i] = pos + Vector2((pes_loc[i] as Vector2).x * fx, (pes_loc[i] as Vector2).y)
+			passo[i] = {}
+		p["pes"] = [[pes_loc[0].x, pes_loc[0].y], [pes_loc[1].x, pes_loc[1].y]]
+		return
+	var C: Dictionary = D["corrida"]
+	var vx := absf(float(v.x))
+	if corre_k > 0.25 and vx > 60.0:
+		# ciclo: meia passada A e cadência crescem com a velocidade; apoio linear (pé parado no mundo), voo em arco
+		var vmax := float(Data.ctrl.get("max_run", 576.0))
+		var A := lerpf(6.0, float(C["meia_passada_max"]), clampf(vx / vmax, 0.0, 1.0))
+		var freq := lerpf(float(C["freq_min"]), float(C["freq_max"]), clampf(vx / vmax, 0.0, 1.0))
+		var duty := clampf((2.0 * A / maxf(vx, 1.0)) * freq, float(C.get("duty_min", 0.22)), float(C["duty_max"]))
+		fase = fposmod(fase + dt * freq, 1.0)
+		var meio: float = (float(alvo[0].x) + float(alvo[1].x)) * 0.5
+		for i in 2:
+			var s := fposmod(fase + 0.5 * i, 1.0)
+			var x: float
+			var y := 0.0
+			if s < duty:
+				x = A - 2.0 * A * (s / duty)
+			else:
+				var u := (s - duty) / (1.0 - duty)
+				x = -A + 2.0 * A * smoothstep(0.0, 1.0, u)
+				y = -sin(u * PI) * float(C["erguer"]) * clampf(vx / 300.0, 0.4, 1.0)
+			var off := -3.0 if i == 0 else 3.0
+			pes_loc[i] = Vector2(meio + off + x, y)
+			pes_mundo[i] = pos + Vector2((pes_loc[i] as Vector2).x * fx, (pes_loc[i] as Vector2).y)
+			passo[i] = {}
+		var qk := absf(sin(fase * TAU * 2.0))
+		p["bacia"] = [float(p["bacia"][0]), float(p["bacia"][1]) - qk * float(C["quique"])]
+		p["pe_ang"] = [-14.0 * sin(fase * TAU), -14.0 * sin(fase * TAU + PI)]
+	else:
+		for i in 2:
+			var loc: Vector2 = ((pes_mundo[i] as Vector2) - pos) * Vector2(fx, 1.0)
+			if (passo[i] as Dictionary).is_empty():
+				pes_loc[i] = Vector2(loc.x, 0.0)
+				var outro_no_ar: bool = not (passo[1 - i] as Dictionary).is_empty()
+				if loc.distance_to(alvo[i]) > 6.0 and not outro_no_ar:
+					passo[i] = {"de": loc, "para": alvo[i], "u": 0.0}
+			if not (passo[i] as Dictionary).is_empty():
+				var ps: Dictionary = passo[i]
+				ps["para"] = alvo[i]
+				ps["u"] = float(ps["u"]) + dt / 0.1
+				var u := clampf(float(ps["u"]), 0.0, 1.0)
+				pes_loc[i] = (ps["de"] as Vector2).lerp(ps["para"], smoothstep(0.0, 1.0, u)) + Vector2(0, -sin(u * PI) * 4.0)
+				if u >= 1.0:
+					passo[i] = {}
+			pes_mundo[i] = pos + Vector2((pes_loc[i] as Vector2).x * fx, (pes_loc[i] as Vector2).y)
+	p["pes"] = [[pes_loc[0].x, pes_loc[0].y], [pes_loc[1].x, pes_loc[1].y]]
+
+# ───────────────────────────── 3. MOLAS ─────────────────────────────
+
+func _mola_v(k: String, alvo_v: float, f: float, z: float, dt: float) -> float:
+	if not pose.has(k):
+		pose[k] = alvo_v
+		vel_c[k] = 0.0
+	if snap:
+		pose[k] = alvo_v
+		vel_c[k] = 0.0
+		return alvo_v
+	var x := float(pose[k])
+	var vv := _mola_impl(x, float(vel_c[k]), alvo_v, TAU * f, z, dt)
+	x += vv * dt
+	pose[k] = x
+	vel_c[k] = vv
+	return x
+
+
+## Mola amortecida integrada de forma IMPLÍCITA (estável com qualquer passo): devolve a velocidade nova.
+func _mola_impl(x: float, v: float, alvo_v: float, w: float, z: float, dt: float) -> float:
+	return (v + w * w * dt * (alvo_v - x)) / (1.0 + 2.0 * z * w * dt + w * w * dt * dt)
+
+
+func _molas(a: Dictionary, dt: float) -> void:
+	var M: Dictionary = D["molas"]
+	var rig: bool = a.get("rigida", false)
+	var fc := 60.0 if rig else float(M["corpo_f"])
+	var zc := 1.0 if rig else float(M["corpo_z"])
+	var fm := 60.0 if rig else float(M["marreta_f"])
+	var zm := 1.0 if rig else float(M["marreta_z"])
+	var b := _v(a["bacia"])
+	_mola_v("bx", b.x, fc, zc, dt)
+	_mola_v("by", b.y, fc, zc, dt)
+	_mola_v("ab", deg_to_rad(float(a.get("ab", 0.0))), fc, zc, dt)
+	_mola_v("tronco", deg_to_rad(float(a.get("tronco", 0.0))), fc, zc, dt)
+	_mola_v("cabeca", deg_to_rad(float(a.get("cabeca", 0.0))), fc * 0.8, zc * 0.8, dt)
+	var te := _v(a.get("t_extra", [0, 0]))
+	_mola_v("tex", te.x, fc, 1.0, dt)
+	_mola_v("tey", te.y, fc, 1.0, dt)
+	var mp := _v(a["m_pos"])
+	_mola_v("mx", mp.x, fm, zm, dt)
+	_mola_v("my", mp.y, fm, zm, dt)
+	var ma := deg_to_rad(float(a["m_ang"]))
+	if pose.has("ma"):   # ângulo pelo caminho mais curto
+		ma = float(pose["ma"]) + wrapf(ma - float(pose["ma"]), -PI, PI)
+	_mola_v("ma", ma, fm, zm, dt)
+	_mola_v("ant", deg_to_rad(float(a.get("antena", 0.0))), fc * 0.7, 0.8, dt)
+	# fitas: a curvatura também tem mola (a borracha balança um pouco depois do corpo)
+	var fb := 60.0 if rig else float(M.get("membro_f", 7.5))
+	var zb := 1.0 if rig else float(M.get("membro_z", 0.42))
+	var cv: Dictionary = a.get("curva", _pose("guarda")["curva"])
+	for nome in cv:
+		_mola_v("cb_" + nome, float(cv[nome][0]), fb, zb, dt)
+		_mola_v("cs_" + nome, float(cv[nome][1]), fb, zb, dt)
+	var maos: Array = a.get("maos", ["pega", "pega"])
+	var lv: Array = a.get("livre", [[0, 0], [0, 0]])
+	var pa: Array = a.get("pe_ang", [0, 0])
+	for i in 2:
+		var quer := 1.0 if String(maos[i]) != "pega" else 0.0
+		mao_k[i] = quer if snap or rig and lab.has("pose") else move_toward(float(mao_k[i]), quer, dt * 8.0)
+		_mola_v("lx%d" % i, float(lv[i][0]), fc, zc, dt)
+		_mola_v("ly%d" % i, float(lv[i][1]), fc, zc, dt)
+		_mola_v("pa%d" % i, deg_to_rad(float(pa[i])), fc, 1.0, dt)
+	pose["pes"] = a["pes"]
+	pose["atras"] = bool(a.get("atras", false))
+	pose["contato"] = a.get("contato", {})
+	pose["contato_k"] = float(a.get("contato_k", 1.0))
+	pose["sem_marreta"] = bool(a.get("sem_marreta", false))
+	pose["punho_livre"] = a.get("punho_livre", [])
+	pose["mao_livre_ang"] = a.get("mao_livre_ang", [])
+	var rr := String(a.get("rosto", "normal"))
+	# rostos do visual oficial que valem por cima da pose (eventos do jogo)
+	var ex := String(S.get("expr", ""))
+	if ex == "eliminado" or ex == "vitoria":
+		rr = ex
+	elif ex == "susto" and String(S.get("atk", "")) == "":
+		rr = "susto"
+	elif ex == "piscar" and rr == "normal":
+		rr = "piscar"
+	if rr != rosto:
+		rosto_t += dt
+		if rosto_t > 0.05 or rig:     # rosto muda por evento, sem piscar entre dois
+			rosto = rr
+			rosto_t = 0.0
+	else:
+		rosto_t = 0.0
+
+# ───────────────────────────── 4. JUNTAS ─────────────────────────────
+
+func _resolve() -> void:
+	var M: Dictionary = D["monta"]
+	var bac := Vector2(float(pose["bx"]), float(pose["by"]))
+	var ab := float(pose["ab"])
+	var at := ab + float(pose["tronco"])
+	var ac := at + float(pose["cabeca"])
+	var tp := bac + _v(M["tronco_na_pelve"]).rotated(ab) + Vector2(float(pose["tex"]), float(pose["tey"]))
+	J.clear()
+	J["bacia"] = bac
+	J["ab"] = ab
+	J["at"] = at
+	J["ac"] = ac
+	J["tronco"] = tp
+	var tq := Transform2D(ab, bac)
+	J["quadril_perto"] = tq * _pt("CA01-03", "hip_near")
+	J["quadril_longe"] = tq * _pt("CA01-03", "hip_far")
+	var tt := Transform2D(at, tp)
+	J["ombro_perto"] = tt * _pt("CA01-02", "shoulder_near")
+	J["ombro_longe"] = tt * _pt("CA01-02", "shoulder_far")
+	var pesc: Vector2 = tt * _pt("CA01-02", "neck")
+	J["pescoco"] = pesc + _v(M["pescoco"]).rotated(at)
+	J["lenco"] = pesc + _v(M["lenco"]).rotated(at)
+	J["cabeca"] = pesc + _v(M["cabeca"]).rotated(at)
+	# ── marreta PRIMEIRO (rígida): pivô relativo ao peito; as mãos saem das pegas; depois os braços
+	var mb: Dictionary = D["membros"]["braco"]
+	var Lb := float(mb["L"])
+	var alcance := Lb * float(mb["estica"])
+	var peito: Vector2 = ((J["ombro_perto"] as Vector2) + (J["ombro_longe"] as Vector2)) * 0.5
+	var ma: float = float(pose["ma"]) + float(m_lag[0])
+	var ref := peito + Vector2(float(pose["mx"]), float(pose["my"]))
+	var mang: Array = M["mao_ang"]
+	var g_nome := ["grip_rear", "grip_front"]
+	var gl: Vector2 = _pt("CA02-02", "grip")
+	for it in 2:   # alcance: se a pega não alcança o ombro, a marreta vem até a mão (a mão nunca solta do cabo)
+		for i in 2:
+			if float(mao_k[i]) >= 1.0:
+				continue
+			var sh: Vector2 = J["ombro_perto" if i == 0 else "ombro_longe"]
+			var ang := ma + deg_to_rad(float(mang[i]))
+			var w: Vector2 = Transform2D(ma, ref) * _pt("CA02-03", g_nome[i]) - gl.rotated(ang)
+			var dd := w.distance_to(sh)
+			if dd > alcance:
+				ref += (sh - w).normalized() * (dd - alcance)
+	var ct: Dictionary = pose.get("contato", {})
+	if not ct.is_empty() and not bool(pose.get("sem_marreta", false)):
+		var fp: Vector2 = Transform2D(ma, ref) * _pt("CA02-03", String(ct["face"]))
+		var al := _v(ct["alvo"])
+		if alvo_dx > 0.0 and al.x > 30.0:   # golpe para a frente com robô na frente: a face vai à borda do corpo dele
+			al.x = clampf(alvo_dx - 20.0, 30.0, al.x)
+		ref += (al - fp) * float(pose.get("contato_k", 1.0))
+		if hit_visto:
+			contato_err = (Transform2D(ma, ref) * _pt("CA02-03", String(ct["face"]))).distance_to(al)
+	J["m_ref"] = ref
+	J["ma"] = ma
+	var xm := Transform2D(ma, ref)
+	# mãos e braços
+	var pl: Array = pose.get("punho_livre", [])
+	var pla: Array = pose.get("mao_livre_ang", [])
+	for i in 2:
+		var lado := "perto" if i == 0 else "longe"
+		var sh: Vector2 = J["ombro_" + lado]
+		var ang := ma + deg_to_rad(float(mang[i]))
+		var w_pega: Vector2 = xm * _pt("CA02-03", g_nome[i]) - gl.rotated(ang)
+		var k := float(mao_k[i])
+		var w_livre: Vector2
+		var ang_livre: float
+		if pl.size() == 2:   # montagem neutra da MA02 (mãos abertas em posição absoluta)
+			w_livre = _v(pl[i])
+			ang_livre = deg_to_rad(float(pla[i]))
+		else:
+			w_livre = sh + Vector2(float(pose["lx%d" % i]), float(pose["ly%d" % i]))
+			if w_livre.distance_to(sh) < 1.0:
+				w_livre = sh + Vector2(-2.0, Lb * 0.9)
+			ang_livre = (w_livre - sh).angle() + (0.0 if i == 1 else 0.0)
+		var w := w_pega.lerp(w_livre, smoothstep(0.0, 1.0, k))
+		if w.distance_to(sh) > alcance and k > 0.0:
+			w = sh + (w - sh).normalized() * alcance
+		J["punho_" + lado] = w
+		J["forma_" + lado] = "aberta" if k >= 0.5 else "pega"
+		J["mao_ang_" + lado] = ang if k < 0.5 else lerp_angle(ang, ang_livre, smoothstep(0.0, 1.0, k))
+	# pernas: pé (sola no chão) → tornozelo; perna esticada demais = o pé sobe junto (a fita nunca passa do limite)
+	var mp_: Dictionary = D["membros"]["perna"]
+	var Lp := float(mp_["L"]) * float(mp_["estica"])
+	var sola := _v(M["sola"])
+	for i in 2:
+		var lado := "perto" if i == 0 else "longe"
+		var pe := _v(pose["pes"][i])
+		var pa := float(pose["pa%d" % i])
+		var tz := pe - sola.rotated(pa)
+		var hp: Vector2 = J["quadril_" + lado]
+		if tz.distance_to(hp) > Lp:
+			var novo := hp + (tz - hp).normalized() * Lp
+			pe += novo - tz
+			tz = novo
+		J["tornozelo_" + lado] = tz
+		J["pe_" + lado] = pe
+		J["pa_" + lado] = pa
+
+
+# ───────────────────────────── secundário ─────────────────────────────
+
+func _secundario(dt: float) -> void:
+	var M: Dictionary = D["molas"]
+	var pos: Vector2 = S.get("pos", Vector2.ZERO)
+	var cl: Vector2 = J["cabeca"]
+	var cab_w := pos + Vector2(cl.x * fx, cl.y)
+	var cv := (cab_w - cab_pos_ant) / dt if cab_pos_ant != Vector2.ZERO else Vector2.ZERO
+	var ca := (cv - cab_vel_ant) / dt
+	cab_vel_ant = cv
+	cab_pos_ant = cab_w
+	ca = ca.limit_length(9000.0)
+	# antena: a ponta fica para trás na aceleração (espaço local: x pelo lado)
+	var alvo_a := clampf(-ca.x * fx * 0.00012 + ca.y * 0.00004, -0.7, 0.7)
+	antena[1] = _mola_impl(float(antena[0]), float(antena[1]), alvo_a, TAU * float(M["antena_f"]), float(M["antena_z"]), dt)
+	antena[0] = clampf(float(antena[0]) + float(antena[1]) * dt, -0.9, 0.9)
+	# lenço: as pontas giram em volta do nó — sobem com o vento da corrida e da queda, caem na subida; tremulam
+	var v: Vector2 = S.get("vel", Vector2.ZERO)
+	var alvo_l := clampf(float(v.x) * fx / 576.0 * 0.55 + float(v.y) / 1400.0 * 0.45, -0.45, 0.85)
+	alvo_l += clampf(-ca.x * fx * 0.00005, -0.25, 0.25)
+	lenco[1] = _mola_impl(float(lenco[0]), float(lenco[1]), alvo_l, TAU * float(M["lenco_f"]), float(M["lenco_z"]), dt)
+	lenco[0] = clampf(float(lenco[0]) + float(lenco[1]) * dt, -0.6, 1.0)
+	# peso da cabeça da marreta (pêndulo curto na aceleração do corpo, só fora dos golpes)
+	if String(S.get("atk", "")) == "" and not lab.has("pose"):
+		var alvo_m := clampf(-float(acc.x) * fx * 0.00004, -0.12, 0.12)
+		m_lag[1] = _mola_impl(float(m_lag[0]), float(m_lag[1]), alvo_m, sqrt(300.0), 0.52, dt)
+		m_lag[0] = float(m_lag[0]) + float(m_lag[1]) * dt
+	else:
+		m_lag[0] = lerpf(float(m_lag[0]), 0.0, minf(dt * 20.0, 1.0))
+		m_lag[1] = 0.0
+
+# ───────────────────────────── transformações e fitas ─────────────────────────────
+
+func _resolve_xf() -> void:
+	XF.clear()
+	RB.clear()
+	var at: float = J["at"]
+	var ac: float = J["ac"]
+	XF["pelve"] = Transform2D(float(J["ab"]), J["bacia"])
+	XF["tronco"] = Transform2D(at, J["tronco"])
+	XF["pescoco"] = Transform2D(at + (ac - at) * 0.5, J["pescoco"])
+	XF["lenco"] = Transform2D(at, J["lenco"])
+	XF["cabeca"] = Transform2D(ac, J["cabeca"])
+	XF["antena"] = Transform2D(ac + float(pose.get("ant", 0.0)) + float(antena[0]), XF["cabeca"] * _pt("CA01-01", "antenna"))
+	XF["marreta"] = Transform2D(float(J["ma"]), J["m_ref"])
+	var mb: Dictionary = D["membros"]["braco"]
+	var mp_: Dictionary = D["membros"]["perna"]
+	var lr: Array = D["monta"]["mao_larg_aberta"]
+	for i in 2:
+		var lado := "perto" if i == 0 else "longe"
+		XF["bota_" + lado] = Transform2D(float(J["pa_" + lado]), J["tornozelo_" + lado])
+		var w: Vector2 = J["punho_" + lado]
+		if String(J["forma_" + lado]) == "pega":
+			XF["mao_" + lado] = Transform2D(float(J["mao_ang_" + lado]), w)
+		else:
+			var kk := float(lr[i]) / maxf(float(lr[0]), float(lr[1]))
+			XF["mao_" + lado] = Transform2D(float(J["mao_ang_" + lado]), Vector2(kk, kk), 0.0, w)
+		_fita("braco_" + lado, J["ombro_" + lado], w, mb, i)
+		_fita("perna_" + lado, J["quadril_" + lado], J["tornozelo_" + lado], mp_, i)
+	var topo_c: Vector2 = XF["cabeca"] * Vector2(0.0, -33.0)
+	topo_y = minf(topo_c.y, (XF["antena"] as Transform2D).origin.y - 6.0)
+
+
+## Fita contínua a→b: Bézier quadrática com a curvatura da pose (bow/skew relativos à corda, dobra para o lado
+## preferido do membro de forma contínua); comprimida, abaula (o arco nunca encolhe abaixo de 85% do repouso).
+## Amostrada em NF segmentos; a textura corre pelo comprimento do arco (v) e atravessa a largura (u).
+func _fita(nome: String, a: Vector2, b: Vector2, m: Dictionary, i: int) -> void:
+	var dv := b - a
+	var d := maxf(dv.length(), 0.001)
+	var u := dv / d
+	var n := Vector2(-u.y, u.x)
+	var pref := _v(m["pref"][i]).normalized()
+	var sg := clampf(n.dot(pref) * 4.0, -1.0, 1.0)
+	var bow := float(pose.get("cb_" + nome, 0.3))
+	var skew := float(pose.get("cs_" + nome, 0.0))
+	var L0 := float(m["L"])
+	var lmin := L0 * 0.85
+	if d < lmin:
+		bow = signf(bow if bow != 0.0 else 1.0) * maxf(absf(bow), 2.0 * sqrt(3.0 * d * (lmin - d) / 8.0) / d)
+	bow = clampf(bow, -0.8, 0.8)
+	var c := (a + b) * 0.5 + u * clampf(skew, -0.5, 0.5) * d + n * bow * sg * d
+	var P := PackedVector2Array()
+	var ls := PackedFloat32Array()
+	P.resize(NF + 1)
+	ls.resize(NF + 1)
+	P[0] = a
+	ls[0] = 0.0
+	for k in range(1, NF + 1):
+		var tt := float(k) / NF
+		P[k] = a * (1.0 - tt) * (1.0 - tt) + c * 2.0 * (1.0 - tt) * tt + b * tt * tt
+		ls[k] = ls[k - 1] + P[k].distance_to(P[k - 1])
+	var tot := maxf(ls[NF], 0.001)
+	var hw := float(m["larg"]) * clampf(sqrt(L0 / tot), 0.8, 1.1) * 0.5
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	pts.resize(2 * (NF + 1))
+	uvs.resize(2 * (NF + 1))
+	for k in NF + 1:
+		var tt := float(k) / NF
+		var tg := (c - a) * (1.0 - tt) + (b - c) * tt
+		var nn := Vector2(-tg.y, tg.x).normalized() if tg.length_squared() > 1e-8 else n
+		var vv := ls[k] / tot
+		pts[2 * k] = P[k] - nn * hw
+		uvs[2 * k] = Vector2(0.0, vv)
+		pts[2 * k + 1] = P[k] + nn * hw
+		uvs[2 * k + 1] = Vector2(1.0, vv)
+	RB[nome] = [pts, uvs]
+
+# ───────────────────────────── 5. DESENHO ─────────────────────────────
+
+func _base() -> Transform2D:
+	var tr := Vector2((1.0 if tremor % 2 == 0 else -1.0) if tremor > 0 else 0.0, 0.0)
+	var b := Transform2D(0.0, Vector2(fx, 1.0), 0.0, tr)
+	if bool(S.get("rolando", false)):   # arremesso: o corpo inteiro gira em torno da bacia (giro do visual oficial)
+		var c: Vector2 = J.get("bacia", Vector2(0, -25))
+		var g := float(S.get("giro", 0.0)) * fx
+		b = b * Transform2D(g, c - c.rotated(g))
+	return b
+
+
+func _tex(cod: String) -> Texture2D:
+	return TXC[cod] if TXC.has(cod) else PC[cod]["tex"]
+
+
+func _peca(b: Transform2D, xf: Dictionary, cod: String, chave: String, tinta: Color, tx: Texture2D = null) -> void:
+	if not xf.has(chave):
+		return
+	var tex := tx if tx != null else _tex(cod)
+	if tex == null:
+		return
+	draw_set_transform_matrix(b * (xf[chave] as Transform2D) * (PC[cod]["xf"] as Transform2D))
+	draw_texture(tex, Vector2.ZERO, tinta)
+
+
+func _draw() -> void:
+	if not ok or XF.is_empty():
+		return
+	if r != null and is_instance_valid(r) and (not r.alive or not r.visible):
+		return
+	var _pf := Perf.t0()
+	for f_ in fantasmas:
+		var c0: Color = f_[4]
+		_desenha_corpo(f_[0], f_[1], f_[2], Color(c0.r, c0.g, c0.b, float(f_[5]) * (1.0 - float(f_[3]) / 0.28)))
+	_desenha_corpo(XF, RB, _base(), Color(1, 1, 1).lerp(Color(1.8, 1.8, 1.7), flash))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	Perf.add("rig_ma02_desenho", _pf)
+
+
+func _desenha_corpo(xf: Dictionary, rb: Dictionary, b: Transform2D, tinta: Color) -> void:
+	var atras := bool(pose.get("atras", false))
+	var sem := bool(pose.get("sem_marreta", false))
+	for item in D["ordem"]:
+		var it := String(item)
+		if it == "braco_distante" and atras and not sem:   # marreta atrás do corpo (golpe erguido): ela e a mão de trás antes
+			_peca(b, xf, "CA02-03", "marreta", tinta)
+			_mao(b, xf, "longe", tinta)
+		if PECA.has(it):
+			if it == "marreta" and (atras or sem):
+				continue
+			_peca(b, xf, PECA[it][0], PECA[it][1], tinta)
+		elif FITA.has(it):
+			_desenha_fita(b, rb, FITA[it], "CA01-04_faixa" if it.begins_with("braco") else "CA01-05_faixa", tinta)
+		elif it == "expressao":
+			_peca(b, xf, "CA01-01", "cabeca", tinta, TXR.get(rosto, TXR.get("normal")))
+		elif it == "lenco":
+			_desenha_lenco(b, xf, tinta)
+		elif it == "mao_distante":
+			if not atras or sem:
+				_mao(b, xf, "longe", tinta)
+		elif it == "mao_proxima":
+			_mao(b, xf, "perto", tinta)
+
+
+func _mao(b: Transform2D, xf: Dictionary, lado: String, tinta: Color) -> void:
+	var forma := String(J.get("forma_" + lado, "pega"))
+	_peca(b, xf, "CA02-02" if forma == "pega" else "CA02-01", "mao_" + lado, tinta)
+
+
+func _desenha_fita(b: Transform2D, rb: Dictionary, nome: String, cod: String, tinta: Color) -> void:
+	if not rb.has(nome):
+		return
+	var tex := _tex(cod)
+	if tex == null:
+		return
+	var f: Array = rb[nome]
+	var cores := PackedColorArray()
+	cores.resize((f[0] as PackedVector2Array).size())
+	cores.fill(tinta)
+	draw_set_transform_matrix(b)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), IDX, f[0], cores, f[1], PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+
+
+## Lenço: malha 6×4 sobre a textura inteira; cada vértice ATRÁS do nó gira em volta dele com peso crescente até a
+## ponta (a parte do pescoço e o nó ficam presos). Tremula um pouco com a velocidade.
+func _desenha_lenco(b: Transform2D, xf: Dictionary, tinta: Color) -> void:
+	if not xf.has("lenco"):
+		return
+	var cod := "CA02-06"
+	var tex := _tex(cod)
+	if tex == null:
+		return
+	var pc: Dictionary = PC[cod]
+	var xt: Transform2D = pc["xf"]
+	var no_: Vector2 = pc["pts"]["knot"]
+	var ts := tex.get_size()
+	var borda := (xt * Vector2.ZERO).x
+	var vao := maxf(no_.x - borda, 0.001)
+	var v: Vector2 = S.get("vel", Vector2.ZERO)
+	var flut := 0.05 + 0.1 * clampf(v.length() / 576.0, 0.0, 1.0)
+	var cols := 6
+	var linhas := 4
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var xl: Transform2D = xf["lenco"]
+	for j in linhas + 1:
+		for i in cols + 1:
+			var uv := Vector2(float(i) / cols, float(j) / linhas)
+			var q: Vector2 = xt * (uv * ts)
+			var w := pow(clampf((no_.x - q.x) / vao, 0.0, 1.0), 1.3)
+			var ang := (float(lenco[0]) + sin(t * 8.0 + w * 3.0 + q.y * 0.15) * flut) * w
+			pts.append(xl * (no_ + (q - no_).rotated(ang)))
+			uvs.append(uv)
+	var idx := PackedInt32Array()
+	for j in linhas:
+		for i in cols:
+			var a := j * (cols + 1) + i
+			idx.append_array([a, a + 1, a + cols + 2, a, a + cols + 2, a + cols + 1])
+	var cores := PackedColorArray()
+	cores.resize(pts.size())
+	cores.fill(tinta)
+	draw_set_transform_matrix(b)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cores, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+
+# ───────────────────────────── ganchos do visual oficial ─────────────────────────────
+
+## Dano do motor (robot_visual.hurt): "leve" ou "arremesso"; dir = lado de onde veio o golpe.
+func reagir(tipo: String, dirp: float, _ponto := Vector2.ZERO) -> bool:
+	reacao = {"tipo": tipo, "t": 0.0, "dir": dirp}
+	reacoes_n += 1
+	flash = 1.0
+	rosto = "susto"
+	return true
+
+
+## Rastro (esquiva): cópia da pose atual na cor do jogador, some em 0,28 s.
+func fantasma(alfa: float) -> void:
+	if XF.is_empty():
+		return
+	var cj := Color(0.6, 0.8, 1.0)
+	if r != null and is_instance_valid(r) and r.get("vis") != null:
+		cj = Data.COLORS[clampi(int(r.vis.color_idx), 0, 3) % Data.COLORS.size()]
+	fantasmas.append([XF.duplicate(), RB.duplicate(), _base(), 0.0, cj, alfa * 0.7])
+	if fantasmas.size() > 5:
+		fantasmas.pop_front()
+
+
+## Robô mais perto À FRENTE, na faixa de altura do golpe (só leitura das posições; chamado só no quadro do acerto).
+func _alvo_perto() -> float:
+	if r == null or not is_instance_valid(r) or r.get("main") == null or r.main.get("robots") == null:
+		return float(lab.get("alvo_dx", -1.0))
+	var melhor := -1.0
+	for o in r.main.robots:
+		if o == r or not is_instance_valid(o) or not bool(o.alive):
+			continue
+		var dx: float = (o.position.x - r.position.x) * fx
+		if dx <= 0.0 or dx > 110.0 or absf(o.position.y - r.position.y) > 60.0:
+			continue
+		if melhor < 0.0 or dx < melhor:
+			melhor = dx
+	return melhor
+
+
+## Ponto da marreta em coordenadas do ROBÔ (pés na origem; x já espelhado pelo lado) — para os testes conferirem o
+## contato com a área de acerto do motor. ponto: centro | frente | impact_lower | impact_upper
+func marreta_no_robo(ponto := "centro") -> Vector2:
+	if not J.has("m_ref"):
+		return Vector2.ZERO
+	var c: Vector2 = Transform2D(float(J["ma"]), J["m_ref"]) * _pt("CA02-03", ponto)
+	return Vector2(c.x * fx, c.y)
+
+
+## Distância (px de jogo) entre o ponto de pegada de cada mão fechada e a pega do cabo — tem de ser ~0 (mão não desliza).
+func deslize_maos() -> float:
+	if not J.has("m_ref"):
+		return 0.0
+	var e := 0.0
+	var xm := Transform2D(float(J["ma"]), J["m_ref"])
+	for i in 2:
+		var lado := "perto" if i == 0 else "longe"
+		if String(J["forma_" + lado]) != "pega":
+			continue
+		var g: Vector2 = (XF["mao_" + lado] as Transform2D) * _pt("CA02-02", "grip")
+		e = maxf(e, g.distance_to(xm * _pt("CA02-03", ["grip_rear", "grip_front"][i])))
+	return e
+
+
+func relatorio() -> Dictionary:
+	return {"ms_medio": ms_soma / maxf(float(ms_n), 1.0), "ms_max": ms_max, "quadros": ms_n, "reacoes": reacoes_n}
