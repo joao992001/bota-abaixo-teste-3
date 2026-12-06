@@ -40,7 +40,16 @@ Este quadro é o que permite outro chat continuar EXATAMENTE de onde o anterior 
 - **O trabalho e o bloco detalhado (passos, próximo passo) estão na branch `claude/dv08-marretao-ma02`.** Base técnica:
   rig compacto do MP13 (`798fff9`) + kit `docs/manuais/rig.md` (RC03–RC05).
 - Arquivos reservados (na branch experimental): `art/src/ma02/`, `art/out/ma02/`, `game/assets/robo/ma02/`,
-  `game/player/rig/rig_ma02.gd`, `data/rigs/marretao_ma02.json`, bloco `--ma02` do `game/main.gd`, `ma02_*` no `driver.gd`.
+  `game/player/rig/rig_ma02.gd`, `data/rigs/marretao_ma02.json`, bloco `--ma02` do `game/main.gd`, `ma02_*` no `driver.gd`,
+  `game/tests/ma02_lab.gd`, entradas `MA02-*` de `tools/anim_lancadores.json`.
+- Passos: [x] 1 arte ativa (`art/src/ma02/deriva.py` → `game/assets/robo/ma02/`, + variantes de cor de jogador)
+  [x] 2 montagem do `rig_ma02.json` (`art/src/ma02/monta_ma02.py` → `data/rigs/marretao_ma02.json`; neutro/guarda = MA02)
+  [x] 3 pivôs/escala a 1× e 0,727× (`--ma02lab=DIR`) [x] 4–7 fitas, mãos nas pegas, 6 rostos, antena/lenço
+  [x] 8–9 poses no relógio do motor + contato no quadro do acerto [x] 10 `--ma02` no Canteiro com bots
+  [x] 11a `--so=ma02` 13/13 ok · A/B `fisica_diferente_em=0` [ ] 11b luta gravada, desempenho, bateria, .exe, registro
+- **Próximo passo exato:** terminar a captura `--capab=DIR --capab-rig=ma02` (CAPAB_SO=luta,luta_zoom), medir
+  `--perf-derruba` 4×Marretão com/sem `--ma02`, bateria completa, `tools/exportar.sh` (ZIP), registro
+  `docs/revisoes/dv08_marretao_ma02.md`, entregar.
 
 ## AGUARDANDO USUÁRIO
 - **DV02 · NOVA DIREÇÃO DOS PERSONAGENS (2026-12-05, sessão 018QUPBQ…) — o CONCEITO chegou (MA02 V2.0, 2026-12-06): ver DV08 em EM ANDAMENTO.** Antes: aguardava o conceito simplificado do Marretão
