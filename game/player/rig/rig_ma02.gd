@@ -881,7 +881,9 @@ func _desenha_efeitos(b: Transform2D) -> void:
 		var e1: Array = rastro[i]
 		var al := 0.55 * (1.0 - float(e1[2]) / 0.1) * float(i) / float(n)
 		if al > 0.01:
-			draw_colored_polygon(PackedVector2Array([e0[0], e0[1], e1[1], e1[0]]), Color(1.0, 0.98, 0.9, al))
+			# primitiva (sem triangulação): o quadrilátero pode virar laço quando a marreta inverte
+			var c := Color(1.0, 0.98, 0.9, al)
+			draw_primitive(PackedVector2Array([e0[0], e0[1], e1[1], e1[0]]), PackedColorArray([c, c, c, c]), PackedVector2Array())
 	if XF.has("marreta") and String(S.get("atk", "")) == "pesado" and not bool(S.get("atk_hit", false)):
 		var hp: Dictionary = Data.ctrl["ataque_pesado"]
 		var prep := float(hp["preparo"])
