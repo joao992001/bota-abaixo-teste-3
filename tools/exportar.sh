@@ -19,6 +19,9 @@ mkdir -p out/build/windows out/build/linux
 "$GODOT" --headless --path "$TMP/game" --import > /dev/null 2>&1 || true
 "$GODOT" --headless --path "$TMP/game" --export-release "Windows" "$ROOT/out/build/windows/Bota-Abaixo.exe"
 "$GODOT" --headless --path "$TMP/game" --export-release "Linux" "$ROOT/out/build/linux/Bota-Abaixo.x86_64"
+# lançadores .bat das demonstrações do rig (lista em tools/anim_lancadores.json) + zip opcional do pacote:
+#   ZIP=Bota-Abaixo-RC04-F15-Marretao.zip tools/exportar.sh
+python3 tools/anim.py lancadores ${ZIP:+--zip "$ZIP"}
 if command -v makensis > /dev/null; then
 	makensis -V2 tools/instalador.nsi
 fi

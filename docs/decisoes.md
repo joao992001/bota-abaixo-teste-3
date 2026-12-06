@@ -55,3 +55,6 @@
 - O usuário não quis temas novos nas arenas (desfeito); o pedido era refazer UI/HUD. Escolheu a proposta B (cartoon chapado).
 - Cartões dos jogadores foram para baixo da tela (o topo fica só com o título da rodada); somem para 35% quando um robô passa atrás.
 
+
+## 2026-12-05 — DV02: nova direção dos personagens
+- Direção anterior dos robôs (RC05, DV01, MP13) descontinuada; MP13 removido do projeto (histórico em `798fff9`). Princípios de Ultimate Chicken Horse, sem copiar: robôs operários pequenos, desajeitados e engraçados, membros elásticos, cores chapadas. Metodologia: conceito → montagem mínima → demo → escala real → validar → ampliar. Registro: `docs/revisoes/dv02/DV02_redirecionamento.md` — usuário.

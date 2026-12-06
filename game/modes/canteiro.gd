@@ -37,6 +37,8 @@ var t := 0.0
 var cycle_state := "calma"
 var target = null
 var tex := {}
+var pecas_mar := {}            # Fase 2: nome da peça → [x, y, w, h] (px da cena)
+var tema_mar := false          # Fase 2 (cena: cargueiro): tábuas, lajes de mármore e contêineres no tema do mar
 var extras: Array = []        # cenas seguintes do manifesto (estacas, grelhas, piso, entulhos)
 var quiet := false             # virada da fase: desaba tudo sem um texto por peça
 var pillars_down := false
@@ -45,6 +47,8 @@ var mute_hit := false          # marretada do robô: o som é o clang aprovado (
 func setup(m: Node, lv) -> void:
 	main = m
 	cfg = m.demo.cfg["canteiro"]
+	for k in m.get_meta("estudo_canteiro", {}):   # estudo de equilíbrio (driver): sobrepõe números sem mexer no JSON
+		cfg[k] = m.get_meta("estudo_canteiro")[k]
 	for k in ["laje_0", "laje_1", "laje_2", "andaime", "viga", "viga4", "pilar", "escora", "laje_pedaco_0", "laje_pedaco_2"]:
 		tex[k] = Data.tex("canteiro/" + k)
 	for k in ["plataforma", "estaca", "grelha"]:
@@ -72,6 +76,16 @@ func setup(m: Node, lv) -> void:
 	for i in ters.size():   # chão do térreo (dos lados): firme; só some na virada da fase (collapse_all)
 		var g: Array = ters[i]
 		_add("terreo", Rect2(g[0] * T, g[1] * T, g[2] * T, g[3] * T), 999, true, false, i, ETAPA_LAJE)
+	var conts: Array = lay.get("conteineres", [])
+	for i in conts.size():   # Fase 2: contêineres (sólidos, empilham; quebram e caem como as outras peças)
+		var c0: Array = conts[i]
+		_add("conteiner", Rect2(c0[0] * T, c0[1] * T, c0[2] * T, c0[3] * T), int(cfg.get("conteiner_hp", 3)), false, false, i, int(c0[4]))
+	tema_mar = String(lv.prop("cena", "")) == "cargueiro"
+	if tema_mar:   # arte de cada peça recortada da fotografia (f2_jogo.py → pecas.json: x, y, w, h em px da cena)
+		var js = JSON.parse_string(FileAccess.get_file_as_string("res://assets/cargueiro/pecas.json"))
+		pecas_mar = js if js is Dictionary else {}
+		for k in 7:
+			tex["cont_%d" % k] = Data.tex("cargueiro/cont_%d" % k)
 	extras = lay.get("cenas_extra", [])
 	for c in extras:   # cenas seguintes: plataformas sobre estaca e grelhas de poço
 		var n: int = c["ordem"]
@@ -88,6 +102,8 @@ func setup(m: Node, lv) -> void:
 	lv.grab_solid = func(c: Vector2i) -> bool: return owner_of.has(c) and owner_of[c]["kind"] == "laje"
 
 func _add(kind: String, r: Rect2, hp: int, nucleo: bool, oneway: bool, idx: int, etapa := 1) -> void:
+	if kind != "terreo" and not nucleo:   # A64: mais vida para as peças (o combate segue quebrando, só mais devagar)
+		hp = maxi(1, roundi(hp * float(cfg.get("vida_mult", 1.0))))
 	var body: StaticBody2D = AnimatableBody2D.new() if kind in ["andaime", "estaca", "prancha"] else StaticBody2D.new()   # G12 move o deque (andaime no Térreo, plataforma sobre estaca na Fundação)
 	if body is AnimatableBody2D:
 		body.sync_to_physics = false
@@ -103,7 +119,7 @@ func _add(kind: String, r: Rect2, hp: int, nucleo: bool, oneway: bool, idx: int,
 	add_child(body)
 	var p := {"kind": kind, "rect": r, "hp": hp, "max": hp, "nucleo": nucleo, "body": body, "state": 0, "crit_t": 0.0,
 		"warn_t": 0.0, "fallen": false, "shake": 0.0, "idx": idx, "evt": "", "y0": r.position.y, "oneway": oneway, "etapa": etapa,
-		"escora_hp": int(cfg["escora_hp"]) if kind == "laje" and not nucleo else 0}
+		"escora_hp": escora_max() if kind == "laje" and not nucleo else 0}
 	body.set_meta("canteiro", p)
 	parts.append(p)
 	_claim(p)
@@ -170,8 +186,21 @@ func restore_body(p: Dictionary, r: Rect2) -> void:
 	_claim(p)
 
 # ---------------------------------------------------------------- dano
+## A64: vida das escoras também escala com vida_mult.
+func escora_max() -> int:
+	return maxi(1, roundi(int(cfg["escora_hp"]) * float(cfg.get("vida_mult", 1.0))))
+
 ## Aplica dano estrutural. O núcleo só treme e solta poeira.
-func damage(p: Dictionary, amount: int, at: Vector2) -> void:
+var estat := {}               # estudo de equilíbrio: HP tirado das peças por FONTE (impacto, luta, marretada, cascata…)
+
+func damage(p: Dictionary, amount: int, at: Vector2, fonte := "outros") -> void:
+	var _pf := Perf.t0()
+	if not p["fallen"] and p["crit_t"] <= 0.0 and p["evt"] == "" and p["kind"] != "terreo" and not p["nucleo"]:
+		estat[fonte] = int(estat.get(fonte, 0)) + mini(amount, int(p["hp"]))
+	damage_perf(p, amount, at)
+	Perf.add("sub_canteiro_dano", _pf)
+
+func damage_perf(p: Dictionary, amount: int, at: Vector2) -> void:
 	if p["fallen"] or p["crit_t"] > 0.0 or p["evt"] != "" or p["kind"] == "terreo":
 		return
 	p["shake"] = 0.3
@@ -193,6 +222,82 @@ func damage(p: Dictionary, amount: int, at: Vector2) -> void:
 		p["crit_t"] = float(cfg["aviso_queda_s"])   # aviso final: range, treme forte, pedrinhas caindo
 		Audio.play("terremoto", 1.5, -4.0)
 
+## Peça com arte própria da fotografia (Fase 2)? Desenha (inclinando junto no aviso) e devolve true.
+func _peca_mar(p: Dictionary, o: Vector2, tilt := 0.0) -> bool:
+	if p.get("oculta", false):   # desenhada por um mecanismo (ex.: a rede M6 em mec_rede.gd)
+		return true
+	var nome := "p%d_%s_%d" % [int(p["etapa"]), String(p["kind"]), int(p["idx"])]
+	if not pecas_mar.has(nome):
+		return false
+	var tx: Texture2D = Data.tex("cargueiro/" + nome)
+	if tx == null:
+		return false
+	var q: Array = pecas_mar[nome]
+	var org: Vector2 = main.level.etapa_rect(int(p["etapa"])).position
+	var dy: float = (p["rect"] as Rect2).position.y - float(p["y0"])   # peça que se move (maré, G12): a arte vai junto
+	var rr := Rect2(org + Vector2(float(q[0]), float(q[1]) + dy) + o, Vector2(float(q[2]), float(q[3])))
+	if tilt != 0.0:
+		var piv: Vector2 = (p["rect"] as Rect2).get_center() + o
+		draw_set_transform(piv, tilt, Vector2.ONE)
+		draw_texture_rect(tx, Rect2(rr.position - piv, rr.size), false)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		draw_texture_rect(tx, rr, false)
+	var st := int(p["state"])
+	if st >= 1:   # rachaduras por cima da arte (mesmo traço das fotos)
+		var r: Rect2 = p["rect"]
+		var c := r.get_center() + o
+		draw_polyline(PackedVector2Array([c + Vector2(-20, -8), c + Vector2(-6, 2), c + Vector2(-14, 8), c + Vector2(4, 14)]), Color("#2a1a2e"), 3.0)
+		if st >= 2:
+			draw_polyline(PackedVector2Array([c + Vector2(30, -8), c + Vector2(22, 4), c + Vector2(34, 12)]), Color("#2a1a2e"), 3.0)
+	return true
+
+## ---- Fase 2 (tema do mar): desenho das peças que quebram, no traço das fotografias aprovadas
+func _tabua_mar(r: Rect2, o: Vector2, st: int) -> void:
+	var a := Rect2(r.position + o + Vector2(0, -2), Vector2(r.size.x, 20))
+	draw_rect(a, Color("#c98a4b"))
+	draw_rect(Rect2(a.position.x, a.end.y - 5.0, a.size.x, 5.0), Color("#9a6a3a"))
+	var x := a.position.x + 32.0
+	while x < a.end.x - 8.0:
+		draw_line(Vector2(x, a.position.y + 4.0), Vector2(x, a.end.y - 6.0), Color("#9a6a3a"), 3.0)
+		x += 64.0
+	draw_rect(a, Color("#2a1a2e"), false, 3.0)
+	if st >= 1:
+		var c := a.get_center()
+		draw_polyline(PackedVector2Array([c + Vector2(-18, -10), c + Vector2(-4, 0), c + Vector2(-12, 4), c + Vector2(6, 10)]), Color("#2a1a2e"), 3.0)
+
+func _conteiner_mar(p: Dictionary, o: Vector2) -> void:
+	var r: Rect2 = p["rect"]
+	var tx: Texture2D = tex.get("cont_%d" % (int(p["idx"]) % 7))
+	var rr := Rect2(r.position + o, r.size)
+	if tx != null:
+		draw_texture_rect(tx, rr, false)
+	else:
+		draw_rect(rr, Color("#d14b4b"))
+	var st := int(p["state"])
+	var ink := Color("#2a1a2e")
+	if st >= 1:   # rachadura (o mesmo traço das fotografias)
+		var q := rr.position + Vector2(rr.size.x * 0.3, 4)
+		draw_polyline(PackedVector2Array([q, q + Vector2(10, 18), q + Vector2(-2, 28), q + Vector2(12, 44)]), ink, 3.0)
+	if st >= 2:   # amassado: furo escuro e segunda rachadura
+		var q2 := rr.position + Vector2(rr.size.x * 0.7, rr.size.y - 4)
+		draw_polyline(PackedVector2Array([q2, q2 + Vector2(-8, -14), q2 + Vector2(4, -22)]), ink, 3.0)
+		draw_circle(rr.position + Vector2(rr.size.x * 0.55, rr.size.y * 0.5), 9.0, Color(0, 0, 0, 0.45))
+
+func _laje_marmore(lr: Rect2, st: int) -> void:
+	var a := Rect2(lr.position + Vector2(0, -6), Vector2(lr.size.x, 34))
+	draw_rect(a, Color("#f0e6d0"))
+	draw_rect(Rect2(a.position.x, a.end.y - 10.0, a.size.x, 10.0), Color("#cbbd9e"))
+	draw_rect(Rect2(a.position.x, a.position.y + 10.0, a.size.x, 6.0), Color("#e8bc4a"))   # friso de ouro
+	var x := a.position.x + 12.0
+	while x < a.end.x - 16.0:   # greca entalhada
+		draw_polyline(PackedVector2Array([Vector2(x, a.end.y - 12), Vector2(x, a.end.y - 20), Vector2(x + 10, a.end.y - 20), Vector2(x + 10, a.end.y - 14)]), Color("#b58a2a"), 2.0)
+		x += 22.0
+	draw_rect(a, Color("#2a1a2e"), false, 3.0)
+	if st >= 1:
+		var c := a.get_center()
+		draw_polyline(PackedVector2Array([c + Vector2(-16, -16), c + Vector2(-2, -2), c + Vector2(-10, 6), c + Vector2(8, 16)]), Color("#2a1a2e"), 3.0)
+
 ## Layout a partir das cenas do manifesto. Limitação atual (documentada no manual): laje + andaimes + vigas + térreo numa
 ## cena só; estacas/grelhas/entulhos em qualquer cena. Tipo novo de estrutura = código novo aqui.
 func _layout_do_mapa(cs: Array) -> Dictionary:
@@ -207,6 +312,8 @@ func _layout_do_mapa(cs: Array) -> Dictionary:
 			for k in ["andaimes", "vigas", "terreos"]:
 				lay[k] = es.get(k, []).map(func(a): return a.map(func(v): return int(v)))
 			lay["pilares"] = es.get("pilares", []).map(func(v): return int(v))
+		for c0 in es.get("conteineres", []):
+			lay["conteineres"] = lay.get("conteineres", []) + [[int(c0[0]), int(c0[1]), int(c0[2]), int(c0[3]), int(c["ordem"])]]
 		if es.has("estacas") or es.has("grelhas") or es.has("entulhos") or es.has("pranchas"):
 			var ex: Dictionary = es.duplicate()
 			ex["ordem"] = int(c["ordem"])
@@ -226,11 +333,11 @@ func hit_rect(p: Dictionary) -> Rect2:
 	return r
 
 ## Marretada pesada: acerta o trecho à frente (no chão onde a marreta bate) ou, com ▼, o trecho embaixo dos pés.
-func hammer(r, hit: Rect2, down: bool) -> bool:
+func hammer(r, hit: Rect2, down: bool, critico := false) -> bool:
 	if down and r.is_on_floor():
 		var c := Vector2i(int(r.position.x / T), int((r.position.y + 6.0) / T))
 		if owner_of.has(c):
-			damage(owner_of[c], int(cfg["dano_pesada"]), r.position)
+			damage(owner_of[c], int(cfg["dano_pesada"]), r.position, "marretada")
 			return true
 	var reach := hit.grow_individual(0, 0, 0, 16)
 	for p in parts:   # escoras (D4): 2 pesadas quebram e o trecho de cima entra em queda
@@ -245,17 +352,47 @@ func hammer(r, hit: Rect2, down: bool) -> bool:
 						"vel": Vector2(randf_range(-80, 80), 0), "rot": 0.0, "spin": randf_range(-0.8, 0.8), "t": 0.0})
 					main.float_text(p["rect"].get_center() + Vector2(0, 60), "ESCORA QUEBROU!", Color("#f2c84b"))
 					p["hp"] = 1
-					damage(p, 1, reach.get_center())
+					damage(p, 1, reach.get_center(), "marretada")
 				return true
 	for p in parts:
 		if not p["fallen"] and reach.intersects(hit_rect(p)):
 			var at := Vector2(clampf(reach.get_center().x, p["rect"].position.x, p["rect"].end.x), p["rect"].position.y)
-			damage(p, int(cfg["dano_pesada"]), at)
+			if critico and not p["nucleo"] and not hit_rect(p).grow(2).has_point(r.position + Vector2(0, 8)):   # A47: CRÍTICO quebra a peça
+				damage(p, int(cfg.get("dano_critico", 9999)), at, "marretada_critica")   # A64: crítico tira muito, mas não é infinito
+				if p["crit_t"] > 0.0:
+					p["crit_t"] = 0.0
+					_collapse(p)
+				return true
+			damage(p, int(cfg["dano_pesada"]), at, "marretada")
 			return true
 	return false
 
 func _collapse(p: Dictionary) -> void:
+	var _pf := Perf.t0()
+	_collapse_perf(p)
+	Perf.add("sub_canteiro_desaba", _pf)
+
+## A53b (2026-11-28): REAÇÃO EM CADEIA — a peça que desaba racha as que estavam logo acima dela (perdem o apoio); as
+## que já estavam fracas caem também (com o aviso de queda normal, então a cadeia é legível). Sem isso as vigas altas e
+## os andaimes das pontas quase nunca eram quebrados e a destruição empacava em ~60%.
+func _cascata(p: Dictionary) -> void:
+	var dano := int(cfg.get("cascata_dano", 0))
+	if dano <= 0 or p["nucleo"]:
+		return
+	var r: Rect2 = p["rect"]
+	var alcance := float(cfg.get("cascata_alcance_tiles", 6)) * T
+	for q in parts:
+		if q == p or q["fallen"] or q["nucleo"] or q["kind"] in ["terreo", "entulho"] or int(q["etapa"]) != int(p["etapa"]):
+			continue
+		var qr: Rect2 = q["rect"]
+		var acima := qr.end.y <= r.position.y + 8.0 and r.position.y - qr.end.y <= alcance
+		var cobre := minf(qr.end.x, r.end.x) - maxf(qr.position.x, r.position.x) >= T * 0.5
+		if acima and cobre:
+			damage(q, dano, Vector2(clampf(r.get_center().x, qr.position.x, qr.end.x), qr.end.y), "cascata")
+
+func _collapse_perf(p: Dictionary) -> void:
 	p["fallen"] = true
+	_cascata(p)
 	if is_instance_valid(p["body"]):
 		p["body"].queue_free()   # a colisão some agora, junto com o começo da queda
 	for c in owner_of.keys():
@@ -271,9 +408,21 @@ func _collapse(p: Dictionary) -> void:
 		main.dust(Vector2(x + 24, r.position.y + 10), 1.4)
 	var mid: float = r.get_center().x
 	var out := -1.0 if mid < 20 * T else 1.0
+	var pn0 := "p%d_%s_%d" % [int(p["etapa"]), String(p["kind"]), int(p["idx"])]
+	if tema_mar and p["kind"] != "conteiner" and pecas_mar.has(pn0):   # mar: a peça cai com o próprio desenho (nada de andaime de obra)
+		if not p.get("oculta", false):
+			var q: Array = pecas_mar[pn0]
+			var org: Vector2 = main.level.etapa_rect(int(p["etapa"])).position
+			debris.append({"tex": Data.tex("cargueiro/" + pn0), "size": Vector2(float(q[2]), float(q[3])), "pos": org + Vector2(float(q[0]) + float(q[2]) / 2.0, float(q[1]) + float(q[3]) / 2.0),
+				"vel": Vector2(out * randf_range(40, 140), randf_range(-180, -40)), "rot": 0.0, "spin": randf_range(-1.4, 1.4), "t": 0.0})
+		return
 	match p["kind"]:
+		"conteiner":
+			var pn := "p%d_conteiner_%d" % [int(p["etapa"]), int(p["idx"])]
+			debris.append({"tex": Data.tex("cargueiro/" + pn) if pecas_mar.has(pn) else tex.get("cont_%d" % (int(p["idx"]) % 7)), "size": r.size, "pos": r.get_center(), "vel": Vector2(randf_range(-80, 80) + out * 60.0, -60),
+				"rot": 0.0, "spin": randf_range(-1.2, 1.2), "t": 0.0})
 		"prancha":
-			for k in 3:   # a prancha parte em pedaços de madeira
+			for k in (0 if p.get("oculta", false) else 3):   # a prancha parte em pedaços de madeira (a rede M6 se desenha sozinha)
 				debris.append({"tex": null, "size": Vector2(r.size.x / 3.0, 22), "pos": Vector2(r.position.x + (k + 0.5) * r.size.x / 3.0, r.get_center().y),
 					"vel": Vector2(randf_range(-120, 120), randf_range(-160, 20)), "rot": 0.0, "spin": randf_range(-2.4, 2.4), "t": 0.0, "cor": Color("#c98a4b")})
 		"estaca", "grelha", "entulho":
@@ -315,6 +464,11 @@ func _crumb(p: Dictionary) -> void:
 
 # ---------------------------------------------------------------- quadro a quadro
 func _physics_process(dt: float) -> void:
+	var _pf := Perf.t0()
+	_physics_process_perf(dt)
+	Perf.add("canteiro", _pf)
+
+func _physics_process_perf(dt: float) -> void:
 	if main == null or main.paused:
 		return
 	t += dt
@@ -324,12 +478,13 @@ func _physics_process(dt: float) -> void:
 			continue
 		var spd: float = prev_speed.get(r, 0.0)
 		var launched: bool = r.stun_t > 0.0 or r.recover_t > 0.0
-		if launched and spd >= float(cfg["impacto_vel"]):
+		if launched and spd >= float(cfg["impacto_vel"]) and float(r.crash_cd) <= 0.0:   # A62: 1 dano por colisão (não soma com a luta)
 			for i in r.get_slide_collision_count():
 				var col: Object = r.get_slide_collision(i).get_collider()
 				if col != null and col.has_meta("canteiro"):
 					var strong := spd >= float(cfg["impacto_forte_vel"])
-					damage(col.get_meta("canteiro"), int(cfg["dano_impacto_forte"] if strong else cfg["dano_impacto"]), r.position)
+					damage(col.get_meta("canteiro"), int(cfg["dano_impacto_forte"] if strong else cfg["dano_impacto"]), r.position, "arremesso_batida")
+					r.crash_cd = 0.4
 					main.impact_fx(r.position + Vector2(0, -10), 0, 0.6 if strong else 0.4)
 					spd = 0.0
 					break
@@ -397,7 +552,7 @@ func _update_cycle(dt: float) -> void:
 			Audio.play("pistao_aviso", 0.8, -6.0)   # sirene da obra
 		if target["warn_t"] <= 0.0:
 			target["warn_t"] = 0.0
-			damage(target, int(cfg["ciclo_dano"]), target["rect"].get_center())
+			damage(target, int(cfg["ciclo_dano"]), target["rect"].get_center(), "ciclo_obra")
 			cycle_state = "calma"
 
 # ---------------------------------------------------------------- desenho
@@ -410,6 +565,11 @@ func _shake_off(p: Dictionary) -> Vector2:
 	return Vector2(sin(t * 71.0 + p["idx"]), cos(t * 53.0 + p["idx"] * 2.0)) * 3.0 * k
 
 func _draw() -> void:
+	var _pf := Perf.t0()
+	_draw_perf()
+	Perf.add("draw_canteiro", _pf)
+
+func _draw_perf() -> void:
 	var ly := LAJE_Y * T
 	# escoras (atrás) e pilares do núcleo
 	for p in parts:
@@ -423,8 +583,14 @@ func _draw() -> void:
 		if p["fallen"] or p["evt"] == "G13":
 			continue
 		var o := _shake_off(p)
-		if p["kind"] == "andaime":
+		if tema_mar and p["kind"] in ["andaime", "viga", "conteiner"] and _peca_mar(p, o):
+			pass
+		elif p["kind"] == "andaime" and tema_mar:
+			_tabua_mar(p["rect"], o, int(p["state"]))   # Alto-Mar: tábua de andaime (as torres são do palco fixo)
+		elif p["kind"] == "andaime":
 			draw_texture_rect(tex["andaime"], Rect2(p["rect"].position + Vector2(-4, -10) + o, Vector2(340, 788)), false)
+		elif p["kind"] == "conteiner":
+			_conteiner_mar(p, o)
 		elif p["kind"] == "viga":
 			var r: Rect2 = p["rect"]
 			for cx in [r.position.x + 40, r.end.x - 40]:
@@ -465,8 +631,14 @@ func _draw() -> void:
 		var tilt := 0.0
 		if p["crit_t"] > 0.0:
 			tilt = 0.1 * (1.0 - p["crit_t"] / maxf(float(cfg["aviso_queda_s"]), 0.01))
+		if tema_mar and _peca_mar(p, _shake_off(p), tilt):
+			continue
 		draw_set_transform(r.get_center() + _shake_off(p), tilt, Vector2.ONE)
 		var lr := Rect2(-r.size.x / 2.0, -r.size.y / 2.0, r.size.x, r.size.y)
+		if tema_mar and int(p["etapa"]) == 2:   # Atlântida: laje de mármore entalhada com friso de ouro
+			_laje_marmore(lr, int(p["state"]))
+			draw_set_transform(Vector2.ZERO)
+			continue
 		draw_rect(lr, Color("#c98a4b"))
 		draw_rect(Rect2(lr.position.x, lr.end.y - 6.0, lr.size.x, 10.0), Color("#8a5a2b"))
 		for k in range(1, int(lr.size.x / 92.0) + 1):
@@ -594,7 +766,7 @@ func progresso(n: int) -> float:
 		var w: float = maxf(1.0, round(p["rect"].size.x / T)) * (2.0 if p["kind"] == "laje" else 1.0)
 		var f := 1.0
 		if not p["fallen"]:
-			var mx := float(p["max"]) + (float(cfg["escora_hp"]) if p["kind"] == "laje" else 0.0)
+			var mx := float(p["max"]) + (float(escora_max()) if p["kind"] == "laje" else 0.0)
 			f = clampf(1.0 - (float(p["hp"]) + float(p.get("escora_hp", 0))) / maxf(mx, 1.0), 0.0, 1.0)
 		tot += w
 		feito += w * f

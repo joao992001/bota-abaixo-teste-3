@@ -1,0 +1,102 @@
+{
+ "nota": "Lançadores .bat do pacote Windows (gerados por `python3 tools/anim.py lancadores`, chamado pelo tools/exportar.sh). Texto em ASCII: o cmd do Windows não lê acentos em UTF-8. Para uma demonstração nova, acrescente uma entrada aqui (não escreva .bat à mão).",
+ "lancadores": [
+  {
+   "arquivo": "Laboratorio-do-Rig.bat",
+   "args": "--rig-lab",
+   "comentario": [
+    "Laboratorio do rig (RC03b): Marretao ANTERIOR x NOVO, mesmos comandos.",
+    "controle do jogador 1 (segure o pesado = carga); 8 leva soco, 9 arremesso; 1 juntas, 2 lento, 4 recomeca, 5 pausa, 6 quadro a quadro, 7 troca a tela, ESC sai"
+   ]
+  },
+  {
+   "arquivo": "RC04-Marretada-AxC.bat",
+   "args": "--rig04",
+   "comentario": [
+    "RC04: Marretao A (RC03b) x C (RC04) ou C2 (RC04 so tempo), marretada pesada no relogio do motor.",
+    "controle do jogador 1 (segure o pesado = carga); 0 troca o alvo (62 px, 44 px, sem acerto); 2 lento, 3 troca C/C2, 4 recomeca, 5 pausa, 6 quadro a quadro, 7 depuracao, ESC sai"
+   ]
+  },
+  {
+   "arquivo": "RC04-F14-C2xC3.bat",
+   "args": "--rig04",
+   "env": {
+    "RIG04_A": "marretao_rc04c2",
+    "RIG04_C": "marretao_rc04c3"
+   },
+   "comentario": [
+    "RC04 F1.4: Marretao C2 (esquerda) x C3 (direita), marretada pesada no relogio do motor.",
+    "controle do jogador 1 (segure o pesado = carga); 0 troca o alvo (62 imovel, 44 imovel, 62 recua, 62 quebra, sem acerto); V efeitos do jogo",
+    "2 lento, 3 troca a versao da direita (C/C2/C3), 4 recomeca, 5 pausa, 6 quadro a quadro, 7 tela (limpa, depuracao, so C3 na escala do jogo), ESC sai"
+   ]
+  },
+  {
+   "arquivo": "RC04-F15-C3xC31.bat",
+   "args": "--rig04",
+   "env": {
+    "RIG04_A": "marretao_rc04c3",
+    "RIG04_C": "marretao_rc04c31"
+   },
+   "comentario": [
+    "RC04 F1.5: Marretao C3 (esquerda) x C3.1 (direita), marretada pesada no relogio do motor.",
+    "controle do jogador 1 (segure o pesado = carga); 0 troca o alvo (62 imovel, 44 imovel, 62 recua, 62 quebra, sem acerto); V efeitos do jogo",
+    "2 lento, 3 troca a versao da direita (C/C2/C3/C3.1), 4 recomeca, 5 pausa, 6 quadro a quadro, 7 tela (limpa, depuracao, so a direita na escala do jogo), ESC sai"
+   ]
+  },
+  {
+   "arquivo": "RC04-F15-C2xC31.bat",
+   "args": "--rig04",
+   "env": {
+    "RIG04_A": "marretao_rc04c2",
+    "RIG04_C": "marretao_rc04c31"
+   },
+   "comentario": [
+    "RC04 F1.5: Marretao C2 (esquerda) x C3.1 (direita); mesmos comandos do RC04-F15-C3xC31.bat"
+   ]
+  },
+  {
+   "arquivo": "RC04-F21-Oficial-x-C31.bat",
+   "args": "--rig04",
+   "env": {
+    "RIG04_A": "marretao_rc04c3",
+    "RIG04_C": "marretao_rc04c31",
+    "RIG_LAYOUT": "oficial"
+   },
+   "comentario": [
+    "RC04 F2.1 auditoria: Marretao do JOGO OFICIAL (esquerda) x LABORATORIO C3.1 (direita), escala do jogo, mesmos comandos.",
+    "controle do jogador 1: andar, pular, MARRETA (rapido), PESADO (segure = carga), esquiva; 8 leva soco, 9 arremesso; 0 troca o alvo",
+    "2 lento, 4 recomeca, 5 pausa, 6 quadro a quadro, 7 troca a tela (A x C, depuracao, so C, oficial x C), V efeitos do jogo, ESC sai"
+   ]
+  },
+  {
+   "arquivo": "RC04-F22-Rapido-Oficial-C31-R1.bat",
+   "args": "--rig04",
+   "env": {
+    "RIG04_A": "marretao_rc04c31",
+    "RIG04_C": "marretao_rc04r1",
+    "RIG_LAYOUT": "tres"
+   },
+   "comentario": [
+    "RC04 F2.2 golpe RAPIDO: JOGO OFICIAL (esquerda) x C3.1 rapido anterior (meio) x R1 rapido novo (direita), escala do jogo.",
+    "controle do jogador 1: andar, pular, MARRETA (rapido; 3 seguidos = combo), PESADO, esquiva; 0 troca o alvo (distancia / sem alvo)",
+    "2 lento, 4 recomeca, 5 pausa, 6 quadro a quadro, 7 troca a tela (A x C, depuracao, so C, oficial x C, tres), ESC sai"
+   ]
+  },
+  {
+   "arquivo": "RC05-Marretao-Articulado.bat",
+   "args": "--rc05",
+   "comentario": [
+    "RC05 (EXPERIMENTAL): jogo normal com o Marretao ARTICULADO (rig + arte oficial) no lugar do Marretao oficial.",
+    "Escolha o Marretao na entrada; Derruba e o modo principal. Sem este lancador (Bota-Abaixo.exe) o jogo e o oficial estavel."
+   ]
+  },
+  {
+   "arquivo": "RC05-Comparar-P1-articulado.bat",
+   "args": "--rc05=1",
+   "comentario": [
+    "RC05 (EXPERIMENTAL): so o jogador 1 fica articulado; os outros Marretoes ficam oficiais (comparacao lado a lado na partida).",
+    "Sem este lancador (Bota-Abaixo.exe) o jogo e o oficial estavel."
+   ]
+  }
+ ]
+}
