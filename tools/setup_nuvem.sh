@@ -17,6 +17,8 @@ if ! command -v rtk >/dev/null; then
   (cd "$T" && grep " $A\$" c.txt | sha256sum -c -)
   tar -xzf "$T/$A" -C "$T" && install -m755 "$T/rtk" /usr/local/bin/rtk
 fi
+# geradores de arte (art/src/*.py importam svg.py → cairosvg)
+python3 -c "import cairosvg" 2>/dev/null || pip install -q cairosvg
 rtk telemetry disable >/dev/null 2>&1 || true
 rtk init -g --auto-patch >/dev/null 2>&1 || true
 # projeto: registra class_name (obrigatório numa máquina nova antes do --autotest)

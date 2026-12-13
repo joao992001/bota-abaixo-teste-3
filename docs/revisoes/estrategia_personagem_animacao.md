@@ -1,4 +1,4 @@
-# Estratégia — personagem e animação (2026-12-13) · PROPOSTA, aguardando o usuário
+# Estratégia — personagem e animação (2026-12-13) · método D em andamento (E1 entregue)
 
 ## 0. Pedido do usuário (2026-12-13, retomada depois da pausa)
 O estilo visual (papel e giz, cenário) agrada. O que incomoda é a **movimentação dos bonecos**: sem fluidez, e o jogo
@@ -103,3 +103,16 @@ personagem (Marretão) nas duas versões + uma corrida animada de cada.**
 3. Referência: o usuário consegue mandar os clipes da E0? (sem eles, o Claude usa os princípios clássicos de animação
    e o usuário aprova pelo vídeo).
 4. Os 7 pontos da avaliação da interface (2026-11-26) ficam **em espera** até a fatia vertical (E2).
+
+## 9. Andamento
+- **2026-12-13 — decisão do usuário:** fazer **UM personagem perfeito** antes dos outros e só então replicar. Começar
+  pela **capivara** (tema bichos; a prancha confirma).
+- **E1 entregue (aguarda aprovação):** prancha `art/out/personagens/capivara_prancha.png` (gerador
+  `art/src/personagens/capivara.py`: boneco de curvas, 10 poses, 7 rostos, 4 cores, tamanho 1x) e **prévia do
+  movimento** `art/out/personagens/capivara_previa.mp4` (`art/src/personagens/anima.py`: corrida em 12 quadros com
+  braço balançando + marretada pesada nos tempos do `controller.json` — impacto 10 quadros = 0,40 s depois do botão,
+  arco contínuo por cima, rastro, capacete e orelhas atrasados). Tiras de revisão: `tira_corrida.png`, `tira_pesado.png`.
+- **Decidir (usuário):** aprova a capivara? capacete + colete na cor do jogador? correr com a marreta numa mão só?
+  nome? E os clipes de referência do UCH (E0), se puder.
+- **Anotado para a E2:** o braço que balança na corrida ainda é curto; a mão de trás passa 1,7 px do cabo num quadro
+  (aviso do gerador); o "olho tranquilo" (pálpebra) pode ler como bravo — revisar com o usuário.

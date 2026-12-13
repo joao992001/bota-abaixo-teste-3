@@ -9,8 +9,11 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 algo o mais perto possível do Ultimate Chicken Horse. Diagnóstico + estratégia (PROPOSTA): `docs/revisoes/estrategia_personagem_animacao.md` (prancha `docs/revisoes/estrategia_personagem/1_diagnostico.png`).
 Resumo: o problema é a construção do boneco e o método (13 poses misturadas por código), não o tema nem o estilo; o UCH
 é desenhado quadro a quadro. Recomendado: boneco de curvas desenhado por código e gerado quadro a quadro (caminho D).
-**Aguardando o usuário (§8 do arquivo):** método D?, tema (prancha robô × bicho para decidir vendo), clipes de referência
-(etapa E0). Depois: E1 prancha do redesenho → E2 fatia vertical (1 personagem, animações base, lado a lado com o antigo).
+**Decidido (2026-12-13):** um personagem perfeito antes dos outros → **capivara** (bichos). **E1 ENTREGUE:** prancha
+`art/out/personagens/capivara_prancha.png` + prévia `capivara_previa.mp4` (geradores `art/src/personagens/capivara.py`
+e `anima.py`; §9 do arquivo da estratégia). **Aguardando o usuário:** aprovar a capivara, cor no capacete+colete,
+correr com a marreta numa mão, nome. **Depois: E2** = a capivara DENTRO do jogo (sprite sheets + visual novo com a
+mesma interface do `robot_visual.gd`, chave no Laboratório antigo × novo), animações base, vídeo para ele jogar.
 Os 7 pontos da interface abaixo ficam EM ESPERA até a E2.
 
 ### Antes da pausa (2026-11-26, fim da sessão 1 da conta A)

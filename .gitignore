@@ -5,3 +5,5 @@ out/
 game/data/
 game/levels/
 __pycache__/
+art/out/personagens/quadros/
+art/src/personagens/svg/
