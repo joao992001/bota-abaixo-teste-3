@@ -12,8 +12,9 @@ Resumo: o problema é a construção do boneco e o método (13 poses misturadas 
 **Decidido (2026-12-13):** um personagem perfeito antes dos outros → **capivara** (bichos). **E1 ENTREGUE:** prancha
 `art/out/personagens/capivara_prancha.png` + prévia `capivara_previa.mp4` + **vídeo dos 9 movimentos
 `capivara_movimentos.mp4`** (geradores `art/src/personagens/capivara.py`
-e `anima.py`; §9 do arquivo da estratégia). **Aguardando o usuário:** aprovar a capivara, cor no capacete+colete,
-correr com a marreta numa mão, nome. **Depois: E2** = a capivara DENTRO do jogo (sprite sheets + visual novo com a
+e `anima.py`; §9 do arquivo da estratégia). **APROVADA pelo usuário** (direção certa) → fase de REFINO até ficar
+perfeita; refino 1 feito (arte + movimento, `capivara_refino_arte.png`). Próximo: o que o usuário apontar no refino 1;
+nome a decidir. **Depois: E2** = a capivara DENTRO do jogo (sprite sheets + visual novo com a
 mesma interface do `robot_visual.gd`, chave no Laboratório antigo × novo), animações base, vídeo para ele jogar.
 Os 7 pontos da interface abaixo ficam EM ESPERA até a E2.
 

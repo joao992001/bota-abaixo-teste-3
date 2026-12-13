@@ -118,7 +118,17 @@ personagem (Marretão) nas duas versões + uma corrida animada de cada.**
   no ar (mergulho que congela a queda) e apanha + arremessado (clarão, rodopia sem controle, se endireita, pousa).
   Pulo, esquiva e arremesso usam a MESMA física do `robot.gd` (sustain, gravidade, 82% no duplo, velocidades do
   `controller.json`). Tiras de revisão em `art/out/personagens/tiras/` (não versionadas; `python3 art/src/personagens/anima.py`).
-- **Decidir (usuário):** aprova a capivara? capacete + colete na cor do jogador? correr com a marreta numa mão só?
+- **APROVADA (usuário, 2026-12-13):** "é essa a direção" → agora é refinar arte e movimento até ficar perfeito.
+- **Refino 1 (2026-12-13):** antes × depois em `art/out/personagens/capivara_refino_arte.png`. ARTE: cabeça de capivara
+  (bloco comprido, focinho alto e rombudo +3 px, nariz chato com narina, filtro + dentões), olho normal aberto (pálpebra
+  reta lia como bravo), esforço com pálpebra inclinada, orelha saindo por baixo da aba, marreta de ferro chanfrada com
+  faces escuras e fita no cabo (lia como vassoura), colete aberto na frente, pés com dedos, volume de papel (`vol()`:
+  sombra chapada de um lado; `cast()`: sombra do braço/cabeça/perna no corpo). MOVIMENTO: corrida com braço livre mais
+  amplo e marreta/cabeça atrasadas 1 quadro (sobreposição); queda com braço equilibrando e marreta para trás; pouso
+  amassa → estica → assenta; impacto pesado com tremor de tela 5 quadros + poeira/pedras/estrela evoluindo; golpe
+  rápido com tremor pequeno; parado olha para o jogador. `python3 art/src/personagens/anima.py pulo,pesado` gera só
+  alguns clipes.
+- **Decidir (usuário):** nome? capacete + colete na cor do jogador? correr com a marreta numa mão só?
   nome? E os clipes de referência do UCH (E0), se puder.
 - **Anotado para a E2:** o braço que balança na corrida ainda é curto; a mão de trás passa 1,7 px do cabo num quadro
   (aviso do gerador); o "olho tranquilo" (pálpebra) pode ler como bravo — revisar com o usuário.

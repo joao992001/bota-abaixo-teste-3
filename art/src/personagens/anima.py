@@ -95,20 +95,28 @@ def run_cycle():
     """Corrida: 8 chaves (perna de perto e de longe) em 12 quadros a 24/s (0,5 s por ciclo). A mão de trás leva a
     marreta no ombro; a da frente balança ao contrário da perna da frente."""
     near = [  # (pose, quadros)
-        ({"lean": 19, "dy": 1, "sq": 0.98, "head": -8, "feet": [(-13, -2, 32), (15, 0, -16)], "hand_free": (-9, -33)}, 2),  # contato
-        ({"lean": 20, "dy": 4, "sq": 0.88, "head": -4, "feet": [(-10, -10, 55), (6, 0, 0)], "hand_free": (-4, -31)}, 1),    # desce
-        ({"lean": 18, "dy": -1, "sq": 1.0, "head": -8, "feet": [(3, -12, 15), (-4, 0, 10)], "hand_free": (8, -34)}, 2),     # passagem
-        ({"lean": 17, "dy": -6, "sq": 1.08, "head": -10, "feet": [(13, -6, -10), (-12, -4, 42)], "hand_free": (16, -40)}, 1),  # alto
+        ({"lean": 19, "dy": 1, "sq": 0.97, "feet": [(-13, -2, 32), (15, 0, -16)], "hand_free": (-6, -32)}, 2),  # contato
+        ({"lean": 20, "dy": 4, "sq": 0.88, "feet": [(-10, -10, 55), (6, 0, 0)], "hand_free": (-3, -31)}, 1),     # desce
+        ({"lean": 18, "dy": -1, "sq": 1.0, "feet": [(3, -12, 15), (-4, 0, 10)], "hand_free": (9, -32)}, 2),      # passagem
+        ({"lean": 17, "dy": -6, "sq": 1.09, "feet": [(13, -6, -10), (-12, -4, 42)], "hand_free": (19, -41)}, 1),  # alto
     ]
     far = []
     for k, n in near:   # meia-volta: pernas trocadas, braço da frente no sentido oposto
-        hf = {(-9, -33): (17, -40), (-4, -31): (13, -37), (8, -34): (4, -32), (16, -40): (-7, -34)}[k["hand_free"]]
+        hf = {(-6, -32): (20, -43), (-3, -31): (17, -40), (9, -32): (3, -31), (19, -41): (-5, -32)}[k["hand_free"]]
         far.append((dict(k, feet=[k["feet"][1], k["feet"][0]], hand_free=hf), n))
     keys = []
     for k, n in near + far:
-        p = dict(k, tool=(9, -44 + k["dy"] * 0.7, -150 + k["dy"] * 1.2), tool_back=True, free="f", ear=-16)
+        p = dict(k, tool=(9, -44 + k["dy"] * 0.7, -150), tool_back=True, free="f", ear=-16)
         keys.append((p, n, "io"))
-    return secondary(build(keys, loop=True), loop=True)
+    frames = build(keys, loop=True)
+    # sobreposição: a marreta e a cabeça seguem o sobe-e-desce do corpo com 1 quadro de atraso
+    n = len(frames)
+    for i in range(n):
+        dy_prev = frames[i - 1]["dy"]
+        x, y, a = frames[i]["tool"]
+        frames[i]["tool"] = (x, y, a + dy_prev * 2.2)
+        frames[i]["head"] = -8 + dy_prev * 0.9
+    return secondary(frames, loop=True)
 
 
 def heavy():
@@ -150,6 +158,15 @@ def heavy():
     ]
     assert sum(k[1] for k in keys[1:7]) == prep, "o impacto tem de cair no fim do preparo"
     frames = build(keys)
+    hit_i = sum(k[1] for k in keys[:7])
+    for j, amp in enumerate((7, -5, 3.5, -2, 1)):          # tremor de tela no impacto, some em 5 quadros
+        frames[hit_i + j]["shake"] = amp
+    # o impacto dura: estrela encolhe, poeira cresce e some, pedras voam
+    for j, (r, ds, op) in enumerate(((16, 1.0, 0.92), (10, 1.25, 0.85), (5, 1.45, 0.6), (0, 1.6, 0.35))):
+        fx = [("poeira", 54, 0, ds, op), ("pedras", 56, 0, j)]
+        if r:
+            fx.append(("estrela", 54, -3, r))
+        frames[hit_i + j]["fx"] = fx
     # tremor no preparo cheio e congelada curta no impacto (hitstop do jogo)
     for i, f in enumerate(frames):
         if f.get("face") == "forca" and f.get("lean", 0) < -9:
@@ -200,7 +217,7 @@ SOBE = {"lean": 4, "tool": (6, -50, -118), "tool_back": True, "feet": [(-6, -1, 
 TOPO = {"lean": 2, "sq": 0.98, "tool": (8, -48, -112), "tool_back": True, "feet": [(-8, -6, 10), (8, -8, -10)],
         "face": "normal", "look": (1.0, 1.6)}
 # caindo de um pulo de propósito: rosto atento (não susto), marreta pendurada; o ângulo vai por TRÁS (−278 = 82)
-CAI = dict(P["queda"], face="normal", look=(0.8, 2.0), tool=(17, -33, -278), helmet_dy=-3)
+CAI = {k: v for k, v in P["queda"].items() if k != "air"}   # braço da frente equilibrando, marreta para trás
 ENCOLHE = {"lean": 10, "sq": 0.9, "tool": (10, -40, -150), "tool_back": True, "feet": [(-2, -14, 60), (8, -16, 40)],
            "face": "esforco", "spin_c": (2, -40)}
 MERGULHO_AR = {"lean": 80, "head": -55, "sq": 1.12, "tool": (44, -30, 5), "feet": [(-26, -14, 80), (-20, -10, 70)],
@@ -209,7 +226,7 @@ APANHA = {"lean": -18, "head": -15, "sq": 0.88, "tool": (2, -40, 200), "tool_bac
           "feet": [(-10, 0, 0), (8, -2, 10)], "face": "apanha", "ear": 30, "helmet_dy": -4}
 RODA = {"lean": -10, "tool": (-6, -50, 220), "tool_back": True, "feet": [(-14, -6, -30), (12, -10, 30)],
         "face": "susto", "ear": 25, "spin_c": (0, -44)}
-RECUPERA = {"lean": 2, "sq": 1.02, "tool": (14, -46, -70), "feet": [(-12, -4, 20), (10, -2, -10)], "face": "esforco",
+RECUPERA = {"lean": 2, "sq": 1.02, "tool": (2, -50, -125), "tool_back": True, "free": "f", "hand_free": (25, -41), "feet": [(-12, -4, 20), (10, -2, -10)], "face": "esforco",
             "ear": -10, "spin_c": (0, -44)}
 LEVANTA = {"lean": 30, "dy": 4, "sq": 0.92, "tool": (30, -20, 10), "feet": [(-14, -2, 30), (6, 0, 0)], "face": "normal"}
 GUARDA = {"lean": 8, "tool": (16, -36, 20), "feet": [(-10, 0, 5), (12, 0, 0)], "face": "esforco"}
@@ -230,6 +247,15 @@ def air_pose(v, age=0):
     return p
 
 
+def landing(wx=0.0):
+    """Pouso: amassa forte, devolve um pouquinho esticado (sobra) e assenta no parado."""
+    land = dict(P["pouso"], wx=wx)
+    out = [land, dict(land, sq=0.8, fx=[("poeira", -16, 0, 1.0), ("poeira", 18, 0, 1.0)])]
+    out += build([(dict(land, fx=[], sq=0.86), 2, "out"), (dict(P["parado"], sq=1.05, dy=-1, wx=wx), 2, "io"),
+                  (dict(P["parado"], wx=wx), 1, "io")])
+    return out + [dict(P["parado"], wx=wx) for _ in range(6)]
+
+
 # ---------------------------------------------------------------- clipes novos
 def idle():
     """Parado: respira, balança de leve, pisca e mexe a orelha (2 voltas de 2 s)."""
@@ -241,6 +267,9 @@ def idle():
                  lean=4 + 0.8 * math.sin(ph))
         if i % 48 in (30, 31):
             p["face"] = "piscar"
+        if 52 <= i <= 66:
+            p["look"] = (0.1, 0.9)
+            p["head"] = p["head"] + 3
         if 38 <= i % 48 <= 43:
             p["ear"] = 18 * (1 - ((i % 48) - 38) / 6) * (1 if i % 2 else -0.4)
         out.append(p)
@@ -252,7 +281,7 @@ def turn():
     run = run_cycle()
     stop_t = CTRL["max_run"] / CTRL["decel_ground"]            # 576 / 4800 = 0,12 s
     nskid = max(2, round(stop_t * FPS))
-    skid = {"lean": -14, "sq": 0.92, "dy": 2, "tool": (9, -42, -140), "tool_back": True, "free": "f",
+    skid = {"lean": -14, "sq": 0.92, "dy": 2, "tool": (7, -44, -145), "tool_back": True, "free": "f",
             "hand_free": (18, -38), "feet": [(-4, 0, 0), (16, 0, -22)], "face": "esforco", "ear": 22, "helmet_dy": 1}
     frames = [dict(f, scroll=CTRL["max_run"] / FPS) for f in run]
     last = run[-1]
@@ -287,10 +316,7 @@ def jumps():
             p["spin_c"] = (2, -40)
         p["air"] = y
         frames.append(p)
-    land = dict(P["pouso"])
-    frames += [land, dict(land, sq=0.82)]
-    frames += build([(dict(land, fx=[]), 6, "out"), (dict(P["parado"]), 1, "io")])
-    frames += [dict(P["parado"]) for _ in range(6)]
+    frames += landing(0.0)
     return secondary(frames)
 
 
@@ -315,6 +341,14 @@ def quick_combo():
             (r3p, 2, "in"), (r3, act + 1, "lin"), (g3, rec + 1, "out"),
             (dict(P["parado"], dx=9), 6, "io"), (dict(P["parado"], dx=9), 4, "io"), (dict(P["parado"], dx=9), 1, "io")]
     frames = build(keys)
+    for i in range(1, len(frames)):
+        if frames[i].get("fx") and frames[i]["fx"][0][0] == "estrela" and not frames[i - 1].get("fx"):
+            _, x, y, r = frames[i]["fx"][0]
+            for j, amp in enumerate((2.5, -1.5)):
+                if i + j < len(frames):
+                    frames[i + j]["shake"] = amp
+            if i + 1 < len(frames) and not frames[i + 1].get("fx"):
+                frames[i + 1]["fx"] = [("estrela", x, y, r * 0.55)]
     for i in range(1, len(frames)):   # rastro curto nos golpes
         a, b = frames[i]["tool"], frames[i - 1]["tool"]
         if abs(a[2] - b[2]) > 30 or math.hypot(a[0] - b[0], a[1] - b[1]) > 12:
@@ -331,7 +365,7 @@ def ground_dodge():
     for j in range(n):
         v = e["vel"] * (1 - (1 - e["vel_final"]) * j / n)
         wx += v / FPS
-        p = dict(P["esquiva"]) if j else dict(P["esquiva"], lean=40, sq=1.16, dy=2, head=-20)
+        p = dict(P["esquiva"]) if j else dict(P["esquiva"], lean=40, sq=1.16, dy=2, head=-20, tool=(34, -24, 8))
         p["wx"] = wx
         p["fx_b"] = [("linhas", -28, -42, 4, 22 + 8 * (n - j))]
         p["fx"] = [("gotas", -20, -6)] if j < 2 else []
@@ -364,10 +398,7 @@ def air_dodge():
             wx += e["vel"] * e["vel_final"] * 0.4 / FPS
         p["air"], p["wx"] = y, wx
         frames.append(p)
-    land = dict(P["pouso"], wx=wx)
-    frames += [land, dict(land, sq=0.82)]
-    frames += build([(dict(land, fx=[]), 6, "out"), (dict(P["parado"], wx=wx), 1, "io")])
-    frames += [dict(P["parado"], wx=wx) for _ in range(6)]
+    frames += landing(wx)
     return secondary(frames)
 
 
@@ -399,10 +430,7 @@ def knocked():
             p = dict(RECUPERA, spin=spin)
         p["air"], p["wx"] = y, x
         frames.append(p)
-    land = dict(P["pouso"], wx=x)
-    frames += [land, dict(land, sq=0.82)]
-    frames += build([(dict(land, fx=[]), 6, "out"), (dict(P["parado"], wx=x), 1, "io")])
-    frames += [dict(P["parado"], wx=x) for _ in range(6)]
+    frames += landing(x)
     return secondary(frames)
 
 
@@ -413,7 +441,9 @@ VW, VH = 720, 560
 def frame_svg(pose, col, cam, title="", sub=""):
     k, x0, gy = cam["k"], cam["x0"], cam["gy"] + cam.get("shift", 0.0)
     sc = cam.get("scroll", 0.0)
-    b = [f'<rect width="{VW}" height="{VH}" fill="#a9e4ec"/>', f'<rect y="{gy}" width="{VW}" height="{max(0, VH - gy)}" fill="#d9c7a6"/>']
+    sk = cam.get("shake", 0.0)
+    b = [f'<rect width="{VW}" height="{VH}" fill="#a9e4ec"/>', f'<g transform="translate({sk * 0.6:.1f},{sk:.1f})">',
+         f'<rect x="-20" y="{gy}" width="{VW + 40}" height="{max(0, VH - gy) + 20}" fill="#d9c7a6"/>']
     step = 64 * k
     off = (-sc * k) % step
     xx = off - step
@@ -426,6 +456,7 @@ def frame_svg(pose, col, cam, title="", sub=""):
     b.append(f'<g transform="{tr}">{body}</g>')
     if pose.get("flash"):
         b.append(f'<g transform="{tr}" filter="url(#branco)" opacity="{pose["flash"]:.2f}">{body}</g>')
+    b.append("</g>")
     ui = (f'<text x="24" y="44" font-family="Fredoka, Arial" font-weight="700" font-size="30" fill="#2a1a2e">{title}</text>'
           f'<text x="24" y="72" font-family="Fredoka, Arial" font-weight="500" font-size="18" fill="#2a4a58">{sub}</text>')
     defs = rough(seed=8, scale=0.6, freq=0.08) + ('<filter id="branco"><feFlood flood-color="#ffffff"/>'
@@ -447,6 +478,7 @@ def render(name, frames, col, cam, title, sub):
         shift += (want - shift) * (0.55 if want > shift else 0.3)
         c = dict(cam, scroll=scroll, shift=shift)
         cx = cam["x0"] + p.get("wx", 0) * k * 1 + 8 * k * p.get("flip", 1)
+        c["shake"] = p.get("shake", 0.0)
         cy = cam["gy"] + shift + p.get("air", 0) * k
         boxes.append((cx - 80 * k, cy - 125 * k, cx + 80 * k, cy + 35 * k))
         queue(frame_svg(p, col, c, title, sub), f"{d}/{i:03d}.svg", f"{d}/{i:03d}.png", VW, VH, 1)
@@ -457,7 +489,12 @@ def render(name, frames, col, cam, title, sub):
 def strip(paths, out, boxes, cols=10):
     """Tira de quadros numerados, recortada em volta do personagem (revisão de espaçamento e arcos)."""
     from PIL import Image, ImageDraw
-    ims = [Image.open(p).convert("RGB").crop(tuple(int(v) for v in bx)).resize((200, 200)) for p, bx in zip(paths, boxes)]
+    def cut(p, bx):
+        im = Image.open(p).convert("RGB")
+        pad = Image.new("RGB", (im.width + 800, im.height + 800), im.getpixel((2, 2)))
+        pad.paste(im, (400, 400))
+        return pad.crop(tuple(int(v) + 400 for v in bx)).resize((200, 200))
+    ims = [cut(p, bx) for p, bx in zip(paths, boxes)]
     w, h = ims[0].size
     sheet = Image.new("RGB", (w * cols, h * math.ceil(len(ims) / cols)), "white")
     for i, im in enumerate(ims):
@@ -500,11 +537,16 @@ if __name__ == "__main__":
          "clarão, gira sem controle, recupera no ar e pousa", 1),
     ]
     os.makedirs(os.path.join(C.OUT, "tiras"), exist_ok=True)
+    so = sys.argv[1].split(",") if len(sys.argv) > 1 else None
     seq = []
     for name, frames, cam, title, sub, reps in clips:
+        if so and name not in so:
+            continue
         paths, boxes = render(name, frames, col, cam, title, sub)
         strip(paths, os.path.join(C.OUT, "tiras", f"{name}.png"), boxes)
         seq += paths * reps + paths[-1:] * 10
         print(f"{name}: {len(frames)} quadros")
+    if so:
+        sys.exit(0)
     mp4(seq, os.path.join(C.OUT, "capivara_movimentos.mp4"))
     print("vídeo:", len(seq), "quadros =", round(len(seq) / FPS, 1), "s")

@@ -20,13 +20,17 @@ OUT = os.path.join(ROOT, "art/out/personagens")
 
 INK = "#2a1a2e"
 PLAYER = ["#4f86d9", "#5cc45c", "#f06aa8", "#f2c84b"]   # mesmas cores de jogador do elenco atual
-FUR, FUR_D, FUR_B = "#c08a5a", "#94613d", "#a87449"     # pelo (base, sombra, lado de trás)
-BELLY = "#ddb184"
-SNOUT = "#a36d45"
-NOSE = "#4a2f22"
-PAW, PAW_B = "#7a5038", "#5f3d2c"
-STEEL, STEEL_D = "#9aa4ae", "#6b7783"
-WOOD = "#c98a4b"
+FUR, FUR_D, FUR_B = "#c08a5a", "#94613d", "#a87449"     # pelo (base, giz escuro, lado de trás)
+FUR_S, FUR_BS = "#a4724a", "#8d603c"                    # sombra chapada de um lado (frente / trás)
+BELLY = "#dcb487"
+SNOUT = "#a87048"
+NOSE = "#3f2a20"
+PAW, PAW_B = "#6e4934", "#573826"
+STEEL, STEEL_D, STEEL_L = "#9ba6b1", "#66727e", "#c9d1d8"
+WOOD, WOOD_D = "#c98a4b", "#9c6532"
+TAPE = "#3b3540"
+CAST = "#4a2a18"                                        # sombra que uma peça joga na outra (recorte de papel)
+LIGHT = (2.2, -1.9)                                     # a luz vem da frente-de-cima: sombra atrás-embaixo
 STRIPE = "#f3efc8"
 _n = [0]
 
@@ -35,6 +39,28 @@ def S(d, fill, box, k=0.7, **kw):
     """Forma de papel e giz (k pequeno: desenhada em px de jogo e ampliada na prancha)."""
     _n[0] += 1
     return shape(f"cp{_n[0]}", d, fill, _n[0] * 7 + 3, box, k=k, **kw)
+
+
+def vol(pts, fill, shadow, k=0.7, off=LIGHT, dark=None, closed_d=None):
+    """Forma com volume de papel: a forma inteira no tom de sombra e, recortada nela, a mesma forma no tom claro
+    deslocada para a luz. Sobra uma lua de sombra atrás-embaixo."""
+    d = closed_d(pts) if closed_d else smooth(pts)
+    sh = [(x + off[0], y + off[1]) for x, y in pts]
+    d2 = closed_d(sh) if closed_d else smooth(sh)
+    _n[0] += 1
+    cid = f"vc{_n[0]}"
+    bx = bbox(pts + sh)
+    return (S(d, shadow, bx, k=k, dark=dark) + f'<clipPath id="{cid}"><path d="{d}"/></clipPath>'
+            f'<g clip-path="url(#{cid})">' + S(d2, fill, bx, k=k, dark=dark) + "</g>")
+
+
+def cast(pts, clip_pts, off=(-1.4, 2.0), op=0.28, closed_d=None):
+    """Sombra que a peça da frente joga na de trás (só dentro da de trás)."""
+    _n[0] += 1
+    cid = f"cs{_n[0]}"
+    d = (closed_d or smooth)([(x + off[0], y + off[1]) for x, y in pts])
+    return (f'<clipPath id="{cid}"><path d="{smooth(clip_pts)}"/></clipPath>'
+            f'<path d="{d}" fill="{CAST}" opacity="{op}" clip-path="url(#{cid})"/>')
 
 
 # ---------------------------------------------------------------- geometria
@@ -111,8 +137,10 @@ def poly_d(pts):
     return "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + " Z"
 
 
-def tube(p0, p1, p2, w0, w1, col):
+def tube(p0, p1, p2, w0, w1, col, shadow=None):
     pts = tube_pts(p0, p1, p2, w0, w1)
+    if shadow:
+        return vol(pts, col, shadow, k=0.55, off=(1.1, -1.0), closed_d=poly_d)
     return S(poly_d(pts), col, bbox(pts), k=0.55)
 
 
@@ -123,10 +151,12 @@ VEST_TOP, VEST_BOT = -27.5, -6.5          # faixa do colete (na cor do jogador)
 STRIPE_Y = (-15.5, -12.5)                  # faixa refletiva
 
 # Cabeça (origem no centro da cabeça): bloco comprido de focinho alto.
-HEAD = [(-21, -4), (-17, -15), (-6, -20), (8, -19), (19, -14), (27, -6), (29, 4), (25, 11), (12, 15), (-4, 16), (-16, 10)]
-SNOUT_RGN = (17, -16, 31, 15)              # frente do focinho, um tom mais escuro
-EYE = (2.5, -6.8)
-EAR = (-12.5, -15.5)
+SNOUT_DX = 3.0                             # focinho comprido (capivara): nariz e boca andam junto
+HEAD = [(-20, -6), (-17, -15), (-8, -19.5), (6, -19.8), (20, -18.8), (29.5, -15.8), (33.8, -9.5), (35, -1), (34.2, 7.5),
+        (30.5, 13.2), (20, 15.8), (6, 16), (-6, 16), (-15, 12)]
+SNOUT_RGN = (23, -16, 35, 15)              # frente do focinho, um tom mais escuro
+EYE = (3.2, -6.6)
+EAR = (-16.5, -10.5)
 
 RIG = {
     "hip_h": 22,
@@ -140,23 +170,33 @@ RIG = {
 }
 
 
+VEST = [(-20, -26.5), (-6, -29.5), (6.5, -28.8), (8.6, -22), (8.4, -16), (9.8, -8.6), (2, -6.2), (-8, -6.4), (-20, -8.5)]
+
+
 def torso_svg(col):
-    out = S(smooth(TORSO), FUR, bbox(TORSO), dark=FUR_D)
-    # barriga clara
-    out += S(ellipse_d(9, -12, 6.5, 11), BELLY, (2, -24, 16, 0), k=0.5)
-    # colete
+    _n[0] += 1
     cid = f"tc{_n[0]}"
-    out += (f'<clipPath id="{cid}"><path d="{smooth(TORSO)}"/></clipPath><g clip-path="url(#{cid})">'
-            + S(f"M-20,{VEST_TOP} H20 V{VEST_BOT} H-20 Z", col, (-20, VEST_TOP, 20, VEST_BOT))
-            + f'<rect x="-20" y="{STRIPE_Y[0]}" width="40" height="{STRIPE_Y[1] - STRIPE_Y[0]}" fill="{STRIPE}" opacity="0.92"/>'
-            + f'<path d="M7,{VEST_TOP} L9,{VEST_BOT}" stroke="{shade(col, -0.35)}" stroke-width="1.1"/></g>')
+    out = vol(TORSO, FUR, FUR_S, dark=FUR_D, off=(2.6, -2.2))
+    out += f'<clipPath id="{cid}"><path d="{smooth(TORSO)}"/></clipPath><g clip-path="url(#{cid})">'
+    # barriga clara só na frente
+    out += S(ellipse_d(15.5, -12, 7.5, 15), BELLY, (7, -28, 24, 4), k=0.5)
+    # colete: costas + lado, aberto na frente (mostra a barriga), barra curva, faixa refletiva acompanhando o corpo
+    out += vol(VEST, col, shade(col, -0.2), off=(2.4, -2.0))
+    _n[0] += 1
+    vc = f"vv{_n[0]}"
+    out += (f'<clipPath id="{vc}"><path d="{smooth(VEST)}"/></clipPath><g clip-path="url(#{vc})">'
+            f'<path d="M-22,-16.4 Q-6,-14.8 12,-15.6 L12,-12.4 Q-6,-11.4 -22,-13 Z" fill="{STRIPE}" opacity="0.95"/>'
+            f'<path d="M-22,-9.6 Q-3,-6.2 12,-9.4" stroke="{shade(col, -0.4)}" stroke-width="1.5" fill="none"/></g>')
+    # debrum da frente (borda do colete)
+    out += (f'<path d="M6.7,-28.4 Q8.9,-24 8.4,-16 L9.6,-8.8" stroke="{shade(col, -0.42)}" stroke-width="1.4" '
+            f'fill="none" stroke-linecap="round"/></g>')
     return out
 
 
 def eye_svg(expr, look=(1.2, 0.3)):
     x, y = EYE
     rx, ry = 5.6, 6.6
-    lid_k = {"normal": 0.26, "esforco": 0.6, "forca": 0.6, "esquiva": 0.78}.get(expr, 0.0)
+    lid_k = {"esforco": 0.6, "forca": 0.6, "esquiva": 0.78}.get(expr, 0.0)
     if expr == "piscar" or expr == "vitoria":
         if expr == "piscar":
             return f'<path d="M{x - 4.5},{y + 1} q4.5,2.2 9,0" stroke="{INK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
@@ -176,84 +216,128 @@ def eye_svg(expr, look=(1.2, 0.3)):
     out += f'<circle cx="{px - pr * 0.35:.2f}" cy="{py - pr * 0.55:.2f}" r="{pr * 0.35:.2f}" fill="#ffffff"/>'
     if lid_k:
         ly = y - ry + 2 * ry * lid_k
-        out += (f'<path d="M{x - rx - 1.2},{y - ry - 1.5} H{x + rx + 1.2} V{ly:.2f} H{x - rx - 1.2} Z" '
-                f'fill="{FUR}"/><path d="M{x - rx - 0.6},{ly:.2f} H{x + rx + 0.6}" '
-                f'stroke="{FUR_D}" stroke-width="1.1" fill="none" stroke-linecap="round"/>')
-    if expr in ("esforco", "forca", "grito"):
+        # pálpebra: borda CURVA (acompanha o olho) — reta lia como sobrancelha brava
+        if expr in ("esforco", "forca"):
+            # determinação: pálpebra inclinada, mais baixa do lado do focinho, com risco grosso
+            a0, a1 = ly - 3.4, ly + 1.2
+            out += (f'<path d="M{x - rx - 1.2},{y - ry - 1.5} H{x + rx + 1.2} V{a1:.2f} L{x - rx - 1.2},{a0:.2f} Z" fill="{FUR}"/>'
+                    f'<path d="M{x - rx - 0.8},{a0 - 0.4:.2f} L{x + rx + 0.8},{a1 + 0.2:.2f}" stroke="{INK}" '
+                    f'stroke-width="1.7" stroke-linecap="round"/>')
+        else:
+            out += (f'<path d="M{x - rx - 1.2},{y - ry - 1.5} H{x + rx + 1.2} V{ly - 0.8:.2f} '
+                    f'Q{x:.2f},{ly + 0.64:.2f} {x - rx - 1.2},{ly - 0.8:.2f} Z" fill="{FUR}"/>'
+                    f'<path d="M{x - rx + 0.2},{ly - 0.2:.2f} Q{x:.2f},{ly + 1.24:.2f} {x + rx - 0.2},{ly - 0.2:.2f}" '
+                    f'stroke="{FUR_D}" stroke-width="0.9" fill="none" stroke-linecap="round"/>')
+    if expr == "grito":
         out += f'<path d="M{x - 5.5},{y - 9.5} L{x + 5.5},{y - 6.5}" stroke="{INK}" stroke-width="2" stroke-linecap="round"/>'
     return out
 
 
 def mouth_svg(expr):
-    # boca embaixo do focinho; dentões de roedor aparecem quando abre
-    teeth = (f'<rect x="20.6" y="6.8" width="2.5" height="3.4" rx="0.5" fill="#fffaf0"/>'
-             f'<rect x="23.4" y="6.8" width="2.5" height="3.4" rx="0.5" fill="#fffaf0"/>')
+    # filtro (lábio partido) saindo do nariz; boca pequena na frente de baixo; dentões de roedor
+    phil = f'<path d="M30.4,-4 Q30.8,-1.2 29.8,1.6" stroke="{INK}" stroke-width="1.15" fill="none" stroke-linecap="round"/>'
+    teeth = (f'<path d="M26.4,2.4 h2.3 v2.9 q-1.15,0.6 -2.3,0 Z" fill="#fffaf0"/>'
+             f'<path d="M28.9,2.4 h2.3 v2.9 q-1.15,0.6 -2.3,0 Z" fill="#fffaf0"/>')
     if expr in ("grito", "vitoria"):
-        return '<path d="M13.5,7 Q20.5,6 27,6.6 Q25.5,14.6 18.5,13.6 Z" fill="#6e2430"/>' + teeth
+        return phil + '<path d="M17.5,2.6 Q25,1.6 32,2.2 Q30.5,12.4 23,11.6 Z" fill="#6e2430"/>' + teeth
     if expr == "susto":
-        return '<path d="M18.5,7 Q23,6.4 26.5,7 Q25.6,13 21.5,12.6 Z" fill="#6e2430"/>' + teeth
+        return phil + '<path d="M23,2.4 Q27.5,1.8 31.6,2.2 Q30.6,9.6 26.4,9.2 Z" fill="#6e2430"/>' + teeth
     if expr in ("esforco", "forca"):
-        return ('<path d="M14.5,7.6 Q21,6.6 27,7 L26.6,10.6 Q21,11.4 15,10.4 Z" fill="#6e2430"/>'
-                '<rect x="15.6" y="7.5" width="10.6" height="2.3" rx="0.6" fill="#fffaf0"/>')
+        return (phil + '<path d="M18.5,2.6 Q25,1.8 31.6,2.2 L31.2,6.6 Q25,7.6 19,6.2 Z" fill="#6e2430"/>'
+                '<rect x="19.6" y="2.6" width="11.4" height="2.4" rx="0.6" fill="#fffaf0"/>')
     if expr == "eliminado":
-        return f'<path d="M14,9 q2,-2 4,0 q2,2 4,0 q2,-2 4,0" stroke="{INK}" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+        return f'<path d="M18,5 q2,-2 4,0 q2,2 4,0 q2,-2 4,0" stroke="{INK}" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
     if expr == "apanha":
-        return f'<path d="M14.5,9.5 Q20.5,6.8 26.5,9" stroke="{INK}" stroke-width="1.4" fill="none" stroke-linecap="round"/>' + teeth
+        return phil + teeth + f'<path d="M20.5,6.2 Q25.5,3.2 31,4.6" stroke="{INK}" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
     if expr == "esquiva":
-        return f'<path d="M15.5,8.6 h9.5" stroke="{INK}" stroke-width="1.4" stroke-linecap="round"/>'
-    return f'<path d="M14.5,7.6 Q20,11.6 26,7.4" stroke="{INK}" stroke-width="1.35" fill="none" stroke-linecap="round"/>'
+        return phil + f'<path d="M22,4.2 Q26,4.8 30.6,2.4" stroke="{INK}" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+    return (phil + teeth + f'<path d="M29.8,1.8 Q27,4.4 22.6,3.2" stroke="{INK}" stroke-width="1.25" fill="none" '
+            f'stroke-linecap="round"/>')
 
 
 def head_svg(col, expr, ear=0.0, helmet_dy=0.0, look=(1.2, 0.3)):
     out = ""
-    # orelha (atrás do capacete)
+    # orelha: sai por baixo da aba, atrás da cabeça
     ex, ey = EAR
-    out += (f'<g transform="translate({ex},{ey}) rotate({-25 + ear:.1f})">'
-            + S(ellipse_d(0, -3, 4.2, 5.2), FUR_D, (-5, -9, 5, 3), k=0.45)
-            + f'<ellipse cx="0.6" cy="-3" rx="2" ry="3" fill="{shade(FUR_D, -0.25)}"/></g>')
-    out += S(smooth(HEAD), FUR, bbox(HEAD), dark=FUR_D)
+    out += (f'<g transform="translate({ex},{ey}) rotate({-62 + ear:.1f})">'
+            + S(ellipse_d(0, -3.4, 4.4, 5.4), FUR_S, (-5, -10, 5, 3), k=0.45, dark=FUR_D)
+            + f'<ellipse cx="0.9" cy="-3.2" rx="2.1" ry="3.2" fill="{shade(FUR_D, -0.3)}"/></g>')
+    out += vol(HEAD, FUR, FUR_S, dark=FUR_D, off=(2.6, -2.4))
     cid = f"hc{_n[0]}"
     x0, y0, x1, y1 = SNOUT_RGN
+    # focinho alto e rombudo, um tom mais escuro na frente
     out += (f'<clipPath id="{cid}"><path d="{smooth(HEAD)}"/></clipPath><g clip-path="url(#{cid})">'
-            + S(ellipse_d(31, 0, 14, 20), SNOUT, (x0, y0, x1 + 6, y1), k=0.5) + "</g>")
+            + S(ellipse_d(35 + SNOUT_DX, -1, 13, 21), SNOUT, (x0, y0 - 6, x1 + 6, y1), k=0.5, dark=FUR_D)
+            + f'<path d="M-14,13.2 Q6,17.4 27,11" stroke="{FUR_S}" stroke-width="3.4" fill="none" opacity="0.7"/>'
+            + "</g>")
     # bochecha
-    out += f'<ellipse cx="7" cy="5.5" rx="5.5" ry="3.6" fill="#e58f7a" opacity="0.45"/>'
-    # nariz
-    out += (S(smooth([(22.5, -6.5), (27, -8), (29.5, -3), (28.5, 2.5), (24.5, 2), (22.3, -1.5)]), NOSE, (21, -9, 30, 3), k=0.4)
-            + f'<path d="M25.2,-3.6 q1.6,-0.6 2.6,0.4" stroke="#7a5442" stroke-width="0.9" fill="none" stroke-linecap="round"/>')
-    out += f'<g clip-path="url(#{cid})">{mouth_svg(expr)}</g>' + eye_svg(expr, look)
-    # capacete de obra na cor do jogador
+    out += f'<ellipse cx="9.5" cy="4" rx="5.2" ry="3.3" fill="#e58f7a" opacity="0.45"/>'
+    # nariz de capivara: almofada larga e chata no alto da frente do focinho, narina em fenda
+    nose = [(23.8, -10.6), (28.4, -11.8), (31.6, -8.6), (32, -4.2), (29, -3.6), (25.2, -6.6)]
+    out += f'<g transform="translate({SNOUT_DX},0)">'
+    out += (S(smooth(nose), NOSE, bbox(nose), k=0.4)
+            + f'<path d="M27.6,-8.8 q1.9,-0.8 3.2,0.7" stroke="#1f130d" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+            + f'<ellipse cx="26.8" cy="-10" rx="1.4" ry="0.7" fill="#8c6655" opacity="0.8"/>')
+    out += "</g>"
+    out += f'<g clip-path="url(#{cid})"><g transform="translate({SNOUT_DX},0)">{mouth_svg(expr)}</g></g>' + eye_svg(expr, look)
+    # capacete de obra na cor do jogador (sombra chapada embaixo da cúpula, aba com volume)
     hc, hcd = col, shade(col, -0.3)
-    dome = [(-17, -13), (-15, -22), (-6, -28.5), (6, -28.5), (15, -22), (18, -13)]
+    dome = [(-17, -13), (-15, -22), (-6, -28.5), (6, -28.5), (15, -22), (18, -13), (0, -12)]
     out += f'<g transform="translate(0,{helmet_dy:.2f}) rotate(-6 0 -14)">'
-    out += S(smooth(dome + [(0, -12)]), hc, (-18, -30, 19, -11), dark=hcd)
-    out += S(smooth([(-19, -14.5), (8, -15.5), (26, -13.8), (26.5, -11.5), (8, -11.8), (-19, -11.5)]), hcd, (-20, -17, 28, -10), k=0.45)
+    out += cast([(-19, -12.5), (8, -13.2), (26, -11.8), (26, -10.4), (8, -10.6), (-19, -10.4)], HEAD, off=(0, 0.6), op=0.16)
+    out += vol(dome, hc, shade(col, -0.16), dark=hcd, off=(2.2, -2.4))
+    out += S(smooth([(-19, -14.5), (8, -15.5), (24.5, -13.8), (25, -11.6), (8, -11.8), (-19, -11.5)]), hcd, (-20, -17, 28, -10), k=0.45)
     out += f'<path d="M-1,-28 Q4,-21 3.5,-14" stroke="{shade(col, 0.3)}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    out += f'<path d="M8.5,-25.5 Q13,-22 14.5,-17" stroke="#ffffff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.55"/>'
     out += "</g>"
     return out
 
 
 def tool_svg():
-    """Marreta deitada: origem na pegada da frente, +x para a cabeça."""
-    out = S("M-17,-1.9 H33 V1.9 H-17 Z", WOOD, (-18, -3, 34, 3), k=0.4)
-    out += S("M30,-11.5 H43 V11.5 H30 Z", STEEL, (29, -12, 44, 12), dark=STEEL_D)
-    out += f'<rect x="29" y="-12" width="3.2" height="24" fill="{STEEL_D}"/>'
-    out += f'<rect x="39.5" y="-12" width="3.5" height="24" fill="{shade(STEEL, 0.25)}" opacity="0.8"/>'
+    """Marreta deitada: origem na pegada da frente, +x para a cabeça. Cabeça de ferro grossa, chanfrada, com as
+    faces de bater escuras; cabo com fita na pegada (não pode ler como vassoura/rodo)."""
+    out = S("M-17,-2 H31 V2 H-17 Z", WOOD, (-18, -3, 32, 3), k=0.4, dark=WOOD_D)
+    out += f'<path d="M-17,0.9 H30" stroke="{WOOD_D}" stroke-width="1.1" opacity="0.55"/>'
+    out += f'<ellipse cx="-17" cy="0" rx="1.6" ry="2.4" fill="{WOOD_D}"/>'
+    # fita da pegada
+    out += f'<rect x="-14.5" y="-2.2" width="17" height="4.4" rx="1" fill="{TAPE}"/>'
+    out += "".join(f'<path d="M{-13.5 + i * 3.2},2 l2,-4" stroke="#5c5562" stroke-width="0.9"/>' for i in range(5))
+    # anel e cunha
+    out += f'<rect x="26" y="-3.1" width="4" height="6.2" rx="0.8" fill="{STEEL_D}"/>'
+    # cabeça: bloco 16 (ao longo do cabo) × 26 (faces), tracinhos ao longo do bloco
+    blk = [(-12.4, -8), (12.4, -8), (13, -5.5), (13, 5.5), (12.4, 8), (-12.4, 8), (-13, 5.5), (-13, -5.5)]
+    out += f'<g transform="translate(37,0) rotate(90)">'
+    out += vol(blk, STEEL, STEEL_D, k=0.42, off=(0, 2.4), closed_d=poly_d)
+    out += (f'<rect x="-13.6" y="-8.2" width="3.4" height="16.4" rx="0.8" fill="{STEEL_D}"/>'
+            f'<rect x="10.2" y="-8.2" width="3.4" height="16.4" rx="0.8" fill="{STEEL_D}"/>'
+            f'<path d="M-9,5.8 H9" stroke="{STEEL_L}" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>')
+    out += "</g>"
     return out
 
 
 GRIPS = [(0, 0), (-9, 0)]     # pegada da frente e de trás (no cabo)
 
 
-def paw(p, back=False):
+def paw(p, back=False, ang=0.0):
     r = RIG["hand_r"]
     col = PAW_B if back else PAW
-    return S(ellipse_d(p[0], p[1], r, r * 0.95), col, (p[0] - r - 1, p[1] - r - 1, p[0] + r + 1, p[1] + r + 1), k=0.4)
+    out = S(ellipse_d(p[0], p[1], r, r * 0.95), col, (p[0] - r - 1, p[1] - r - 1, p[0] + r + 1, p[1] + r + 1), k=0.4)
+    # dedinhos fechados (risquinho) e luz em cima
+    a = math.radians(ang)
+    c, s_ = math.cos(a), math.sin(a)
+    q = lambda u, v: (p[0] + u * c - v * s_, p[1] + u * s_ + v * c)  # noqa: E731
+    f0, f1, f2 = q(1.2, -2.6), q(2.4, 0), q(1.2, 2.6)
+    out += (f'<path d="M{f0[0]:.2f},{f0[1]:.2f} Q{f1[0]:.2f},{f1[1]:.2f} {f2[0]:.2f},{f2[1]:.2f}" '
+            f'stroke="{shade(col, -0.35)}" stroke-width="0.8" fill="none" stroke-linecap="round"/>')
+    out += f'<ellipse cx="{p[0] - 0.8:.2f}" cy="{p[1] - 1.8:.2f}" rx="1.6" ry="0.9" fill="#ffffff" opacity="0.18"/>'
+    return out
 
 
 def foot(p, ang, back=False):
     col = PAW_B if back else PAW
-    pts = [(-4.5, -5.5), (2, -6.2), (8.5, -4), (11, -0.5), (8, 0.6), (5.5, -0.6), (3, 0.6), (-4.5, 0.4)]
+    # pé de capivara: dedos curtos (com membrana) na frente
+    pts = [(-4.5, -5.5), (2, -6.2), (8, -4.6), (11, -1.6), (10.6, 0.6), (8.6, -0.2), (6.8, 0.7), (4.6, -0.2), (2.6, 0.7),
+           (-4.5, 0.4)]
     pts = [add(rot(q, ang), p) for q in pts]
     return S(smooth(pts), col, bbox(pts), k=0.45)
 
@@ -277,17 +361,20 @@ def draw(pose, col, expr=None):
         fx, fy, fa = pose["feet"][0 if side == "b" else 1]
         ankle = add((fx, fy), rot((0, -3.5), fa))
         knee, end = ik(hp, ankle, la, lb, lambda q: q[0] * 1.0)
-        col_leg = FUR_B if side == "b" else FUR
-        parts["leg_" + side] = tube(hp, knee, end, lw0, lw1, col_leg) + foot(add(end, rot((0, 3.5), fa)), fa, side == "b")
+        col_leg, sh_leg = (FUR_B, FUR_BS) if side == "b" else (FUR, FUR_S)
+        parts["leg_" + side] = (tube(hp, knee, end, lw0, lw1, col_leg, sh_leg)
+                                + foot(add(end, rot((0, 3.5), fa)), fa, side == "b"))
+        parts["legpts_" + side] = tube_pts(hp, knee, end, lw0, lw1)
     for side, gi in ((("b", 0), ("f", 1)) if pose.get("swap") else (("b", 1), ("f", 0))):
         sh = T(RIG["sh_" + side])
         target = grips[gi]
         if pose.get("free") == side:          # mão solta (balança na corrida)
             target = tuple(pose["hand_free"])
         el, end = ik(sh, target, a, b, lambda q: q[1] - q[0] * 0.3)
-        col_arm = FUR_B if side == "b" else FUR
-        parts["arm_" + side] = tube(sh, el, end, w0, w1, col_arm)
-        parts["hand_" + side] = paw(end, side == "b")
+        col_arm, sh_arm = (FUR_B, FUR_BS) if side == "b" else (FUR, FUR_S)
+        parts["arm_" + side] = tube(sh, el, end, w0, w1, col_arm, sh_arm)
+        parts["armpts_" + side] = tube_pts(sh, el, end, w0, w1)
+        parts["hand_" + side] = paw(end, side == "b", math.degrees(math.atan2(end[1] - el[1], end[0] - el[0])))
         reach = math.hypot(target[0] - sh[0], target[1] - sh[1])
         if reach > a + b + 0.5:
             print(f"  aviso: mão {side} não alcança a pegada ({reach:.1f} > {a + b})")
@@ -298,10 +385,15 @@ def draw(pose, col, expr=None):
             + head_svg(col, e, pose.get("ear", 0), pose.get("helmet_dy", 0), pose.get("look", (1.2, 0.3))) + "</g>")
     torso = (f'<g transform="translate({hip[0]:.2f},{hip[1]:.2f}) rotate({lean:.2f}) scale({sx:.3f},{sy:.3f})">'
              + torso_svg(col) + "</g>")
+    # recorte de papel: a peça da frente joga sombra no tronco (separa braço, perna e cabeça do corpo)
+    tw = [T(q) for q in TORSO]
+    hw = [add(rot(q, hang), (hcx, hcy)) for q in HEAD]
+    torso += (cast(hw, tw, off=(-1.0, 2.6), op=0.3) + cast(parts["armpts_f"], tw, closed_d=poly_d)
+              + cast(parts["legpts_f"], tw, off=(-1.2, 1.4), op=0.22, closed_d=poly_d))
     tool = f'<g transform="translate({G[0]:.2f},{G[1]:.2f}) rotate({A:.2f})">{tool_svg()}</g>'
     ghosts = "".join(
         f'<g transform="translate({gx:.2f},{gy:.2f}) rotate({ga:.2f})" opacity="{op:.2f}">'
-        f'<rect x="-6" y="-1.8" width="38" height="3.6" fill="#ffffff"/><rect x="29" y="-12" width="15" height="24" rx="3" fill="#ffffff"/></g>'
+        f'<rect x="-6" y="-1.8" width="38" height="3.6" fill="#ffffff"/><rect x="29" y="-13" width="16" height="26" rx="2" fill="#ffffff"/></g>'
         for gx, gy, ga, op in pose.get("ghosts", []))
     order = [ghosts, parts["arm_b"], parts["leg_b"], torso, parts["leg_f"], head]
     if pose.get("tool_back"):
@@ -340,23 +432,26 @@ def fx_draw(items, air=0):
             for i in range(n):
                 out.append(f'<path d="M{x + (i % 2) * 5},{y + air + i * 6} h{-ln}" stroke="#ffffff" stroke-width="2" '
                            f'stroke-opacity="0.85" stroke-linecap="round"/>')
-        elif k == "poeira":
-            _, x, y, s = it
+        elif k == "poeira":       # ("poeira", x, y, tamanho[, opacidade])
+            _, x, y, s, *rest = it
+            op = rest[0] if rest else 0.92
             for (ox, oy, r) in ((-9, -3, 4.5), (0, -5, 6), (9, -3, 4.5), (-16, -1, 3), (17, -1, 3)):
-                out.append(f'<circle cx="{x + ox * s:.1f}" cy="{y + oy * s:.1f}" r="{r * s:.1f}" fill="#ece3d2" opacity="0.92"/>')
+                out.append(f'<circle cx="{x + ox * s:.1f}" cy="{y + oy * s:.1f}" r="{r * s:.1f}" fill="#ece3d2" opacity="{op:.2f}"/>')
         elif k == "estrela":
-            _, x, y, r = it
+            _, x, y, r = it[:4]
             pts = []
             for i in range(16):
                 rr = r if i % 2 == 0 else r * 0.45
                 a = math.radians(i * 22.5 - 90)
                 pts.append((x + math.cos(a) * rr, y + math.sin(a) * rr))
             out.append(f'<path d="{poly_d(pts)}" fill="#ffe27a"/><circle cx="{x}" cy="{y}" r="{r * 0.3}" fill="#ffffff"/>')
-        elif k == "pedras":
-            _, x, y = it
+        elif k == "pedras":       # ("pedras", x, y[, t]) — t = quadros depois do impacto (sobem e abrem)
+            _, x, y, *rest = it
+            t = rest[0] if rest else 0
             for (ox, oy, r) in ((-10, -12, 3), (6, -16, 2.5), (14, -8, 2), (-4, -20, 2)):
-                out.append(f'<rect x="{x + ox}" y="{y + oy}" width="{r * 2}" height="{r * 1.6}" rx="0.8" fill="#a1988a" '
-                           f'transform="rotate(20 {x + ox} {y + oy})"/>')
+                px, py = x + ox * (1 + 0.35 * t), y + oy * (1 + 0.5 * t) + 2.2 * t * t
+                out.append(f'<rect x="{px:.1f}" y="{py:.1f}" width="{r * 2}" height="{r * 1.6}" rx="0.8" fill="#a1988a" '
+                           f'transform="rotate({20 + 40 * t} {px:.1f} {py:.1f})"/>')
         elif k == "gotas":   # respingos do mergulho (esquiva)
             _, x, y = it
             for (ox, oy, r) in ((-6, -6, 2.2), (-12, -11, 1.6), (-3, -13, 1.4), (-15, -4, 1.8)):
@@ -373,8 +468,9 @@ POSES = {
                        "feet": [(-8, -13, 55), (2, 0, 0)], "head": -6},
     "pulo": {"air": -30, "sq": 1.12, "lean": 6, "tool": (6, -50, -118), "tool_back": True, "feet": [(-6, -1, 40), (4, 0, 25)],
              "face": "esforco", "ear": -22},
-    "queda": {"air": -40, "sq": 0.96, "lean": -2, "tool": (17, -33, 82), "helmet_dy": -5, "head": -8,
-              "feet": [(-11, -5, -25), (11, -7, 25)], "face": "susto", "ear": 32},
+    "queda": {"air": -40, "lean": -6, "sq": 1.03, "head": 6, "tool": (-2, -54, -128), "tool_back": True, "free": "f",
+              "hand_free": (25, -42), "feet": [(-10, -6, -20), (11, -9, 25)], "face": "normal", "look": (0.9, 2.1),
+              "helmet_dy": -4, "ear": 28},
     "pouso": {"sq": 0.78, "dy": 7, "lean": 8, "tool": (16, -24, 35), "feet": [(-12, 0, 0), (13, 0, 0)],
               "face": "esforco", "helmet_dy": -3, "ear": 20, "fx": [("poeira", -12, 0, 0.8), ("poeira", 14, 0, 0.8)]},
     "rapido": {"lean": 16, "tool": (24, -38, 5), "feet": [(-12, 0, 10), (14, 0, 0)], "face": "esforco",
@@ -421,9 +517,9 @@ def crate(x, y, s=64):
 def prancha():
     W, H = 1920, 2010
     b = [f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>',
-         label(W / 2, 62, "CAPIVARA — personagem-piloto (um só, até ficar perfeito)", 44),
+         label(W / 2, 62, "CAPIVARA — personagem-piloto (aprovada · refino 1)", 44),
          label(W / 2, 100, "Boneco de curvas em papel e giz, desenhado quadro a quadro por código (caminho D). "
-               "Para aprovar ANTES de ir para o jogo.", 22, "#2a4a58", weight=500)]
+               "Aprovada pelo usuário em 2026-12-13.", 22, "#2a4a58", weight=500)]
     # A. herói + medidas
     b.append(card(30, 130, 700, 620))
     b.append(label(380, 172, "PARADO (apoiado na marreta)", 26, "#2a4a58"))
@@ -473,18 +569,18 @@ def prancha():
     b.append(f'<g transform="translate(1760,1700)">{draw(POSES["pesado_golpe"], PLAYER[2])}</g>')
     # E. notas
     b.append(card(30, 1810, 1860, 180))
-    b.append(label(60, 1852, "PROPOSTA", 24, "#1d6b52", "start"))
+    b.append(label(60, 1852, "APROVADO", 24, "#1d6b52", "start"))
     b.append(text_block(60, 1886, [
         "• Cabeça ≈ metade da altura, olhos grandes, corpo de barril; braços e pernas curtos que DOBRAM em curva.",
         "• Pelo natural; capacete + colete na cor do jogador. Parado = apoiado na marreta (jeitão de capivara).",
         "• Corre com a marreta no ombro numa mão e o outro braço balançando; para bater, sempre as duas mãos.",
         "• Esquiva = mergulho de barriga (capivara nada). Capacete e orelhas balançam atrasados."], 19))
-    b.append(label(1180, 1852, "DECIDIR (você)", 24, "#a33a2a", "start"))
+    b.append(label(1180, 1852, "REFINO 1 (arte)", 24, "#2a4a58", "start"))
     b.append(text_block(1180, 1886, [
-        "1. Aprova a capivara como o 1º personagem?",
-        "2. Capacete + colete na cor do jogador: ok?",
-        "3. Correr com a marreta numa mão só: pode?",
-        "4. Nome: \"Capivara\" ou outro?"], 19))
+        "Cabeça de capivara (bloco, focinho alto, dentões), olho calmo,",
+        "marreta de ferro chanfrada, colete aberto, pés com dedos,",
+        "volume de papel (sombra de um lado + sombra entre peças).",
+        "Nome: a decidir."], 19))
     return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', rough(seed=8, scale=0.7, freq=0.08))
 
 
