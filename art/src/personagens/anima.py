@@ -442,7 +442,7 @@ def frame_svg(pose, col, cam, title="", sub=""):
     k, x0, gy = cam["k"], cam["x0"], cam["gy"] + cam.get("shift", 0.0)
     sc = cam.get("scroll", 0.0)
     sk = cam.get("shake", 0.0)
-    b = [f'<rect width="{VW}" height="{VH}" fill="#a9e4ec"/>', f'<g transform="translate({sk * 0.6:.1f},{sk:.1f})">',
+    b = [f'<rect width="{VW}" height="{VH}" fill="{pose.get("bg", "#a9e4ec")}"/>', f'<g transform="translate({sk * 0.6:.1f},{sk:.1f})">',
          f'<rect x="-20" y="{gy}" width="{VW + 40}" height="{max(0, VH - gy) + 20}" fill="#d9c7a6"/>']
     step = 64 * k
     off = (-sc * k) % step
@@ -450,6 +450,14 @@ def frame_svg(pose, col, cam, title="", sub=""):
     while xx < VW + step:
         b.append(f'<rect x="{xx:.1f}" y="{gy + 10}" width="{18 * k:.1f}" height="{4 * k:.1f}" rx="2" fill="#bfa982"/>')
         xx += step
+    for op, ocol, owx, ofl in pose.get("outros", []):     # outros personagens (alvo do golpe), atrás
+        if owx * k > VW + 200:
+            continue
+        ob = C.draw(op, ocol)
+        otr = f'translate({x0 + owx * k:.1f},{gy}) scale({k * ofl * op.get("flip", 1.0):.3f},{k})'
+        b.append(f'<g transform="{otr}">{ob}</g>')
+        if op.get("flash"):
+            b.append(f'<g transform="{otr}" filter="url(#branco)" opacity="{op["flash"]:.2f}">{ob}</g>')
     body = C.draw(pose, col)
     fl = pose.get("flip", 1.0)
     tr = f'translate({x0 + pose.get("wx", 0) * k:.1f},{gy}) scale({k * fl:.3f},{k})'

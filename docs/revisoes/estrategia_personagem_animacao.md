@@ -128,6 +128,9 @@ personagem (Marretão) nas duas versões + uma corrida animada de cada.**
   amassa → estica → assenta; impacto pesado com tremor de tela 5 quadros + poeira/pedras/estrela evoluindo; golpe
   rápido com tremor pequeno; parado olha para o jogador. `python3 art/src/personagens/anima.py pulo,pesado` gera só
   alguns clipes.
+- **Combate (2026-12-13):** pedido de golpes mais variados e "performáticos" → estudo de 9 golpes (`combate.py`,
+  `capivara_golpes.png`, 6 caras e 6 efeitos novos). O usuário pediu para parar e definir um protocolo antes de
+  desenhar mais → `docs/revisoes/protocolo_combate.md` (manda sobre esta estratégia no que for combate).
 - **Decidir (usuário):** nome? capacete + colete na cor do jogador? correr com a marreta numa mão só?
   nome? E os clipes de referência do UCH (E0), se puder.
 - **Anotado para a E2:** o braço que balança na corrida ainda é curto; a mão de trás passa 1,7 px do cabo num quadro

@@ -196,7 +196,16 @@ def torso_svg(col):
 def eye_svg(expr, look=(1.2, 0.3)):
     x, y = EYE
     rx, ry = 5.6, 6.6
-    lid_k = {"esforco": 0.6, "forca": 0.6, "esquiva": 0.78}.get(expr, 0.0)
+    lid_k = {"esforco": 0.6, "forca": 0.6, "esquiva": 0.78, "brilho": 0.5, "preso": 0.6, "negado": 0.52}.get(expr, 0.0)
+    if expr == "satisfeito":
+        expr = "vitoria"
+    if expr == "segura":      # aperta os olhos com força (carregando a pancada)
+        return (f'<path d="M{x - 5},{y + 1} Q{x},{y - 3.4} {x + 5},{y + 1}" stroke="{INK}" stroke-width="2.1" fill="none" '
+                f'stroke-linecap="round"/><path d="M{x - 6.4},{y - 2.2} l-2.4,-1.6 M{x - 6.8},{y + 1.2} l-2.8,0.3 '
+                f'M{x + 6.2},{y - 2.4} l2,-1.8" stroke="{INK}" stroke-width="1.1" stroke-linecap="round"/>')
+    if expr == "tonto":
+        return (f'<path d="M{x},{y} m-0.6,0 a0.8,0.8 0 1 1 1.6,0 a2,2 0 1 1 -3.4,0 a3.4,3.4 0 1 1 6.4,0 a4.4,4.4 0 1 1 -8.6,0" '
+                f'stroke="{INK}" stroke-width="1.3" fill="none" stroke-linecap="round"/>')
     if expr == "piscar" or expr == "vitoria":
         if expr == "piscar":
             return f'<path d="M{x - 4.5},{y + 1} q4.5,2.2 9,0" stroke="{INK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
@@ -210,14 +219,17 @@ def eye_svg(expr, look=(1.2, 0.3)):
     if big:
         rx, ry = 6.2, 7.4
     out = f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#ffffff"/>'
-    pr = 1.7 if big else 2.6
+    pr = 1.7 if big else (2.1 if expr == "brilho" else 2.6)
     px, py = x + look[0], y + look[1]
     out += f'<ellipse cx="{px:.2f}" cy="{py:.2f}" rx="{pr:.2f}" ry="{pr * 1.2:.2f}" fill="{INK}"/>'
-    out += f'<circle cx="{px - pr * 0.35:.2f}" cy="{py - pr * 0.55:.2f}" r="{pr * 0.35:.2f}" fill="#ffffff"/>'
+    if expr == "brilho":      # brilho de estrela no olho ("agora vai!")
+        out += fx_draw([("brilho", px + 0.6, py - 0.6, 3.6)])
+    else:
+        out += f'<circle cx="{px - pr * 0.35:.2f}" cy="{py - pr * 0.55:.2f}" r="{pr * 0.35:.2f}" fill="#ffffff"/>'
     if lid_k:
         ly = y - ry + 2 * ry * lid_k
         # pálpebra: borda CURVA (acompanha o olho) — reta lia como sobrancelha brava
-        if expr in ("esforco", "forca"):
+        if expr in ("esforco", "forca", "brilho", "preso"):
             # determinação: pálpebra inclinada, mais baixa do lado do focinho, com risco grosso
             a0, a1 = ly - 3.4, ly + 1.2
             out += (f'<path d="M{x - rx - 1.2},{y - ry - 1.5} H{x + rx + 1.2} V{a1:.2f} L{x - rx - 1.2},{a0:.2f} Z" fill="{FUR}"/>'
@@ -242,9 +254,20 @@ def mouth_svg(expr):
         return phil + '<path d="M17.5,2.6 Q25,1.6 32,2.2 Q30.5,12.4 23,11.6 Z" fill="#6e2430"/>' + teeth
     if expr == "susto":
         return phil + '<path d="M23,2.4 Q27.5,1.8 31.6,2.2 Q30.6,9.6 26.4,9.2 Z" fill="#6e2430"/>' + teeth
-    if expr in ("esforco", "forca"):
+    if expr in ("esforco", "forca", "preso", "brilho"):
         return (phil + '<path d="M18.5,2.6 Q25,1.8 31.6,2.2 L31.2,6.6 Q25,7.6 19,6.2 Z" fill="#6e2430"/>'
                 '<rect x="19.6" y="2.6" width="11.4" height="2.4" rx="0.6" fill="#fffaf0"/>')
+    if expr == "segura":      # boca apertada (bochecha cheia)
+        return phil + f'<path d="M23,4.2 Q26.5,5.2 29.8,3.2" stroke="{INK}" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
+    if expr == "satisfeito":  # sorriso de canto, dentões
+        return (phil + teeth + f'<path d="M29.8,1.8 Q27,6.2 20.5,2.2" stroke="{INK}" stroke-width="1.35" fill="none" '
+                f'stroke-linecap="round"/>')
+    if expr in ("preso", "brilho"):
+        expr = "esforco"
+    if expr == "negado":
+        return phil + f'<path d="M22.5,4.6 H29.4" stroke="{INK}" stroke-width="1.3" stroke-linecap="round"/>'
+    if expr == "tonto":
+        expr = "eliminado"
     if expr == "eliminado":
         return f'<path d="M18,5 q2,-2 4,0 q2,2 4,0 q2,-2 4,0" stroke="{INK}" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
     if expr == "apanha":
@@ -270,8 +293,13 @@ def head_svg(col, expr, ear=0.0, helmet_dy=0.0, look=(1.2, 0.3)):
             + S(ellipse_d(35 + SNOUT_DX, -1, 13, 21), SNOUT, (x0, y0 - 6, x1 + 6, y1), k=0.5, dark=FUR_D)
             + f'<path d="M-14,13.2 Q6,17.4 27,11" stroke="{FUR_S}" stroke-width="3.4" fill="none" opacity="0.7"/>'
             + "</g>")
-    # bochecha
-    out += f'<ellipse cx="9.5" cy="4" rx="5.2" ry="3.3" fill="#e58f7a" opacity="0.45"/>'
+    # bochecha (cheia quando segura a força)
+    if expr == "segura":
+        out += (f'<ellipse cx="13" cy="12.6" rx="10" ry="7.6" fill="{FUR_S}"/>'
+                + S(ellipse_d(13.6, 11.4, 9.4, 7), FUR, (3, 3, 24, 19), k=0.5, dark=FUR_D)
+                + f'<ellipse cx="14" cy="10.5" rx="6.4" ry="4.2" fill="#e5737a" opacity="0.6"/>')
+    else:
+        out += f'<ellipse cx="9.5" cy="4" rx="5.2" ry="3.3" fill="#e58f7a" opacity="0.45"/>'
     # nariz de capivara: almofada larga e chata no alto da frente do focinho, narina em fenda
     nose = [(23.8, -10.6), (28.4, -11.8), (31.6, -8.6), (32, -4.2), (29, -3.6), (25.2, -6.6)]
     out += f'<g transform="translate({SNOUT_DX},0)">'
@@ -290,6 +318,13 @@ def head_svg(col, expr, ear=0.0, helmet_dy=0.0, look=(1.2, 0.3)):
     out += f'<path d="M-1,-28 Q4,-21 3.5,-14" stroke="{shade(col, 0.3)}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
     out += f'<path d="M8.5,-25.5 Q13,-22 14.5,-17" stroke="#ffffff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.55"/>'
     out += "</g>"
+    if expr in ("segura", "preso", "negado"):    # gota de suor
+        out += (f'<path d="M-15,-9 q-3.4,5 0,6.6 q3.4,-1.6 0,-6.6 Z" fill="#bfe9ff"/>'
+                f'<ellipse cx="-15.8" cy="-4.4" rx="0.7" ry="1.2" fill="#ffffff"/>')
+    if expr == "brilho":                          # veia de raiva (desenho de mangá), fora da cabeça
+        out += ''.join(f'<path d="M{-20 + dx},{-30 + dy} q{2 * sx},{-0.4} {2.4 * sx},{-2.6 * sy}" stroke="#e8463c" '
+                       f'stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+                       for dx, dy, sx, sy in ((-1.5, -1.5, -1, 1), (1.5, -1.5, 1, 1), (-1.5, 1.5, -1, -1), (1.5, 1.5, 1, -1)))
     return out
 
 
@@ -456,6 +491,42 @@ def fx_draw(items, air=0):
             _, x, y = it
             for (ox, oy, r) in ((-6, -6, 2.2), (-12, -11, 1.6), (-3, -13, 1.4), (-15, -4, 1.8)):
                 out.append(f'<circle cx="{x + ox}" cy="{y + oy}" r="{r}" fill="#ffffff" opacity="0.85"/>')
+        elif k == "brilho":       # brilho de 4 pontas ("ting!")
+            _, x, y, r = it[:4]
+            pts = []
+            for i in range(8):
+                rr = r if i % 2 == 0 else r * 0.28
+                a = math.radians(i * 45 - 90)
+                pts.append((x + math.cos(a) * rr, y + math.sin(a) * rr))
+            out.append(f'<path d="{poly_d(pts)}" fill="#ffffff"/><circle cx="{x}" cy="{y}" r="{r * 0.22:.2f}" fill="#fff3a0"/>')
+        elif k == "racha":        # rachaduras no chão (impacto pesado)
+            _, x, y, s, *rest = it
+            op = rest[0] if rest else 1.0
+            out.append(f'<path d="M{x},{y} l{-7 * s},{4 * s} l{-4 * s},{6 * s} M{x},{y} l{6 * s},{5 * s} l{7 * s},{3 * s} '
+                       f'M{x + 1},{y} l{-1 * s},{9 * s} M{x - 8 * s},{y} l{-6 * s},{2 * s}" stroke="#6b5338" '
+                       f'stroke-width="{1.7:.1f}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="{op:.2f}"/>')
+        elif k == "onda":         # onda de choque no chão
+            _, x, y, rx, op = it
+            out.append(f'<ellipse cx="{x}" cy="{y}" rx="{rx:.1f}" ry="{rx * 0.2:.1f}" fill="none" stroke="#ffffff" '
+                       f'stroke-width="2.6" opacity="{op:.2f}"/>')
+        elif k == "elipse":       # rastro de giro (arco de elipse, golpe girando)
+            _, cx, cy, rx, ry, a0, a1, w = it
+            pts = [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / 20)),
+                    cy + air + ry * math.sin(math.radians(a0 + (a1 - a0) * i / 20))) for i in range(21)]
+            d = "M" + " L".join(f"{px:.1f},{py:.1f}" for px, py in pts)
+            for sw, op in ((w, 0.55), (w * 0.4, 0.95)):
+                out.append(f'<path d="{d}" stroke="#ffffff" stroke-opacity="{op}" stroke-width="{sw}" fill="none" '
+                           f'stroke-linecap="round" stroke-linejoin="round"/>')
+        elif k == "faisca":       # faísca de metal (marreta negada / raspando)
+            _, x, y = it[:3]
+            out.append("".join(f'<path d="M{x + math.cos(math.radians(a)) * 3:.1f},{y + math.sin(math.radians(a)) * 3:.1f} '
+                               f'l{math.cos(math.radians(a)) * 6:.1f},{math.sin(math.radians(a)) * 6:.1f}" stroke="#ffe27a" '
+                               f'stroke-width="1.6" stroke-linecap="round"/>' for a in (-150, -100, -50, -10)))
+        elif k == "linhas_v":     # linhas de velocidade verticais (caindo de marreta)
+            _, x, y, n, ln = it
+            for i in range(n):
+                out.append(f'<path d="M{x + i * 7},{y + air - (i % 2) * 5} v{-ln}" stroke="#ffffff" stroke-width="2" '
+                           f'stroke-opacity="0.85" stroke-linecap="round"/>')
     return "".join(out)
 
 

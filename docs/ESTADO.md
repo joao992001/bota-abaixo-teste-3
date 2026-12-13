@@ -14,7 +14,11 @@ Resumo: o problema é a construção do boneco e o método (13 poses misturadas 
 `capivara_movimentos.mp4`** (geradores `art/src/personagens/capivara.py`
 e `anima.py`; §9 do arquivo da estratégia). **APROVADA pelo usuário** (direção certa) → fase de REFINO até ficar
 perfeita; refino 1 feito (arte + movimento, `capivara_refino_arte.png`). Próximo: o que o usuário apontar no refino 1;
-nome a decidir. **Depois: E2** = a capivara DENTRO do jogo (sprite sheets + visual novo com a
+nome a decidir. **COMBATE (2026-12-13, prioridade):** o usuário quer luta fluida tipo Brawlhalla/Stick Fight e pediu
+para PARAR de só desenhar e ter um protocolo → `docs/revisoes/protocolo_combate.md` (PROPOSTA: sistema em ticks de 60 →
+coreografia com fichas + vídeo de bonecos-palito → teste no jogo/Laboratório → desenho final). **Aguardando as 3
+decisões da §9 do protocolo** (conjunto de golpes A/B, choque de marretas, vídeos de referência). Estudo de golpes
+(rascunho) em `art/src/personagens/combate.py`. **Depois: E2** = a capivara DENTRO do jogo (sprite sheets + visual novo com a
 mesma interface do `robot_visual.gd`, chave no Laboratório antigo × novo), animações base, vídeo para ele jogar.
 Os 7 pontos da interface abaixo ficam EM ESPERA até a E2.
 
