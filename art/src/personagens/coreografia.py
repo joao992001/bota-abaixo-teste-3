@@ -1,0 +1,578 @@
+"""Coreografia dos golpes (etapa C2 do docs/revisoes/protocolo_combate.md).
+
+Cada golpe é uma lista de CHAVES (tick, pose da capivara, curva para chegar nela) encaixada nos tempos de
+data/golpes.json. A partir delas sai, para CADA tick de 1/60 s:
+  • a pose (mesmo dicionário que capivara.py desenha → o desenho final usa exatamente esta coreografia);
+  • a posição da cabeça da marreta e o HITBOX dos ticks ativos (retângulo em volta da cabeça de ferro);
+  • o deslocamento do corpo (raiz) e os eventos de efeito/som.
+Saída: fichas em art/out/personagens/coreografia/ (boneco simples do mesmo esqueleto, 1 desenho por tick).
+
+Uso: python3 art/src/personagens/coreografia.py            → todas as fichas
+     python3 art/src/personagens/coreografia.py dados      → só confere chaves × tempos e alcance das mãos
+"""
+import json
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import anima as A  # noqa: E402
+import capivara as C  # noqa: E402
+import combate as K  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+
+ROOT = C.ROOT
+GJ = json.load(open(os.path.join(ROOT, "data/golpes.json"), encoding="utf-8"))
+G = GJ["golpes"]
+OUT = os.path.join(ROOT, "art/out/personagens/coreografia")
+P = C.POSES
+
+# ---------------------------------------------------------------- poses-chave (reaproveita o estudo de combate.py)
+GUARDA = dict(K.GUARDA)
+TOPO = dict(A.TOPO, face="normal")
+CAI = dict(A.CAI)
+
+G1A_OVER = dict(K.G1A_HIT, lean=27, sq=0.93, tool=(41, -29, -3))
+G1B_OVER = dict(K.G1B_HIT, lean=24, sq=0.86, tool=(26, -31, 55))
+GUARDA_380 = dict(K.GUARDA, tool=(16, -36, 380))      # mesma guarda, ângulo contínuo depois do arco por cima
+CAMBALEIA = dict(K.HV_CAMBALEIA, tool=(16, -38, 390))
+VOLTA_P = {"lean": 12, "sq": 0.97, "dy": 1, "tool": (21, -32, 390), "feet": [(-12, 0, 6), (14, 0, 0)], "face": "normal"}
+G2_MID = {"lean": 18, "dx": 8, "sq": 0.97, "head": -10, "tool": (34, -38, -12), "feet": [(-14, 0, 15), (19, 0, 0)],
+          "face": "grito", "ear": -20}
+G2_END = {"lean": 10, "dx": 8, "tool": (24, -48, -46), "feet": [(-13, 0, 10), (17, 0, 0)], "face": "esforco", "ear": -10}
+UP_MID = {"lean": 2, "sq": 1.06, "tool": (20, -46, -30), "feet": [(-11, 0, 5), (12, 0, 0)], "face": "grito", "ear": -10}
+UP_LAND = {"sq": 0.86, "dy": 4, "lean": 6, "tool": (0, -52, -118), "tool_back": True, "feet": [(-11, 0, 0), (12, 0, 0)],
+           "face": "esforco"}
+RAS_PREP = {"lean": -2, "sq": 0.84, "dy": 6, "dx": -2, "tool": (-10, -20, 188), "tool_back": True,
+            "feet": [(-13, 0, 0), (10, 0, 0)], "face": "esforco", "ear": 16}
+RAS_HIT = {"lean": 34, "sq": 0.80, "dy": 9, "dx": 5, "head": -16, "tool": (24, -15, 6), "feet": [(-15, 0, 10), (22, 0, -6)],
+           "face": "grito", "ear": -20}
+RAS_OVER = dict(RAS_HIT, tool=(29, -14, 12), lean=36)
+RAS_FOLLOW = dict(RAS_HIT, tool=(30, -14, 15), lean=32, sq=0.84, face="esforco")
+RUN_PREP = {"lean": 24, "sq": 0.92, "dy": 3, "tool": (22, -30, -8), "feet": [(-14, -2, 30), (12, 0, -5)], "face": "esforco",
+            "ear": -20}
+SPIN_C = (0, -44)
+RODA_PREP = {"lean": -10, "sq": 0.9, "tool": (-8, -46, 200), "tool_back": True, "feet": [(-8, -8, 10), (8, -10, -10)],
+             "face": "esforco", "ear": 20, "spin_c": SPIN_C}
+RODA_A = {"lean": 4, "sq": 1.0, "tool": (31, -42, 0), "feet": [(-9, -8, 10), (9, -10, -10)], "face": "grito", "ear": -20,
+          "spin_c": SPIN_C}
+RODA_END = dict(RODA_A, tool=(32, -40, 8), face="esforco")
+DN_MID = {"lean": 8, "sq": 0.95, "tool": (26, -46, 30), "feet": [(-12, -10, 30), (2, -12, 20)], "face": "grito", "ear": -20}
+DN_FOLLOW = dict(K.DN_HIT, tool=(10, -28, 106), face="esforco")
+PIL_UP = {"lean": -6, "sq": 1.06, "tool": (-2, -62, -100), "tool_back": True, "feet": [(-8, -10, 20), (8, -12, -20)],
+          "face": "esforco", "ear": -20}
+PIL_TOP = dict(PIL_UP, face="brilho", sq=1.1, lean=-10, tool=(-6, -60, -120))
+PIL_DOWN = {"lean": 10, "sq": 1.12, "tool": (14, -34, 98), "feet": [(-6, 0, 10), (6, 0, -10)], "face": "grito", "ear": -30,
+            "helmet_dy": -4}
+PIL_LAND = {"lean": 18, "sq": 0.78, "dy": 8, "tool": (22, -36, 90), "feet": [(-15, 0, 0), (16, 0, 0)], "face": "grito", "ear": 20}
+PIL_OK = {"lean": 14, "sq": 0.9, "dy": 4, "tool": (24, -38, 80), "feet": [(-14, 0, 0), (15, 0, 0)], "face": "satisfeito"}
+
+
+def sp(pose, ang):
+    return dict(pose, spin=ang)
+
+
+# ---------------------------------------------------------------- coreografia: (tick, pose, curva para chegar)
+# tick -1 = pose em que o golpe começa (guarda); a primeira chave visível é o 1º tick do preparo.
+# Letras: A antecipação · C contato · S segura · V volta à guarda.
+CHAVES = {
+    "cutucao": [(-1, GUARDA, ""), (2, K.G1A_PREP, "out", "A"), (3, K.G1A_HIT, "lin", "C"), (4, G1A_OVER, "out"),
+                (5, K.G1A_FOLLOW, "out", "S"), (7, dict(K.G1A_FOLLOW, lean=17, sq=0.98), "io"), (12, GUARDA, "io", "V")],
+    "batida": [(-1, GUARDA, ""), (2, K.G1B_PREP, "out", "A"), (3, K.G1B_HIT, "lin", "C"), (4, G1B_OVER, "out"),
+               (5, K.G1B_FOLLOW, "out", "S"), (7, dict(K.G1B_FOLLOW, lean=15, sq=0.95), "io"), (12, GUARDA, "io", "V")],
+    "reves": [(-1, GUARDA, ""), (3, K.G2_PREP, "out", "A"), (4, K.G2_HIT, "lin", "C"), (5, G2_MID, "lin"),
+              (6, G2_END, "out"), (7, dict(G2_END, lean=8), "out", "S"), (10, dict(G2_END, lean=5, sq=1.02), "io"),
+              (13, K.G2_GIRO2, "io"), (16, K.G2_GIRO3, "io"), (19, GUARDA, "io", "V")],
+    "gancho": [(-1, GUARDA, ""), (3, K.UP_PREP, "out", "A"), (4, UP_MID, "lin", "C"), (5, K.UP_HIT, "lin"),
+               (6, dict(K.UP_HIT, air=-15, sq=1.2, tool=(-6, -64, -110)), "out"), (7, K.UP_FOLLOW, "out", "S"),
+               (9, dict(K.UP_FOLLOW, air=-10, sq=1.06), "io"), (12, UP_LAND, "in"), (18, GUARDA, "io", "V")],
+    "rasteira": [(-1, GUARDA, ""), (2, RAS_PREP, "out", "A"), (3, RAS_HIT, "lin", "C"), (4, RAS_OVER, "out"),
+                 (5, dict(RAS_OVER, tool=(30, -14, 15)), "lin"), (6, RAS_FOLLOW, "out", "S"),
+                 (7, dict(RAS_FOLLOW, sq=0.88), "io"), (15, GUARDA, "io", "V")],
+    "ariete": [(-1, P["corre_contato"], ""), (2, RUN_PREP, "out", "A"), (3, K.RUN_HIT, "lin", "C"),
+               (8, dict(K.RUN_HIT, lean=30), "lin"), (11, K.RUN_SLIDE, "out", "S"), (16, dict(K.RUN_SLIDE, sq=0.97), "io"),
+               (21, GUARDA, "io", "V")],
+    "roda": [(-1, sp(TOPO, 0), ""), (2, sp(RODA_PREP, -20), "out", "A"), (3, sp(RODA_A, 0), "lin", "C"),
+             (4, sp(RODA_A, 90), "lin"), (5, sp(RODA_A, 180), "lin"), (6, sp(RODA_A, 270), "lin"),
+             (7, sp(RODA_END, 360), "out", "S"), (8, sp(dict(RODA_END, lean=8), 360), "io"), (15, sp(TOPO, 360), "io", "V")],
+    "meteoro": [(-1, TOPO, ""), (4, K.DN_PREP, "out", "A"), (5, DN_MID, "lin", "C"), (6, K.DN_HIT, "lin"),
+                (8, dict(K.DN_HIT, tool=(10, -28, 104), sq=0.9), "out"), (9, DN_FOLLOW, "out", "S"),
+                (11, dict(DN_FOLLOW, lean=14), "io"), (20, CAI, "io", "V")],
+    "marretada": [(-1, GUARDA, ""), (4, K.HV_ANT, "out", "A"), (10, K.HV_UP, "io"), (14, K.HV_HOLD, "out"),
+                  (18, dict(K.HV_HOLD, sq=1.15, lean=-17), "io"), (19, K.HV_BRILHO, "lin"),
+                  (22, dict(K.HV_BRILHO, lean=-19, sq=1.17), "io"), (23, K.HV_OVER, "in"), (24, K.HV_HIT, "lin", "C"),
+                  (25, dict(K.HV_HIT, sq=0.82, dy=7), "out"), (27, K.HV_HIT, "io"), (28, K.HV_OK, "out", "S"),
+                  (33, dict(K.HV_OK, lean=12, sq=0.98), "io"), (37, VOLTA_P, "io"), (42, GUARDA_380, "io", "V")],
+    "emenda": [(-1, K.G1B_FOLLOW, ""), (2, dict(K.HV_UP, face="segura"), "out", "A"), (5, K.HV_HOLD, "out"),
+               (6, K.HV_BRILHO, "lin"), (7, K.HV_OVER, "in"), (8, K.HV_HIT, "lin", "C"),
+               (9, dict(K.HV_HIT, sq=0.82, dy=7), "out"), (11, K.HV_HIT, "io"), (12, K.HV_OK, "out", "S"),
+               (17, dict(K.HV_OK, lean=12, sq=0.98), "io"), (21, VOLTA_P, "io"), (26, GUARDA_380, "io", "V")],
+    "pilao": [(-1, TOPO, ""), (3, PIL_UP, "out", "A"), (7, PIL_TOP, "io"), (8, PIL_DOWN, "lin", "C"),
+              (15, PIL_DOWN, "lin"), (16, PIL_LAND, "lin"), (19, dict(PIL_LAND, sq=0.84), "out", "S"),
+              (24, PIL_OK, "out"), (34, GUARDA, "io", "V")],
+}
+# erro da marretada: a marreta afunda, puxa, puxa e sai de uma vez (volta_erro = 30 t)
+ERRO_MARRETADA = [(28, K.HV_PRESO, "out", "S"), (33, dict(K.HV_PRESO, dy=6), "io"), (38, K.HV_PUXA1, "io"),
+                  (43, K.HV_PUXA2, "io"), (47, K.HV_PUXA1, "io"), (52, K.HV_SOLTA, "out"), (57, CAMBALEIA, "io"),
+                  (64, GUARDA_380, "io", "V")]
+G_ENCOSTA = 40           # o passo de um golpe para a esta distância (px) do rival à frente
+PILAO_QUEDA = 8          # ticks de queda usados na ficha (cair de ~200 px a 1500 px/s)
+
+# deslocamento da raiz por tick (px; + = para a frente / para baixo), além da física
+def raiz(nome, n):
+    dx, dy = [0.0] * n, [0.0] * n
+    if "avanco" in G[nome]:                                    # passo para a frente (Aríete; e os encadeados alcançam
+        for i, v in enumerate(G[nome]["avanco"][:n]):         # quem o golpe anterior fez deslizar)
+            dx[i] = float(v)
+    elif nome == "cutucao":
+        dx[3], dx[4] = 2.0, 1.5
+    elif nome == "reves":
+        dx[4], dx[5], dx[6] = 3.0, 3.0, 2.0
+    elif nome == "rasteira":
+        dx[3], dx[4] = 3.0, 2.0
+    elif nome in ("marretada", "emenda"):
+        c = G[nome]["prep"]
+        dx[c - 1], dx[c] = 4.0, 3.0
+    elif nome == "pilao":
+        dy[0], dy[1], dy[2] = -3.0, -2.0, -1.0                 # sobe um tico e para no ar
+        v = G["pilao"]["queda_vel"] / 60.0
+        for i in range(8, 8 + PILAO_QUEDA):
+            dy[i] = v
+    return dx, dy
+
+
+# efeitos, som e câmera por tick (a ficha mostra; o animatic usa)
+EVENTOS = {
+    "cutucao": {3: "traço: faixa reta curta · estrela pequena (4 t) · som 'tok' só se acertar", 5: "segura: orelha e braço livre seguem"},
+    "batida": {3: "traço: arco curto de cima para baixo · estrela pequena · 'tok'"},
+    "reves": {4: "traço: meia-lua horizontal grande (10 t) · estrela média + lascas · 'pá'", 13: "volta girando (corpo dá a volta)"},
+    "gancho": {4: "traço: lua crescente de baixo para cima · estrela média · linhas para cima · 'pá'", 6: "pulinho (air −15)",
+               12: "pouso: amassa + poeira"},
+    "rasteira": {3: "traço: faixa rente ao chão · poeira na frente · estrela pequena · 'tok'"},
+    "ariete": {0: "rastro de corrida + linhas de velocidade (todo o ativo)", 3: "estrela média · 'pá'", 9: "desliza freando: poeira"},
+    "roda": {3: "traço: DISCO inteiro em volta do corpo (4 t ativos, some em 10 t) · estrela pequena"},
+    "meteoro": {4: "olho brilha", 5: "traço: arco para baixo + linhas verticais · estrela · 'pá'"},
+    "marretada": {4: "agacha (antecipação curta)", 10: "ergue", 14: "SEGURA tremendo: bochecha cheia, gota de suor",
+                  19: "olho BRILHA (estrela no olho) · tremor aumenta", 23: "borrão: o arco inteiro em 2 ticks",
+                  24: "PÁ: estrela grande + rachadura + onda · tela treme 6 t · som 'POW' · congela 6",
+                  28: "satisfeito (acertou) · ou PRESO (errou: marreta afundada 30 t)"},
+    "emenda": {2: "cara de 'segura' num piscar (sem tempo de brilhar muito)", 8: "PÁ igual à Marretada"},
+    "pilao": {3: "para no ar, marreta sobe", 7: "olho brilha", 8: "despenca: linhas verticais", 16: "POUSO: onda dos 2 lados (4 t) + poeira + bloco racha · tela treme"},
+}
+
+INTENCAO = {
+    "cutucao": "enfia a cabeça de ferro para a frente, rápido e curto: abre a sequência",
+    "batida": "ergue curto e bate de cima: mantém o alvo preso",
+    "reves": "varre na horizontal e dá a volta: fecha a sequência e afasta",
+    "gancho": "de baixo para cima, sai do chão: tira quem vem pelo alto e joga para cima",
+    "rasteira": "varre rente ao chão: levanta o alvo para o Gancho",
+    "ariete": "correndo, marreta deitada na frente: chega de longe e empurra",
+    "roda": "gira inteiro no ar com a marreta esticada: troca no ar",
+    "meteoro": "ergue atrás e crava embaixo dos pés: derruba quem está embaixo",
+    "marretada": "agacha, ergue, SEGURA com cara de esforço, olho brilha e PÁ: o golpe-assinatura",
+    "emenda": "a Marretada com o preparo cortado, saindo da Batida: fecha o combo com o pesado",
+    "pilao": "para no ar com a marreta no alto e despenca: crava quem está embaixo e racha o chão",
+}
+NOMES = {"chao": "chão", "ar": "ar", "encolhe": "encolhe", "levantado": "levantado", "lancado": "lançado",
+         "cravado": "cravado → quica"}
+ORDEM = ["cutucao", "batida", "reves", "gancho", "rasteira", "ariete", "roda", "meteoro", "marretada", "emenda", "pilao"]
+
+
+# ---------------------------------------------------------------- tempos e quadros
+def fases(nome, erro=False):
+    g = G[nome]
+    if nome == "pilao":
+        return [("prep", g["prep"]), ("ativo", PILAO_QUEDA), ("ativo", g["onda"]["ticks"]), ("volta", g["volta"])]
+    v = g.get("volta_erro", g["volta"]) if erro else g["volta"]
+    return [("prep", g["prep"]), ("ativo", g["ativo"]), ("segura", g["segura"]), ("volta", v)]
+
+
+def total(nome, erro=False):
+    return sum(n for _, n in fases(nome, erro))
+
+
+def fase_do_tick(nome, t, erro=False):
+    acc = 0
+    for f, n in fases(nome, erro):
+        if t < acc + n:
+            return f
+        acc += n
+    return "volta"
+
+
+GIRO_LONGO = {("pilao", 8)}    # giros de propósito maiores que meia-volta (o Pilão desce pela frente)
+
+
+def chaves(nome, erro=False):
+    ks = CHAVES[nome]
+    if erro and nome == "marretada":
+        ks = [k for k in ks if k[0] <= 27] + ERRO_MARRETADA
+    # ângulo da marreta contínuo: cada chave gira pelo caminho mais curto a partir da anterior
+    out, prev = [], None
+    for k in ks:
+        p = dict(k[1])
+        if prev is not None and (nome, k[0]) not in GIRO_LONGO:
+            x, y, a = p["tool"]
+            while a - prev > 180:
+                a -= 360
+            while a - prev < -180:
+                a += 360
+            p["tool"] = (x, y, a)
+        prev = p["tool"][2]
+        out.append((k[0], p) + tuple(k[2:]))
+    return out
+
+
+def confere(nome):
+    """As chaves C e V têm de cair no contato e no fim do golpe dados por golpes.json."""
+    g = G[nome]
+    ks = chaves(nome)
+    marca = {k[3]: k[0] for k in ks if len(k) > 3}
+    assert marca["C"] == g["prep"], (nome, "contato", marca["C"], g["prep"])
+    assert marca["V"] == total(nome), (nome, "volta", marca["V"], total(nome))
+    if nome != "pilao" and g["segura"]:
+        assert marca["S"] == g["prep"] + g["ativo"], (nome, "segura", marca["S"])
+    if nome == "marretada":
+        assert ERRO_MARRETADA[-1][0] == total(nome, True)
+
+
+DEFP = dict(A.DEF, spin=0.0, flip=1.0, spin_c=SPIN_C)
+
+
+def lerp(a, b, t):
+    a = dict(DEFP, **a)
+    b = dict(DEFP, **b)
+    return A.lerp_pose(a, b, t)
+
+
+def quadros(nome, erro=False, inicio=None):
+    """Uma pose por tick (0 .. total-1) + a pose de chegada (guarda)."""
+    ks = list(chaves(nome, erro))
+    if inicio is not None:
+        ks[0] = (-1, inicio, "")
+    out = []
+    n = total(nome, erro)
+    for t in range(n + 1):
+        for i in range(len(ks) - 1):
+            t0, p0 = ks[i][0], ks[i][1]
+            t1, p1, cv = ks[i + 1][0], ks[i + 1][1], ks[i + 1][2]
+            if t0 <= t <= t1:
+                u = (t - t0) / (t1 - t0)
+                out.append(lerp(p0, p1, A.ease(u, cv or "io")))
+                break
+    # tremor da marretada enquanto segura (o corpo nunca para)
+    if nome in ("marretada", "emenda"):
+        a, b = (14, 23) if nome == "marretada" else (5, 7)
+        for t in range(a, b):
+            amp = 0.5 + 0.9 * (t - a) / max(1, b - a)
+            out[t]["dx"] = out[t].get("dx", 0) + (amp if t % 2 else -amp)
+    return out
+
+
+# ---------------------------------------------------------------- esqueleto (mesma geometria do capivara.draw)
+CABECA_FERRO = [(29, -13), (45, -13), (45, 13), (29, 13)]
+
+
+def juntas(pose):
+    sq = pose.get("sq", 1.0)
+    sx, sy = 1 / sq ** 0.5, sq ** 0.5
+    lean = pose.get("lean", 0)
+    hip = (pose.get("dx", 0), -C.RIG["hip_h"] + pose.get("dy", 0))
+    T = lambda p: C.add(C.rot((p[0] * sx, p[1] * sy), lean), hip)  # noqa: E731
+    Gp, Ang = pose["tool"][:2], pose["tool"][2]
+    grips = [C.add(Gp, C.rot(g, Ang)) for g in C.GRIPS]
+    a, b = C.RIG["arm"][:2]
+    la, lb = C.RIG["leg"][:2]
+    J = {"alcance": 0.0}
+    for side in ("b", "f"):
+        hp = T(C.RIG["hp_" + side])
+        fx, fy, fa = pose["feet"][0 if side == "b" else 1]
+        ankle = C.add((fx, fy), C.rot((0, -3.5), fa))
+        knee, end = C.ik(hp, ankle, la, lb, lambda q: q[0] * 1.0)
+        J["perna_" + side] = [hp, knee, end, C.add(end, C.rot((6, 3.5), fa))]
+    for side, gi in ((("b", 0), ("f", 1)) if pose.get("swap") else (("b", 1), ("f", 0))):
+        sh = T(C.RIG["sh_" + side])
+        target = tuple(pose["hand_free"]) if pose.get("free") == side else grips[gi]
+        el, end = C.ik(sh, target, a, b, lambda q: q[1] - q[0] * 0.3)
+        J["braco_" + side] = [sh, el, end]
+        J["alcance"] = max(J["alcance"], math.hypot(target[0] - sh[0], target[1] - sh[1]) - (a + b))
+    neck = T(C.RIG["neck"])
+    hang = lean + pose.get("head", 0)
+    hc = C.add(neck, C.rot(C.RIG["head_c"], hang))
+    J["cabeca"] = [C.add(C.rot(q, hang), hc) for q in C.HEAD]
+    J["olho"] = C.add(C.rot(C.EYE, hang), hc)
+    J["tronco"] = [T(q) for q in C.TORSO]
+    J["colete"] = [T(q) for q in C.VEST]
+    J["cabo"] = [C.add(Gp, C.rot((-17, 0), Ang)), C.add(Gp, C.rot((31, 0), Ang))]
+    J["ferro"] = [C.add(Gp, C.rot(q, Ang)) for q in CABECA_FERRO]
+    J["ferro_c"] = C.add(Gp, C.rot((37, 0), Ang))
+    # giro do corpo inteiro, espelho (meia-volta) e altura do pulo
+    sp_, (cx, cy) = pose.get("spin", 0.0), pose.get("spin_c", SPIN_C)
+    fl, air = pose.get("flip", 1.0), pose.get("air", 0.0)
+
+    def tf(p):
+        if sp_:
+            p = C.add(C.rot((p[0] - cx, p[1] - cy), sp_), (cx, cy))
+        return (p[0] * fl, p[1] + air)
+
+    for k, v in list(J.items()):
+        if isinstance(v, list):
+            J[k] = [tf(p) for p in v]
+        elif isinstance(v, tuple):
+            J[k] = tf(v)
+    return J
+
+
+def hitbox(pose, pad=4):
+    """Retângulo (corpo-local: x para a frente, y para baixo, 0 = chão sob o quadril) em volta da cabeça de ferro."""
+    fe = juntas(pose)["ferro"]
+    xs, ys = [p[0] for p in fe], [p[1] for p in fe]
+    return (min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad)
+
+
+def hitboxes(nome, frames, erro=False):
+    """Hitbox de cada tick ativo (lista de retângulos por tick; vazio fora do ativo)."""
+    out = [[] for _ in frames]
+    for t in range(len(frames) - 1):
+        if fase_do_tick(nome, t, erro) != "ativo":
+            continue
+        if nome == "pilao" and t >= G["pilao"]["prep"] + PILAO_QUEDA:
+            r = G["pilao"]["onda"]["alcance_px"]
+            out[t] = [(-r, -22, -14, 0), (14, -22, r, 0)]      # a onda (relativa ao ponto de pouso)
+            continue
+        out[t] = [hitbox(frames[t])]
+        if t > 0 and not (nome == "pilao" and t > G["pilao"]["prep"]):
+            out[t].insert(0, hitbox(lerp(frames[t - 1], frames[t], 0.5)))   # a marreta passa por aqui entre um tick e outro
+        if nome == "pilao":
+            out[t].append((-20, -14, 20, 4))                   # os pés também cravam
+    return out
+
+
+# ---------------------------------------------------------------- boneco simples (mesmo esqueleto)
+PELO, PELO_B, FERRO, CABO = "#a4724a", "#7d5434", "#5d6470", "#8a5a33"
+TINTA = "#262320"
+SILH = GJ["silhueta"]
+
+
+def boneco(d, pose, ox, oy, k, facing=1, col=C.PLAYER[0], silhueta=False, alpha=255, J=None):
+    """Desenha o boneco (PIL). ox, oy = ponto do chão sob o personagem na tela; k = px por unidade."""
+    J = J or juntas(pose)
+
+    def S(p):
+        return (ox + p[0] * k * facing, oy + p[1] * k)
+
+    plana = silhueta if isinstance(silhueta, str) else None    # uma cor só (rastro na cor do jogador)
+
+    def cor(c):
+        if silhueta:
+            c = plana or SILH
+        h = c.lstrip("#")
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (alpha,)
+
+    tin = cor(TINTA) if not silhueta else (cor(plana) if plana else (150, 132, 104, alpha))
+    w = max(2, int(5.2 * k))
+
+    def membro(pts, c):
+        q = [S(p) for p in pts]
+        d.line(q, fill=tin, width=w + max(2, int(2.4 * k)), joint="curve")
+        d.line(q, fill=cor(c), width=w, joint="curve")
+        for p in (q[0], q[-1]):
+            r = w * 0.55
+            d.ellipse((p[0] - r, p[1] - r, p[0] + r, p[1] + r), fill=cor(c))
+
+    def ferramenta():
+        q = [S(p) for p in J["cabo"]]
+        d.line(q, fill=tin, width=max(2, int(4.4 * k)))
+        d.line(q, fill=cor(CABO), width=max(1, int(2.6 * k)))
+        d.polygon([S(p) for p in J["ferro"]], fill=cor(FERRO), outline=tin, width=max(1, int(1.6 * k)))
+
+    tool_back = pose.get("tool_back", False)
+    if tool_back:
+        ferramenta()
+    membro(J["braco_b"], PELO_B)
+    membro(J["perna_b"], PELO_B)
+    d.polygon([S(p) for p in J["tronco"]], fill=cor(PELO), outline=tin, width=max(1, int(1.8 * k)))
+    d.polygon([S(p) for p in J["colete"]], fill=cor(col))
+    membro(J["perna_f"], PELO)
+    d.polygon([S(p) for p in J["cabeca"]], fill=cor(PELO), outline=tin, width=max(1, int(1.8 * k)))
+    e = S(J["olho"])
+    r = max(1.5, 2.6 * k)
+    d.ellipse((e[0] - r, e[1] - r, e[0] + r, e[1] + r), fill=tin)
+    if not tool_back:
+        ferramenta()
+    membro(J["braco_f"], PELO)
+
+
+# ---------------------------------------------------------------- fichas
+FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+SS = 2   # supersample
+F = {n: ImageFont.truetype(FB if b else FR, s * SS) for n, b, s in
+     (("T", 1, 34), ("H", 1, 24), ("B", 1, 16), ("R", 0, 17), ("S", 1, 12), ("r", 0, 14))}
+COR = {"prep": "#e9a23b", "ativo": "#d9433b", "segura": "#8e44ad", "volta": "#3b7dd8"}
+PAPEL, CINZA = "#f4efe6", "#6d675f"
+
+
+def rgb(h, a=255):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (a,)
+
+
+def bloco(nome, erro=False, col=C.PLAYER[0]):
+    """Ficha de um golpe: título, 1 desenho por tick, painel de trajetória/hitbox, eventos."""
+    g = G[nome]
+    fr = quadros(nome, erro)
+    hb = hitboxes(nome, fr, erro)
+    n = total(nome, erro)
+    dx, dy = raiz(nome, n + 1)
+    ks = chaves(nome, erro)
+    letra = {k[0]: k[3] for k in ks if len(k) > 3}
+    cw, chh, k = 126, 150, 0.95
+    cols = min(n + 1, 22)
+    rows = (n + 1 + cols - 1) // cols
+    painel_w = 620
+    W = 40 + cols * (cw + 4) + 30 + painel_w
+    H = 96 + rows * (chh + 34) + 20
+    ev = EVENTOS.get(nome, {})
+    H = max(H, 96 + 330 + 26 * (len(ev) + 2) + 20)
+    im = Image.new("RGBA", (W * SS, H * SS), rgb(PAPEL))
+    d = ImageDraw.Draw(im)
+
+    def tx(x, y, s, f="R", c=TINTA):
+        d.text((x * SS, y * SS), s, fill=rgb(c), font=F[f])
+
+    tit = f"{g['nome']}" + ("  (errou)" if erro else "")
+    tx(20, 12, tit, "T")
+    tx(20 + d.textlength(tit, font=F["T"]) / SS + 18, 26,
+       f"{g['botao']} · {NOMES[g['onde']]} · {g['dir']}   ·   {n} ticks   ·   {g['papel']}", "R", CINZA)
+    tx(20, 56, "Intenção: " + INTENCAO[nome], "B")
+    # tiras: 1 desenho por tick (cada quadro desenhado no próprio recorte)
+    for t in range(n + 1):
+        r_, c_ = divmod(t, cols)
+        x0, y0 = 20 + c_ * (cw + 4), 92 + r_ * (chh + 34)
+        f = fase_do_tick(nome, t, erro) if t < n else None
+        cell = Image.new("RGBA", (cw * SS, chh * SS), rgb("#ffffff"))
+        dd = ImageDraw.Draw(cell)
+        ox, oy = cw * 0.36 * SS, (chh - 16) * SS
+        gy = oy
+        if nome == "pilao":    # câmera acompanha: o chão aparece quando ele chega perto
+            alt = sum(dy[: t + 1]) - sum(dy[: G["pilao"]["prep"] + PILAO_QUEDA + 1])
+            gy = oy - alt * k * SS
+        dd.line((0, gy, cw * SS, gy), fill=rgb("#bfa982"), width=2 * SS)
+        for r in hb[t]:
+            dd.rectangle((ox + r[0] * k * SS, oy + r[1] * k * SS, ox + r[2] * k * SS, oy + r[3] * k * SS),
+                         outline=rgb("#d9433b"), width=2 * SS)
+        boneco(dd, fr[t], ox, oy, k * SS, 1, col)
+        dd.rectangle((0, 0, cw * SS - 1, chh * SS - 1), outline=rgb("#d8cfbf"), width=SS)
+        im.paste(cell, (x0 * SS, y0 * SS))
+        d.rectangle((x0 * SS, (y0 + chh + 2) * SS, (x0 + cw) * SS, (y0 + chh + 14) * SS),
+                    fill=rgb(COR[f] if f else "#cccccc"))
+        lab = f"t{t}" + (f" {letra[t]}" if t in letra else "")
+        tx(x0 + 3, y0 + 2, lab, "S", TINTA if t not in letra else "#b3261e")
+    # painel: trajetória da cabeça de ferro + hitboxes + raiz (desenhado num recorte próprio)
+    px0, py0 = 20 + cols * (cw + 4) + 20, 92
+    pw, ph = painel_w, 330
+    pan = Image.new("RGBA", (pw * SS, ph * SS), rgb("#ffffff"))
+    pd = ImageDraw.Draw(pan)
+    rx = [sum(dx[: t + 1]) for t in range(n + 1)]
+    ry = [sum(dy[: t + 1]) for t in range(n + 1)]
+    span_x = max(max(rx), 0) - min(min(rx), 0)
+    span_y = max(ry) - min(ry)
+    kk = min(1.6, (ph - 60) / (span_y + 110), (pw - 60) / (span_x + 120))
+    ox = (pw * 0.42 - span_x * kk * 0.5) * SS
+    oy = (ph - 24) * SS
+    yshift = -ry[-1]
+
+    def P_(x, y):
+        return (ox + x * kk * SS, oy + (y + yshift) * kk * SS)
+
+    for t in range(0, n + 1, 2):
+        boneco(pd, fr[t], *P_(rx[t], ry[t]), kk * SS, 1, col, alpha=40)
+    for t in sorted(letra):
+        if t >= 0:
+            boneco(pd, fr[t], *P_(rx[t], ry[t]), kk * SS, 1, col, alpha=150)
+    pd.line((0, oy, pw * SS, oy), fill=rgb("#bfa982"), width=2 * SS)
+    prev = None
+    for t in range(n + 1):
+        c = juntas(fr[t])["ferro_c"]
+        p = P_(c[0] + rx[t], c[1] + ry[t])
+        f = fase_do_tick(nome, t, erro) if t < n else "volta"
+        if prev:
+            pd.line((prev, p), fill=rgb(COR[f]), width=3 * SS)
+        rr = 4 * SS
+        pd.ellipse((p[0] - rr, p[1] - rr, p[0] + rr, p[1] + rr), fill=rgb(COR[f]))
+        prev = p
+        for r in hb[t]:
+            pd.rectangle((*P_(r[0] + rx[t], r[1] + ry[t]), *P_(r[2] + rx[t], r[3] + ry[t])), outline=rgb("#d9433b", 160),
+                         width=SS)
+    pd.rectangle((0, 0, pw * SS - 1, ph * SS - 1), outline=rgb("#d8cfbf"), width=SS)
+    im.paste(pan, (px0 * SS, py0 * SS))
+    tx(px0 + 10, py0 + 8, "cabeça de ferro tick a tick (cor = fase) · vermelho = hitbox", "S", CINZA)
+    if span_x > 1:
+        tx(px0 + 10, py0 + 26, f"o corpo anda {span_x:.0f} px para a frente", "S", CINZA)
+    if span_y > 1:
+        tx(px0 + 10, py0 + 26, f"cai {span_y:.0f} px (despenca a {G['pilao']['queda_vel']} px/s)", "S", CINZA)
+    # eventos
+    ey = py0 + ph + 14
+    tx(px0, ey, "Efeitos · som · câmera", "B")
+    ey += 24
+    for t in sorted(ev):
+        tx(px0, ey, f"t{t}", "S", "#b3261e")
+        tx(px0 + 36, ey - 2, ev[t], "r")
+        ey += 22
+    if g.get("reacao"):
+        tx(px0, ey + 4, f"Reação do alvo: {NOMES[g['reacao']]}" + (f" · preso {g['atordoa']} t" if g.get("atordoa") else "")
+           + f" · {g['dano']}% · {g['angulo']}°", "B")
+    im = im.resize((W, H), Image.LANCZOS)
+    return im
+
+
+def prancha(nomes, saida, titulo):
+    blocos = []
+    for nm in nomes:
+        blocos.append(bloco(nm))
+        if nm == "marretada":
+            blocos.append(bloco(nm, erro=True))
+    W = max(b.width for b in blocos)
+    H = 70 + sum(b.height + 16 for b in blocos)
+    im = Image.new("RGB", (W, H), "#e8e0d2")
+    d = ImageDraw.Draw(im)
+    d.text((20, 16), titulo, fill=TINTA, font=ImageFont.truetype(FB, 32))
+    y = 70
+    for b in blocos:
+        im.paste(b, (0, y), b)
+        y += b.height + 16
+    os.makedirs(OUT, exist_ok=True)
+    im.save(saida, optimize=True)
+    print(saida, im.size)
+
+
+def checa():
+    for nm in ORDEM:
+        confere(nm)
+        for erro in ((False, True) if nm == "marretada" else (False,)):
+            fr = quadros(nm, erro)
+            assert len(fr) == total(nm, erro) + 1, (nm, len(fr))
+            pior = max(juntas(p)["alcance"] for p in fr)
+            if pior > 0.5:
+                ruins = [t for t, p in enumerate(fr) if juntas(p)["alcance"] > 0.5]
+                print(f"  aviso {nm}{' (erro)' if erro else ''}: mão não alcança a pegada em t{ruins} (até {pior:.1f} px)")
+        for erro in ((False, True) if nm == "marretada" else (False,)):
+            ks = chaves(nm, erro)
+            for a, b in zip(ks, ks[1:]):
+                da = b[1]["tool"][2] - a[1]["tool"][2]
+                if abs(da) > 200:
+                    print(f"  aviso {nm}: marreta gira {da:.0f}° entre t{a[0]} e t{b[0]}")
+    print("chaves × tempos de golpes.json: ok")
+
+
+if __name__ == "__main__":
+    checa()
+    if "dados" in sys.argv[1:]:
+        sys.exit(0)
+    prancha(["cutucao", "batida", "reves"], os.path.join(OUT, "1_sequencia.png"), "Fichas de coreografia · 1 · Sequência")
+    prancha(["gancho", "rasteira", "ariete"], os.path.join(OUT, "2_gancho_rasteira_ariete.png"),
+            "Fichas de coreografia · 2 · Gancho, Rasteira, Aríete")
+    prancha(["roda", "meteoro", "pilao"], os.path.join(OUT, "3_ar.png"), "Fichas de coreografia · 3 · No ar: Roda, Meteoro, Pilão")
+    prancha(["marretada", "emenda"], os.path.join(OUT, "4_pesado.png"), "Fichas de coreografia · 4 · Marretada e Emenda")

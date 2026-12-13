@@ -21,9 +21,17 @@ coreografia com fichas + vídeo de bonecos-palito → teste no jogo/Laboratório
 `docs/revisoes/analise_referencias/` (números em ticks e 10 regras para a bíblia C1). **Decidido 2026-12-13: matriz estilo
 Brawlhalla + choque de marretas.** **C1 ENTREGUE (proposta):** `docs/revisoes/biblia_combate.md` + prancha
 `docs/revisoes/biblia_combate/1_matriz_e_tempos.png` (8 golpes da fase 1 em ticks, encadeamento pela "segura", Emenda
-leve→pesado, proteções de saída, choque, reações, efeitos). **Próximo: o usuário aprovar/ajustar a C1 → C2** (fichas de
-coreografia dos 8 golpes + animatic de bonecos-palito das 7 cenas de troca, §10 da bíblia). Estudo de golpes
-(rascunho) em `art/src/personagens/combate.py`. **Depois: E2** = a capivara DENTRO do jogo (sprite sheets + visual novo com a
+leve→pesado, proteções de saída, choque, reações, efeitos). C1 APROVADA. **C2 ENTREGUE (proposta):**
+`docs/revisoes/coreografia_c2.md`, com 3 peças:
+- `data/golpes.json` (fonte única dos números);
+- fichas `art/out/personagens/coreografia/*.png` (gerador `coreografia.py`);
+- animatic `art/out/personagens/animatic_combate.mp4` (gerador `animatic.py`).
+
+O animatic SIMULA as 7 cenas tick a tick. A simulação corrigiu Rasteira, Roda, passo dos encadeados e arremesso por
+ângulo. `animatic.py garantias` prova as 4 rotas garantidas.
+
+**Próximo: o usuário aprovar/ajustar a C2 → C3** (implementar no jogo em greybox no Laboratório, `robot.gd` lendo
+`golpes.json`). Estudo de golpes (rascunho) em `art/src/personagens/combate.py`. **Depois: E2** = a capivara DENTRO do jogo (sprite sheets + visual novo com a
 mesma interface do `robot_visual.gd`, chave no Laboratório antigo × novo), animações base, vídeo para ele jogar.
 Os 7 pontos da interface abaixo ficam EM ESPERA até a E2.
 

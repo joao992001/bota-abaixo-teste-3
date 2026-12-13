@@ -50,9 +50,9 @@ Na fase 1, cada casa da fase 2 usa o golpe indicado depois da seta.
 | **Batida** (seq. 2) | leve de novo | 3 | 2 | 3 | 4 | **12** | 2 | 14 | 3% | 10° fraco | segura o alvo |
 | **Revés** (seq. 3) | leve de novo | 4 | 3 | 4 | 8 | **19** | 3 | lança | 5% | 35° médio | fecha e afasta |
 | **Gancho** | leve ▲ | 4 | 3 | 3 | 8 | **18** | 3 | lança | 5% | 80° médio, boia | anti-aéreo; abre perseguição |
-| **Rasteira** | leve ▼, chão | 3 | 3 | 2 | 7 | **15** | 2 | 16 | 4% | 70° fraco (levanta) | abre por baixo |
+| **Rasteira** | leve ▼, chão | 3 | 3 | 2 | 7 | **15** | 2 | 16 | 4% | 85° fraco (levanta quase reto) | abre por baixo |
 | **Aríete** | leve correndo | 3 | 6 (desliza) | 0 | 12 | **21** | 3 | lança | 5% | 15° médio-forte | chega de longe; pune |
-| **Roda** | leve no ar | 3 | 4 (disco) | 2 | 6 | **15** | 2 | 14 | 4% | 30° fraco | troca no ar |
+| **Roda** | leve no ar | 3 | 4 (disco) | 2 | 6 | **15** | 2 | 14 | 4% | 70° fraco; quem acerta **paira** 12 t | troca no ar |
 | **Meteoro** | leve ▼ no ar | 5 | 4 | 3 | 8 | **20** | 3 | lança | 5% | 75° para baixo → quica | derruba de cima |
 | **Marretada** | pesado, chão | 24 | 4 | 6 | 8 acertou / **30 errou** | 42 / 64 | 6 | lança | 14% | 40° forte | o POW |
 | ↳ **Emenda** | pesado na segura da Batida que acertou | **8** | 4 | 6 | 8 | 26 | 6 | lança | 14% | 40° forte | fecha o combo com o pesado |
@@ -61,10 +61,9 @@ Na fase 1, cada casa da fase 2 usa o golpe indicado depois da seta.
 Como ler a tabela:
 - **congela** = hitstop, a parada no acerto para os dois lutadores.
 - **atordoa** = ticks em que o atingido não age.
-- **lança** = usa o arremesso de hoje:
-  - sem controle = 0,07 s + 0,0018 s × Amassômetro %, até 0,32 s;
-  - depois, o controle volta aos poucos.
-- **Força do arremesso:** fraco = metade do leve de hoje; médio = leve de hoje; forte = pesado de hoje. Todos crescem com o %.
+- **lança** = sem controle = 0,07 s + 0,0018 s × Amassômetro %, até 0,32 s; depois, o controle volta aos poucos.
+- **Força do arremesso:** força + % × força_por, **no ângulo do golpe**; lançado cai com gravidade ×0,55 e boia no topo.
+- **Números exatos: `data/golpes.json`** (a C2 ajustou Rasteira, Roda e o passo dos encadeados; ver `coreografia_c2.md`).
 
 **Regras do pesado (continuam como hoje):**
 - recarga de 54 t;
