@@ -22,6 +22,24 @@ por isso a passagem de bastão (§6) é obrigatória.
    `--fase=DIR` (transição; `ROTA=moderada`), `--intro=DIR` (abertura) e `tools/captura_etapas.sh` (teclado real,
    pega crash que o teste sem tela não pega). Olhe as capturas; corrija sobreposição/texto vazando antes de entregar.
 
+### 2a. Método para personagem, animação e combate (validado em 2026-12-13: capivara + combate C0–C2)
+Detalhes: `docs/revisoes/estrategia_personagem_animacao.md` e `protocolo_combate.md`. Medir e provar antes de desenhar.
+1. **Diagnóstico antes de fazer:** rode o jogo, capture, ache a causa (não o sintoma). Caminhos numa tabela
+   (custo · resultado · quem faz), recomende um e diga os riscos.
+2. **Referência medida, nunca copiada:** vídeos do usuário → quadros (ffmpeg) → números em ticks + regras. Copia
+   ritmo e técnica, nunca personagem.
+3. **Um piloto perfeito antes do resto** (a capivara); refinar até o usuário aprovar; só então replicar.
+4. **Camadas nesta ordem:** sistema (números) → coreografia (ficha por golpe + animatic) → greybox no jogo
+   (Laboratório, o usuário joga) → desenho final → replicar. Nunca pular direto para o desenho.
+5. **Unidade = tick de 60.** Números num arquivo de dados só (`data/golpes.json`, `controller.json`); a animação
+   obedece ao controle.
+6. **Tudo gerado por código**, refeito com 1 comando (`art/src/personagens/*.py`); revisar por tiras, folha de cebola
+   e trilha de arco; olhar a imagem antes de mandar.
+7. **Simular para provar:** o animatic joga tick a tick a partir dos botões, com as regras reais; cada promessa
+   ("a rota fecha") é conferida em todas as distâncias e % (`animatic.py garantias`). O que falha corrige o NÚMERO.
+8. **Cada etapa = 1 entrega para aprovar:** prancha/vídeo + doc curto (o que foi feito · o que a verificação pegou ·
+   limites honestos · próximo passo). Commit + push, "Retomar aqui" e `decisoes.md` na hora; fecha com UMA pergunta.
+
 ## 3. Código e testes
 - Godot 4.7.1 (`godot`). Máquina nova: `godot --headless --path game --import` antes de tudo.
 - GDScript: tipar variáveis vindas de Dictionary/Array (`var x: float = …`), senão o parse quebra o jogo inteiro.
