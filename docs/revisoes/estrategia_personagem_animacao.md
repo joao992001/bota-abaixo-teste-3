@@ -112,6 +112,12 @@ personagem (Marretão) nas duas versões + uma corrida animada de cada.**
   movimento** `art/out/personagens/capivara_previa.mp4` (`art/src/personagens/anima.py`: corrida em 12 quadros com
   braço balançando + marretada pesada nos tempos do `controller.json` — impacto 10 quadros = 0,40 s depois do botão,
   arco contínuo por cima, rastro, capacete e orelhas atrasados). Tiras de revisão: `tira_corrida.png`, `tira_pesado.png`.
+- **Os outros movimentos (pedido do usuário, 2026-12-13):** vídeo `art/out/personagens/capivara_movimentos.mp4`
+  (18 s, 9 clipes com título): parado (respira, pisca, orelha), corrida, virada (derrapa + poeira), pulo + pulo duplo
+  (cambalhota), golpe rápido ×3 (jab, gancho, por cima), marretada pesada, esquiva no chão (desliza de barriga), esquiva
+  no ar (mergulho que congela a queda) e apanha + arremessado (clarão, rodopia sem controle, se endireita, pousa).
+  Pulo, esquiva e arremesso usam a MESMA física do `robot.gd` (sustain, gravidade, 82% no duplo, velocidades do
+  `controller.json`). Tiras de revisão em `art/out/personagens/tiras/` (não versionadas; `python3 art/src/personagens/anima.py`).
 - **Decidir (usuário):** aprova a capivara? capacete + colete na cor do jogador? correr com a marreta numa mão só?
   nome? E os clipes de referência do UCH (E0), se puder.
 - **Anotado para a E2:** o braço que balança na corrida ainda é curto; a mão de trás passa 1,7 px do cabo num quadro
