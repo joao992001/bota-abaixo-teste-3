@@ -18,8 +18,11 @@ nome a decidir. **COMBATE (2026-12-13, prioridade):** o usuário quer luta fluid
 para PARAR de só desenhar e ter um protocolo → `docs/revisoes/protocolo_combate.md` (PROPOSTA: sistema em ticks de 60 →
 coreografia com fichas + vídeo de bonecos-palito → teste no jogo/Laboratório → desenho final). **Vídeos de referência
 (Stick Fight + Brawlhalla) analisados quadro a quadro** → `docs/revisoes/analise_referencias_combate.md` + pranchas
-`docs/revisoes/analise_referencias/` (números em ticks e 10 regras para a bíblia C1). **Aguardando 2 decisões da §9 do
-protocolo** (conjunto de golpes A/B — a análise reforça B; choque de marretas). Depois: C1 bíblia de combate. Estudo de golpes
+`docs/revisoes/analise_referencias/` (números em ticks e 10 regras para a bíblia C1). **Decidido 2026-12-13: matriz estilo
+Brawlhalla + choque de marretas.** **C1 ENTREGUE (proposta):** `docs/revisoes/biblia_combate.md` + prancha
+`docs/revisoes/biblia_combate/1_matriz_e_tempos.png` (8 golpes da fase 1 em ticks, encadeamento pela "segura", Emenda
+leve→pesado, proteções de saída, choque, reações, efeitos). **Próximo: o usuário aprovar/ajustar a C1 → C2** (fichas de
+coreografia dos 8 golpes + animatic de bonecos-palito das 7 cenas de troca, §10 da bíblia). Estudo de golpes
 (rascunho) em `art/src/personagens/combate.py`. **Depois: E2** = a capivara DENTRO do jogo (sprite sheets + visual novo com a
 mesma interface do `robot_visual.gd`, chave no Laboratório antigo × novo), animações base, vídeo para ele jogar.
 Os 7 pontos da interface abaixo ficam EM ESPERA até a E2.

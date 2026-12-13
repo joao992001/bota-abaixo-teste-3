@@ -46,6 +46,7 @@
 - 2026-11-20 · Áudio: músicas voltaram para WAV (OGG sujava as ondas quadradas). Clique do mouse colocava peça (ferramenta de depuração): só com F1 no modo clássico. Menu com cenário próprio (chão de caixotes, robôs brigando em loop) e o mapa escondido nos menus; a intro entra direto nessa cena. Ícone gravado no .exe (Godot 4.7 sem rcedit). tools/exportar.sh exporta numa cópia temporária.
 - 2026-11-20 · Temas de arena (art/src/cenarios/temas.py → game/assets/temas/<tema>/): Fábrica (Esteiras, Prensa, Fornalha), Porto (Guindastes, Ponte), Cidade à noite (Torre). Cada tema troca bloco que quebra (3 variações), bloco fixo, tábua, cor de rachadura/corda e fundo, com ambiente animado no fundo. Cabeçalho 'tema:' no .lvl.
 
+- 2026-12-13 · Combate: **matriz de golpes estilo Brawlhalla** (direção × chão/ar × leve/pesado; fase 1 = 6 leves + 2 pesados, fase 2 = 13 no total) — substitui a regra do Derruba v2 que descartava golpes direcionais; **choque de marretas: sim** — usuário. Bíblia: `docs/revisoes/biblia_combate.md`.
 ## 2026-11-20 — Personalização dos robôs (Garagem)
 - Corpo neutro pintado pela Godot (qualquer cor) + padrão pintado com a 2ª cor + detalhes sem tinta (tela da TV, pescoço).
 - A cor do jogador deixa de ser a cor do corpo nos robôs da Garagem: identificação por setinha "P1" e cor no placar.

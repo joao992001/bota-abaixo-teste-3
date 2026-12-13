@@ -21,7 +21,7 @@ O projeto já possui movimentação de plataformas, marreta, Amassômetro, inter
 - Ambos alimentam/aproveitam o **Amassômetro** de acordo com as regras já existentes. A marretada deve ter maior potencial de arremesso, mas não eliminar automaticamente por atingir determinado percentual.
 - O golpe pesado deve deixar uma abertura real quando erra ou é evitado; o rápido deve ser ágil, mas não dominante ou infinitamente encadeável.
 
-**Implementar de maneira incremental:** rastrear a ação e hitbox da marreta existente, reutilizar os sistemas de dano, colisão e eventos; extrair responsabilidades em ataques separados; manter as interações destrutivas atuais associadas à ação pesada. Não substituir automaticamente o sistema por combos complexos ou ataques direcionais novos — essas opções não foram escolhidas.
+**Implementar de maneira incremental:** rastrear a ação e hitbox da marreta existente, reutilizar os sistemas de dano, colisão e eventos; extrair responsabilidades em ataques separados; manter as interações destrutivas atuais associadas à ação pesada. Não substituir automaticamente o sistema por combos complexos ou ataques direcionais novos — essas opções não foram escolhidas. **[Superado em 2026-12-13: o usuário escolheu a matriz de golpes direcionais + choque de marretas → `docs/revisoes/biblia_combate.md`.]**
 
 **Comandos:** prever duas ações distintas e remapeáveis por jogador. Não presumir teclas/botões definitivos; respeitar os dispositivos e o mapeamento já adotados para multiplayer local.
 

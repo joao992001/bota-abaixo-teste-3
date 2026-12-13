@@ -104,7 +104,7 @@ Mesmo esqueleto de frame data; cada bicho muda ferramenta, personalidade e algun
 | C4 | Animação final golpe a golpe, 1 desenho por tick, integrada | você jogando |
 | C5 | Replicar para os outros bichos | você |
 
-## 9. Decisões (você)
+## 9. Decisões (você) — **RESOLVIDAS 2026-12-13: B (matriz) + choque SIM** → `biblia_combate.md` (C1)
 1. **Conjunto de golpes:** A) manter os 7 de hoje e polir; **B) matriz estilo Brawlhalla** — direção (parado, lado,
    baixo, cima) × chão/ar × leve/pesado, ~12 golpes, em 2 fases (primeiro 6 leves + 2 pesados). *Recomendo B.*
    Atenção: a reformulação do Derruba v2 (2026-11-25) tinha descartado "combos complexos e golpes direcionais novos";
