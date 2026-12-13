@@ -16,8 +16,10 @@ e `anima.py`; §9 do arquivo da estratégia). **APROVADA pelo usuário** (direç
 perfeita; refino 1 feito (arte + movimento, `capivara_refino_arte.png`). Próximo: o que o usuário apontar no refino 1;
 nome a decidir. **COMBATE (2026-12-13, prioridade):** o usuário quer luta fluida tipo Brawlhalla/Stick Fight e pediu
 para PARAR de só desenhar e ter um protocolo → `docs/revisoes/protocolo_combate.md` (PROPOSTA: sistema em ticks de 60 →
-coreografia com fichas + vídeo de bonecos-palito → teste no jogo/Laboratório → desenho final). **Aguardando as 3
-decisões da §9 do protocolo** (conjunto de golpes A/B, choque de marretas, vídeos de referência). Estudo de golpes
+coreografia com fichas + vídeo de bonecos-palito → teste no jogo/Laboratório → desenho final). **Vídeos de referência
+(Stick Fight + Brawlhalla) analisados quadro a quadro** → `docs/revisoes/analise_referencias_combate.md` + pranchas
+`docs/revisoes/analise_referencias/` (números em ticks e 10 regras para a bíblia C1). **Aguardando 2 decisões da §9 do
+protocolo** (conjunto de golpes A/B — a análise reforça B; choque de marretas). Depois: C1 bíblia de combate. Estudo de golpes
 (rascunho) em `art/src/personagens/combate.py`. **Depois: E2** = a capivara DENTRO do jogo (sprite sheets + visual novo com a
 mesma interface do `robot_visual.gd`, chave no Laboratório antigo × novo), animações base, vídeo para ele jogar.
 Os 7 pontos da interface abaixo ficam EM ESPERA até a E2.

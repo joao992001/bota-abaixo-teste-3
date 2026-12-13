@@ -97,7 +97,7 @@ Mesmo esqueleto de frame data; cada bicho muda ferramenta, personalidade e algun
 ## 8. Ordem de trabalho proposta
 | Etapa | Entrega | Quem aprova |
 |---|---|---|
-| C0 | Decisões abaixo + (opcional) vídeos de referência que você gravar de Brawlhalla/Stick Fight: eu extraio os quadros e meço os tempos | você |
+| C0 | Decisões abaixo + vídeos de referência medidos quadro a quadro (**feito 2026-12-13**: `analise_referencias_combate.md` + 2 pranchas em `analise_referencias/`) | você |
 | C1 | Bíblia de combate: lista de golpes + tabela de ticks + reações + regras de encadeamento | você |
 | C2 | Fichas de coreografia + vídeo de bonecos-palito nas cenas de troca | você |
 | C3 | No jogo: capivara em poses-chave + Laboratório de combate; você joga e calibramos | você jogando |
@@ -110,7 +110,10 @@ Mesmo esqueleto de frame data; cada bicho muda ferramenta, personalidade e algun
    Atenção: a reformulação do Derruba v2 (2026-11-25) tinha descartado "combos complexos e golpes direcionais novos";
    escolher B muda essa decisão.
 2. **Choque de marretas:** sim *(recomendo)* / não.
-3. **Referência em vídeo:** você consegue gravar 20–30 s de Brawlhalla e de Stick Fight? (opcional; eu meço os tempos)
+3. ~~Referência em vídeo~~ **resolvido:** vídeos enviados e medidos → `analise_referencias_combate.md`. Conclusões que
+   entram na bíblia C1: golpe leve ~10–12 t que **segura** a pose esticada 3 t; efeito do golpe dura mais que o golpe
+   (8–12 t); **silhueta de dano** em quem apanha; congelada baixa; arremesso que "boia" no topo; marcas de movimento;
+   animação dos golpes a 60/s por interpolação de poses-chave do boneco paramétrico.
 
 ## 10. O que já existe e é aproveitado
 Arte da capivara aprovada; gerador de quadros (`capivara.py`, `anima.py`); estudo de 9 golpes com 6 caras novas
