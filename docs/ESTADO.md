@@ -4,7 +4,16 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-11-26 (fim da sessão 1 da conta A)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-13 (retomada depois da pausa)
+**PRIORIDADE NOVA: personagem e animação.** O usuário voltou da pausa incomodado com a movimentação dos bonecos e quer
+algo o mais perto possível do Ultimate Chicken Horse. Diagnóstico + estratégia (PROPOSTA): `docs/revisoes/estrategia_personagem_animacao.md` (prancha `docs/revisoes/estrategia_personagem/1_diagnostico.png`).
+Resumo: o problema é a construção do boneco e o método (13 poses misturadas por código), não o tema nem o estilo; o UCH
+é desenhado quadro a quadro. Recomendado: boneco de curvas desenhado por código e gerado quadro a quadro (caminho D).
+**Aguardando o usuário (§8 do arquivo):** método D?, tema (prancha robô × bicho para decidir vendo), clipes de referência
+(etapa E0). Depois: E1 prancha do redesenho → E2 fatia vertical (1 personagem, animações base, lado a lado com o antigo).
+Os 7 pontos da interface abaixo ficam EM ESPERA até a E2.
+
+### Antes da pausa (2026-11-26, fim da sessão 1 da conta A)
 **Comece por `docs/COMO_TRABALHAR.md`** (como conversar, ordem de trabalho, testes, entregas, passagem de bastão).
 
 **Onde paramos:** reformulação do Derruba v2 IMPLEMENTADA (D1–D5, Fachada, eventos nas 3 cenas, perfil, gangorra,
