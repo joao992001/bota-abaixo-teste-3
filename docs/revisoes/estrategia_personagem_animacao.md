@@ -86,11 +86,16 @@ O tema não é a causa; os dois funcionam no caminho D. Teste barato para decidi
 personagem (Marretão) nas duas versões + uma corrida animada de cada.**
 - **A. Robô redesenhado** (cabeça grande — capacete/visor com olhões —, corpo de feijão, braços-mangueira). Mantém
   KO com parafusos, amassados, "robôs de demolição". Menos retrabalho.
-- **B. Bichos operários** (sugestão: fauna brasileira, sem repetir bichos do UCH): tatu baixinho na britadeira (esquiva
-  = rola em bola), capivara parruda na marreta, macaco-prego mecânico na chave (usa ferramenta de verdade), tamanduá
-  na pá, lobo-guará pernalta na picareta. Orelha e rabo dão balanço "de graça" e rostos mais expressivos; custa trocar
+- **B. Bichos operários** (sugestão: fauna brasileira, sem repetir bichos do UCH — ele tem galinha, cavalo, ovelha,
+  guaxinim, macaco, elefante, hipopótamo, panda, raposa, esquilo, coelho, camaleão, cobra; por isso nada de macaco-prego
+  nem quati): tatu baixinho na britadeira (esquiva = rola em bola), capivara parruda na marreta, ariranha mecânica na
+  chave, tamanduá na pá, lobo-guará pernalta na picareta. Orelha e rabo dão balanço "de graça" e rostos mais expressivos; custa trocar
   textos e efeitos ("robô", amassados, parafusos).
-- **Opinião do Claude:** decidir vendo; se a diferença for pequena, ficar no robô (menos retrabalho).
+- **Opinião do Claude (revista em 2026-12-13, a pedido do usuário): BICHOS.** Como os personagens serão redesenhados do
+  zero de qualquer jeito, o "menos retrabalho" do robô quase some (sobra trocar textos, KO de parafusos, amassados e
+  vozes; código e regras não mudam). E o que o usuário quer — look do UCH e fluidez — vem mais fácil com bicho
+  (orelha, rabo e pelo balançando; rostos mais expressivos; silhuetas diferentes de nascença). Risco: bicho é mais difícil
+  de desenhar com carisma por código que robô; se a prancha não convencer, volta para robô sem perder o método.
 
 ## 8. Decisões que esperam o usuário
 1. Método: **D (Claude desenha por código, quadro a quadro)** × A (alguém desenha à mão) × B (esqueleto no Godot).
