@@ -299,6 +299,16 @@ vibração, tremor, rastro, quem apanha treme, clarão, coice só no pesado, F6 
   nomes do sfxforge; o vento do preparo fica mudo (o manual manda "golpe no vazio = mudo"); a arena não tem
   evento de parede, então não há som de parede. O pouso comum é mudo; só o pouso de quem foi lançado faz barulho.
 
+**Depois da J2 (2026-12-14):** paridade 94/94 e o grupo `sensacao` idêntico ao da J1 (rodado sozinho, linha a linha).
+- Quando dá para sair de um golpe mora em `data/bichos/<id>.json → regras_golpe.janelas` (camadas padrao ← por_botao
+  ← por_tipo ← golpes). O `lutador.gd` responde (`golpe_atual`, `fase_atual`, `acertou_atual`, `pode_cancelar(acao)`,
+  `pode_agir(acao)`, `cancela_golpe`); os três `bicho_*.gd` perguntam a ele. Saíram `janela_encadeia`,
+  `encadeia_so_leve`, `pulo_cancela_qualquer` e o `pulo_cancela` de cada golpe.
+- O gerador (`art/src/personagens/golpes_arena.py`) escreve as janelas de hoje só se o arquivo ainda não tem: daqui
+  em diante elas são regra da arena e não voltam ao valor do vídeo ao gerar de novo.
+- Grupo `regras` +3: uma janela nova só nos dados (esquiva do tatu na Estocada que acertou) cancela o golpe; errando,
+  não cancela; sem a janela, não cancela.
+
 ## 6. Ordem e dependências
 ```
 J0 medir ─ J1 impacto ─ J2 um só sistema ─ J3 entrada ─ J4 corpos ─ J5 ritmo ─ J6 choque ─ J7 encadear ─ J8 caixa ─ J9 animação ─ J10 playtest

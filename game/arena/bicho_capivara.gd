@@ -26,10 +26,8 @@ static func tenta(f: ArenaLutador, botao: String, dir: String) -> bool:
 			f.esp["solta"] = true
 			return true
 		return false
-	if not f.esp.is_empty():
-		return false
-	if botao == "especial":
-		if f.congela > 0 or f.travado > 0 or f.preso > 0 or f.semctrl > 0 or f.pouso > 0 or not f.livre():
+	if botao == "especial":                     # J2: quem decide se dá para sair do golpe atual é o lutador (janelas)
+		if f.congela > 0 or f.travado > 0 or f.preso > 0 or f.semctrl > 0 or f.pouso > 0 or not f.pode_agir("especial"):
 			return false
 		var nome: String = {"baixo": "tchibum", "cima": "geiser"}.get(dir, "redemoinho")
 		if int(f.cd[nome]) > 0:
@@ -39,22 +37,28 @@ static func tenta(f: ArenaLutador, botao: String, dir: String) -> bool:
 			if not f.esp_ar or nome == "tchibum":
 				return false
 			f.esp_ar = false
+		if f.golpe_atual() != "":           # saindo de um golpe pela janela dele
+			f.cancela_golpe()
 		comeca(f, nome)
 		return true
 	if botao == "super":
-		if f.congela > 0 or f.preso > 0 or f.semctrl > 0 or not f.livre() or not f.no_chao:
+		if f.congela > 0 or f.preso > 0 or f.semctrl > 0 or not f.pode_agir("super") or not f.no_chao:
 			return false
 		if f.barra < 1.0:
 			f.texto("barra vazia", Color("#262320"))
 			return true
 		f.barra = 0.0
 		f.texto("SUPER!", Color("#c98a00"))
+		if f.golpe_atual() != "":           # saindo de um golpe pela janela dele
+			f.cancela_golpe()
 		comeca(f, "marretao")
 		return true
 	return f.tenta_matriz(botao, dir)
 
-static func pulo_cancela(_f: ArenaLutador) -> bool:
-	return false
+## J2: o lutador cancela um golpe do kit (pulo, esquiva ou golpe novo, se a janela deixar): os efeitos acabam junto.
+static func cancela(f: ArenaLutador) -> void:
+	_fim_fx(f.esp)
+	f.fim_esp()
 
 static func comeca(f: ArenaLutador, nome: String) -> void:
 	# ninguém empurra quem está no kit (kit_anim.py: CenaKit.empurra); o Marretão empurra os outros (parede)

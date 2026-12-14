@@ -356,4 +356,43 @@ static func _regras(arena: Node, todos: Array[ArenaLutador]) -> void:
 		var cm := ArenaGolpes.congela_de(mar)
 		ok(cl == pf[1] and cm == pf[2], "F6: perfil %s → Cutucão / Marretada" % pf[0], "%d / %d (esperado %d / %d)" % [cl, cm, pf[1], pf[2]])
 	ArenaGolpes.perfil = antes
+	_janelas(arena, a, b, x0)
 	arena.mapa.atravessaveis = atr
+
+## J2: uma janela nova se cria só com dados. A esquiva do tatu hoje não cancela a Estocada que acertou; com
+## regras_golpe.janelas.padrao.esquiva = segura/volta (só no acerto), cancela. Sem acertar, continua não cancelando.
+static func _janelas(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) -> void:
+	var res := {}
+	for caso in ["hoje", "janela nova", "janela nova, errando"]:
+		a.configura("tatu", 0, arena.ctrl)
+		b.configura("capivara", 1, arena.ctrl)
+		var r0: Dictionary = a.regras
+		if caso != "hoje":
+			a.regras = r0.duplicate(true)
+			a.regras["janelas"]["padrao"]["esquiva"] = {"fases": ["segura", "volta"], "so_acerto": true}
+		a.renasce(Vector2(x0, -2))
+		b.renasce(Vector2(x0 + (90.0 if caso != "janela nova, errando" else 600.0), -2))
+		a.face = 1
+		b.face = -1
+		_roda(arena, 12, [{}, {}])
+		var saiu := false
+		var viu := ""
+		for t in 80:
+			# cancelar = a esquiva começa num tick em que a Estocada ainda estava no meio (não a que sai depois dela)
+			var no_golpe: bool = t > 0 and a.golpe_atual() == "estocada"
+			var na_janela: bool = no_golpe and a.fase_atual() in ["segura", "volta"]
+			if na_janela and viu == "":
+				viu = "%s, %s" % [a.fase_atual(), "acertou" if a.acertou_atual() else "errou"]
+			var esq0: int = a.esq_t
+			_roda(arena, 1, [{"leve": t == 0, "esquiva": na_janela, "x": 1 if na_janela else 0}, {}])
+			if no_golpe and esq0 == 0 and a.esq_t > 0:
+				saiu = true
+				break
+		a.regras = r0
+		res[caso] = [saiu, viu]
+	ok(not res["hoje"][0] and res["hoje"][1] != "", "J2: tatu, esquiva na Estocada que acertou (hoje não cancela)",
+		"cancelou: %s (%s)" % [res["hoje"][0], res["hoje"][1]])
+	ok(res["janela nova"][0], "J2: janela nova só nos dados → a esquiva cancela a Estocada que acertou",
+		"cancelou: %s (%s)" % [res["janela nova"][0], res["janela nova"][1]])
+	ok(not res["janela nova, errando"][0] and res["janela nova, errando"][1] != "", "J2: a mesma janela não vale quando a Estocada erra (só no acerto)",
+		"cancelou: %s (%s)" % [res["janela nova, errando"][0], res["janela nova, errando"][1]])

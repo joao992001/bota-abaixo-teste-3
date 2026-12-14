@@ -256,8 +256,7 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		no_chao = false
 		position.y += 2.0
 	# esquiva (direção segurada na hora; sem direção = no lugar); cancela golpe que pode encadear
-	if buf_esq > 0 and pode and esq_cd == 0 and esp.is_empty() and (no_chao or esq_ar) and \
-			((golpe == "" and livre()) or pode_encadear()):
+	if buf_esq > 0 and pode and esq_cd == 0 and (no_chao or esq_ar) and pode_agir("esquiva"):
 		var d := Vector2(ex, ey)
 		if d.length() > 0.0:
 			d = d.normalized()
@@ -265,7 +264,7 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		esq_dy = d.y if not no_chao else minf(d.y, 0.0)
 		if not no_chao:
 			esq_ar = false
-		para_golpe()
+		cancela_golpe()
 		estado = "livre"
 		lancado = false
 		esq_t = int(round(float(c["esquiva"]["duracao"]) * 60.0))
@@ -273,11 +272,10 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		_evento("esquiva" if no_chao else "esquiva_ar")
 		pulo_hold = 0
 		buf_esq = 0
-	# pulo (no chão, na beirada pelo coyote, ou no ar enquanto houver pulos); cancela golpe que acertou
-	var pode_pular: bool = (golpe == "" and livre()) or pode_encadear() or (golpe != "" and acertou and fase() == "segura" and
-		(regras.get("pulo_cancela_qualquer", false) or golpe_num().get("pulo_cancela", false)))
-	if buf_pulo > 0 and pode and not esp.is_empty() and motor.pulo_cancela(self):
-		fim_esp()                         # golpe próprio que pode ser cancelado pelo pulo (acertou, segura/volta)
+	# pulo (no chão, na beirada pelo coyote, ou no ar enquanto houver pulos); cancela o golpe se a janela deixa
+	var pode_pular := pode_agir("pulo")
+	if buf_pulo > 0 and pode and pode_pular and not esp.is_empty():
+		cancela_golpe()                   # golpe próprio que a janela deixa cancelar pelo pulo
 		pode_pular = livre()
 	if buf_pulo > 0 and pode and pode_pular and esp.is_empty():
 		if no_chao or coyote > 0:
@@ -530,12 +528,50 @@ func fase() -> String:
 		return ""
 	return String(_gl[gt]["f"]) if gt < _gl.size() else "volta"
 
-func pode_encadear() -> bool:
-	if golpe == "" or not acertou:
+# ---- J2: um só jeito de sair de um golpe, para a linha do tempo (capivara) e para os golpes próprios (esp)
+func golpe_atual() -> String:
+	return String(esp["golpe"]) if not esp.is_empty() else golpe
+
+func fase_atual() -> String:
+	return String(esp.get("fase", "")) if not esp.is_empty() else fase()
+
+func acertou_atual() -> bool:
+	return bool(esp.get("acertou", false)) if not esp.is_empty() else acertou
+
+## A janela de uma ação no golpe g (data/bichos/<id>.json → regras_golpe.janelas), em camadas:
+## padrao ← por_botao[botão do golpe] ← por_tipo[tipo do golpe] ← golpes[g]. false (ou nada) = não sai.
+func janela(g: String, acao: String) -> Variant:
+	var jn: Dictionary = regras.get("janelas", {})
+	var n: Dictionary = golpes.get(g, {})
+	var j: Variant = jn.get("padrao", {}).get(acao, false)
+	for camada in [jn.get("por_botao", {}).get(String(n.get("botao", "")), {}),
+			jn.get("por_tipo", {}).get(String(n.get("tipo", "")), {}), jn.get("golpes", {}).get(g, {})]:
+		if camada.has(acao):
+			j = camada[acao]
+	return j
+
+## Dá para sair do golpe atual por esta ação agora? acao = esquiva, pulo, leve, pesado, especial ou super.
+func pode_cancelar(acao: String) -> bool:
+	var g := golpe_atual()
+	if g == "":
 		return false
-	if not fase() in regras.get("janela_encadeia", ["segura"]):
+	var j: Variant = janela(g, acao)
+	if not j is Dictionary:
 		return false
-	return not regras.get("encadeia_so_leve", false) or golpe_num().get("botao") == "leve"
+	if j.get("so_acerto", false) and not acertou_atual():
+		return false
+	return fase_atual() in j.get("fases", [])
+
+## Pode começar esta ação: livre e sem golpe, ou num golpe cuja janela deixa sair por ela.
+func pode_agir(acao: String) -> bool:
+	return (golpe == "" and esp.is_empty() and livre()) or pode_cancelar(acao)
+
+## Sai do golpe atual (cancelado por esquiva, pulo ou golpe novo).
+func cancela_golpe() -> void:
+	if not esp.is_empty() and motor != null:
+		motor.cancela(self)
+	else:
+		para_golpe()
 
 func recarga_pesado() -> int:
 	return int(regras.get("recarga_pesado", 54))
@@ -549,7 +585,7 @@ func resolve(botao: String, dir: String) -> String:
 	if botao == "leve" and no_chao and dir == "" and golpe == "" and regras.has("correndo") and \
 			absf(vx) > corrida() * float(c["combo"]["corrida_vel"]):
 		return String(regras["correndo"])
-	if golpe != "" and pode_encadear():
+	if golpe != "" and pode_cancelar(botao):
 		var enc: Dictionary = golpe_num().get("encadeia", {})
 		if enc.has(chave):
 			return String(enc[chave])
@@ -570,14 +606,16 @@ func tenta_matriz(botao: String, dir: String) -> bool:
 	var g := resolve(botao, dir)
 	if g == "" or not golpes.has(g) or not ArenaGolpes.linhas(bicho).get("golpes", {}).has(g):
 		return false
-	if golpe != "":
-		if not (pode_encadear() and g in golpe_num().get("encadeia", {}).values()):
+	if golpe_atual() != "":
+		if not (pode_cancelar(botao) and g in golpes.get(golpe_atual(), {}).get("encadeia", {}).values()):
 			return false
 	elif not livre():
 		return false
 	if golpes[g].get("botao") == "pesado" and cd_pesado > 0:
 		texto("ainda recarregando", Color("#262320"))
 		return true
+	if not esp.is_empty():
+		cancela_golpe()
 	comeca(g)
 	return true
 

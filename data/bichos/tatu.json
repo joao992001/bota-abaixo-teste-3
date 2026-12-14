@@ -605,7 +605,6 @@
       "forca": 800,
       "forca_por": 7.0,
       "reacao": "lancado",
-      "pulo_cancela": true,
       "grande": true,
       "tipo": "mov"
     },
@@ -660,7 +659,6 @@
       "forca_por": 0.8,
       "reacao": "encolhe",
       "paira": 10,
-      "pulo_cancela": true,
       "ar": true,
       "tipo": "mov",
       "encadeia": {
@@ -1029,6 +1027,60 @@
       7.0,
       12.0
     ],
-    "nota": "golpes próprios (esp): encadeia só na segura de um golpe que acertou; pulo cancela os que têm pulo_cancela, na segura ou volta; esquiva não cancela"
+    "janelas": {
+      "nota": "J2: quando dá para sair de um golpe (lutador.gd: pode_cancelar). Ação = esquiva, pulo, leve, pesado, especial ou super; janela = fases do golpe em que ela entra (so_acerto: só se o golpe acertou); false ou ausente = não sai. Camadas: padrao ← por_botao ← por_tipo ← golpes[nome]. Leve/pesado só levam ao que o golpe lista em 'encadeia'.",
+      "padrao": {
+        "esquiva": false,
+        "pulo": false,
+        "leve": {
+          "fases": [
+            "segura"
+          ],
+          "so_acerto": true
+        },
+        "pesado": {
+          "fases": [
+            "segura"
+          ],
+          "so_acerto": true
+        }
+      },
+      "por_botao": {},
+      "por_tipo": {
+        "kit": {
+          "esquiva": false,
+          "pulo": false,
+          "leve": false,
+          "pesado": false
+        },
+        "extra": {
+          "esquiva": false,
+          "pulo": false,
+          "leve": false,
+          "pesado": false
+        }
+      },
+      "golpes": {
+        "fura_teto": {
+          "pulo": {
+            "fases": [
+              "segura",
+              "volta"
+            ],
+            "so_acerto": true
+          }
+        },
+        "rodada": {
+          "pulo": {
+            "fases": [
+              "segura",
+              "volta"
+            ],
+            "so_acerto": true
+          }
+        }
+      }
+    },
+    "nota": "golpes próprios (esp): quando dá para sair de um golpe está em janelas (J2)"
   }
 }

@@ -36,9 +36,9 @@ static func tenta(f: ArenaLutador, botao: String, dir: String) -> bool:
 		return false
 	if botao in ["leve", "pesado"]:
 		var nome := resolve(f, botao, dir)
-		if not e.is_empty():
+		if not e.is_empty():                       # J2: a janela (regras_golpe.janelas) é do lutador
 			var g: Dictionary = f.golpes.get(e["golpe"], {})
-			if not (eh_mov(f, e["golpe"]) and e["acertou"] and e["fase"] == "segura" and g.get("encadeia", {}).has(nome)):
+			if not (f.pode_cancelar(botao) and g.get("encadeia", {}).has(nome)):
 				return false
 			nome = g["encadeia"][nome]
 		elif not f.livre():
@@ -49,7 +49,7 @@ static func tenta(f: ArenaLutador, botao: String, dir: String) -> bool:
 		comeca(f, nome)
 		return true
 	if botao == "especial":
-		if not e.is_empty() or not f.livre():
+		if not f.pode_agir("especial"):
 			return false
 		var nome: String = {"baixo": "bola", "cima": "foguete"}.get(dir, "boliche")
 		if int(f.cd[nome]) > 0:
@@ -60,25 +60,27 @@ static func tenta(f: ArenaLutador, botao: String, dir: String) -> bool:
 				return false
 			f.esp_ar = false
 		f.cd[nome] = int(N(f)["recarga"][nome])
+		if f.golpe_atual() != "":           # saindo de um golpe pela janela dele
+			f.cancela_golpe()
 		comeca(f, nome)
 		return true
 	if botao == "super":
-		if not e.is_empty() or not f.livre() or not f.no_chao:
+		if not f.pode_agir("super") or not f.no_chao:
 			return false
 		if f.barra < 1.0:
 			f.texto("barra vazia", Color("#262320"))
 			return true
 		f.barra = 0.0
 		f.texto("SUPER!", Color("#c98a00"))
+		if f.golpe_atual() != "":           # saindo de um golpe pela janela dele
+			f.cancela_golpe()
 		comeca(f, "terremoto")
 		return true
 	return false
 
-## Pulo durante um golpe próprio: só nos que têm pulo_cancela, depois de acertar, na segura ou na volta.
-static func pulo_cancela(f: ArenaLutador) -> bool:
-	var e := f.esp
-	var g: Dictionary = f.golpes.get(e["golpe"], {})
-	return eh_mov(f, e["golpe"]) and g.get("pulo_cancela", false) and e["acertou"] and e["fase"] in ["segura", "volta"]
+## J2: o lutador cancela um golpe próprio (pulo, esquiva ou golpe novo, se a janela deixar).
+static func cancela(f: ArenaLutador) -> void:
+	f.fim_esp()
 
 static func comeca(f: ArenaLutador, nome: String) -> void:
 	f.comeca_esp(nome)

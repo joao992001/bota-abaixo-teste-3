@@ -22,9 +22,13 @@ o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bon
   golpe (`efeitos.gd`); clarão de 1 t (`bicho.gdshader`); **F6 troca a congelada** (atual 2/6 · média 4/9 · forte 5/12,
   `controller.json › hitstop.perfis`; `-- --perfil=media` liga desde o começo). A espera do botão para durante a
   congelada. Autoteste: grupo novo `regras` (14, 0 falhas), paridade 94/94. Executável mandado ao usuário.
-- **Próximo:** esperar a D5 (qual perfil de congelada). Com a resposta: pôr o escolhido em `hitstop.perfil`, uma linha
-  em `docs/decisoes.md`, e seguir para a J2 (sistema único de golpe; no fim pergunta a D1) → J3 … J10.
-  O tamanduá espera a J2.
+- **J2 FEITA (falta a resposta da D1):** um só jeito de sair de um golpe: `regras_golpe.janelas` em cada bicho
+  (padrao ← por_botao ← por_tipo ← golpes) e `lutador.gd: pode_cancelar(acao) / pode_agir(acao) / cancela_golpe()`;
+  os `bicho_*.gd` perguntam ao lutador. Paridade 94/94, sensação idêntica à da J1, regras 17/17.
+- **Esperando o usuário:** D5 (perfil de congelada no F6; ele está jogando o executável da J1) e D1 (vídeos =
+  gabarito só de desenho; a paridade aposenta). Com cada "sim": uma linha em `docs/decisoes.md`; a D5 vai para
+  `hitstop.perfil`. Depois: J3 (pergunta a D3, depois a D4; os itens sem regra vão de qualquer jeito) → J4 … J10.
+  O tamanduá pode entrar agora que a J2 acabou (golpes dele com janelas desde o começo).
 
 **⚠ LEIA PRIMEIRO (2026-12-14): um CHAT PARALELO trabalhou aqui** (vídeo do tamanduá e arena de teste, etapas 1 e 2) e guardou outros trabalhos do usuário. Tudo está em `docs/RETOMADA_2026-12-14_chat_paralelo.md`: o que foi feito, o que não refazer, pendências e perguntas. O repositório `joao992001/bota-abaixo` não existe mais.
 

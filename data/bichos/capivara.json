@@ -93,7 +93,6 @@
       "recarga": null,
       "paira": null,
       "zera_vx": "chao",
-      "pulo_cancela": true,
       "encadeia": {}
     },
     "rasteira": {
@@ -156,7 +155,6 @@
       "recarga": null,
       "paira": 12,
       "zera_vx": null,
-      "pulo_cancela": true,
       "encadeia": {
         "leve_baixo": "meteoro"
       }
@@ -362,16 +360,65 @@
     }
   },
   "regras_golpe": {
-    "janela_encadeia": [
-      "segura",
-      "volta"
-    ],
-    "encadeia_so_leve": true,
-    "pulo_cancela_qualquer": true,
+    "janelas": {
+      "nota": "J2: quando dá para sair de um golpe (lutador.gd: pode_cancelar). Ação = esquiva, pulo, leve, pesado, especial ou super; janela = fases do golpe em que ela entra (so_acerto: só se o golpe acertou); false ou ausente = não sai. Camadas: padrao ← por_botao ← por_tipo ← golpes[nome]. Leve/pesado só levam ao que o golpe lista em 'encadeia'.",
+      "padrao": {
+        "esquiva": {
+          "fases": [
+            "segura",
+            "volta"
+          ],
+          "so_acerto": true
+        },
+        "pulo": {
+          "fases": [
+            "segura",
+            "volta"
+          ],
+          "so_acerto": true
+        },
+        "leve": {
+          "fases": [
+            "segura",
+            "volta"
+          ],
+          "so_acerto": true
+        },
+        "pesado": {
+          "fases": [
+            "segura",
+            "volta"
+          ],
+          "so_acerto": true
+        }
+      },
+      "por_botao": {
+        "pesado": {
+          "esquiva": false,
+          "pulo": {
+            "fases": [
+              "segura"
+            ],
+            "so_acerto": true
+          },
+          "leve": false,
+          "pesado": false
+        }
+      },
+      "por_tipo": {
+        "kit": {
+          "esquiva": false,
+          "pulo": false,
+          "leve": false,
+          "pesado": false
+        }
+      },
+      "golpes": {}
+    },
     "termina_ao_pousar": false,
     "recarga_pesado": 54,
     "correndo": "ariete",
-    "nota": "animatic.py: pode_encadear = acertou, segura ou volta, golpe leve; pulo cancela qualquer golpe que acertou na segura",
+    "nota": "animatic.py: quando dá para sair de um golpe está em janelas (J2)",
     "motor": "capivara",
     "esp": {
       "recarga": {

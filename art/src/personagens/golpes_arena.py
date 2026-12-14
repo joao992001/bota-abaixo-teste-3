@@ -98,7 +98,7 @@ def capivara():
         enc = {}
         for x in g.get("encadeia", []):
             if x == "pulo":
-                e["pulo_cancela"] = True
+                pass        # J2: o pulo que cancela está nas janelas (regras_golpe.janelas), não no golpe
             elif x == "batida":
                 enc["leve"] = "batida"
             elif x == "reves":
@@ -115,10 +115,15 @@ def capivara():
     num["pilao_onda"] = dict(num["pilao"], nome="Pilão (onda)", dano=o["dano"], angulo=o["angulo"], forca=o["forca"],
                              forca_por=o.get("forca_por", o.get("por")), reacao=o["reacao"], atordoa=None,
                              congela=3)
-    regras = {"janela_encadeia": ["segura", "volta"], "encadeia_so_leve": True, "pulo_cancela_qualquer": True,
+    # animatic.py: pode_encadear = acertou, segura ou volta, golpe leve; pulo cancela qualquer golpe que acertou
+    # na segura; o kit (esp) não se cancela
+    so = {"fases": ["segura", "volta"], "so_acerto": True}
+    regras = {"janelas": _janelas(padrao={"esquiva": so, "pulo": so, "leve": so, "pesado": so},
+                                  por_botao={"pesado": {"esquiva": False, "pulo": {"fases": ["segura"], "so_acerto": True},
+                                                        "leve": False, "pesado": False}},
+                                  por_tipo={"kit": {"esquiva": False, "pulo": False, "leve": False, "pesado": False}}),
               "termina_ao_pousar": False, "recarga_pesado": 54,
-              "correndo": "ariete", "nota": "animatic.py: pode_encadear = acertou, segura ou volta, golpe leve; pulo "
-                                             "cancela qualquer golpe que acertou na segura"}
+              "correndo": "ariete", "nota": "animatic.py: quando dá para sair de um golpe está em janelas (J2)"}
     entradas = {"chao": {"leve": "cutucao", "leve_cima": "gancho", "leve_baixo": "rasteira", "pesado": "marretada"},
                 "ar": {"leve": "roda", "leve_cima": "gancho", "leve_baixo": "meteoro", "pesado": "pilao"},
                 "especial": {"baixo": "tchibum", "cima": "geiser", "": "redemoinho"}}
@@ -177,6 +182,28 @@ def capivara():
 
 
 # ---------------------------------------------------------------- os outros bichos (golpes próprios, "esp")
+def _janelas(padrao, por_botao=None, por_tipo=None, golpes=None):
+    """J2 (plano de jogabilidade): quando dá para sair de um golpe. Uma janela = fases do golpe em que a ação entra
+    (+ so_acerto: só se o golpe acertou); False = não sai. O lutador lê em camadas: padrao ← por_botao ← por_tipo ←
+    golpes. É regra da arena: o gerador só escreve estas se o arquivo do bicho ainda não tem janelas."""
+    return {"nota": "J2: quando dá para sair de um golpe (lutador.gd: pode_cancelar). Ação = esquiva, pulo, leve, "
+                    "pesado, especial ou super; janela = fases do golpe em que ela entra (so_acerto: só se o golpe "
+                    "acertou); false ou ausente = não sai. Camadas: padrao ← por_botao ← por_tipo ← golpes[nome]. "
+                    "Leve/pesado só levam ao que o golpe lista em 'encadeia'.",
+            "padrao": padrao, "por_botao": por_botao or {}, "por_tipo": por_tipo or {}, "golpes": golpes or {}}
+
+
+def _janelas_esp(num):
+    """Tatu e ariranha (tatu_anim.py / ariranha_anim.py: tenta_ e pulo_cancela): encadeia só na segura de um golpe
+    que acertou; o pulo cancela só os que têm pulo_cancela, na segura ou na volta; a esquiva não cancela."""
+    seg = {"fases": ["segura"], "so_acerto": True}
+    nada = {"esquiva": False, "pulo": False, "leve": False, "pesado": False}
+    pulo = {n: {"pulo": {"fases": ["segura", "volta"], "so_acerto": True}}
+            for n, g in num.items() if g.pop("pulo_cancela", False)}
+    return _janelas(padrao={"esquiva": False, "pulo": False, "leve": seg, "pesado": seg},
+                    por_tipo={"kit": dict(nada), "extra": dict(nada)}, golpes=pulo)
+
+
 def _numeros(g):
     e = {k: g.get(k) for k in NUMEROS}
     for k in ("paira", "volta_erro", "pulo_cancela", "grande", "ar", "armadura_prep", "dois_lados", "familia"):
@@ -277,9 +304,8 @@ def tatu():
            "trombada_v0": 760.0, "trombada_freio": 30.0, "trombada_volta_div": 4.0, "bate_freio_prep": 0.8,
            "fog_quique_ticks": 10, "fog_sai_vy": -80.0, "terremoto_largura": 2000.0,
            "nota": "tatu_anim.py: números do kit e da física dos golpes (a lógica está em game/arena/bicho_tatu.gd)"}
-    regras = {"motor": "tatu", "esp": esp, "giros": [20.0, 7.0, 12.0],
-              "nota": "golpes próprios (esp): encadeia só na segura de um golpe que acertou; pulo cancela os que têm "
-                      "pulo_cancela, na segura ou volta; esquiva não cancela"}
+    regras = {"motor": "tatu", "esp": esp, "giros": [20.0, 7.0, 12.0], "janelas": _janelas_esp(num),
+              "nota": "golpes próprios (esp): quando dá para sair de um golpe está em janelas (J2)"}
     entradas = {"chao": {"leve": "estocada", "leve_cima": "fura_teto", "leve_baixo": "tremor", "pesado": "britadeira"},
                 "ar": {"leve": "rodada", "leve_baixo": "galochada", "leve_cima": "rodada", "pesado": "bate_estaca"},
                 "correndo": "trombada",
@@ -358,9 +384,8 @@ def ariranha():
            "camb_arrasta": [56.0, -12.0], "bando_sai": 70.0, "bando_passa": 140.0, "bando_lado": 20.0,
            "caixa_familia": [-22, -70, 24, 2], "bando_faixa_x0": 30.0,
            "nota": "ariranha_anim.py: números do kit e da física dos golpes (a lógica está em game/arena/bicho_ariranha.gd)"}
-    regras = {"motor": "ariranha", "esp": esp, "giros": [24.0, 8.0, 14.0],
-              "nota": "golpes próprios (esp): encadeia só na segura de um golpe que acertou; pulo cancela os que têm "
-                      "pulo_cancela, na segura ou volta; esquiva não cancela"}
+    regras = {"motor": "ariranha", "esp": esp, "giros": [24.0, 8.0, 14.0], "janelas": _janelas_esp(num),
+              "nota": "golpes próprios (esp): quando dá para sair de um golpe está em janelas (J2)"}
     entradas = {"chao": {"leve": "beliscao", "leve_cima": "alavanca", "leve_baixo": "rabada", "pesado": "chave_dupla"},
                 "ar": {"leve": "moinho", "leve_baixo": "prego", "leve_cima": "moinho", "pesado": "tesourada"},
                 "correndo": "torpedo",
@@ -413,6 +438,7 @@ def gera(bicho, imagens=True):
     d = json.load(open(p))
     d["golpes" if bicho == "capivara" else "golpes_arena"] = num     # tatu & cia: "golpes"/"kit" = fichas dos vídeos
     d["entradas"] = entradas
+    regras["janelas"] = d.get("regras_golpe", {}).get("janelas", regras["janelas"])   # J2: regra da arena, fica
     d["regras_golpe"] = regras
     with open(p, "w") as fh:
         json.dump(d, fh, ensure_ascii=False, indent=2)
