@@ -15,6 +15,7 @@ Python e confere acerto, % e posição); etapa 5 (F1 caixas · F2 câmera lenta 
 vídeo `art/out/arena/arena_etapa4.mp4` (`--arena-demo=cenas`); executável exportado (`tools/exportar.sh`, modelos
 4.7.1 instalados nesta máquina; o `.exe` não roda aqui). Detalhes e comandos: `docs/revisoes/arena_teste_combate.md`.
 **NOVO (2026-12-14, depois da entrega):** o usuário jogou e achou "bonita, mas ruim de jogar". Pediu SÓ um relatório técnico (sem mexer no jogo) para outro chat fazer o plano de ação: `docs/revisoes/relatorio_jogabilidade_arena.md`. **Siga esse plano antes do tamanduá.**
+**PLANO DE AÇÃO PRONTO (2026-12-14, 3º chat):** `docs/revisoes/plano_jogabilidade.md` — referências (Smash, Rivals, SF6, Brawlhalla, Celeste, Vlambeer) + 11 etapas J0–J10, cada uma jogável/testada/commit. **Espera o usuário responder as decisões D1–D9 (§3).** J0 (medir) e J1 (impacto: som, tremor, vibração, rastro, F6 da congelada) não mudam regra e começam assim que a D1 for respondida. O tamanduá espera a J2 (sistema único de golpe).
 **Depois:** (1) perguntar ao usuário se aprova o vídeo do tamanduá e a Picaretada A (~146 px) ou B (~170 px, pegada
 maior) — uma pergunta de cada vez; (2) portar o tamanduá igual aos outros (`tamandua_anim.py` → `golpes_arena.py`/
 `rotas_arena.py` → `bicho_tamandua.gd`: vigas/piso, formigueiro, linguada, fisga, abraço); (3) depois perguntar os nomes
