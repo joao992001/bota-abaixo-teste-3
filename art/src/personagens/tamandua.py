@@ -68,7 +68,8 @@ RIG = {
 }
 GRIPS = [(0, 0), (-13, 0)]                # picareta: as 2 mãos no cabo comprido
 EYE = (2.4, -4.6)
-PONTA_PIC = 46.0                          # da pegada da frente ao olho da picareta
+PONTA_PIC = 52.0                          # da pegada da frente ao olho da picareta
+PEGA = [0.0]                              # pose["pega"]: as mãos escorregam para o fim do cabo (estocada longa)
 
 
 def torso_svg(col, B=None):
@@ -161,10 +162,12 @@ def picareta(col=None):
     que bate quando gira para a frente) e a PÁ curta e larga do outro."""
     col = col or C.PLAYER[0]
     L = PONTA_PIC
-    out = C.S(f"M-30,-1.9 H{L + 3} V1.9 H-30 Z", MADEIRA, (-31, -3, L + 4, 3), k=0.4, dark=MADEIRA_D)
+    d = PEGA[0]
+    out = f'<g transform="translate({d:.1f},0)">'
+    out += C.S(f"M-30,-1.9 H{L + 3} V1.9 H-30 Z", MADEIRA, (-31, -3, L + 4, 3), k=0.4, dark=MADEIRA_D)
     out += f'<path d="M-30,0.9 H{L}" stroke="{MADEIRA_D}" stroke-width="1" opacity="0.5"/>'
     out += f'<ellipse cx="-30" cy="0" rx="1.4" ry="2.2" fill="{MADEIRA_D}"/>'
-    for x0 in (-4.4, -17.4):                                          # fita das 2 pegadas, na cor do jogador
+    for x0 in (-4.4 - d, -17.4 - d):                                  # fita das 2 pegadas, na cor do jogador
         out += f'<rect x="{x0}" y="-2.2" width="9" height="4.4" rx="1" fill="{col}"/>'
         out += "".join(f'<path d="M{x0 + 1 + i * 2.6:.1f},2 l1.6,-4" stroke="{shade(col, -0.3)}" stroke-width="0.8"/>'
                        for i in range(3))
@@ -179,7 +182,7 @@ def picareta(col=None):
     out += f'<path d="M{L - 1.6},5 Q{L - 1.2},15 {L - 2.2},23" stroke="#ffffff" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.6"/>'
     out += f'<rect x="{L - 3.6}" y="-1.4" width="7.2" height="2.8" fill="#f2c230"/>'       # faixa de aviso no olho
     out += f'<path d="M{L - 2},-1.4 l-1.4,2.8 M{L + 1},-1.4 l-1.4,2.8" stroke="#2c2a2e" stroke-width="1.1"/>'
-    return out
+    return out + "</g>"
 
 
 def mao(p, back=False, ang=0.0):
@@ -469,7 +472,7 @@ def vestido():
 # ---------------------------------------------------------------- poses (mesmos nomes da capivara)
 RABO_PARADO = ((-30, -21), (-45, -9))
 POSES = {
-    "parado": {"lean": 6, "tool": (18, -46, 72), "tool_back": True, "feet": [(-8, 0, 0), (9, 0, 0)], "ear": 0, "rabo": RABO_PARADO},
+    "parado": {"lean": 6, "tool": (18, -52, 72), "tool_back": True, "feet": [(-8, 0, 0), (9, 0, 0)], "ear": 0, "rabo": RABO_PARADO},
     "corre_contato": {"lean": 16, "dy": 1, "head": -6, "tool": (14, -36, -150), "swap": True, "tool_back": True,
                       "feet": [(-15, -1, 28), (17, 0, -14)], "ear": -16, "rabo": ((-36, -26), (-56, -24))},
     "corre_passagem": {"lean": 13, "dy": -3, "head": -6, "tool": (14, -40, -150), "swap": True, "tool_back": True,
@@ -482,8 +485,8 @@ POSES = {
     "pouso": {"sq": 0.8, "dy": 6, "lean": 10, "tool": (18, -26, 30), "feet": [(-12, 0, 0), (13, 0, 0)],
               "face": "esforco", "ear": 18, "rabo": ((-34, -10), (-52, -2)),
               "fx": [("poeira", -12, 0, 0.8), ("poeira", 14, 0, 0.8)]},
-    "rapido": {"lean": 14, "tool": (26, -40, 2), "feet": [(-13, 0, 10), (15, 0, 0)], "face": "esforco", "ear": 10,
-               "rabo": ((-36, -22), (-54, -18)), "fx_b": [("linhas", 26, -46, 3, 14)], "fx": [("estrela", 90, -34, 8)]},
+    "rapido": {"lean": 14, "tool": (26, -40, 2), "pega": 17, "feet": [(-13, 0, 10), (15, 0, 0)], "face": "esforco", "ear": 10,
+               "rabo": ((-36, -22), (-54, -18)), "fx_b": [("linhas", 26, -46, 3, 14)], "fx": [("estrela", 96, -30, 8)]},
     "pesado_prep": {"lean": -12, "sq": 1.05, "tool": (-6, -50, 210), "tool_back": True,
                     "feet": [(-13, 0, 0), (12, 0, 0)], "face": "forca", "ear": -12, "rabo": ((-34, -14), (-50, -6))},
     "pesado_golpe": {"lean": 24, "sq": 0.86, "dy": 5, "tool": (28, -32, 20), "feet": [(-14, 0, 15), (15, 0, 0)],
@@ -499,6 +502,7 @@ NOMES_POSE = {"rapido": "golpe rápido: fisgada", "esquiva": "esquiva: se cobre 
 
 
 def draw(pose, col, expr=None):
+    PEGA[0] = min(17.0, pose.get("pega", 0.0))          # o cabo vai de -30 a +52: as mãos (0 e -13) ficam nele
     with vestido():
         if not pose.get("rabo_frente"):
             return C.draw(pose, col, expr)

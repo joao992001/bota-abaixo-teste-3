@@ -45,6 +45,9 @@ Nenhuma das 3 usa o colete de 2 faixas da capivara (a decisão do colete continu
 - **Golpe rápido = Fisgada:** a picareta vai reta à frente e o bico fisga (`elenco_bichos.md` §2: 6/3/2/9, alcance
   66–146 px).
 
-## 4. Próximo passo
+## 4. Aprovado ("Aprovo, pode seguir com os golpes")
+Prancha e esquiva aprovadas. Golpes em `golpes_tamandua.md`.
+
+## 5. Próximo passo (antigo)
 Aprovadas a prancha e a esquiva: a definição dos golpes, com os 8 da matriz e o kit ▼ Formigueiro · ► Linguada ·
 ▲ fisga a beirada · ★ Abraço (`elenco_bichos.md` §4). Modelo: `golpes_tatu.md`.

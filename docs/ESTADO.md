@@ -73,11 +73,13 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - 3 roupas DA OBRA (`tamandua_roupas.png`, `python3 art/src/personagens/tamandua.py roupas`). **O usuário escolheu
     a C · TOPÓGRAFO** ("C"). Corpo: focinho em tubo, faixa preta no ombro, braço claro com pulseira e 2 garras,
     rabo-bandeira, língua comprida no grito.
-  - **Prancha de design entregue, espera aprovação:** `art/out/personagens/tamandua_prancha.png`
-    (`… tamandua.py prancha`). Esquiva própria proposta: **se cobre com o rabo-bandeira** e escorrega para trás.
-    Doc `docs/revisoes/design_tamandua.md` §3.
-  - **Próximo passo exato:** aprovadas a prancha e a esquiva, a definição dos golpes (8 da matriz + kit ▼ Formigueiro ·
-    ► Linguada · ▲ fisga a beirada · ★ Abraço), como `golpes_tatu.md`.
+  - **Prancha de design e esquiva "se cobre com o rabo" APROVADAS** ("Aprovo, pode seguir com os golpes"):
+    `tamandua_prancha.png` (`… tamandua.py prancha`), `design_tamandua.md` §3.
+  - **Definição dos golpes entregue, espera aprovação:** `docs/revisoes/golpes_tamandua.md` + prancha
+    `art/out/personagens/golpes_tamandua.png` (`SVG_TIMEOUT=300000 python3 art/src/personagens/golpes_tamandua.py`).
+    Fisgada → Varrida · Arco alto · Varre-pé · Investida · Moinho · Bicada · Picaretada (+ Fincada) · Âncora; kit
+    ▼ Formigueiro · ► Linguada · ▲ Fisga e sobe · ★ Abraço. Alcance 66–190 px; colado, perde.
+  - **Próximo passo exato:** aprovada a definição, o vídeo demonstrativo (modelo `tatu_anim.py`), depois fichas e números.
   - Ainda em aberto: colete da ariranha (faixa para o arnês?) e os nomes da ariranha e do tatu.
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
@@ -88,7 +90,7 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - engenhoca (em espera);
   - só no fim, o jogo.
 - **Decisões que esperam o usuário:**
-  - a prancha de design do tamanduá topógrafo e a esquiva "se cobre com o rabo" (`tamandua_prancha.png`);
+  - a definição dos golpes do tamanduá (`golpes_tamandua.md`, `golpes_tamandua.png`);
   - **o colete (pergunte junto com a roupa do tatu).** O usuário não quer um bicho com "literalmente o mesmo visual"
     do outro, e citou o colete da capivara. Mesmo assim, a ariranha ficou com o colete de 2 faixas igual ao da capivara,
     e o demolidor do tatu também tem colete listrado. Mostre isso e pergunte se ele quer trocar o colete por outra peça
@@ -97,7 +99,9 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - o nome da ariranha. Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
-**ÚLTIMO (2026-12-14): tamanduá topógrafo ("C")**, prancha de design entregue (`tamandua_prancha.png`).
+**ÚLTIMO (2026-12-14): golpes do tamanduá definidos (proposta)** depois de o usuário aprovar a prancha e a esquiva. `golpes_tamandua.md` + `golpes_tamandua.png`. Nada no jogo.
+
+**Antes (2026-12-14): tamanduá topógrafo ("C")**, prancha de design entregue (`tamandua_prancha.png`).
 
 **Antes (2026-12-14): tamanduá, 3 roupas da obra** (`tamandua_roupas.png`).
 

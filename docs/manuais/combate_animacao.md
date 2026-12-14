@@ -30,7 +30,7 @@ documentos de `docs/revisoes/` apontados aqui.
     - **Golpes da ariranha (8 da matriz + kit) definidos** (`docs/revisoes/golpes_ariranha.md`). O **vídeo
       demonstrativo APROVADO**: `ariranha_demo.mp4` (`ariranha_anim.py`).
     - **Agora: o tatu-bola.** Corpo v2, roupa tuneleiro e prancha de design aprovados (`tatu_prancha.png`). Definição dos
-      golpes e vídeo `tatu_demo.mp4` aprovados; fichas aprovadas; números em `data/bichos/tatu.json`. **Agora: o tamanduá** (`design_tamandua.md`: roupa topógrafo escolhida; prancha de design espera aprovação).
+      golpes e vídeo `tatu_demo.mp4` aprovados; fichas aprovadas; números em `data/bichos/tatu.json`. **Agora: o tamanduá** (`design_tamandua.md`: topógrafo, prancha e esquiva aprovadas; golpes `golpes_tamandua.md` esperam aprovação).
   - **fichas dos 4 golpes do kit** (o usuário aprovou em 2026-12-14);
   - continuam fora do jogo e fora do `golpes.json`.
   - A ordem do resto está no §7.
@@ -90,6 +90,7 @@ documentos de `docs/revisoes/` apontados aqui.
 | `tatu_anim.py` | **Vídeo do tatu:** `CenaTatu` estende a `CenaKit` (os 8 golpes + Arrombo, armadura contra leves, esquiva em bola, o kit e o Terremoto) e veste o tatu (ou desenha a bola) no desenho do piloto. Renders em paralelo: `SVG_JOBS=<arquivo próprio>` | `… log [1,2]` · `… garantias` · `… N t1,t2` · `… N` · sem argumento (as 10) | `tatu_demo.mp4`, `tatu_demo/*.png` |
 | `fichas_tatu.py` | **Fichas do tatu:** grava cada tick da `CenaTatu` (números do vídeo); cada tatu vira PNG (cairosvg, em 4 processos) e a página é montada com PIL (SVG inteiro passava de 100 MB e derrubava o Chromium) | `… 1`…`5` · sem argumento (as 5) · `… tabela` | `fichas_tatu/1_sequencia … 5_kit.png` |
 | `tamandua.py` | **Tamanduá-bandeira (proposta):** focinho em tubo, faixa no ombro, garras, rabo-bandeira, picareta de cabo comprido e 3 roupas da obra, no esqueleto da capivara (`with vestido()`); `ROUPA[0]` escolhe a profissão | `python3 tamandua.py prancha` · `… roupas` · `… teste` | `tamandua_prancha.png`, `tamandua_roupas.png` |
+| `golpes_tamandua.py` | **Golpes do tamanduá:** 1 quadro por golpe + linha do tempo; reusa o `golpes_ariranha.py` (como o `golpes_tatu.py`) | `SVG_TIMEOUT=300000 python3 golpes_tamandua.py` · `… quadros` | `golpes_tamandua.png` |
 | `combate.py` | Versão antiga (24 quadros/s, antes da bíblia) | — | só histórico |
 
 Os números ficam em `data/golpes.json` (golpes básicos), `data/controller.json` (física e esquiva) e, **só por enquanto**,
