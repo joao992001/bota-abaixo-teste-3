@@ -1,4 +1,4 @@
-# Tamanduá-bandeira — os golpes (PROPOSTA, 2026-12-14)
+# Tamanduá-bandeira — os golpes (APROVADA, 2026-12-14)
 
 **Pedido do usuário:** "Aprovo, pode seguir com os golpes". A prancha de design do topógrafo e a esquiva "se cobre com o
 rabo" foram aprovadas. Este é o passo 2 do processo do bicho (manual `combate_animacao.md` §7): os 8 golpes da matriz e
@@ -83,6 +83,9 @@ o kit, em ticks.
   - a pose `rapido` ganhou `pega: 17`;
   - o `parado` subiu as mãos 6 px, para a picareta não entrar no chão.
 
+**Aprovação (2026-12-14):** o usuário respondeu "Prossiga" à pergunta "Você aprova a definição dos golpes e o cabo
+mais comprido, para eu fazer o vídeo demonstrativo do tamanduá?". A definição e o cabo 52 estão aprovados.
+
 ## 5. Próximo passo (manual §7)
-Aprovada a definição: o vídeo demonstrativo, com o tamanduá contra capivaras (modelo `tatu_anim.py`). Depois as fichas
+Definição aprovada: agora o vídeo demonstrativo, com o tamanduá contra capivaras (modelo `tatu_anim.py`). Depois as fichas
 e os números (`data/bichos/tamandua.json`).

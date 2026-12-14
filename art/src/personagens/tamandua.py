@@ -735,13 +735,12 @@ def prancha():
         "• Focinho em tubo, faixa preta no ombro, braço claro com pulseira e garras, rabo-bandeira: lê \"tamanduá\" de longe.",
         "• Capacete com faixa e óculos escuros; polo com gola, rádio e trena no cinto; calça cargo; botina de bico de aço.",
         "• Picareta de cabo comprido (fita na cor): o alcance dele. O golpe rápido é a Fisgada, de longe.",
-        "• Esquiva própria (proposta): agacha e se cobre com o rabo-bandeira, como o tamanduá dorme, e escorrega para trás."], 19))
+        "• Esquiva própria (aprovada): agacha e se cobre com o rabo-bandeira, como o tamanduá dorme, e escorrega para trás."], 19))
     b.append(lb(1250, 1907, "AINDA EM ABERTO", 24, az, "start"))
     b.append(tb(1250, 1941, [
-        "1. Esquiva \"se cobre com o rabo\": aprova?",
-        "2. Colete da ariranha igual ao da capivara:",
+        "1. Colete da ariranha igual ao da capivara:",
         "    trocar a faixa para o arnês dela?",
-        "3. Nomes: a decidir."], 19))
+        "2. Nomes: a decidir."], 19))
     return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', _defs()), W, H
 
 

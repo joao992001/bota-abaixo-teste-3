@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA e TATU-BOLA aprovados; próximo: TAMANDUÁ)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA e TATU-BOLA aprovados; TAMANDUÁ: vídeo)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala do kit da capivara, você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -75,11 +75,12 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
     rabo-bandeira, língua comprida no grito.
   - **Prancha de design e esquiva "se cobre com o rabo" APROVADAS** ("Aprovo, pode seguir com os golpes"):
     `tamandua_prancha.png` (`… tamandua.py prancha`), `design_tamandua.md` §3.
-  - **Definição dos golpes entregue, espera aprovação:** `docs/revisoes/golpes_tamandua.md` + prancha
+  - **Definição dos golpes APROVADA, com o cabo 52** ("Prossiga"): `docs/revisoes/golpes_tamandua.md` + prancha
     `art/out/personagens/golpes_tamandua.png` (`SVG_TIMEOUT=300000 python3 art/src/personagens/golpes_tamandua.py`).
     Fisgada → Varrida · Arco alto · Varre-pé · Investida · Moinho · Bicada · Picaretada (+ Fincada) · Âncora; kit
     ▼ Formigueiro · ► Linguada · ▲ Fisga e sobe · ★ Abraço. Alcance 66–190 px; colado, perde.
-  - **Próximo passo exato:** aprovada a definição, o vídeo demonstrativo (modelo `tatu_anim.py`), depois fichas e números.
+  - **Próximo passo exato:** o vídeo demonstrativo `tamandua_demo.mp4` (gerador `tamandua_anim.py`, modelo
+    `tatu_anim.py`), depois fichas e números.
   - Ainda em aberto: colete da ariranha (faixa para o arnês?) e os nomes da ariranha e do tatu.
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
@@ -90,7 +91,6 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - engenhoca (em espera);
   - só no fim, o jogo.
 - **Decisões que esperam o usuário:**
-  - a definição dos golpes do tamanduá (`golpes_tamandua.md`, `golpes_tamandua.png`);
   - **o colete (pergunte junto com a roupa do tatu).** O usuário não quer um bicho com "literalmente o mesmo visual"
     do outro, e citou o colete da capivara. Mesmo assim, a ariranha ficou com o colete de 2 faixas igual ao da capivara,
     e o demolidor do tatu também tem colete listrado. Mostre isso e pergunte se ele quer trocar o colete por outra peça
@@ -99,7 +99,9 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - o nome da ariranha. Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
-**ÚLTIMO (2026-12-14): golpes do tamanduá definidos (proposta)** depois de o usuário aprovar a prancha e a esquiva. `golpes_tamandua.md` + `golpes_tamandua.png`. Nada no jogo.
+**ÚLTIMO (2026-12-14): golpes do tamanduá APROVADOS ("Prossiga")**, com o cabo 52; prancha de design refeita com o cabo novo. Começa o vídeo.
+
+**Antes (2026-12-14): golpes do tamanduá definidos (proposta)** depois de o usuário aprovar a prancha e a esquiva. `golpes_tamandua.md` + `golpes_tamandua.png`. Nada no jogo.
 
 **Antes (2026-12-14): tamanduá topógrafo ("C")**, prancha de design entregue (`tamandua_prancha.png`).
 
