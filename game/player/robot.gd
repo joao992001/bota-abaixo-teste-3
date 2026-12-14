@@ -3,6 +3,7 @@ extends CharacterBody2D
 ## Ordem por frame: input → timers → forças de peças → horizontal → pulo/parede → sustain → gravidade → mover → contatos.
 
 const Vis := preload("res://player/robot_visual.gd")
+const Boneco := preload("res://player/boneco.gd")
 
 var pid := 0
 var color_idx := 0
@@ -89,6 +90,29 @@ var last_cause := ""          # o que atingiu este robô por último (marretada,
 var last_attacker := -1       # quem causou (jogador), -1 = cenário      # depois de levar pisão, um tempo sem poder levar outro         # segundos desde o último golpe (para saber se caiu sozinho)
 var wall_dust := 0.0
 var vis: Node2D
+# ---- combate novo (C3, main.combate_v2): golpes de data/golpes.json em TICKS; quadros de data/golpes_quadros.json
+var golpe := ""               # golpe em andamento ("" = nenhum)
+var gt := 0                   # próximo tick do golpe (o quadro mostrado agora é gt - 1)
+var g_id := 0                 # conta os golpes começados (o boneco emenda a pose do anterior)
+var g_erro := false           # marretada que errou: volta longa (quadros "_erro")
+var g_acertou := false
+var g_alvos: Array = []       # pids que este golpe já tocou
+var g_struct := false         # já bateu no cenário neste golpe
+var g_area := Rect2()         # por onde a marreta passou neste golpe (o cenário é decidido no fim do ativo)
+var g_hold := 0               # Pilão: ticks segurando a queda até pousar
+var g_root := Vector2.ZERO    # passo do golpe neste tick (px)
+var g_buf := {}               # botão guardado por 8 ticks: {"b": leve/pesado, "d": direção, "t": ticks}
+var g_esq := 0                # esquiva guardada (ticks)
+var congela := 0              # congelada (hitstop) em ticks
+var preso := 0                # preso no golpe (encolhe / levantado): não age; desliza e para
+var semctrl := 0              # lançado sem controle (ticks)
+var travado := 0              # choque de marretas
+var paira := 0                # acertou a Roda: fica no ar junto com o alvo
+var seq := 0                  # acertos seguidos sem recuperar o controle (proteção: máx. 3 garantidos)
+var lancado := false          # voando de um golpe: gravidade menor e boia no topo até o controle voltar
+var quica := false            # cravado (Meteoro/Pilão): quica ao bater no chão
+var pouso_t := 0              # (desenho) ticks da pose de pouso
+var boneco: Node2D
 
 func setup(p: int, col_idx: int, m: Node, model := 0) -> void:
 	pid = p
@@ -115,6 +139,9 @@ func setup(p: int, col_idx: int, m: Node, model := 0) -> void:
 	vis = Vis.new()
 	vis.setup(col_idx, model)
 	add_child(vis)
+	boneco = Boneco.new()
+	boneco.setup(self)
+	add_child(boneco)
 
 func rect() -> Rect2:
 	var hb: Array = c["hitbox"]
@@ -132,6 +159,10 @@ func f(key: String) -> float:
 func _physics_process(dt: float) -> void:
 	if main.paused:
 		return
+	if main.slow_skip:
+		if _g_on():
+			_g_capta(false)   # câmera lenta do Laboratório: tick pulado, mas o botão não se perde
+		return
 	if not alive:
 		_dead_fall(dt)
 		return
@@ -142,9 +173,17 @@ func _physics_process(dt: float) -> void:
 		hitstop -= dt
 		vis.tick(self, dt)
 		return
+	if _g_on():
+		_g_capta()   # o botão apertado durante a congelada (ou preso) fica guardado 8 ticks
+	if congela > 0:
+		congela -= 1
+		vis.tick(self, dt)
+		return
 	var ix := _ix()
 	var on_floor := is_on_floor()
 	stun_t = maxf(stun_t - dt, 0.0)
+	if _g_on():
+		_g_timers()
 	if stun_t <= 0.0:
 		recover_t = maxf(recover_t - dt, 0.0)
 	atk_cd = maxf(atk_cd - dt, 0.0)
@@ -208,6 +247,9 @@ func _physics_process(dt: float) -> void:
 		buffer = f("jump_buffer_time")
 	if on_floor and not spring:
 		coyote = f("coyote_time")
+	if _g_on():
+		_g_input(on_floor)
+		_g_tick(on_floor)
 	# forças de peças (esteira)
 	ext_vx = 0.0
 	if on_floor and floor_piece != null and is_instance_valid(floor_piece):
@@ -217,7 +259,9 @@ func _physics_process(dt: float) -> void:
 	if main.events != null and main.events.wind != 0.0 and hanging == false:
 		ext_vx += main.events.wind * (0.55 if on_floor else 1.2)   # evento Ventania (no chão segura mais)
 	# horizontal
-	if wall_lock <= 0.0:
+	if _g_on():
+		_g_horizontal(dt, ix, on_floor)
+	elif wall_lock <= 0.0:
 		if ix != 0.0:
 			facing = int(signf(ix))
 		var a := f("accel_ground") if ix != 0.0 else f("decel_ground")
@@ -244,7 +288,7 @@ func _physics_process(dt: float) -> void:
 	if on_floor:
 		air_jumps = 1
 		air_dodge = 1
-	if buffer > 0.0 and not spring and not (atk == "pesado" and not atk_hit):
+	if buffer > 0.0 and not spring and not (atk == "pesado" and not atk_hit) and _g_pode_pular():
 		if on_floor or coyote > 0.0:
 			_jump(ix)
 		elif wall_dir != 0 and grip > 0.05:
@@ -267,6 +311,8 @@ func _physics_process(dt: float) -> void:
 			g *= main.events.gravity_mult   # evento Gravidade Baixa
 		if not spring and _held("jump") and absf(velocity.y) < f("half_grav_threshold"):
 			g *= 0.5
+		if _g_on():
+			g *= _g_grav_mult()
 		velocity.y += g * dt
 	if spring and velocity.y >= 0.0:
 		spring = false
@@ -289,13 +335,18 @@ func _physics_process(dt: float) -> void:
 			wall_dust = 0.08
 			main.dust(position + Vector2(wall_dir * 24, -40), 0.5)
 			Audio.play("parede", _pitch(), -4.0)
+	if golpe == "pilao":
+		max_fall = float(Data.golpes["golpes"]["pilao"]["queda_vel"])
 	velocity.y = minf(velocity.y, max_fall)
 	# golpes e esquiva
-	if _pressed("dodge") and _can_dodge(on_floor):
+	if (_pressed("dodge") or g_esq > 0) and _can_dodge(on_floor):
+		g_esq = 0
 		_start_dodge(on_floor)
 		vis.tick(self, dt)
 		return
-	if atk == "" and atk_cd <= 0.0:
+	if _g_on():
+		pass   # combate novo: golpes em _g_input/_g_tick (acima)
+	elif atk == "" and atk_cd <= 0.0:
 		if _pressed("heavy"):
 			if heavy_cd <= 0.0 and not hammer_out:
 				_start_attack("pesado")
@@ -304,7 +355,7 @@ func _physics_process(dt: float) -> void:
 		elif _pressed("hammer"):
 			_pick_quick(on_floor)
 	# acertou o golpe rápido: pode encadear o próximo já na recuperação (sequência de 3)
-	if atk == "rapido" and atk_hit and atk_landed and combo_i < 2 and _pressed("hammer"):
+	if atk == "rapido" and atk_hit and atk_landed and combo_i < 2 and _pressed("hammer") and not _g_on():
 		combo_t = float(c["combo"]["janela_s"])
 		atk = ""
 		_pick_quick(on_floor)
@@ -314,7 +365,12 @@ func _physics_process(dt: float) -> void:
 	land_v = velocity.y
 	velocity.x = own_vx + ext_vx
 	_corner_correction(dt)
+	if g_root != Vector2.ZERO:
+		move_and_collide(g_root)   # o passo do golpe (não atravessa parede)
+		g_root = Vector2.ZERO
 	move_and_slide()
+	if _g_on() and is_on_floor():
+		_g_chao()
 	if is_on_wall():
 		var n := get_wall_normal()
 		if signf(own_vx) == -signf(n.x):
@@ -405,6 +461,7 @@ func fx_flags() -> Dictionary:
 
 ## Pulo duplo do propulsor (um no ar; recarrega no chão, na parede e na borda).
 func _air_jump(ix: float) -> void:
+	_g_cancela()
 	air_jumps -= 1
 	Audio.play("ba_salto_duplo")
 	velocity.y = -_jump_speed() * float(main.demo.cfg["recuperacao"]["pulo_duplo"])
@@ -419,6 +476,8 @@ func _air_jump(ix: float) -> void:
 func _try_grab(ix: float) -> void:
 	if velocity.y < -40.0 or stun_t > 0.0 or ix == 0.0 or PlayerInput.held(pid, "down") or grip < 0.15:
 		return
+	if golpe != "":
+		return   # no meio de um golpe (combate novo) não agarra a borda
 	var dir := int(signf(ix))
 	var lv = main.level
 	var cell := Vector2i(int(floor((position.x + dir * 32.0) / 64.0)), int(floor((position.y - 66.0) / 64.0)))
@@ -584,6 +643,9 @@ func _apply_knock(dir: int, vx: float, vy: float, stun: float) -> void:
 	recover_len = float(c["arremesso"]["retorno_s"])
 	recover_t = recover_len
 	# golpe interrompe o que estava fazendo (marretada no preparo: INTERROMPIDO!)
+	if golpe != "":
+		golpe = ""
+		g_buf = {}
 	if atk == "pesado" and not atk_hit:
 		_cancel_heavy()
 		main.float_text(position + Vector2(0, -140), "INTERROMPIDO!", Color("#f2c84b"))
@@ -598,6 +660,7 @@ func _pitch() -> float:
 	return 0.92 + pid * 0.08
 
 func _jump(ix: float) -> void:
+	_g_cancela()
 	Audio.play("ba_salto")
 	velocity.y = -_jump_speed()
 	own_vx += ix * f("jump_h_boost")
@@ -608,6 +671,7 @@ func _jump(ix: float) -> void:
 	main.dust(position)
 
 func _wall_jump(wd: int) -> void:
+	_g_cancela()
 	Audio.play("ba_salto")
 	velocity.y = -_jump_speed()
 	own_vx = -wd * f("wall_jump_h_speed")
@@ -758,6 +822,13 @@ func _attack_update(dt: float, on_floor: bool) -> void:
 func _can_dodge(on_floor: bool) -> bool:
 	if dodge_cd > 0.0 or stun_t > 0.0 or hanging or climb_t >= 0.0:
 		return false
+	if _g_on():
+		if preso > 0 or semctrl > 0 or travado > 0:
+			return false
+		# só se esquiva no meio de um golpe na finta do pesado (preparo) ou depois de um leve que acertou
+		if golpe != "" and not (_g_pode_encadear() or _g_finta()):
+			return false
+		return on_floor or air_dodge > 0
 	# a esquiva cancela o PREPARO da marretada (finta); depois do impacto, não
 	if (atk == "pesado" and atk_hit and not atk_landed) or (atk == "rapido" and not atk_hit):
 		return false
@@ -785,6 +856,13 @@ func _start_dodge(on_floor: bool) -> void:
 		air_dodge = 0
 	if atk == "pesado":
 		_cancel_heavy()
+	if golpe != "":
+		if _g_finta():
+			_cancel_heavy()
+			golpe = ""
+		else:
+			_g_cancela()
+	g_buf = {}
 	atk = ""
 	hammer_anim = 0.0
 	var_jump = 0.0
@@ -837,3 +915,272 @@ func _cancel_heavy() -> void:
 	var hp: Dictionary = c["ataque_pesado"]
 	heavy_cd = float(hp["recarga"]) * float(hp["recarga_cancelada"])
 	vis.heavy_cancel()
+
+# ---------------------------------------------------------------- combate novo (C3)
+# Porta para o jogo as regras simuladas e provadas na C2 (art/src/personagens/animatic.py): golpe por tick, encadeamento
+# na SEGURA de um leve que acertou, passo do golpe que para encostado no rival, preso/lançado com silhueta, boia, quique,
+# Pilão e proteções. Os acertos e o choque de marretas são resolvidos por modes/combate.gd no fim do tick.
+
+func _g_on() -> bool:
+	return main.combate_v2
+
+func g_cfg(nome := "") -> Dictionary:
+	return Data.golpes["golpes"][golpe if nome == "" else nome]
+
+## Quadros/hitboxes/passo do golpe atual (a marretada que errou usa a versão "_erro").
+func g_dados() -> Dictionary:
+	var q: Dictionary = Data.quadros["golpes"]
+	return q[golpe + "_erro"] if g_erro and q.has(golpe + "_erro") else q[golpe]
+
+func g_total() -> int:
+	var n := 0
+	for fz in g_dados()["fases"]:
+		n += int(fz[1])
+	return n
+
+## Fase do tick t do golpe atual (prep, ativo, segura, volta). Sem t = o próximo tick (como a simulação).
+func g_fase(t := -1) -> String:
+	if golpe == "":
+		return ""
+	var tt := gt if t < 0 else t
+	var acc := 0
+	for fz in g_dados()["fases"]:
+		if tt < acc + int(fz[1]):
+			return String(fz[0])
+		acc += int(fz[1])
+	return "volta"
+
+## Último tick do ativo (o cenário só é decidido aqui: se a marreta pegou um robô em qualquer tick, não quebra nada).
+func g_ultimo_ativo() -> int:
+	var fz: Array = g_dados()["fases"]
+	return int(fz[0][1]) + int(fz[1][1]) - 1
+
+func _g_pode_encadear() -> bool:
+	return golpe != "" and g_acertou and g_fase() in ["segura", "volta"] and g_cfg()["botao"] == "leve"
+
+func g_pode_encadear() -> bool:   # (bots e Laboratório)
+	return _g_pode_encadear()
+
+## Finta: a esquiva cancela o PREPARO do pesado no chão (paga metade da recarga).
+func _g_finta() -> bool:
+	return golpe in ["marretada", "emenda"] and gt <= int(g_cfg()["prep"])
+
+func _g_pode_pular() -> bool:
+	if not _g_on():
+		return true
+	if preso > 0 or semctrl > 0 or travado > 0:
+		return false
+	if golpe == "":
+		return true
+	return _g_pode_encadear() or (g_acertou and g_fase() == "segura")
+
+func _g_timers() -> void:
+	preso = maxi(preso - 1, 0)
+	semctrl = maxi(semctrl - 1, 0)
+	travado = maxi(travado - 1, 0)
+	paira = maxi(paira - 1, 0)
+	pouso_t = maxi(pouso_t - 1, 0)
+	# os outros sistemas (spells, bots, máquinas) leem stun_t: espelha o tempo sem agir
+	stun_t = maxf(stun_t, float(maxi(semctrl, maxi(preso, travado))) / 60.0)
+	if lancado and semctrl == 0 and recover_t <= 0.0:
+		lancado = false   # o controle voltou inteiro: gravidade normal
+
+## Gravidade: preso, lançado ou pairando cai mais devagar e "boia" perto do topo; o Pilão para no ar e desce reto.
+func _g_grav_mult() -> float:
+	if golpe == "pilao" and gt <= int(g_cfg()["prep"]) + int(Data.quadros["pilao_queda"]):
+		return 0.0
+	if preso > 0 or semctrl > 0 or lancado or paira > 0:
+		var ar: Dictionary = Data.golpes["arremesso"]
+		return float(ar["gravidade_mult"]) * (float(ar["boia_mult"]) if absf(velocity.y) < float(ar["boia_vel"]) else 1.0)
+	return 1.0
+
+func _g_dir() -> String:
+	if PlayerInput.held(pid, "up"):
+		return "cima"
+	if PlayerInput.held(pid, "down"):
+		return "baixo"
+	return "frente"
+
+## Botão + direção → golpe (matriz da bíblia, fase 1).
+func _g_resolve(botao: String, d: String, on_floor: bool) -> String:
+	if botao == "leve":
+		if on_floor:
+			if d == "cima":
+				return "gancho"
+			if d == "baixo":
+				return "rasteira"
+			if absf(own_vx) > f("max_run") * float(c["combo"]["corrida_vel"]) and golpe == "":
+				return "ariete"
+			if _g_pode_encadear() and golpe == "cutucao":
+				return "batida"
+			if _g_pode_encadear() and golpe == "batida":
+				return "reves"
+			return "cutucao"
+		if d == "baixo":
+			return "meteoro"
+		if d == "cima":
+			return "gancho"
+		return "roda"
+	if on_floor:
+		if _g_pode_encadear() and golpe == "batida":
+			return "emenda"
+		return "marretada"
+	return "pilao"
+
+## Todo tick (até congelado): envelhece e guarda os botões. Cada um vale 8 ticks e entra no primeiro tick em que
+## puder (a "segura" do golpe anterior, o fim da congelada ou do preso…), como na simulação da C2.
+func _g_capta(envelhece := true) -> void:
+	if envelhece:
+		if not g_buf.is_empty():
+			g_buf["t"] = int(g_buf["t"]) - 1
+			if int(g_buf["t"]) <= 0:
+				g_buf = {}
+		g_esq = maxi(g_esq - 1, 0)
+	if _pressed("hammer"):
+		g_buf = {"b": "leve", "d": _g_dir(), "t": 8}
+	elif _pressed("heavy"):
+		g_buf = {"b": "pesado", "d": _g_dir(), "t": 8}
+	if _pressed("dodge"):
+		g_esq = 8
+	if _pressed("jump"):
+		buffer = f("jump_buffer_time")
+
+func _g_input(on_floor: bool) -> void:
+	if not g_buf.is_empty() and _g_tenta(String(g_buf["b"]), String(g_buf["d"]), on_floor):
+		g_buf = {}
+
+func _g_tenta(botao: String, d: String, on_floor: bool) -> bool:
+	if congela > 0 or travado > 0 or preso > 0 or semctrl > 0 or dodge_t > 0.0 or hanging or climb_t >= 0.0 or spell_lock or atk_cd > 0.0:
+		return false
+	var g := _g_resolve(botao, d, on_floor)
+	if golpe != "" and not (_g_pode_encadear() and g in g_cfg()["encadeia"]):
+		return false
+	if g_cfg(g)["botao"] == "pesado" and (heavy_cd > 0.0 or hammer_out):
+		vis.denied()   # ainda recarregando: "clanc"
+		return true
+	_g_comeca(g, on_floor)
+	return true
+
+func _g_comeca(g: String, on_floor: bool) -> void:
+	golpe = g
+	gt = 0
+	g_id += 1
+	g_erro = false
+	g_acertou = false
+	g_alvos = []
+	g_struct = false
+	g_area = Rect2()
+	g_hold = 0
+	if g == "pilao":
+		velocity.y = 0.0
+	if g == "ariete" or (on_floor and g_cfg().has("avanco")):
+		own_vx = 0.0   # o passo do golpe substitui a corrida
+	if g_cfg()["botao"] == "pesado":
+		var_jump = minf(var_jump, 0.04)
+	if main.combate != null:
+		main.combate.registra("P%d: %s" % [pid + 1, g_cfg()["nome"]])
+
+## Avança o golpe um tick: troca para a volta longa se a marretada errou, aplica o passo e o Pilão.
+func _g_tick(on_floor: bool) -> void:
+	if golpe == "":
+		return
+	var g := g_cfg()
+	if golpe == "marretada" and gt == int(g["prep"]) + int(g["ativo"]) and not g_acertou and not g_erro:
+		g_erro = true
+		if main.combate != null:
+			main.combate.registra("P%d errou a Marretada: presa %d t" % [pid + 1, int(g["volta_erro"])])
+	if gt >= g_total():
+		_g_fim()
+		return
+	var d := g_dados()
+	g_root.x = facing * _g_passo_livre(float(d["dx"][gt]))
+	if golpe == "pilao":
+		var q0 := int(g["prep"])
+		var qn := int(Data.quadros["pilao_queda"])
+		if gt < q0:
+			velocity.y = 0.0
+			g_root.y = float(d["dy"][gt])
+		elif gt < q0 + qn:
+			velocity.y = float(g["queda_vel"])
+			if not on_floor and gt == q0 + qn - 1:
+				g_hold += 1
+				if g_hold > 40:   # caiu fundo demais (máx. 40 t ativo): solta o golpe
+					_g_fim()
+					return
+				gt -= 1   # ainda caindo: segura a pose de queda até pousar
+	gt += 1
+
+## O passo para encostado no rival (40 px): ninguém atravessa ninguém.
+func _g_passo_livre(dx: float) -> float:
+	if dx <= 0.0:
+		return dx
+	var enc := float(Data.quadros["encosta_px"])
+	for o in main.robots:
+		if o == self or not o.alive or absf(o.position.y - position.y) > 72.0:
+			continue
+		var frente: float = (o.position.x - position.x) * facing
+		if frente >= 0.0:
+			dx = maxf(0.0, minf(dx, frente - enc))
+	return dx
+
+func _g_fim() -> void:
+	if golpe != "" and g_cfg()["botao"] == "pesado":
+		heavy_cd = float(g_cfg().get("recarga", 54)) / 60.0
+	golpe = ""
+	gt = 0
+	g_erro = false
+
+## Pulo/esquiva na segura de um golpe que acertou: corta o resto do golpe.
+func _g_cancela() -> void:
+	if golpe != "":
+		_g_fim()
+
+func _g_horizontal(dt: float, ix: float, on_floor: bool) -> void:
+	if wall_lock > 0.0:
+		return
+	if travado > 0:
+		own_vx -= own_vx / float(travado + 1)   # choque: recua e para no fim do travado
+	elif preso > 0:
+		own_vx -= own_vx / float(preso + 1)     # preso: desliza 20–40 px e para junto com o fim do preso
+	elif golpe != "" and on_floor:
+		if golpe != "ariete":
+			own_vx = move_toward(own_vx, 0.0, f("decel_ground") * dt)
+	else:
+		var tgt := 0.0 if semctrl > 0 else ix * f("max_run") * speed_k * spell_speed * env_slow
+		var a := f("accel_ground") if tgt != 0.0 else f("decel_ground")
+		if not on_floor:
+			a *= f("air_mult")
+		if semctrl > 0:
+			a *= 0.15   # lançado: segue o impulso
+		elif recover_t > 0.0:
+			a *= lerpf(float(c["arremesso"]["controle_inicial"]), 1.0, 1.0 - recover_t / maxf(recover_len, 0.01))
+		own_vx = move_toward(own_vx, tgt, a * dt)
+		if ix != 0.0 and golpe == "" and semctrl == 0:
+			facing = int(signf(ix))
+
+## No chão depois de mover: o cravado quica; o Pilão pousa e solta a onda.
+func _g_chao() -> void:
+	var ar: Dictionary = Data.golpes["arremesso"]
+	if quica and land_v > 300.0:
+		velocity.y = -maxf(float(ar["quique_min"]), float(ar["quique_mult"]) * land_v)
+		quica = false
+		semctrl = maxi(semctrl, roundi(-velocity.y / (f("gravity") * float(ar["gravidade_mult"])) * 60.0))   # até o topo do quique
+		lancado = true
+		recover_len = float(c["arremesso"]["retorno_s"])
+		recover_t = recover_len
+		stun_t = maxf(stun_t, semctrl / 60.0)
+		main.dust(position, 1.4)
+		main.float_text(position + Vector2(0, -120), "quica!", Color("#2a1a2e"))
+		return
+	quica = false
+	if golpe == "pilao":
+		var g := g_cfg()
+		var q := int(g["prep"]) + int(Data.quadros["pilao_queda"])
+		if gt <= q:
+			gt = q + 1   # pulou para o quadro do pouso: a onda
+			main.dust(position, 1.8)
+			main.shake(6.0)
+			if main.combate != null:
+				main.combate.pilao_pousou(self)
+	elif land_v > 200.0 and golpe == "":
+		pouso_t = 4

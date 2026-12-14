@@ -796,9 +796,13 @@ def garantias():
                 hits = [ln for ln in log if " acerta " in ln]
                 g0 = c.resolve(Lutador("x", "azul", 0, 1), *(botoes[0] if isinstance(botoes[0], tuple) else (botoes[0], None))) \
                     if not alt else "roda"
+                # estrito (corrigido na C3): os N primeiros golpes começados são os N primeiros acertos, em ordem —
+                # antes contava acertos soltos em 90 ticks e uma rota quebrada que reacertava o Cutucão passava
+                comecou = [ln.split(": ", 1)[1] for ln in log if " A: " in ln][:len(botoes)]
+                acertou = [ln.split(" acerta ")[1].split(" em ")[0] for ln in hits][:len(botoes)]
                 if hits and int(hits[0][1:5]) <= 2 + CO.total(g0):
                     primeiras += 1
-                    if len(hits) >= len(botoes):
+                    if acertou == comecou and len(acertou) == len(botoes):
                         completas += 1
             linha.append(f"{pct:3d}%: {completas}/{primeiras}")
             ok_total &= completas == primeiras

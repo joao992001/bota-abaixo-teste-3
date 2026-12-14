@@ -99,8 +99,8 @@ Mesmo esqueleto de frame data; cada bicho muda ferramenta, personalidade e algun
 |---|---|---|
 | C0 | Decisões abaixo + vídeos de referência medidos quadro a quadro (**feito 2026-12-13**: `analise_referencias_combate.md` + 2 pranchas em `analise_referencias/`) | você |
 | C1 | Bíblia de combate: lista de golpes + tabela de ticks + reações + regras de encadeamento — **APROVADA 2026-12-13** → `biblia_combate.md` | você |
-| C2 | Fichas de coreografia + vídeo de bonecos-palito nas cenas de troca — **ENTREGUE 2026-12-13** → `coreografia_c2.md` | você |
-| C3 | No jogo: capivara em poses-chave + Laboratório de combate; você joga e calibramos | você jogando |
+| C2 | Fichas de coreografia + vídeo de bonecos-palito nas cenas de troca — **APROVADA 2026-12-13** → `coreografia_c2.md` | você |
+| C3 | No jogo: boneco greybox (o do animatic) + Laboratório de combate; você joga e calibramos — **entregue 2026-12-14** → `combate_c3.md` | você jogando |
 | C4 | Animação final golpe a golpe, 1 desenho por tick, integrada | você jogando |
 | C5 | Replicar para os outros bichos | você |
 

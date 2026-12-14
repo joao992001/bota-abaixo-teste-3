@@ -22,6 +22,10 @@ func _run() -> void:
 			await lab_shots(a.trim_prefix("--lab="))
 			get_tree().quit()
 			return
+		if a.begins_with("--c3="):
+			await c3_frames(a.trim_prefix("--c3="))
+			get_tree().quit()
+			return
 		if a.begins_with("--canteiro="):
 			await canteiro_frames(a.trim_prefix("--canteiro="))
 			get_tree().quit()
@@ -1191,14 +1195,14 @@ func lab_test() -> void:
 	var saw := false
 	for k in 150:
 		await frames(1)
-		if main.robots[1].atk == "pesado":
+		if main.robots[1].atk == "pesado" or main.robots[1].golpe == "marretada":   # (combate novo: golpe)
 			saw = true
 			break
 	check(saw, "boneco obedece o comportamento (dá marretada)")
 	lab.dummy_i = 0
 	# menu curto
 	await tap("v0", "start")
-	check(lab.open and main.paused and lab.rows().size() <= 10, "START abre o menu curto (%d linhas)" % lab.rows().size())
+	check(lab.open and main.paused and lab.rows().size() <= 13, "START abre o menu curto (%d linhas)" % lab.rows().size())
 	lab.sel = lab.rows().find("spell")
 	lab.spell_i = lab.spells().find("A03")
 	await tap("v0", "jump")
@@ -3217,6 +3221,7 @@ func controles_test() -> void:
 
 func bots_test() -> void:
 	print("== Bots")
+	main.rng.seed = 20261120   # sorteio próprio: o resultado não depende de quantos sorteios os testes anteriores gastaram
 	main.mode = "demolicao"
 	main.arena_choice = "demolicao"
 	main.state = S.JOIN
@@ -4585,3 +4590,257 @@ func stats_run(rounds_per_arena: int) -> void:
 	fa.store_string(JSON.stringify({"rounds": out, "deaths": main.demo.death_log, "quedas": main.fall_log}))
 	fa.close()
 	print("STATS_FILE ", ProjectSettings.globalize_path("user://stats.json"))
+
+# ---------------------------------------------------------------- combate novo (C3)
+## Combate novo (C3, data/golpes.json): as 4 rotas garantidas da bíblia entram no jogo de verdade (a mesma prova da C2:
+## qualquer distância em que o 1º golpe acerta, de 0 a 150%), a proteção do 3º acerto, o choque leve × leve e o pesado
+## errado exposto. --so=combate2
+func combate2_test() -> void:
+	print("== Combate novo (C3)")
+	main.go_menu()
+	PlayerInput.virtual = {"v0": {}, "v1": {}}
+	main.mode = "demolicao"
+	main.go_join()
+	await frames(2)
+	await tap("v0", "jump")
+	await tap("v1", "jump")
+	main.game_mode = "derruba"
+	main.start_match()
+	await reset_run()
+	main.combate_v2 = true
+	var x0 := col_x(19)
+	var chao := 768.0
+	var rotas := [
+		["Cutucão → Batida → Revés", [["hammer", ""], ["hammer", ""], ["hammer", ""]], 0.0, "cutucao"],
+		["Cutucão → Batida → Emenda", [["hammer", ""], ["hammer", ""], ["heavy", ""]], 0.0, "cutucao"],
+		["Rasteira → Gancho", [["hammer", "down"], ["hammer", "up"]], 0.0, "rasteira"],
+		["Roda → Meteoro", [["hammer", ""], ["hammer", "down"]], 200.0, "roda", col_x(24)]]   # céu livre: em x 1274–1542 há um andaime (mão única) 8 px abaixo dos pés
+	for rota in rotas:
+		await _c2_mapa()   # as marretadas que erram quebram o chão: cada rota começa com o mapa inteiro
+		var linha := []
+		var ok := true
+		var n0: int = 2 + _g_total_de(rota[3])
+		for pct in [0, 50, 100, 150]:
+			var prim := 0
+			var comp := 0
+			for d in range(20, 140, 6):
+				var rx: float = rota[4] if rota.size() > 4 else x0
+				var res: Array = await _c2_rota(rota[1], rx, chao - rota[2], d, pct)
+				if res[0] >= 0 and res[0] <= n0:
+					prim += 1
+					if res[1] >= rota[1].size():
+						comp += 1
+					else:
+						print("    falhou: d=%d %d%%: %s" % [d, pct, str(main.combate.registro.slice(-6))])
+						if OS.get_cmdline_user_args().has("--trace-c2"):
+							await _c2_rota(rota[1], rx, chao - rota[2], d, pct, 40, true)
+			linha.append("%d%%: %d/%d" % [pct, comp, prim])
+			ok = ok and comp == prim and prim > 0
+		check(ok, "%s garantida: %s" % [rota[0], "  ".join(linha)])
+	# proteção: o 3º acerto seguido prende só 4 t e devolve a esquiva aérea (o 4º nunca é garantido)
+	var a = main.robots[0]
+	var b = main.robots[1]
+	await _c2_rota([["hammer", ""], ["hammer", ""], ["hammer", ""]], x0, chao, 60, 0, 60)
+	var h3: Dictionary = main.combate.acertos[2] if main.combate.acertos.size() >= 3 else {}
+	check(not h3.is_empty() and h3["seq"] == 3 and maxi(h3["preso"], h3["semctrl"]) <= int(Data.golpes["protecao"]["preso_depois"]) and h3["esq_ar"] == 1,
+		"3º acerto seguido (%s): seq %d, sem agir %d t (≤ 4), esquiva aérea devolvida" % [h3.get("golpe", "?"), h3.get("seq", 0), maxi(h3.get("preso", 99), h3.get("semctrl", 99))])
+	# choque leve × leve: os dois apertam no mesmo tick, fora do alcance do corpo → CLANG, ninguém leva dano
+	await _c2_mapa()
+	a = main.robots[0]
+	b = main.robots[1]
+	_c2_limpa(a)
+	_c2_limpa(b)
+	put(a, Vector2(x0, chao))
+	put(b, Vector2(x0 + 120, chao))
+	a.facing = 1
+	b.facing = -1
+	var dmg0: float = b.dmg
+	vset("v0", "hammer", true)
+	vset("v1", "hammer", true)
+	var trav := []
+	for n in 12:
+		await frames(1)
+		vset("v0", "hammer", false)
+		vset("v1", "hammer", false)
+		if a.travado > 0 and trav.is_empty():
+			trav = [a.travado, b.travado, a.congela, b.congela]
+	check(not trav.is_empty() and trav[0] == trav[1] and trav[2] == trav[3] and a.dmg == 0.0 and b.dmg == dmg0,
+		"choque leve × leve: os dois travados %s no mesmo tick, sem dano" % str(trav))
+	await frames(30)
+	# pesado errado: Marretada no vazio fica 64 t presa (24 + 4 + 6 + 30) e não esquiva na volta
+	_c2_limpa(a)
+	_c2_limpa(b)
+	put(a, Vector2(x0, chao))
+	put(b, Vector2(x0 + 500, chao))
+	a.facing = 1
+	vset("v0", "heavy", true)
+	await frames(1)
+	vset("v0", "heavy", false)
+	var dur := 0
+	var esquivou := false
+	for n in 90:
+		if a.golpe != "":
+			dur += 1
+		if n == 45:
+			vset("v0", "dodge", true)
+		if n == 46:
+			vset("v0", "dodge", false)
+		if a.dodge_t > 0.0 and n < 60:
+			esquivou = true
+		await frames(1)
+	check(dur >= 63 and dur <= 65 and not esquivou, "Marretada errada: presa %d t (64) e sem esquiva na volta" % dur)
+	main.combate_v2 = false
+	main.events.manual = false
+	clear_inputs()
+	main.go_menu()
+
+func _c2_mapa() -> void:
+	if main.demo.fx != null and is_instance_valid(main.demo.fx):
+		main.demo.fx.free()
+	main.demo.fx = null
+	main.load_arena("canteiro")
+	await frames(1)
+	main.start_run()
+	main.countdown = 0.0
+	main.timer = 999.0
+	main.events.manual = true          # nada de evento ou caixa de engenhoca caindo no meio da rota
+	main.demo.items_on = false
+	if main.demo.spells != null:
+		main.demo.spells.spawn_t = 999.0
+	for r in main.robots:
+		r.active = true
+	await frames(2)
+
+func _g_total_de(nome: String) -> int:
+	var n := 0
+	for fz in Data.quadros["golpes"][nome]["fases"]:
+		n += int(fz[1])
+	return n
+
+func _c2_limpa(r) -> void:
+	r.golpe = ""
+	r.gt = 0
+	r.g_buf = {}
+	r.g_alvos = []
+	for k in ["congela", "preso", "semctrl", "travado", "paira", "seq", "pouso_t"]:
+		r.set(k, 0)
+	r.lancado = false
+	r.quica = false
+	for k in ["stun_t", "recover_t", "hitstop", "dodge_t", "dodge_cd", "heavy_cd", "invuln", "guard_t", "var_jump", "own_vx", "atk_cd", "dmg"]:
+		r.set(k, 0.0)
+	r.velocity = Vector2.ZERO
+	r.hanging = false
+	r.air_dodge = 1
+	r.air_jumps = 1
+	r.atk = ""
+
+## Uma rota: A aperta o 1º botão no tick 2; cada botão seguinte é apertado a cada 4 ticks (a partir de 2 + i·4) até o
+## golpe dele começar — como a prova da C2. Retorna [tick do 1º acerto de A (-1 = nenhum), acertos de A].
+func _c2_rota(botoes: Array, x0: float, y: float, d: int, pct: float, ticks := 90, trace := false) -> Array:
+	var a = main.robots[0]
+	var b = main.robots[1]
+	_c2_limpa(a)
+	_c2_limpa(b)
+	put(a, Vector2(x0, y))
+	put(b, Vector2(x0 + d, y))
+	a.facing = 1
+	b.facing = -1
+	b.dmg = pct
+	if y < 700.0:
+		a.air_jumps = 0
+		b.air_jumps = 0
+	clear_inputs()
+	main.combate.acertos.clear()
+	var t0: int = main.combate.t
+	var id0: int = a.g_id
+	for n in ticks:
+		var inp := {}
+		var st: int = a.g_id - id0
+		if st < botoes.size() and n >= 2 + st * 4 and (n - 2) % 4 == 0:
+			inp[botoes[st][0]] = true
+			if botoes[st][1] != "":
+				inp[botoes[st][1]] = true
+		PlayerInput.virtual["v0"] = inp
+		PlayerInput.virtual["v1"] = {}
+		await frames(1)
+		if trace:
+			print("      n=%2d A(%.1f,%.1f v%.0f,%.0f %s gt%d cg%d chão%s pa%d) B(%.1f,%.1f v%.0f,%.0f pr%d sc%d cg%d chão%s)" % [n, a.position.x, a.position.y, a.own_vx, a.velocity.y, a.golpe, a.gt, a.congela, a.is_on_floor(), a.paira, b.position.x, b.position.y, b.own_vx, b.velocity.y, b.preso, b.semctrl, b.congela, b.is_on_floor()])
+	clear_inputs()
+	var first := -1
+	var n_hits := 0
+	for h in main.combate.acertos:
+		if h["a"] == 0 and h["b"] == 1:
+			n_hits += 1
+			if first < 0:
+				first = int(h["t"]) - t0
+	return [first, n_hits]
+
+## Vídeo da C3 (--c3=DIR): o combate novo no Laboratório, com hitboxes. As 4 rotas garantidas em tempo real, uma em ¼
+## (pulando ticks, como o menu faz) e o REVER tick a tick. Quadros a 30 por segundo (1 a cada 2 ticks) → ffmpeg.
+func c3_frames(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_window().size = Vector2i(1920, 1080)
+	PlayerInput.virtual = {"v0": {}}
+	await frames(2)
+	main.lab.start("v0")
+	main.countdown = 0.0
+	for r in main.robots:
+		r.active = true
+		r.invuln = 0.0
+	await frames(40)
+	main.ver_caixas = true
+	main.lab.show_meters = true
+	var rotas := [
+		["LEVE · LEVE · LEVE", [["hammer", ""], ["hammer", ""], ["hammer", ""]], 0.0, 70, 0],
+		["LEVE · LEVE · PESADO", [["hammer", ""], ["hammer", ""], ["heavy", ""]], 0.0, 70, 0],
+		["RASTEIRA · GANCHO", [["hammer", "down"], ["hammer", "up"]], 0.0, 60, 0],
+		["RODA · METEORO", [["hammer", ""], ["hammer", "down"]], 200.0, 90, 0],
+		["CÂMERA LENTA ¼", [["hammer", ""], ["hammer", ""], ["hammer", ""]], 0.0, 70, 2]]
+	for rota in rotas:
+		var a = main.robots[0]
+		var b = main.robots[1]
+		_c2_limpa(a)
+		_c2_limpa(b)
+		put(a, Vector2(col_x(12), 768.0 - rota[2]))
+		put(b, Vector2(col_x(12) + rota[3], 768.0 - rota[2]))
+		a.facing = 1
+		b.facing = -1
+		b.dmg = 40.0
+		if rota[2] > 0.0:
+			a.air_jumps = 0
+			b.air_jumps = 0
+		main.cam_lock = [1.9, Vector2(col_x(12) + rota[3] / 2.0, 600.0 - rota[2] * 0.6)]   # perto da luta, no terço de baixo (o letreiro fica em cima)
+		main.lab.slow_i = rota[4]
+		main.lab.hist.clear()
+		main.demo.banner = rota[0]
+		main.demo.banner_t = 0.9
+		var id0: int = a.g_id
+		var n := 0
+		var ticks: int = 110 * (4 if rota[4] == 2 else 1)
+		for f in ticks:
+			var inp := {}
+			if not main.slow_skip:
+				var st: int = a.g_id - id0
+				if st < rota[1].size() and n >= 2 + st * 4 and (n - 2) % 4 == 0:
+					inp[rota[1][st][0]] = true
+					if rota[1][st][1] != "":
+						inp[rota[1][st][1]] = true
+			PlayerInput.virtual["v0"] = inp
+			await frames(1)
+			if not main.slow_skip:
+				n += 1
+			if f % 2 == 0:
+				await grab(dir, "c3")
+		PlayerInput.virtual["v0"] = {}
+	main.lab.slow_i = 0
+	# REVER: abre na última rota e volta tick a tick até o 2º acerto
+	main.lab.rever = true
+	main.lab.rev_i = main.lab.hist.size() - 1
+	main.paused = true
+	for k in 70:
+		PlayerInput.virtual["v0"] = {"left": k % 2 == 0} if k > 10 else {}
+		await frames(1)
+		await grab(dir, "c3")
+		await grab(dir, "c3")
+	await snap(dir, "c3_rever")
+	PlayerInput.virtual["v0"] = {}

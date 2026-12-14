@@ -4,7 +4,19 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-13 (retomada depois da pausa)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (C3 entregue)
+**AGORA (2026-12-14): C3 ENTREGUE, esperando o usuário jogar.** C2 aprovada → combate novo no jogo, em greybox, só no
+Laboratório: `docs/revisoes/combate_c3.md` (como jogar, o que foi feito, limites) + vídeo `art/out/personagens/combate_c3.mp4`.
+- Regras: `player/robot.gd` (estado `golpe`/`gt`, funções `_g_*`) + `modes/combate.gd` (acertos no fim do tick).
+- Dados: `data/golpes.json` + `data/golpes_quadros.json` (← `coreografia.py dados`).
+- Boneco: `player/boneco.gd`.
+- Testes: `--so=combate2` (4 rotas em todas as distâncias e %).
+
+**Próximo:** calibrar o que o usuário apontar. A regra é mudar o NÚMERO em `golpes.json` e rodar de novo
+`animatic.py garantias` + `--so=combate2`. Com a sensação aprovada → **C4** (capivara desenhada, 1 desenho por tick) e
+depois ligar o combate novo nas partidas.
+Método obrigatório: `docs/COMO_TRABALHAR.md` §2a. Histórico abaixo.
+
 **PRIORIDADE NOVA: personagem e animação.** O usuário voltou da pausa incomodado com a movimentação dos bonecos e quer
 algo o mais perto possível do Ultimate Chicken Horse. Diagnóstico + estratégia (PROPOSTA): `docs/revisoes/estrategia_personagem_animacao.md` (prancha `docs/revisoes/estrategia_personagem/1_diagnostico.png`).
 Resumo: o problema é a construção do boneco e o método (13 poses misturadas por código), não o tema nem o estilo; o UCH

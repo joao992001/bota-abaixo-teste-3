@@ -2,12 +2,16 @@ extends Node
 ## LABORATÓRIO: fase de teste pequena e destrutível (levels/laboratorio.lvl, montada pelo Canteiro no layout "lab")
 ## para testar golpes, spells e eventos. Menu curto (START / Tab): spell, evento, bots, bonecos, reiniciar a fase,
 ## invencível, câmera lenta, medidores e sair. VOLTAR (B/○, Backspace) ou H mostra/esconde os medidores no jogo.
+## Combate novo (C3, main.combate_v2, ligado por padrão aqui): hitbox visível, câmera lenta exata (pula ticks),
+## REVER os últimos 4 s tick a tick, frame data do golpe nos medidores e contador de combo.
 
 const Kit := preload("res://ui/kit.gd")
 const SLOWS := [1.0, 0.5, 0.25]
 const DUMMY := ["parado", "anda", "pula", "golpe rápido", "marretada", "esquiva"]
 const DUMMY_DMG := [0.0, 30.0, 60.0, 90.0, 120.0, 150.0, 200.0]
-const ROWS := ["spell", "evento", "bot", "boneco", "boneco_faz", "reiniciar", "invencivel", "lento", "medidores", "sair"]
+const ROWS := ["combate", "caixas", "rever", "spell", "evento", "bot", "boneco", "boneco_faz", "reiniciar", "invencivel", "lento", "medidores", "sair"]
+const HIST_MAX := 240          # REVER: 4 s de ticks
+const BONECO := preload("res://player/boneco.gd")
 
 var main: Node
 var open := false
@@ -32,6 +36,12 @@ var last_dodge := ""
 var flights := {}             # robô -> {p0, top, dmg}
 var last_flight := ""
 var last_atk := {}            # último golpe do P1 (para a linha do tempo continuar na tela)
+var last_g := {}              # combate novo: último golpe do P1 {nome, fases, gt, acertou}
+var hist: Array = []          # REVER: um retrato por tick (lista de robôs)
+var rever := false
+var rev_i := 0
+var rev_hold := 0
+var skip_k := 0
 
 func setup(m: Node) -> void:
 	main = m
@@ -59,6 +69,10 @@ func start(dev: String) -> void:
 	god = false
 	slow_i = 0
 	sel = 0
+	main.combate_v2 = true    # o Laboratório já abre com o combate novo (C3); a chave volta ao antigo
+	main.ver_caixas = false
+	rever = false
+	hist.clear()
 	main.start_match()
 	main.sandbox_add("boneco")
 	if main.robots.size() > 1:
@@ -70,6 +84,10 @@ func stop() -> void:
 	open = false
 	god = false
 	slow_i = 0
+	rever = false
+	hist.clear()
+	main.combate_v2 = false
+	main.ver_caixas = false
 	Engine.time_scale = 1.0
 	main.debug = false
 	main.events.manual = false
@@ -93,8 +111,21 @@ func _restart() -> void:
 		r.active = true
 	_say("FASE REINICIADA")
 
+## Câmera lenta do combate novo: pula ticks inteiros (½: 1 de cada 2; ¼: 3 de cada 4). Nada muda de tamanho.
+func pula_tick() -> bool:
+	if not main.combate_v2 or slow_i == 0 or open or rever:
+		return false
+	skip_k += 1
+	return skip_k % (2 if slow_i == 1 else 4) != 0
+
+func _aplica_lento() -> void:
+	Engine.time_scale = 1.0 if main.combate_v2 else SLOWS[slow_i]
+
 # ---------------------------------------------------------------- menu
 func update() -> void:
+	if rever:
+		_rever_update()
+		return
 	var m = main.menus
 	sel = posmod(sel + m.move_v(), ROWS.size())
 	var h: int = m.move_h()
@@ -103,6 +134,23 @@ func update() -> void:
 		toggle()
 		return
 	match ROWS[sel]:
+		"combate":
+			if h != 0 or ok:
+				main.combate_v2 = not main.combate_v2
+				for r in main.robots:
+					r.golpe = ""
+					r.atk = ""
+				hist.clear()
+				_aplica_lento()
+		"caixas":
+			if h != 0 or ok:
+				main.ver_caixas = not main.ver_caixas
+		"rever":
+			if ok and main.combate_v2 and hist.size() > 1:
+				open = false
+				rever = true
+				rev_i = hist.size() - 1
+				main.paused = true
 		"spell":
 			spell_i = posmod(spell_i + h, spells().size())
 			if ok and main.robots.size() > 0:
@@ -136,7 +184,7 @@ func update() -> void:
 		"lento":
 			if h != 0 or ok:
 				slow_i = posmod(slow_i + (h if h != 0 else 1), SLOWS.size())
-				Engine.time_scale = SLOWS[slow_i]
+				_aplica_lento()
 		"medidores":
 			if h != 0 or ok:
 				show_meters = not show_meters
@@ -146,6 +194,9 @@ func update() -> void:
 
 func _label(row: String) -> String:
 	match row:
+		"combate": return "COMBATE:  %s" % ("NOVO (C3)" if main.combate_v2 else "ANTIGO")
+		"caixas": return "HITBOX:  %s" % ("MOSTRAR" if main.ver_caixas else "ESCONDER")
+		"rever": return "REVER ÚLTIMOS 4 s (TICK A TICK)" if main.combate_v2 else "REVER  (só no combate novo)"
 		"spell": return "ENGENHOCA:  ◄ %s ►" % _spell_name(spells()[spell_i])
 		"evento": return "EVENTO:  ◄ %s ►" % String(events()[event_i]["nome"]).to_upper()
 		"bot": return "BOTS:  ◄ − / + ►   %d" % _count("bot")
@@ -158,16 +209,23 @@ func _label(row: String) -> String:
 		"sair": return "SAIR DO LABORATÓRIO"
 	return row
 
-const HINTS := {"spell": "PULAR: dar ao P1", "evento": "PULAR: disparar agora", "reiniciar": "laje, andaimes e vigas voltam"}
+const HINTS := {"spell": "PULAR: dar ao P1", "evento": "PULAR: disparar agora", "reiniciar": "laje, andaimes e vigas voltam",
+	"combate": "golpes de data/golpes.json · boneco da coreografia C2", "caixas": "azul = corpo · vermelho = marreta neste tick",
+	"rever": "◄ ► um tick · segurar corre · PULAR sai", "lento": "no combate novo pula ticks: cada tick continua igual"}
 
 func draw(ci: CanvasItem) -> void:
+	if rever:
+		_draw_rever_hud(ci)
+		return
 	if open:
 		_draw_panel(ci)
 		return
+	if main.combate_v2:
+		_draw_combo(ci)
 	if show_meters:
 		_draw_meters(ci)
 	else:
-		Kit.sticker(ci, Vector2(20, 118), "LABORATÓRIO  ·  START: menu  ·  VOLTAR / H: medidores", 22, Color("#2a1a2e"), HORIZONTAL_ALIGNMENT_LEFT)
+		Kit.sticker(ci, Vector2(20, 118), "LABORATÓRIO%s  ·  START: menu  ·  VOLTAR / H: medidores" % ("  ·  COMBATE NOVO" if main.combate_v2 else ""), 22, Color("#2a1a2e"), HORIZONTAL_ALIGNMENT_LEFT)
 	if msg_t > 0.0:
 		Kit.sticker(ci, Vector2(960, 1000), msg, 30, Color("#3c9a46"))
 
@@ -176,14 +234,15 @@ func _draw_panel(ci: CanvasItem) -> void:
 	var r := Rect2(560, 150, 800, 800)
 	Kit.paper(ci, r)
 	Kit.ribbon(ci, Rect2(640, 70, 640, 110), "LABORATÓRIO", 54)
+	var passo := minf(70.0, 690.0 / float(ROWS.size() - 1))
 	for i in ROWS.size():
-		var y := r.position.y + 90 + i * 70
+		var y := r.position.y + 90 + i * passo
 		var on := i == sel
 		if on:
-			ci.draw_rect(Rect2(r.position.x + 30, y - 46, r.size.x - 60, 62), Color(0.95, 0.78, 0.29, 0.55))
+			ci.draw_rect(Rect2(r.position.x + 30, y - 42, r.size.x - 60, 58), Color(0.95, 0.78, 0.29, 0.55))
 			if HINTS.has(ROWS[i]):
-				Kit.text(ci, Vector2(r.position.x + 60, y + 4), HINTS[ROWS[i]], 17, Color("#8a5a2a"))
-		Kit.text(ci, Vector2(r.position.x + 60, y - 10), _label(ROWS[i]), 30, Color("#2a1a2e") if on else Color("#3e5a62"))
+				Kit.text(ci, Vector2(r.position.x + 60, y + 6), HINTS[ROWS[i]], 16, Color("#8a5a2a"))
+		Kit.text(ci, Vector2(r.position.x + 60, y - 10), _label(ROWS[i]), 27, Color("#2a1a2e") if on else Color("#3e5a62"))
 		if ROWS[i] == "spell":
 			var fam: String = main.demo.cfg["spells"][spells()[spell_i]]["familia"]
 			ci.draw_texture_rect(Data.tex("spells/caixa_" + fam), Rect2(r.end.x - 100, y - 48, 54, 54), false)
@@ -191,9 +250,83 @@ func _draw_panel(ci: CanvasItem) -> void:
 			Kit.text(ci, Vector2(r.end.x - 300, y - 10), "(indisponível aqui)", 18, Color("#b04030"))
 	Kit.text(ci, Vector2(0, 1066), "▲▼ escolher  ·  ◄► mudar  ·  PULAR confirmar  ·  START / TAB / ESC fecha", 26, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 1920, 7)
 
-## (régua antiga do Laboratório removida: a fase agora é destrutível)
-func draw_world(_ci: CanvasItem) -> void:
-	pass
+## REVER: os retratos guardados desenhados no mundo (boneco, corpo, marreta e o golpe de cada um).
+func draw_world(ci: CanvasItem) -> void:
+	if not rever or hist.is_empty():
+		return
+	for sn in hist[clampi(rev_i, 0, hist.size() - 1)]:
+		if sn["pts"].is_empty():
+			continue
+		BONECO.figura(ci, sn["pos"], sn["pts"], sn["tb"], sn["fac"], Data.COLORS[sn["col"]], false, sn["silh"], sn["k"])
+		var hb: Array = Data.ctrl["hitbox"]
+		ci.draw_rect(Rect2(sn["pos"] - Vector2(hb[0] * sn["k"] / 2.0, hb[1] * sn["k"]), Vector2(hb[0], hb[1]) * sn["k"]), Color("#3b7dd8"), false, 2.0)
+		for q in sn["cx"]:
+			ci.draw_rect(q, Color(0.85, 0.26, 0.23, 0.35))
+			ci.draw_rect(q, Color("#d9433b"), false, 2.0)
+		if sn["golpe"] != "":
+			var cor: Color = BONECO.FASE_COR.get(sn["fase"], Color.GRAY)
+			var tx := "%s · %s %d/%d" % [sn["golpe"], sn["fase"], sn["gt"], sn["tot"]]
+			Kit.text(ci, sn["pos"] + Vector2(-120, -122), tx, 20, cor, HORIZONTAL_ALIGNMENT_CENTER, 240, 5)
+		elif sn["est"] != "":
+			Kit.text(ci, sn["pos"] + Vector2(-120, -122), sn["est"], 18, Color("#2a1a2e"), HORIZONTAL_ALIGNMENT_CENTER, 240, 5)
+
+func _retrato() -> Array:
+	var out := []
+	for r in main.robots:
+		if not r.alive or r.boneco == null:
+			continue
+		var b = r.boneco
+		var est := ""
+		if r.travado > 0:
+			est = "TRAVADO %d t" % r.travado
+		elif r.preso > 0:
+			est = "PRESO %d t" % r.preso
+		elif r.semctrl > 0:
+			est = "SEM CONTROLE %d t" % r.semctrl
+		out.append({"pos": r.global_position, "pts": b.pts, "tb": b.tb, "fac": r.facing, "silh": b.silhueta(), "col": r.color_idx,
+			"k": r.size_k, "cx": main.combate.caixas(r), "golpe": String(r.g_cfg()["nome"]) if r.golpe != "" else "",
+			"fase": r.g_fase(r.gt - 1) if r.golpe != "" else "", "gt": r.gt, "tot": r.g_total() if r.golpe != "" else 0, "est": est})
+	return out
+
+func _rever_update() -> void:
+	var m = main.menus
+	if m.pressed("back") or m.confirm() or _pressed_start():
+		rever = false
+		main.paused = false
+		Audio.play("menu_voltar")
+		return
+	var d: int = m.move_h()
+	var held := 0
+	for i in main.players.size():
+		if not main.players[i].get("bot", false) and not main.players[i].get("boneco", false):
+			held = int(PlayerInput.held(i, "right")) - int(PlayerInput.held(i, "left"))
+			break
+	rev_hold = rev_hold + 1 if held != 0 else 0
+	if d == 0 and rev_hold > 12 and rev_hold % 2 == 0:
+		d = held   # segurando: corre um tick a cada 2 quadros
+	if d != 0:
+		rev_i = clampi(rev_i + d, 0, hist.size() - 1)
+		Audio.play("menu_mover", 1.6, -8.0)
+
+func _draw_rever_hud(ci: CanvasItem) -> void:
+	var back := hist.size() - 1 - rev_i
+	Kit.sticker(ci, Vector2(960, 150), "REVER  ·  %s  ·  ◄ ► um tick (segure para correr)  ·  PULAR / START sai" % ("agora" if back == 0 else "%d ticks atrás" % back), 26, Color("#2a1a2e"))
+	var w := 1400.0
+	var x0 := 260.0
+	ci.draw_rect(Rect2(x0, 1010, w, 14), Color(1, 1, 1, 0.7))
+	ci.draw_rect(Rect2(x0, 1010, w, 14), Color("#2a1a2e"), false, 2.0)
+	var k := float(rev_i) / maxf(float(hist.size() - 1), 1.0)
+	ci.draw_rect(Rect2(x0 + w * k - 4, 1000, 8, 34), Color("#d9433b"))
+
+## Contador de combo: acertos seguidos do P1 sem o alvo recuperar o controle (sobe ao lado do placar).
+func _draw_combo(ci: CanvasItem) -> void:
+	var cb = main.combate
+	for pid in cb.ultimo_acerto:
+		var h: Dictionary = cb.ultimo_acerto[pid]
+		if int(h["seq"]) < 2 or cb.t - int(h["t"]) > 75:
+			continue
+		var txt := "COMBO %d  ·  +%d%%  ·  %s" % [int(h["seq"]), roundi(float(h["combo_pct"])), h["golpe"]]
+		Kit.sticker(ci, Vector2(960, 220), txt, 34, Data.COLORS[main.robots[int(h["por"])].color_idx] if int(h["por"]) < main.robots.size() else Color.WHITE)
 
 
 func _pressed_start() -> bool:
@@ -209,6 +342,10 @@ func tick() -> void:
 	t += 1.0 / 60.0
 	frame += 1
 	msg_t = maxf(msg_t - 1.0 / 60.0, 0.0)
+	if main.combate_v2:
+		hist.append(_retrato())
+		if hist.size() > HIST_MAX:
+			hist.pop_front()
 	var hk := Input.is_key_pressed(KEY_H)
 	if (hk and not _h_was) or (main.players.size() > 0 and PlayerInput.pressed(0, "back")):
 		show_meters = not show_meters
@@ -273,6 +410,8 @@ func _measure_player(r) -> void:
 		last_dodge = "%.0f px (%.1f tiles)" % [r.position.distance_to(dodge["p0"]), r.position.distance_to(dodge["p0"]) / 64.0]
 	if r.atk != "":
 		last_atk = {"kind": r.atk, "t": r.atk_t, "landed": r.atk_landed, "hit": r.atk_hit}
+	if r.golpe != "":
+		last_g = {"nome": r.g_cfg()["nome"], "fases": r.g_dados()["fases"], "gt": r.gt, "acertou": r.g_acertou, "id": r.g_id}
 
 
 func _measure_flight(r) -> void:
@@ -335,6 +474,9 @@ func _draw_meters(ci: CanvasItem) -> void:
 	y += 12
 	# linha do tempo do golpe: preparo (amarelo) · ativo (vermelho) · recuperação (cinza)
 	var a: Dictionary = last_atk
+	if main.combate_v2:
+		a = {}
+		_frame_data(ci, r, x, y)
 	if not a.is_empty():
 		var ac: Dictionary = c["ataque_rapido"] if a["kind"] == "rapido" else c["ataque_pesado"]
 		var rec := float(ac["recupera"]) if a["kind"] == "rapido" else (float(ac["recupera_acerto"]) if a["landed"] else float(ac["recupera_erro"]))
@@ -392,6 +534,27 @@ func _draw_meters(ci: CanvasItem) -> void:
 		Kit.sticker(ci, Vector2(16, 566 + i * 40), lines[i], 21, Color("#2a1a2e"), HORIZONTAL_ALIGNMENT_LEFT)
 
 
+## Frame data do último golpe do P1: prep (laranja) · ativo (vermelho) · segura (roxo) · volta (azul), cursor no tick.
+func _frame_data(ci: CanvasItem, r, x: float, y: float) -> void:
+	if last_g.is_empty():
+		return
+	var tot := 0
+	for fz in last_g["fases"]:
+		tot += int(fz[1])
+	var bw := 300.0
+	var bx := x + 130.0
+	Kit.text(ci, Vector2(x, y + 20), String(last_g["nome"]).to_upper(), 18, Color("#2a1a2e"))
+	var px := bx
+	var nums := []
+	for fz in last_g["fases"]:
+		var wd: float = bw * float(fz[1]) / maxf(float(tot), 1.0)
+		ci.draw_rect(Rect2(px, y + 4, wd, 18), BONECO.FASE_COR.get(String(fz[0]), Color.GRAY))
+		px += wd
+		nums.append(str(int(fz[1])))
+	var cur: float = float(r.gt) if r.golpe != "" and r.g_id == int(last_g["id"]) else float(tot)
+	ci.draw_rect(Rect2(bx + bw * clampf(cur / maxf(float(tot), 1.0), 0.0, 1.0) - 2, y, 4, 26), Color("#2a1a2e"))
+	Kit.text(ci, Vector2(bx, y + 42), "%s ticks%s" % [" + ".join(nums), ("  · acertou" if last_g["acertou"] else "  · no vazio")], 16, Color("#3e5a62"))
+
 func _bar(ci: CanvasItem, p: Vector2, label: String, k: float, col: Color) -> void:
 	Kit.text(ci, p + Vector2(0, 18), label, 18, Color("#2a1a2e"))
 	var r := Rect2(p.x + 170, p.y + 3, 270, 17)
@@ -401,8 +564,17 @@ func _bar(ci: CanvasItem, p: Vector2, label: String, k: float, col: Color) -> vo
 
 
 func _state(r) -> String:
-	if r.hitstop > 0.0:
-		return "IMPACTO (hitstop)"
+	if r.hitstop > 0.0 or r.congela > 0:
+		return "IMPACTO (congelada)"
+	if main.combate_v2:
+		if r.travado > 0:
+			return "TRAVADO (choque) %d t" % r.travado
+		if r.preso > 0:
+			return "PRESO %d t" % r.preso
+		if r.semctrl > 0:
+			return "LANÇADO (sem controle %d t)" % r.semctrl
+		if r.golpe != "":
+			return "%s · %s" % [String(r.g_cfg()["nome"]).to_upper(), r.g_fase(r.gt - 1).to_upper()]
 	if r.stun_t > 0.0:
 		return "ARREMESSADO (sem controle)"
 	if r.dodge_t > 0.0:

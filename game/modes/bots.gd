@@ -275,7 +275,8 @@ func _decide(r, lv: Dictionary, st: Dictionary) -> Dictionary:
 		if signi(int(dx)) != r.facing and absf(dx) > 4.0:
 			cmd["dir"] = signi(int(dx))   # vira para o rival
 		# acertou o golpe rápido: continua a sequência (até o 3º, que arremessa) sem esperar a recarga
-		if (r.atk == "rapido" and r.atk_landed and r.combo_i < 2) or (r.atk == "" and r.combo_t > 0.0 and r.combo_i < 2):
+		var segue: bool = r.g_pode_encadear() if main.combate_v2 else ((r.atk == "rapido" and r.atk_landed and r.combo_i < 2) or (r.atk == "" and r.combo_t > 0.0 and r.combo_i < 2))
+		if segue:   # combate novo: aperta de novo na segura/volta do leve que acertou (a regra do jogo diz o que sai)
 			if float(lv["hammer_acc"]) >= 0.5:   # bots médio/difícil continuam a sequência (sem sorteio: comportamento previsível)
 				cmd["hammer"] = true
 				return _safe(r, cmd, lv)

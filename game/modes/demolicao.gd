@@ -488,35 +488,43 @@ func attack(r, kind: String) -> bool:
 			main.shake((7.0 if heavy else 2.5) * mult)
 			main.impact_fx(o.rect().get_center() + Vector2(-r.facing * 10, 0), r.facing, 1.0 if heavy else 0.3)
 			hit_robot = true
+	attack_struct(r, hit, heavy, hit_robot)
+	return hit_robot
+
+## Marreta no cenário (alavancas, máquinas, entulho, peças do Canteiro; o pesado quebra o caixote à frente ou, com ▼
+## ou no pouso do Pilão, o de baixo). Usado pelo golpe antigo e pelo combate novo (modes/combate.gd).
+func attack_struct(r, hit: Rect2, heavy: bool, hit_robot: bool, under := false) -> void:
+	var hs: Dictionary = r.c["hitstop"]
+	var rr: Rect2 = r.rect()
 	var struct_hit := false
 	if fx != null and is_instance_valid(fx) and fx.hammer_hit(r, hit.grow(8), heavy):
 		struct_hit = true
 		if not hit_robot:
-			r.hitstop = float(hs["rapido"])
+			_struct_stop(r, float(hs["rapido"]))
 	if mecs != null and is_instance_valid(mecs) and mecs.hammer_hit(hit.grow(8), heavy, r.pid):
 		struct_hit = true
 		if not hit_robot:
-			r.hitstop = float(hs["rapido"])   # controle de mecanismo da fase
+			_struct_stop(r, float(hs["rapido"]))   # controle de mecanismo da fase
 	if main.events.hammer_hit(hit.grow(8), heavy, r.pid):
 		struct_hit = true
 		if not hit_robot:
-			r.hitstop = float(hs["rapido"])   # entulho do evento G06
+			_struct_stop(r, float(hs["rapido"]))   # entulho do evento G06
 	if heavy and canteiro != null and is_instance_valid(canteiro):
 		canteiro.mute_hit = true   # o clang aprovado substitui a pancada genérica da peça
-		if canteiro.hammer(r, hit, PlayerInput.held(r.pid, "down")):
+		if canteiro.hammer(r, hit, under or PlayerInput.held(r.pid, "down")):
 			struct_hit = true
 			if not hit_robot:
-				r.hitstop = float(hs["rapido"])
+				_struct_stop(r, float(hs["rapido"]))
 				main.shake(6.0)
 		canteiro.mute_hit = false
 	if not hit_robot and struct_hit:   # acertou estrutura/máquina: clang da marreta no metal (nunca junto do impacto no robô)
 		Audio.play("ba_marreta_pesada" if heavy else "ba_marreta_rapida")
 	if hit_robot or not heavy:
-		return hit_robot
+		return
 	var lv = main.level
 	var feet_row := int((r.position.y + 2.0) / 64.0)
 	var targets: Array = []
-	if PlayerInput.held(r.pid, "down"):
+	if under or PlayerInput.held(r.pid, "down"):
 		targets.append(Vector2i(int(r.position.x / 64.0), feet_row))
 	else:
 		var fx: float = (rr.end.x + 20.0) if r.facing > 0 else (rr.position.x - 20.0)
@@ -534,10 +542,15 @@ func attack(r, kind: String) -> bool:
 			lv.damage(cell, main.level.block_hp if rule() == "batata" else 1)   # Batata: 1 golpe quebra
 			break_reason = ""
 			break_by = -1
-			r.hitstop = float(hs["rapido"])
+			_struct_stop(r, float(hs["rapido"]))
 			main.shake(4.0)
-			return false
-	return false
+			return
+
+func _struct_stop(r, s: float) -> void:
+	if main.combate_v2:
+		r.congela = maxi(r.congela, roundi(s * 60.0))
+	else:
+		r.hitstop = s
 
 ## Água: não mata; volta do alto com dano extra. Rede: quica e rasga depois de algumas quedas.
 func _update_water_and_nets(dt: float, alive: Array) -> void:

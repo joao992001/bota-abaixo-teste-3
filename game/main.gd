@@ -14,6 +14,7 @@ const Bots := preload("res://modes/bots.gd")
 const Menus := preload("res://ui/menus.gd")
 const Eventos := preload("res://modes/eventos.gd")
 const Laboratorio := preload("res://ui/laboratorio.gd")
+const Combate := preload("res://modes/combate.gd")
 const T := 64
 
 enum S { JOIN, RUN, SCORE, WIN, MENU, MODES, HOWTO, OPTIONS, ARENAS, AJUSTES, EVENTOS, CONTROLES, INTRO, CONFIGPAD, SELSPELLS, SELEVENTOS, DETONAR }
@@ -23,6 +24,11 @@ const MENU_STATES := [S.MENU, S.MODES, S.HOWTO, S.OPTIONS, S.ARENAS, S.AJUSTES, 
 var sandbox := false          # LABORATÓRIO: ambiente de testes (respawn infinito, rodada sem fim)
 var lab: Node = null
 var lab_mode := false        # LABORATÓRIO aberto
+var combate_v2 := false      # combate novo da C3 (data/golpes.json, ticks): por enquanto só no Laboratório
+var combate: Node            # modes/combate.gd: resolve os golpes no fim de cada tick
+var ver_caixas := false      # Laboratório: corpo e hitbox da marreta por tick
+var slow_skip := false       # Laboratório, combate novo: câmera lenta EXATA (pula ticks inteiros; o time_scale
+                             # mudaria o tamanho do tick e o combate conta ticks)
 var perf_acc := {}             # tempo gasto por parte (medição --perf)
 var lost_pads: Array = []      # jogadores cujo controle desconectou no meio da partida (índices)
 var timer := 0.0
@@ -113,10 +119,13 @@ func _ready() -> void:
 	lab = Laboratorio.new()
 	lab.setup(self)
 	add_child(lab)
+	combate = Combate.new()
+	combate.setup(self)
+	add_child(combate)
 	PlayerInput.pad_changed.connect(_on_pad_changed)
 	var args := OS.get_cmdline_user_args()
 	for a in args:
-		if a == "--autotest" or a.begins_with("--shot") or a.begins_with("--anim") or a.begins_with("--demo") or a.begins_with("--menus") or a.begins_with("--arenas") or a.begins_with("--video") or a.begins_with("--stats") or a.begins_with("--perf") or a.begins_with("--spells") or a.begins_with("--eventos=") or a.begins_with("--elenco=") or a.begins_with("--fase=") or a.begins_with("--equipa=") or a.begins_with("--parede") or a.begins_with("--intro") or a.begins_with("--maquete") or a.begins_with("--robos") or a.begins_with("--combate") or a.begins_with("--lab") or a.begins_with("--pulo") or a.begins_with("--prancha") or a.begins_with("--canteiro") or a.begins_with("--espiar"):
+		if a == "--autotest" or a.begins_with("--shot") or a.begins_with("--anim") or a.begins_with("--demo") or a.begins_with("--menus") or a.begins_with("--arenas") or a.begins_with("--video") or a.begins_with("--stats") or a.begins_with("--perf") or a.begins_with("--spells") or a.begins_with("--eventos=") or a.begins_with("--elenco=") or a.begins_with("--fase=") or a.begins_with("--equipa=") or a.begins_with("--parede") or a.begins_with("--intro") or a.begins_with("--maquete") or a.begins_with("--robos") or a.begins_with("--combate") or a.begins_with("--lab") or a.begins_with("--pulo") or a.begins_with("--prancha") or a.begins_with("--canteiro") or a.begins_with("--espiar") or a.begins_with("--c3="):
 			state = S.JOIN   # testes e capturas começam direto na entrada de jogadores
 			var scr: GDScript = load("res://tests/driver.gd")
 			if scr == null or not scr.can_instantiate():
@@ -290,8 +299,15 @@ func _physics_process(dt: float) -> void:
 	_update_music()
 	if _reassign_lost_pads():
 		return   # o START que assumiu o controle não conta como "continuar"
+	slow_skip = false
+	if sandbox and state == S.RUN and not paused and tester().pula_tick():
+		slow_skip = true   # câmera lenta: este tick não acontece (os robôs só guardam os botões)
+		for i in players.size():
+			if not players[i].get("bot", false) and PlayerInput.pressed(i, "start"):
+				tester().toggle()
+		return
 	if paused:
-		if sandbox and tester().open:
+		if sandbox and (tester().open or tester().rever):
 			tester().update()
 		else:
 			menus.update_pause()

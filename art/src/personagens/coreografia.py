@@ -567,9 +567,59 @@ def checa():
     print("chaves × tempos de golpes.json: ok")
 
 
+PARTES = ["braco_b", "perna_b", "tronco", "colete", "perna_f", "cabeca", "olho", "cabo", "ferro", "braco_f"]
+
+
+def _quadro_jogo(pose):
+    """Uma pose → juntas prontas para o jogo desenhar (corpo-local, 1 unidade = 1 px, y = 0 no chão)."""
+    p = dict(DEFP, **pose)
+    J = juntas(p)
+    pts = []
+    for k in PARTES:
+        v = J[k]
+        flat = list(v) if isinstance(v, tuple) else [c for q in v for c in q]
+        pts.append([round(c, 1) for c in flat])
+    return {"p": pts, "tb": bool(p.get("tool_back", False))}
+
+
+def exporta_jogo():
+    """data/golpes_quadros.json: o que o jogo (C3, greybox) usa da coreografia — pose, hitbox e passo por tick de cada
+    golpe, e as poses fora de golpe do animatic. Gerado: não editar à mão (os números ficam em golpes.json)."""
+    out = {"nota": "GERADO por art/src/personagens/coreografia.py (python3 … coreografia.py dados). Não editar: "
+                   "os números ficam em data/golpes.json. Coordenadas corpo-local: x para a frente, y para baixo, "
+                   "0 = chão sob o robô; 1 unidade = 1 px.",
+           "partes": PARTES, "encosta_px": G_ENCOSTA, "pilao_queda": PILAO_QUEDA, "spin_c": list(SPIN_C),
+           "golpes": {}, "livres": {}}
+    for nm in ORDEM:
+        for erro in ((False, True) if nm == "marretada" else (False,)):
+            fr = quadros(nm, erro)
+            dx, dy = raiz(nm, len(fr))
+            out["golpes"][nm + ("_erro" if erro else "")] = {
+                "fases": [[f, n] for f, n in fases(nm, erro)],
+                "quadros": [_quadro_jogo(p) for p in fr],
+                "caixas": [[[round(c, 1) for c in r] for r in t] for t in hitboxes(nm, fr, erro)],
+                "dx": [round(v, 2) for v in dx], "dy": [round(v, 2) for v in dy]}
+    L = out["livres"]
+    L["guarda"] = [_quadro_jogo(GUARDA)]
+    L["corre"] = [_quadro_jogo(p) for p in A.run_cycle()]
+    L["ar"] = [_quadro_jogo(A.air_pose(v, 4)) for v in range(-1200, 1201, 100)]   # índice = (vy + 1200) / 100
+    L["apanha"] = [_quadro_jogo(A.APANHA)]
+    L["roda"] = [_quadro_jogo(dict(A.RODA, spin=0.0))]                              # o jogo gira em volta de spin_c
+    L["mergulho"] = [_quadro_jogo(A.MERGULHO_AR)]
+    L["esquiva"] = [_quadro_jogo(P["esquiva"])]
+    L["esquiva_tras"] = [_quadro_jogo(dict(A.APANHA, face="esquiva", lean=-24))]
+    L["pouso"] = [_quadro_jogo(P["pouso"])]
+    L["travado"] = [_quadro_jogo(dict(A.APANHA, face="susto", tool=(4, -56, -100), tool_back=True))]
+    caminho = os.path.join(ROOT, "data/golpes_quadros.json")
+    with open(caminho, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
+    print(f"data/golpes_quadros.json: {len(out['golpes'])} golpes, {os.path.getsize(caminho) // 1024} KB")
+
+
 if __name__ == "__main__":
     checa()
     if "dados" in sys.argv[1:]:
+        exporta_jogo()
         sys.exit(0)
     prancha(["cutucao", "batida", "reves"], os.path.join(OUT, "1_sequencia.png"), "Fichas de coreografia · 1 · Sequência")
     prancha(["gancho", "rasteira", "ariete"], os.path.join(OUT, "2_gancho_rasteira_ariete.png"),

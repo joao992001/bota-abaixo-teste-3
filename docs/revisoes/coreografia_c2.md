@@ -1,6 +1,6 @@
 # C2 · Fichas de coreografia + animatic (2026-12-13)
 
-Etapa C2 do `protocolo_combate.md`, a partir da bíblia (`biblia_combate.md`). **Proposta para aprovação.**
+Etapa C2 do `protocolo_combate.md`, a partir da bíblia (`biblia_combate.md`). **APROVADA pelo usuário em 2026-12-13.**
 
 ## O que foi entregue
 | Peça | Arquivo | Como refazer |
@@ -21,6 +21,7 @@ Outros modos: `animatic.py log` (só o registro de cada cena) e `animatic.py tra
    - Agora: 85°, força 450 + 2/%. O alvo sobe quase reto, na frente do Gancho.
 3. **Cutucão no alcance máximo → a Batida não alcançava.** O Cutucão alcança 91 px, a Batida 72, e o alvo ainda desliza.
    - Agora os golpes encadeados **dão um passo** (`avanco`): Batida 30 px, Revés 20, Emenda 28, Gancho 13, Meteoro 22.
+   - **C3:** a prova estrita mostrou que de longe ainda errava a partir de 50%. Batida passou a **33 px**, e a força por % do Cutucão e da Batida caiu de 1,0 para **0,3** (`combate_c3.md`).
    - O passo **para encostado** no rival (40 px): ninguém atravessa ninguém.
 4. **Roda → Meteoro falhava:**
    - o alvo escorregava para longe;

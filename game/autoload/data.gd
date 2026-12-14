@@ -15,12 +15,16 @@ const ARENA_Y := 56
 const DANCAS := ["pulinho", "marreteiro", "pião", "robozinho"]
 
 var ctrl: Dictionary
+var golpes: Dictionary       # data/golpes.json: combate novo (C3), números em ticks de 1/60 s
+var quadros: Dictionary      # data/golpes_quadros.json: pose, hitbox e passo por tick (gerado pela coreografia)
 var root_dir := ""
 var robot_meta := {}   # art/out/game/robo/modelos.json: quadris, ombros, mãos, topo, membros, voz e dança por modelo
 
 func _ready() -> void:
 	root_dir = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
 	ctrl = read_json("data/controller.json")
+	golpes = read_json("data/golpes.json")
+	quadros = read_json("data/golpes_quadros.json")
 	if FileAccess.file_exists("res://assets/robo/modelos.json"):
 		robot_meta = JSON.parse_string(FileAccess.get_file_as_string("res://assets/robo/modelos.json"))
 	var t0 := Time.get_ticks_msec()
