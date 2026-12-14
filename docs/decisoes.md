@@ -88,3 +88,4 @@
 - O usuário não quis temas novos nas arenas (desfeito); o pedido era refazer UI/HUD. Escolheu a proposta B (cartoon chapado).
 - Cartões dos jogadores foram para baixo da tela (o topo fica só com o título da rodada); somem para 35% quando um robô passa atrás.
 - 2026-12-14 · Vídeo `tatu_demo.mp4` APROVADO, com o Terremoto a cada 20 t ("Aprovo") — usuário. Fichas dos golpes do tatu entregues (`fichas_tatu/`, 5 páginas, gravadas da cena do vídeo) — Claude.
+- 2026-12-14 · Fichas do tatu APROVADAS ("Sim e sigamos para o próximo") — usuário. Números em `data/bichos/tatu.json` (iguais ao vídeo) e começo do tamanduá — Claude.

@@ -1,4 +1,4 @@
-# Tatu-bola — os golpes (definição e vídeo APROVADOS, 2026-12-14; fichas em §6)
+# Tatu-bola — os golpes (definição, vídeo e fichas APROVADOS, 2026-12-14; números em `data/bichos/tatu.json`)
 
 **Pedido do usuário:** "Aprovo, pode seguir com os golpes". A prancha de design do tuneleiro e a esquiva "vira bola e
 rola" foram aprovadas. Este é o passo 2 do processo do bicho (manual `combate_animacao.md` §7): os 8 golpes da matriz e
@@ -92,7 +92,7 @@ capivaras, cada uma em tempo real, em câmera lenta ¼ e em tempo real de novo.
 | Bola de canhão / Bate-estaca | — | quem levou a queda **não leva a onda** | 1 acerto por alvo |
 | Pulo | "mais baixo" | 92% da velocidade da capivara (~85% da altura) | |
 
-## 6. As fichas (2026-12-14, esperam aprovação)
+## 6. As fichas (2026-12-14, APROVADAS: "Sim e sigamos para o próximo")
 `art/out/personagens/fichas_tatu/`, gerador `art/src/personagens/fichas_tatu.py`:
 
 | Página | Golpes |
@@ -111,5 +111,13 @@ capivaras, cada uma em tempo real, em câmera lenta ¼ e em tempo real de novo.
 - Tudo é gravado da própria `CenaTatu` do vídeo, então tempos e números são exatamente os do vídeo.
   - Para conferir só os tempos: `python3 fichas_tatu.py tabela`.
 
-## 7. Próximo passo (manual §7)
-Aprovadas as fichas: os números do tatu em `data/bichos/tatu.json` (só o arquivo; nada no jogo nem no `golpes.json`).
+## 7. Os números: `data/bichos/tatu.json`
+- O formato é o do `golpes.json`, mais o que é do tatu:
+  - `corpo`;
+  - `passo`, `caixa_ponta` e `caixa`;
+  - `armadura`;
+  - `batidas` (cada batida com o seu acerto);
+  - `onda`.
+- No kit, `peso` diz se o acerto conta como leve ou pesado. Isso vale para a armadura e a barrinha; não é o botão.
+- Os valores foram tirados dos dicionários do `tatu_anim.py`, os mesmos do vídeo e das fichas.
+- Nada no jogo nem no `golpes.json`.

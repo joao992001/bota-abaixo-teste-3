@@ -30,7 +30,7 @@ documentos de `docs/revisoes/` apontados aqui.
     - **Golpes da ariranha (8 da matriz + kit) definidos** (`docs/revisoes/golpes_ariranha.md`). O **vídeo
       demonstrativo APROVADO**: `ariranha_demo.mp4` (`ariranha_anim.py`).
     - **Agora: o tatu-bola.** Corpo v2, roupa tuneleiro e prancha de design aprovados (`tatu_prancha.png`). Definição dos
-      golpes e vídeo `tatu_demo.mp4` aprovados; fichas `fichas_tatu/*.png` (`fichas_tatu.py`) esperam aprovação.
+      golpes e vídeo `tatu_demo.mp4` aprovados; fichas aprovadas; números em `data/bichos/tatu.json`. **Próximo: o tamanduá.**
   - **fichas dos 4 golpes do kit** (o usuário aprovou em 2026-12-14);
   - continuam fora do jogo e fora do `golpes.json`.
   - A ordem do resto está no §7.
