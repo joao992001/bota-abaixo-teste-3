@@ -51,11 +51,12 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
     gente tá apresentando dos outros personagens".
   - **Corpo v2 APROVADO** ("Ficou bom, pode seguir com as roupas"): `tatu_corpo.png` (`python3 tatu.py corpo`),
     `design_tatu.md` §0.
-  - **Roupas refeitas com o corpo novo e MAIS DETALHADAS** (o usuário pediu "mais detalhes na composição" = roupas
-    mais ricas; lista em `design_tatu.md` §2): `tatu_roupas.png` (`python3 tatu.py roupas`). Esperam a escolha
-    (A demolidor, recomendada · B tuneleiro · C asfalteiro) junto com a resposta do colete (abaixo).
-  - **Próximo passo exato:** com a roupa escolhida, a prancha de design com as 10 poses (modelo: `ariranha.py`,
-    `prancha()`).
+  - Roupas mais detalhadas a pedido dele; **roupa escolhida: B · TUNELEIRO** ("B"). O tuneleiro não usa colete.
+  - **Prancha de design entregue, espera aprovação:** `art/out/personagens/tatu_prancha.png`
+    (`python3 tatu.py prancha`; `design_tatu.md` §3a). Perguntas abertas na prancha: esquiva "vira bola e rola";
+    colete da ariranha (trocar a faixa para o arnês?); nome.
+  - **Próximo passo exato:** com a prancha aprovada, a definição dos 8 golpes + kit do tatu (modelo:
+    `golpes_ariranha.md`; ideias do kit em `design_tatu.md` §4), depois o vídeo (modelo: `ariranha_anim.py`).
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
   (iguais ao `especial_capivara.md` §2). Entregue a prancha seguindo o checklist do manual, §2.
@@ -65,7 +66,7 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - engenhoca (em espera);
   - só no fim, o jogo.
 - **Decisões que esperam o usuário:**
-  - a roupa do tatu-bola (`tatu_roupas.png`, já com o corpo v2 aprovado);
+  - a prancha de design do tatu tuneleiro (`tatu_prancha.png`) e a esquiva "vira bola e rola";
   - **o colete (pergunte junto com a roupa do tatu).** O usuário não quer um bicho com "literalmente o mesmo visual"
     do outro, e citou o colete da capivara. Mesmo assim, a ariranha ficou com o colete de 2 faixas igual ao da capivara,
     e o demolidor do tatu também tem colete listrado. Mostre isso e pergunte se ele quer trocar o colete por outra peça

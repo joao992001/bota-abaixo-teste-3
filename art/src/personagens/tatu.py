@@ -565,7 +565,7 @@ ROUPAS = {
     "asfalteiro": {"cabeca": capacete_nuca, "corpo": suspensorio_x, "sem_orelha": True,
                    "estilo": {"pe": botina, "perna": calca_faixa}},
 }
-ROUPA = ["demolidor"]
+ROUPA = ["tuneleiro"]          # escolhida pelo usuário em 2026-12-14 ("B")
 
 
 TROCA = {"TORSO": TORSO, "HEAD": HEAD, "RIG": RIG, "GRIPS": GRIPS, "FUR": FUR, "FUR_S": FUR_S, "FUR_D": FUR_D,
@@ -597,16 +597,85 @@ POSES = {
     "parado": {"lean": -2, "tool": (23, -41.6, 90), "feet": [(-9, 0, 0), (9, 0, 0)], "ear": 0},
     "corre_contato": {"lean": 16, "dy": 1, "head": -8, "tool": (18, -39, 35), "feet": [(-13, -1, 25), (14, 0, -10)],
                       "ear": 16, "rabo": ((-24, -16), (-30, -12))},
+    "corre_passagem": {"lean": 13, "dy": -3, "head": -6, "tool": (19, -43, 42), "feet": [(-3, -9, 45), (3, 0, 0)],
+                       "ear": 10, "rabo": ((-23, -19), (-30, -17))},
+    "pulo": {"air": -24, "sq": 1.08, "lean": 4, "tool": (21, -50, 70), "feet": [(-7, -2, 35), (6, 0, 20)],
+             "face": "esforco", "ear": -10, "rabo": ((-21, -7), (-25, 1))},
+    "queda": {"air": -34, "lean": -4, "sq": 1.02, "head": 4, "tool": (22, -47, 105),
+              "feet": [(-10, -5, -15), (10, -7, 20)], "look": (0.9, 2.1), "ear": 30, "rabo": ((-20, -22), (-25, -31))},
+    "pouso": {"sq": 0.76, "dy": 6, "lean": 12, "tool": (25, -36, 88), "feet": [(-13, 0, 0), (14, 0, 0)],
+              "face": "esforco", "ear": 22, "rabo": ((-24, -4), (-31, 0)),
+              "fx": [("poeira", -15, 0, 1.1), ("poeira", 17, 0, 1.1), ("racha", 2, 0, 0.8)]},
+    "rapido": {"lean": 14, "tool": (22, -43, 0), "feet": [(-12, 0, 10), (14, 0, 0)], "face": "esforco",
+               "ear": 10, "rabo": ((-24, -12), (-31, -8)), "fx_b": [("linhas", 20, -50, 3, 12)],
+               "fx": [("estrela", 66, -43, 8)]},
+    "pesado_prep": {"lean": -12, "sq": 1.05, "head": 4, "tool": (-2, -57, -138), "feet": [(-13, 0, 0), (12, 0, 0)],
+                    "face": "forca", "ear": -12, "rabo": ((-23, -5), (-31, 0))},
     "pesado_golpe": {"lean": 18, "sq": 0.9, "dy": 3, "head": -10, "tool": (24, -40, 65),
                      "feet": [(-13, 0, 10), (14, 0, 0)], "face": "grito", "ear": 20,
                      "fx_b": [("linhas", 22, -48, 3, 10)],
                      "fx": [("estrela", 46, -3, 13), ("pedras", 48, 0), ("poeira", 46, 0, 1.0), ("racha", 46, 0, 1.0)]},
+    "esquiva": {"bola": True, "giro": 35, "fx_b": [("linhas", -30, -34, 4, 16)],
+                "fx": [("poeira", -22, 0, 0.8)]},
 }
+NOMES_POSE = {"rapido": "golpe rápido: estocada", "esquiva": "esquiva: vira bola e rola"}
+
+
+def bola_svg(pose, col):
+    """Esquiva do tatu-bola: enrola no casco (a bola) e rola. Só o capacete, a lanterna, a ponta do focinho, o rabo e a
+    sola da galocha aparecem; o casco gira (pose["giro"]). Raio 21, apoiada no chão (0, 0)."""
+    r, cy = 21.0, -21.0
+    g = pose.get("giro", 0)
+    pts = [(r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for a in range(0, 360, 20)]
+    out = f'<ellipse cx="0" cy="0.6" rx="19" ry="3" fill="{INK}" opacity="0.16"/>'
+    out += C.fx_draw(pose.get("fx_b", []))
+    out += C.vol(pts, CASCO, CASCO_S, dark=CASCO_D, off=(2.4, -2.6))
+    C._n[0] += 1
+    cid = f"tbo{C._n[0]}"
+    out += f'<clipPath id="{cid}"><path d="{C.smooth(pts)}"/></clipPath><g clip-path="url(#{cid})">'
+    out += f'<g transform="rotate({g} 0 {cy})">'
+    out += _rosetas(pts, (-24, -46, 24, 4), passo=4.4, r=1.4).replace('opacity="0.75"', 'opacity="0.6"')
+    for i in range(-2, 3):                                     # as cintas: faixas que dão a volta na bola
+        x = i * 6.2
+        d = f"M{x - 2.4:.1f},{cy - r - 2} Q{x + 3.4:.1f},{cy} {x - 2.4:.1f},{cy + r + 2}"
+        out += f'<path d="{d}" stroke="{CASCO_D}" stroke-width="1.6" fill="none" opacity="0.85"/>'
+    out += "</g>"
+    out += (f'<path d="M-8,{cy - 15} Q-15,{cy - 10} -16,{cy - 1}" stroke="#ffffff" stroke-width="1.8" fill="none" '
+            f'stroke-linecap="round" opacity="0.5"/></g>')
+    # rabo (dobrado junto à cabeça, como o tatu-bola de verdade) e sola da galocha
+    out += C.vol([(12, -9), (18.6, -12.6), (20.4, -9.4), (14.6, -5.4)], CASCO_S, CASCO_D, k=0.5, closed_d=C.poly_d)
+    out += f'<path d="{C.poly_d([(4, -1.6), (12, -3.6), (13, -1.2), (5, 0.6)])}" fill="{BORR}"/>'
+    # o capacete fecha a bola na frente: ponta do focinho e a lanterna aparecem
+    out += f'<g transform="translate(13,-26) rotate(58)">'
+    hcd = shade(col, -0.3)
+    dome = [(-13, -2), (-12, -10), (-6, -15), (2, -16.4), (9.6, -14), (13.4, -8), (13.6, -1), (0, 0)]
+    out += C.vol(dome, col, shade(col, -0.16), dark=hcd, off=(2, -2.2))
+    out += C.S(C.smooth([(-15, -2.6), (0, -3.4), (16, -2.4), (16.4, 0.6), (0, 0.4), (-15, 0.6)]), hcd,
+               (-16, -4, 17, 1), k=0.45)
+    out += (f'<g transform="translate(11.6,-8.6) rotate(-8)"><rect x="-4" y="-4" width="8.2" height="8" rx="2" '
+            f'fill="{WEB}"/><ellipse cx="4.2" cy="0" rx="2.1" ry="3.4" fill="#ffe27a"/></g>')
+    out += f'<path d="M-3,-13.4 Q4,-15.6 10,-11.6" stroke="#ffffff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.55"/>'
+    out += "</g>"
+    out += (C.S(ellipse_d(19.4, -16.4, 2.4, 2.0), NARIZ, (16.6, -18.8, 22.2, -14), k=0.4)
+            + C.vol([(10.6, -17.4), (17.6, -19.6), (19.8, -15), (12.6, -13.2)], FUR, FUR_S, k=0.5, closed_d=C.poly_d))
+    out += C.S(ellipse_d(20.4, -17.2, 2.4, 2.0), NARIZ, (17.6, -19.6, 23.2, -14.8), k=0.4)
+    out += (f'<ellipse cx="12.6" cy="-20.6" rx="2.6" ry="2.9" fill="#ffffff"/>'        # o olho espiando
+            f'<ellipse cx="13.4" cy="-20.4" rx="1.4" ry="1.7" fill="{INK}"/>')
+    out += C.fx_draw(pose.get("fx", []))
+    return out
 
 
 def draw(pose, col, expr=None):
+    if pose.get("bola"):
+        return bola_svg(pose, col)
     with vestido():
         return C.draw(pose, col, expr)
+
+
+def cabeca(col, expr, x, y, k):
+    with vestido():
+        h = C.head_svg(col, expr)
+    return f'<g transform="translate({x},{y}) scale({k})" filter="url(#adesivo)">{h}</g>'
 
 
 def boneco(pose, col, x, y, k, expr=None):
@@ -824,6 +893,98 @@ def corpo():
     return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', defs), W, H
 
 
+def prancha():
+    """Prancha de design do tatu-bola tuneleiro (roupa escolhida): python3 tatu.py prancha → tatu_prancha.png."""
+    from papel import rough
+    from svg import doc
+    import piloto as P
+    import ariranha as AR
+    W, H = 1920, 2085
+    lb, card, tb = C.label, C.card, C.text_block
+    az = "#2a4a58"
+    hb = lambda x, y, k: (f'<rect x="{x - 24 * k:.1f}" y="{y - 72 * k:.1f}" width="{48 * k:.1f}" height="{72 * k:.1f}" '  # noqa: E731
+                          f'fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="6 5"/>')
+    b = [f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>',
+         lb(W / 2, 62, "TATU-BOLA — tuneleiro (estilo C \"adesivo\")", 44),
+         lb(W / 2, 100, "O PESADO do elenco: cúpula de casco, britadeira nas 2 mãos. Mesmo esqueleto, mesmos botões e "
+            "mesma hitbox 48×72 da capivara.", 22, az, weight=500)]
+    # A. herói
+    b.append(card(30, 130, 700, 620))
+    b.append(lb(320, 172, "PARADO (britadeira no chão)", 26, az))
+    gx, gy, k = 350, 700, 5.0
+    b.append(f'<path d="M60,{gy} H700" stroke="#7fb8c4" stroke-width="6" stroke-linecap="round"/>')
+    b.append(boneco(POSES["parado"], C.PLAYER[0], gx, gy, k))
+    top = gy - 97 * k
+    b.append(f'<path d="M660,{gy} V{top}" stroke="{INK}" stroke-width="3"/><path d="M648,{gy} h24 M648,{top} h24" '
+             f'stroke="{INK}" stroke-width="3"/>')
+    b.append(lb(652, top - 10, "≈ 97 px", 22, INK, "middle"))
+    b.append(lb(652, top - 36, "sem capacete 84", 16, az, "middle", 500))
+    # B. rostos
+    b.append(card(750, 130, 1140, 620))
+    b.append(lb(1320, 172, "ROSTOS (mesmo olhão da capivara; trocam com a ação)", 26, az))
+    exprs = [("normal", "normal"), ("piscar", "piscar"), ("esforco", "esforço"), ("susto", "susto"),
+             ("vitoria", "vitória"), ("apanha", "apanhou"), ("tonto", "tonto"), ("eliminado", "eliminado")]
+    for i, (e, nm) in enumerate(exprs):
+        x, y = 855 + (i % 4) * 270, 350 + (i // 4) * 265
+        b.append(cabeca(C.PLAYER[0], e, x, y, 3.4))
+        b.append(lb(x + 40, y + 88, nm, 24))
+    # C. poses
+    b.append(card(30, 770, 1860, 745))
+    b.append(lb(W / 2, 812, "POSES-CHAVE (base das animações)", 26, az))
+    for i, (key, nm) in enumerate(C.POSE_NAMES):
+        cx, gy = 165 + (i % 5) * 375, 1150 + (i // 5) * 310
+        b.append(f'<path d="M{cx - 125},{gy} H{cx + 175}" stroke="#7fb8c4" stroke-width="5" stroke-linecap="round"/>')
+        b.append(boneco(POSES[key], C.PLAYER[0], cx, gy, 2.6))
+        b.append(lb(cx + 25, gy + 36, NOMES_POSE.get(key, nm), 23))
+    # D. 4 jogadores · lado a lado · tamanho de jogo
+    b.append(card(30, 1535, 640, 310))
+    b.append(lb(350, 1577, "4 JOGADORES (capacete, macacão e manoplas)", 24, az))
+    for i in range(4):
+        cx = 105 + i * 152
+        b.append(f'<path d="M{cx - 70},1805 H{cx + 80}" stroke="#7fb8c4" stroke-width="5" stroke-linecap="round"/>')
+        b.append(boneco(POSES["parado"], C.PLAYER[i], cx, 1805, 1.85))
+    b.append(card(690, 1535, 520, 310))
+    b.append(lb(950, 1577, "LADO A LADO (1,6×) · tracejado = hitbox", 24, az))
+    b.append('<path d="M710,1805 H1190" stroke="#7fb8c4" stroke-width="5" stroke-linecap="round"/>')
+    for x, d, nm in ((790, "capi", "capivara"), (950, "ari", "ariranha"), (1110, "tatu", "tatu")):
+        if d == "capi":
+            b.append(capi(C.POSES["parado"], C.PLAYER[0], x, 1805, 1.6))
+        elif d == "ari":
+            b.append(ari(AR.POSES["parado"], C.PLAYER[2], x, 1805, 1.6))
+        else:
+            b.append(boneco(POSES["parado"], C.PLAYER[1], x, 1805, 1.6))
+        b.append(hb(x, 1805, 1.6))
+        b.append(lb(x, 1835, nm, 20, az))
+    b.append(card(1230, 1535, 660, 310))
+    b.append(lb(1560, 1577, "TAMANHO DE JOGO (1×): caixote 64 px", 24, az))
+    b.append('<rect x="1250" y="1755" width="620" height="60" fill="#d9c7a6"/>')
+    b.append(C.crate(1270, 1755))
+    b.append(capi(C.POSES["parado"], C.PLAYER[0], 1395, 1755, 1.0))
+    b.append(ari(AR.POSES["parado"], C.PLAYER[2], 1465, 1755, 1.0))
+    b.append(boneco(POSES["parado"], C.PLAYER[1], 1545, 1755, 1.0))
+    b.append(hb(1545, 1755, 1.0))
+    b.append(boneco(POSES["corre_contato"], C.PLAYER[3], 1640, 1755, 1.0))
+    b.append(boneco(POSES["pesado_golpe"], C.PLAYER[1], 1735, 1755, 1.0))
+    b.append(boneco(POSES["esquiva"], C.PLAYER[2], 1830, 1755, 1.0))
+    # E. notas
+    b.append(card(30, 1865, 1860, 200))
+    b.append(lb(60, 1907, "TUNELEIRO (roupa escolhida)", 24, "#1d6b52", "start"))
+    b.append(tb(60, 1941, [
+        "• Cúpula de casco (escudos, 3 cintas, borda serrilhada), escudinho na testa, rabo curto: lê \"tatu\" de longe.",
+        "• Capacete de mineiro com lanterna; a bateria fica no cinto e o cabo sobe pelo casco. Macacão, máscara de pó, galocha.",
+        "• Britadeira em T (manoplas na cor): golpes lentos e fortes; a estocada é o golpe rápido, de longe.",
+        "• Esquiva própria: enrola no casco, vira bola e rola (como o tatu-bola de verdade)."], 19))
+    b.append(lb(1250, 1907, "AINDA EM ABERTO", 24, az, "start"))
+    b.append(tb(1250, 1941, [
+        "1. Esquiva \"vira bola e rola\": aprova?",
+        "2. Colete da ariranha igual ao da capivara:",
+        "    trocar a faixa para o arnês dela?",
+        "3. Nome: a decidir."], 19))
+    defs = rough(seed=8, scale=0.7, freq=0.08) + V.filtros(C.PLAYER) + (
+        f'<style>@font-face{{font-family:"Fredoka";src:url(data:font/woff2;base64,{P.FONTE}) format("woff2");}}</style>')
+    return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', defs), W, H
+
+
 def teste():
     """Prancha rápida para conferir o desenho: as 3 roupas paradas, grandes (python3 tatu.py teste)."""
     from papel import rough
@@ -845,7 +1006,10 @@ def teste():
 
 if __name__ == "__main__":
     from svg import queue, render_all
-    if "corpo" in sys.argv[1:]:
+    if "prancha" in sys.argv[1:]:
+        svg, W, H = prancha()
+        queue(svg, f"{C.SRC}/tatu_prancha.svg", f"{C.OUT}/tatu_prancha.png", W, H, 1)
+    elif "corpo" in sys.argv[1:]:
         svg, W, H = corpo()
         queue(svg, f"{C.SRC}/tatu_corpo.svg", f"{C.OUT}/tatu_corpo.png", W, H, 1)
     elif "teste" in sys.argv[1:]:

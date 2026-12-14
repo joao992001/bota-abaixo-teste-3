@@ -82,8 +82,19 @@ Dá para misturar peças entre as opções, por exemplo o capacete de A com o su
   "tuneleiro" | "asfalteiro"`.
 - Por enquanto só há 3 poses: parado, corre e pesado. As outras 7 entram na prancha de design, depois da escolha.
 
+## 3a. Roupa escolhida: B · TUNELEIRO (usuário, 2026-12-14: "B") e a prancha de design (PROPOSTA)
+- `ROUPA[0] = "tuneleiro"`. Prancha: `art/out/personagens/tatu_prancha.png` (`python3 tatu.py prancha`), no modelo da
+  ariranha: parado grande com a altura, 8 rostos, as 10 poses-chave, 4 jogadores, lado a lado com hitbox e 1×.
+- Altura medida: **≈ 97 px com o capacete** (84 sem); a ariranha tem 92 e a capivara chega a 102 com as orelhas. O
+  corpo v2 aprovado ficou mais alto que o "baixo" da proposta do elenco; a hitbox continua 48×72.
+- Poses novas: corre (passagem), pulo (mais baixo, −24), queda, pouso (poeira e racha), **golpe rápido = estocada**
+  (britadeira na horizontal, ponta à frente), **pesado: preparo** (britadeira por cima do ombro, ponta para trás).
+- **Esquiva própria (proposta): vira bola e rola** (`bola_svg`): só aparecem o casco, o capacete com a lanterna, o
+  olho, o focinho, o rabo e a sola; a britadeira fica escondida.
+- O tuneleiro não usa colete: o refletivo está no cinto e no cano da galocha (resolve a repetição do colete no tatu).
+
 ## 4. Próximo
-1. Com a roupa escolhida, a prancha de design com as 10 poses (como `ariranha_prancha.png`).
+1. Aprovar a prancha de design (`tatu_prancha.png`) e a esquiva "vira bola".
 2. Depois, a ordem do manual §7: definição dos 8 golpes e do kit (ideias: ▼ Bola de canhão, ► Boliche,
    ▲ Britadeira-foguete, ★ Terremoto) → vídeo → fichas → números.
 3. Nome: a decidir, como o dos outros.
