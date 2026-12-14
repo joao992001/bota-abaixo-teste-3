@@ -28,7 +28,8 @@ func carrega(m: Dictionary) -> void:
 func _draw() -> void:
 	draw_rect(ko.grow(2000.0), Color("#a9e4ec"))
 	for s in solidos:
-		for px in [s.position.x + 64.0, -176.0, 136.0, s.end.x - 104.0]:   # pilares do prédio (só enfeite)
+		for k in 5:   # pilares do prédio (só enfeite), espalhados pela laje
+			var px := s.position.x + 64.0 + k * (s.size.x - 168.0) / 4.0
 			draw_rect(Rect2(px, s.end.y, 40.0, 360.0), Color("#cbb893", 0.55))
 	for p in atravessaveis:
 		var x0: float = p["x0"]

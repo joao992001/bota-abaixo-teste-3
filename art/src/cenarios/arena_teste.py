@@ -119,7 +119,8 @@ def laje(s):
     x0, x1, y, esp = s["x0"], s["x1"], s["y"], s["esp"]
     out = []
     # pilares e a laje de baixo, sumindo na neblina: o prédio continua para baixo (o vazio é a queda)
-    for px in (x0 + 64, -176, 136, x1 - 104):
+    for k in range(5):
+        px = x0 + 64 + k * (x1 - x0 - 168) / 4
         out.append(f'<rect x="{px}" y="{y + esp}" width="40" height="420" fill="url(#pilar)"/>')
     out.append(f'<rect x="{x0 + 30}" y="{y + 230}" width="{x1 - x0 - 60}" height="26" rx="4" fill="url(#pilar_h)"/>')
     # a laje: corpo, banda clara no topo, juntas a cada bloco, giz e rebites
@@ -243,10 +244,13 @@ def bichos():
     import tamandua as TM
     import tatu as TT
     V.usa("C")
-    cap = f'<g transform="translate(-300,0) scale(1)" filter="url(#adesivo)">{C.draw(C.POSES["parado"], C.PLAYER[0])}</g>'
-    ari = AR.boneco(AR.POSES["parado"], C.PLAYER[2], -390, -192, 1)
-    tat = f'<g transform="translate(300,0) scale(-1,1)" filter="url(#adesivo)">{TT.draw(TT.POSES["parado"], C.PLAYER[1])}</g>'
-    tam = f'<g transform="translate(40,-384) scale(-1,1)" filter="url(#adesivo)">{TM.draw(TM.POSES["parado"], C.PLAYER[3])}</g>'
+    pl = {p["id"]: p for p in MAPA["atravessaveis"]}
+    ae, v = pl["andaime_esq"], pl["viga"]
+    cap = f'<g transform="translate(-380,0) scale(1)" filter="url(#adesivo)">{C.draw(C.POSES["parado"], C.PLAYER[0])}</g>'
+    ari = AR.boneco(AR.POSES["parado"], C.PLAYER[2], (ae["x0"] + ae["x1"]) / 2 + 10, ae["y"], 1)
+    tat = f'<g transform="translate(420,0) scale(-1,1)" filter="url(#adesivo)">{TT.draw(TT.POSES["parado"], C.PLAYER[1])}</g>'
+    tam = (f'<g transform="translate({(v["x0"] + v["x1"]) / 2 + 60},{v["y"]}) scale(-1,1)" filter="url(#adesivo)">'
+           f'{TM.draw(TM.POSES["parado"], C.PLAYER[3])}</g>')
     return cap + ari + tat + tam
 
 
@@ -256,11 +260,21 @@ def lb(x, y, t, size=22, col=INK, anchor="middle", weight=700):
             f'text-anchor="{anchor}" stroke="{CREME}" stroke-width="{size * 0.22:.1f}" paint-order="stroke">{t}</text>')
 
 
-def tela(z=1.2, cy=None):
-    """Como fica na tela do jogo (1920×1080), câmera parada no centro do mapa."""
-    cy = MAPA["camera"]["centro_y"] if cy is None else cy
-    tx, ty = 960, 560 - cy * z
-    return f'<g transform="translate({r(tx)},{r(ty)}) scale({z})">{fundo()}{mapa()}{bichos()}</g>'
+def camera():
+    """A mesma conta da câmera do jogo (game/arena/arena.gd _camera) com todos os bichos dentro de sempre_ve."""
+    cam = MAPA["camera"]
+    x0, y0, x1, y1 = cam["sempre_ve"]
+    m = cam["margem"]
+    x0, y0, x1, y1 = x0 - m, y0 - m - 110, x1 + m, y1 + m        # +110 em cima: faixa do HUD
+    z = min(max(min(1920 / (x1 - x0), 1080 / (y1 - y0)), cam["zoom_min"]), cam["zoom_max"])
+    return z, ((x0 + x1) / 2, (y0 + y1) / 2)
+
+
+def tela():
+    """Como fica na tela do jogo (1920×1080), com o zoom e o centro que a câmera do jogo usa."""
+    z, (cx, cy) = camera()
+    tx, ty = 960 - cx * z, 540 - cy * z
+    return f'<g transform="translate({r(tx)},{r(ty)}) scale({z:.4f})">{fundo()}{mapa()}{bichos()}</g>'
 
 
 def esquema(y0):
@@ -291,23 +305,28 @@ def esquema(y0):
         a, b = P(0, ya)[1], P(0, yb)[1]
         out.append(f'<path d="M{r(xc)},{r(a)} V{r(b)}" stroke="{INK}" stroke-width="2" marker-end="url(#seta)"/>'
                    + lb(xc + 10, (a + b) / 2 + 6, t, 16, anchor="start"))
-    out.append(lb(P(0, s["y"] + s["esp"])[0], P(0, s["y"] + s["esp"])[1] + 22, "laje 18 blocos (sólida)", 16))
-    out.append(lb(P(-384, -192)[0], P(0, -192)[1] - 10, "andaime 4", 15))
-    out.append(lb(P(384, -192)[0], P(0, -192)[1] - 10, "andaime 4", 15))
-    out.append(lb(P(0, -384)[0], P(0, -384)[1] - 10, "viga 6", 15))
+    out.append(lb(P(0, s["y"] + s["esp"])[0], P(0, s["y"] + s["esp"])[1] + 22,
+                  f'laje {(s["x1"] - s["x0"]) // B} blocos (sólida)', 16))
+    for p in MAPA["atravessaveis"]:
+        nome = "viga" if p["tipo"] == "viga" else "andaime"
+        out.append(lb(P((p["x0"] + p["x1"]) / 2, 0)[0], P(0, p["y"])[1] - 10, f'{nome} {(p["x1"] - p["x0"]) // B}', 15))
     out.append(lb(P(0, ko["cima"])[0], P(0, ko["cima"])[1] + 22, "NOCAUTE (sair da linha vermelha)", 16, "#d42035"))
     # texto ao lado
     tx = 1240
+    s0 = MAPA["solidos"][0]
+    pl = {p["id"]: p for p in MAPA["atravessaveis"]}
+    nl, na, nv = (s0["x1"] - s0["x0"]) // B, (pl["andaime_esq"]["x1"] - pl["andaime_esq"]["x0"]) // B, \
+        (pl["viga"]["x1"] - pl["viga"]["x0"]) // B
     txt = [("COMO É", 26, INK),
+           (f"MAIS ESPAÇO: laje 18 → {nl} blocos, andaimes 4 → {na}, viga 6 → {nv}.", 20, "#1f7a3a"),
+           ("A câmera abre mais: os bichos ficam no tamanho de jogo (~80 px).", 20, "#2a4a58"),
            ("1 laje sólida + 2 andaimes + 1 viga: 3 níveis.", 20, "#2a4a58"),
            ("Andaime e viga são atravessáveis: sobe por baixo,", 20, "#2a4a58"),
            ("desce segurando ▼ (como nos jogos de luta de plataforma).", 20, "#2a4a58"),
-           ("Cada nível fica 3 blocos acima do outro; o pulo", 20, "#2a4a58"),
-           ("alcança ~3,9 (tatu ~3,5): todos sobem com 1 pulo.", 20, "#2a4a58"),
-           ("Vão de 1 bloco entre andaime e viga: dá para", 20, "#2a4a58"),
-           ("pular de um para o outro sem descer.", 20, "#2a4a58"),
-           ("Sai da linha vermelha = nocaute. Volta no ar, na", 20, "#2a4a58"),
-           ("bolinha da sua cor.", 20, "#2a4a58"),
+           ("Cada nível fica 3 blocos acima do outro; o pulo alcança", 20, "#2a4a58"),
+           ("~3,9 (tatu ~3,5): todos sobem com 1 pulo.", 20, "#2a4a58"),
+           ("Vão de 1 bloco entre andaime e viga: pula sem descer.", 20, "#2a4a58"),
+           ("Sai da linha vermelha = nocaute; volta no ar, na sua cor.", 20, "#2a4a58"),
            ("NÃO TEM: destruição, peças, itens, engenhoca.", 20, "#d42035")]
     yy = y0 + 56
     for t, sz, col in txt:
@@ -321,13 +340,13 @@ def prancha():
     seta = ('<marker id="seta" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
             f'<path d="M0,0 L10,5 L0,10 z" fill="{INK}"/></marker>')
     corpo = [f'<rect width="{W}" height="{H}" fill="{CREME}"/>',
-             lb(W / 2, 58, "ARENA DE TESTE — LAJE DE TESTE (proposta)", 42),
+             lb(W / 2, 58, "ARENA DE TESTE — LAJE DE TESTE (proposta 2: mais espaço)", 42),
              lb(W / 2, 96, "Mapa puro para lapidar o combate dos 4 bichos: 3 níveis, aberto, sem destruição. "
                 "Estilo adesivo dos bichos, bichos no tamanho do jogo.", 21, "#2a4a58", weight=500),
              f'<g transform="translate(0,120)"><clipPath id="quadro"><rect width="1920" height="1080" rx="18"/></clipPath>'
              f'<g clip-path="url(#quadro)">{tela()}</g>'
              f'<rect width="1920" height="1080" rx="18" fill="none" stroke="{INK}" stroke-width="4"/></g>',
-             lb(24, 160, "NA TELA (1920×1080, câmera parada)", 22, INK, anchor="start"),
+             lb(24, 160, f"NA TELA (1920×1080, câmera do jogo: zoom {camera()[0]:.2f})", 22, INK, anchor="start"),
              esquema(1190)]
     return doc(W, H, "".join(corpo), defs() + seta), W, H
 

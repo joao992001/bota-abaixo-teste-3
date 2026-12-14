@@ -20,7 +20,7 @@ arte nova (adesivo). O jogo antigo fica como está. Objetivo: **lapidar o combat
 - **Desenho:** os quadros vêm dos mesmos desenhos Python dos vídeos (pré-renderizados em PNG por pose). Nada redesenhado.
 
 ## Etapas (cada uma: commit + push + o que o usuário vê)
-1. **Prancha do mapa** — `art/src/cenarios/arena_teste.py` → `art/out/cenarios/arena_teste_prancha.png`. *Entregue; aguarda aprovação.*
+1. **Prancha do mapa** — `art/src/cenarios/arena_teste.py` → `art/out/cenarios/arena_teste_prancha.png`. *Proposta 1 entregue; o usuário pediu "Queria mais espaço" → proposta 2 (mapa maior, abaixo), aguarda aprovação.*
 2. **Esqueleto jogável** *(feito, 0 falhas em 37 verificações do autoteste)* — modo novo no menu; mapa (laje sólida, 2 andaimes e viga atravessáveis, descer com ▼);
    4 bichos andando, pulando (1 pulo no ar; ariranha 2), caindo, nocaute e volta; câmera que enquadra todos. Formas simples
    até o mapa ser aprovado.
@@ -31,9 +31,13 @@ arte nova (adesivo). O jogo antigo fica como está. Objetivo: **lapidar o combat
 ## Mapa (data/arena_teste/mapa.json)
 | Nível | O quê | Tipo | Largura | Altura |
 |---|---|---|---|---|
-| 1 | laje do prédio em obra | sólida | 18 blocos | 0 |
-| 2 | 2 andaimes de tábua | atravessável | 4 blocos cada | 3 blocos acima |
-| 3 | viga pendurada na grua | atravessável | 6 blocos | 6 blocos acima |
+| 1 | laje do prédio em obra | sólida | 26 blocos (era 18) | 0 |
+| 2 | 2 andaimes de tábua | atravessável | 5 blocos cada (era 4) | 3 blocos acima |
+| 3 | viga pendurada na grua | atravessável | 8 blocos (era 6) | 6 blocos acima |
+
+Proposta 2 ("Queria mais espaço"): nocaute a 13 blocos da beirada (como antes), vão de 1 bloco entre andaime e viga
+(como antes). A câmera abre até zoom ~0,91 com o mapa inteiro: os bichos ficam com ~80 px na tela (o número do projeto).
+O autoteste agora tira as posições do `mapa.json`, então segue o mapa se ele mudar de tamanho de novo.
 
 Pulo ≈ 3,9 blocos (tatu ≈ 3,5): todos sobem um nível com 1 pulo. Nocaute: sair do retângulo `ko`.
 

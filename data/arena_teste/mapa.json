@@ -1,12 +1,12 @@
 {
-  "nota": "Arena de teste do combate (2026-12-14): mapa puro estilo plataforma de luta, sem destruição, sem itens, sem engenhocas. Coordenadas em px de jogo (bloco 64); y para baixo; y=0 é o topo da laje. A prancha (art/src/cenarios/arena_teste.py) e a Godot leem este arquivo.",
+  "nota": "Arena de teste do combate (2026-12-14): mapa puro estilo plataforma de luta, sem destruição, sem itens, sem engenhocas. Coordenadas em px de jogo (bloco 64); y para baixo; y=0 é o topo da laje. A prancha (art/src/cenarios/arena_teste.py) e a Godot leem este arquivo. Ampliado em 2026-12-14 a pedido do usuário (\"Queria mais espaço\"): laje 18→26 blocos, andaimes 4→5, viga 6→8.",
   "nome": "LAJE DE TESTE",
   "bloco": 64,
   "solidos": [
     {
       "id": "laje",
-      "x0": -576,
-      "x1": 576,
+      "x0": -832,
+      "x1": 832,
       "y": 0,
       "esp": 48
     }
@@ -15,32 +15,32 @@
     {
       "id": "andaime_esq",
       "tipo": "andaime",
-      "x0": -512,
-      "x1": -256,
+      "x0": -640,
+      "x1": -320,
       "y": -192
     },
     {
       "id": "andaime_dir",
       "tipo": "andaime",
-      "x0": 256,
-      "x1": 512,
+      "x0": 320,
+      "x1": 640,
       "y": -192
     },
     {
       "id": "viga",
       "tipo": "viga",
-      "x0": -192,
-      "x1": 192,
+      "x0": -256,
+      "x1": 256,
       "y": -384
     }
   ],
   "spawns": [
     [
-      -416,
+      -480,
       0
     ],
     [
-      416,
+      480,
       0
     ],
     [
@@ -53,19 +53,19 @@
     ]
   ],
   "ko": {
-    "esq": -1408,
-    "dir": 1408,
+    "esq": -1664,
+    "dir": 1664,
     "cima": -1152,
     "baixo": 704
   },
   "camera": {
-    "zoom_min": 0.8,
+    "zoom_min": 0.6,
     "zoom_max": 1.2,
     "margem": 160,
     "sempre_ve": [
-      -640,
+      -896,
       -440,
-      640,
+      896,
       80
     ],
     "nota_camera": "sempre_ve = retângulo [x0,y0,x1,y1] que a câmera nunca corta (laje, andaimes, viga e o gancho); depois enquadra quem estiver fora dele."

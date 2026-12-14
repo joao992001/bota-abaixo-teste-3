@@ -61,8 +61,19 @@ static func _assenta(arena: Node, f: ArenaLutador, p: Vector2) -> void:
 
 static func _bicho(arena: Node, f: ArenaLutador, id: String) -> void:
 	var nome: String = str(f.corpo.get("nome", id))
+	# posições tiradas do mapa (data/arena_teste/mapa.json): o teste segue o mapa se ele mudar de tamanho
+	var laje: Rect2 = arena.mapa.solidos[0]
+	var andaime: Dictionary = {}
+	var viga_y := 0.0
+	for p in arena.mapa.atravessaveis:
+		if p["tipo"] == "viga":
+			viga_y = p["y"]
+		elif float(p["x1"]) < 0.0:
+			andaime = p
+	var and_c := (float(andaime["x0"]) + float(andaime["x1"])) / 2.0
+	var and_y: float = andaime["y"]
 	# 1. corrida
-	_assenta(arena, f, Vector2(-500, 0))
+	_assenta(arena, f, Vector2(laje.position.x + 300.0, 0))
 	_roda(arena, 40, [{"x": 1}])
 	ok(absf(f.vx - f.corrida()) < 1.0, nome + ": corrida", "%.0f px/s (data: %.0f)" % [f.vx, f.corrida()])
 	# 2. altura do pulo segurando
@@ -75,16 +86,16 @@ static func _bicho(arena: Node, f: ArenaLutador, id: String) -> void:
 	var alt: float = -float(topo[0]) / 64.0
 	ok(alt > 3.0 and alt < 6.0, nome + ": altura do pulo", "%.2f blocos (nível = 3)" % alt)
 	# 3. sobe no andaime por baixo
-	_assenta(arena, f, Vector2(-384, 0))
+	_assenta(arena, f, Vector2(and_c, 0))
 	_roda(arena, 120, [{"pulo": true, "pulo_seg": true}], func() -> bool: return f.no_chao and f.position.y < -10.0)
-	ok(f.no_chao and absf(f.position.y + 192.0) < 0.5, nome + ": sobe no andaime", "pés em y=%.1f" % f.position.y)
+	ok(f.no_chao and absf(f.position.y - and_y) < 0.5, nome + ": sobe no andaime", "pés em y=%.1f" % f.position.y)
 	# 4. ▼ desce atravessando
 	_roda(arena, 60, [{"baixo": true, "y": 1}], func() -> bool: return f.no_chao and f.position.y > -1.0)
 	ok(f.no_chao and absf(f.position.y) < 0.5, nome + ": ▼ desce do andaime", "pés em y=%.1f" % f.position.y)
 	# 5. do andaime para a viga (pulo + para a direita)
-	_assenta(arena, f, Vector2(-300, -192))
-	_roda(arena, 120, [{"pulo": true, "pulo_seg": true, "x": 1}], func() -> bool: return f.no_chao and f.position.y < -200.0)
-	ok(f.no_chao and absf(f.position.y + 384.0) < 0.5, nome + ": andaime → viga", "pés em y=%.1f x=%.0f" % [f.position.y, f.position.x])
+	_assenta(arena, f, Vector2(float(andaime["x1"]) - 20.0, and_y))
+	_roda(arena, 120, [{"pulo": true, "pulo_seg": true, "x": 1}], func() -> bool: return f.no_chao and f.position.y < and_y - 8.0)
+	ok(f.no_chao and absf(f.position.y - viga_y) < 0.5, nome + ": andaime → viga", "pés em y=%.1f x=%.0f" % [f.position.y, f.position.x])
 	# 6. pulos no ar
 	_assenta(arena, f, Vector2(0, 0))
 	var ent: Array[Dictionary] = [{"pulo": true, "pulo_seg": true}]
@@ -102,7 +113,7 @@ static func _bicho(arena: Node, f: ArenaLutador, id: String) -> void:
 	ok(extras == esperado, nome + ": pulos no ar", "%d (data: %d)" % [extras, esperado])
 	_roda(arena, 120, [{}], func() -> bool: return f.no_chao)
 	# 7. cai da beirada → nocaute → volta pelo alto e pousa na laje
-	_assenta(arena, f, Vector2(520, 0))
+	_assenta(arena, f, Vector2(laje.end.x - 56.0, 0))
 	var kos := f.kos
 	_roda(arena, 200, [{"x": 1}], func() -> bool: return f.kos > kos)
 	ok(f.kos == kos + 1, nome + ": nocaute ao cair", "KO %d → %d" % [kos, f.kos])
