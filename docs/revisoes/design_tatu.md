@@ -10,6 +10,29 @@ Este é o passo 1 do processo de cada bicho (`combate_animacao.md` §7): o desen
   mais baixo).
 - **Nada no jogo.**
 
+## 0. Corpo refeito (v2, 2026-12-14) — PROPOSTA, espera o usuário
+**O usuário reprovou a composição do corpo, não a roupa:** "o visual dele tá tipo meio bugado… não tô falando de roupa…
+não tá muito coerente com o que a gente tá apresentando dos outros personagens".
+- Prancha antes × depois: `art/out/personagens/tatu_corpo.png` (`python3 tatu.py corpo`; o "antes" é a imagem guardada
+  `tatu_v1_ref.png`).
+- **Causas achadas (v1):**
+  1. o casco era uma forma MAIOR que o tronco, desenhada por cima: lia como mochila/tartaruga;
+  2. cabeça pequena e afundada no casco;
+  3. braços curtos: as mãos ficavam na altura da boca e a britadeira grudada na barriga;
+  4. parte de baixo embolada: coxa escondida, joelheira preta enorme, ponta da britadeira no meio;
+  5. rabo saindo do casco como espinho.
+- **v2:**
+  1. `TORSO` virou uma cúpula redonda e o casco (`SHELL`) é recortado por ela: um contorno só, a borda grossa
+     serrilhada (`BORDA`) separa casco e barriga;
+  2. cabeça ×1,2 (era ×1,06; `HK`), pescoço mais à frente;
+  3. braço 11,5 + 10,5 (era 10 + 9,4), ombros à frente; britadeira 41,6 da barra à ponta (era 46,6); parado com a
+     barra a 41,6 do chão;
+  4. `hip_h` 19 (era 17), perna 10 + 9,5; joelheira menor e cinza;
+  5. rabo mais curto, saindo de baixo da cúpula.
+- Testada e descartada: corpo de pelo em pera com o casco só nas costas (voltava a parecer mochila).
+- Hitbox, botões e esqueleto não mudaram. `tatu_roupas.png` ainda mostra o corpo v1; refazer depois que o corpo for
+  aprovado.
+
 ## 1. O desenho (igual nas 3 roupas)
 | Parte | Tatu-bola | Por quê |
 |---|---|---|

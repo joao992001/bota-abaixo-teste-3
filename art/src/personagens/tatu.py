@@ -35,24 +35,28 @@ BORRACHA = "#2f2b30"
 MOTOR, MOTOR_S = "#6c7680", "#56606a"           # motor da britadeira (aço escuro)
 
 # ---------------------------------------------------------------- formas (mesmas convenções da capivara)
-TORSO = [(-13, 3.5), (-18.5, -5), (-20.4, -16), (-18.6, -27), (-12, -35), (-2, -38.6), (8, -36.6), (14.2, -29.4),
-         (17, -18), (16.6, -7), (11.6, 1.4), (1, 4.4)]
-# casco: cobre as costas e o lado do corpo, um pouco maior que o tronco (tem espessura); a borda da frente desce da
-# nuca até o quadril, por trás do braço
-SHELL = [(9.4, -37.4), (1, -41.6), (-9.6, -40), (-18.6, -33.4), (-22.6, -21.6), (-22.4, -9), (-18, 1.6), (-11, 5.6),
-         (-5.4, 4.4), (-2.6, -4), (0.6, -14.6), (3.8, -24.6), (7.2, -31.6)]
-SH_TOP, SH_BOT = -24.0, -10.6          # entre os 2 escudos: as 3 cintas que dobram (o tatu-bola tem 3)
+# CORPO v2 (2026-12-14, depois do "tá meio bugado" do usuário): o casco É o corpo. Uma cúpula só, com o contorno
+# único (antes o casco era uma peça maior colada nas costas e lia como mochila); a barriga clara aparece na frente.
+TORSO = [(-12, 4), (-18.5, -2), (-22.4, -12), (-22.4, -23), (-18, -32.4), (-9.6, -38.8), (0.6, -40.2), (8.6, -37),
+         (14.2, -29.6), (16.8, -19), (16.2, -8), (12, 0), (3, 4.6)]
+# região do casco (recortada pelo tronco: só a borda da frente é desenhada); a borda desce da nuca até o quadril
+SHELL = [(10, -41), (-6, -46), (-28, -32), (-28, 9), (-1, 9), (1.6, -4), (3, -15), (5, -26), (7.6, -34)]
+BORDA = [(7.6, -36), (5, -26), (3, -15), (1.6, -4), (-0.6, 5)]
+BARRIGA_PTS = [(6, -36), (11, -34.6), (15.6, -26), (17, -15), (15, -4), (9, 2.6), (2, 4), (2.4, -12), (4, -26)]
+SH_TOP, SH_BOT = -26.0, -12.0          # entre os 2 escudos: as 3 cintas que dobram (o tatu-bola tem 3)
 _H = [(-13, 0), (-12.4, -7.6), (-7, -13.2), (2, -14.8), (10.6, -12.8), (17.6, -9), (24, -4.6), (28.6, -1.2),
       (29.6, 2.0), (27.6, 4.6), (21, 6.6), (12.6, 9.2), (3.4, 11.4), (-5, 10.6), (-11, 6.6)]
-HEAD = [(x * 1.06, y * 1.06) for x, y in _H]      # cabeça em cone: nuca redonda, focinho comprido e fino
+HEAD0 = [(x * 1.06, y * 1.06) for x, y in _H]     # cabeça em cone (coordenadas do desenho da cabeça)
+HK = 1.2 / 1.06                                   # v2: cabeça maior, como a dos outros (o rosto é a vitrine)
+HEAD = [(x * HK, y * HK) for x, y in HEAD0]
 RIG = {
-    "hip_h": 17,
-    "sh_f": (6, -27), "sh_b": (-4, -28),
-    "hp_f": (5, -2), "hp_b": (-8, -2),
-    "arm": (10.0, 9.4, 7.8, 6.2),
-    "leg": (9.0, 8.6, 10.8, 8.8),
-    "neck": (8, -33),
-    "head_c": (9, -9),
+    "hip_h": 19,
+    "sh_f": (8, -29), "sh_b": (-1, -30),
+    "hp_f": (5, -1), "hp_b": (-8, -1),
+    "arm": (11.5, 10.5, 7.8, 6.2),
+    "leg": (10.0, 9.5, 10.8, 8.8),
+    "neck": (9, -35),
+    "head_c": (11, -11),
     "hand_r": 4.4,
 }
 GRIPS = [(0, -5.2), (0, 5.2)]          # britadeira em T: as 2 mãos na barra, uma de cada lado do eixo
@@ -80,34 +84,40 @@ def _rosetas(pts, box, passo=4.6, r=1.55, cor=CASCO_L, op=0.75):
 
 
 def casco(m):
-    """O casco: escudo do ombro (rosetas) · 3 cintas (fileira de plaquinhas) · escudo do quadril · borda serrilhada."""
-    sh = m(SHELL)
-    out = C.vol(sh, CASCO, CASCO_S, dark=CASCO_D, off=(2.2, -2.4))
-    out += _rosetas(sh, (-24, -44, 12, SH_TOP - 0.5))
-    out += _rosetas(sh, (-24, SH_BOT + 1.5, 12, 8), passo=4.2, r=1.4)
+    """O casco (v2): a parte de trás da cúpula do corpo, recortada pelo próprio tronco (um contorno só).
+    Escudo do ombro (rosetas) · 3 cintas (juntas curvas + plaquinhas) · escudo do quadril · borda grossa serrilhada na
+    frente, onde o casco encontra a barriga."""
+    torso, sh = m(TORSO), m(SHELL)
     C._n[0] += 1
-    cid = f"tc{C._n[0]}"
-    out += f'<clipPath id="{cid}"><path d="{C.smooth(sh)}"/></clipPath><g clip-path="url(#{cid})">'
+    ct, cs = f"tk{C._n[0]}", f"ts{C._n[0]}"
+    out = (f'<clipPath id="{ct}"><path d="{C.smooth(torso)}"/></clipPath>'
+           f'<clipPath id="{cs}"><path d="{C.poly_d(sh)}"/></clipPath>'
+           f'<g clip-path="url(#{ct})"><g clip-path="url(#{cs})">')
+    out += C.vol(sh, CASCO, CASCO_S, dark=CASCO_D, off=(2.2, -2.4), closed_d=C.poly_d)
+    out += _rosetas(sh, (-26, -46, 12, SH_TOP - 0.5))
+    out += _rosetas(sh, (-26, SH_BOT + 1.5, 12, 8), passo=4.2, r=1.4)
     h = (SH_BOT - SH_TOP) / 3
-    for i in range(4):                                         # juntas das cintas (curvas, como o casco é redondo)
+    for i in range(4):                                         # juntas das cintas (curvas: o casco é redondo)
         y = SH_TOP + i * h
-        d = C._linha(m(C._qpts((-26, y - 2.6), (-10, y + 1.6), (12, y - 0.8))))
+        d = C._linha(m(C._qpts((-26, y - 3.4), (-10, y + 1.8), (8, y - 0.4))))
         out += f'<path d="{d}" stroke="{CASCO_D}" stroke-width="1.5" fill="none" opacity="0.85"/>'
         if i < 3:
-            for x in range(-22, 10, 4):                         # plaquinhas de cada cinta
-                yy = y + h * 0.5 + 0.8 * math.cos((x + 10) / 14)
+            for x in range(-22, 8, 4):                          # plaquinhas de cada cinta
+                yy = y + h * 0.5 + 0.9 * math.cos((x + 10) / 14)
                 p0, p1 = m([(x, yy - h * 0.32)])[0], m([(x, yy + h * 0.32)])[0]
                 out += (f'<path d="M{p0[0]:.2f},{p0[1]:.2f} L{p1[0]:.2f},{p1[1]:.2f}" stroke="{CASCO_S}" '
                         f'stroke-width="1.1" stroke-linecap="round"/>')
+    out += f'<path d="{C._linha(m(C._qpts((-6, -38.4), (-16, -34), (-19.4, -23))))}" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.45"/>'
     out += "</g>"
-    borda = m(SHELL[8:] + [SHELL[0]])                           # borda da frente: serrilhado escuro
-    for i in range(len(borda) - 1):
-        a, b = borda[i], borda[i + 1]
-        for t in (0.25, 0.75):
-            p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
-            out += f'<circle cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="1.0" fill="{CASCO_D}" opacity="0.7"/>'
-    out += f'<path d="{C._linha(m(C._qpts((-6, -39.6), (-16, -35), (-20.4, -24))))}" stroke="#ffffff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.45"/>'
-    return out
+    bd = m(BORDA)                                               # borda da frente: grossa, com o serrilhado
+    out += f'<path d="{C._linha(bd)}" stroke="{CASCO_D}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    out += f'<path d="{C._linha([(x - 1.3, y) for x, y in bd])}" stroke="{CASCO_L}" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.7"/>'
+    for i in range(len(bd) - 1):
+        a_, b_ = bd[i], bd[i + 1]
+        for t in (0.3, 0.8):
+            p = (a_[0] + (b_[0] - a_[0]) * t + 1.4, a_[1] + (b_[1] - a_[1]) * t)
+            out += f'<circle cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="1.1" fill="{CASCO_D}" opacity="0.8"/>'
+    return out + "</g>"
 
 
 def torso_svg(col, B=None):
@@ -119,7 +129,7 @@ def torso_svg(col, B=None):
     tras = ROUPAS[ROUPA[0]].get("tras")
     out = (tras(col, m) if tras else "") + C.vol(torso, FUR, FUR_S, dark=FUR_D, off=(2.2, -2.0))
     out += f'<clipPath id="{cid}"><path d="{C.smooth(torso)}"/></clipPath><g clip-path="url(#{cid})">'
-    bar = m([(2, -33), (9.6, -33.4), (15, -26), (16.4, -15), (14.4, -4), (8, 2.6), (2, 3), (1.6, -12)])
+    bar = m(BARRIGA_PTS)
     out += C.S(C.smooth(bar), BARRIGA, C.bbox(bar), k=0.45)
     for x, y in ((8, -22), (11, -14), (6, -8), (12, -28)):          # pelinhos da barriga
         p = m([(x, y)])[0]
@@ -171,10 +181,10 @@ def orelha(ear=0.0, cor=None):
 
 def head_svg(col, expr, ear=0.0, helmet_dy=0.0, look=(1.2, 0.3)):
     roupa = ROUPAS[ROUPA[0]]
-    out = C.vol(HEAD, FUR, FUR_S, dark=FUR_D, off=(2.4, -2.2))
+    out = C.vol(HEAD0, FUR, FUR_S, dark=FUR_D, off=(2.4, -2.2))
     C._n[0] += 1
     cid = f"th{C._n[0]}"
-    out += (f'<clipPath id="{cid}"><path d="{C.smooth(HEAD)}"/></clipPath><g clip-path="url(#{cid})">'
+    out += (f'<clipPath id="{cid}"><path d="{C.smooth(HEAD0)}"/></clipPath><g clip-path="url(#{cid})">'
             + C.S(ellipse_d(8, 13, 16, 5.6), shade(FUR, 0.16), (-9, 6, 25, 19), k=0.45) + "</g>")
     esc = ESCUDO
     out += C.vol(esc, CASCO, CASCO_S, dark=CASCO_D, off=(1.4, -1.4), k=0.45)
@@ -186,14 +196,14 @@ def head_svg(col, expr, ear=0.0, helmet_dy=0.0, look=(1.2, 0.3)):
     for x0, y0, dx, dy in ((23.6, 5.6, 2.6, 2.8), (21, 6.6, 1.6, 3.0)):          # pelinhos do queixo
         out += f'<path d="M{x0},{y0} q{dx * 0.4},{dy * 0.6} {dx},{dy}" stroke="#e8d6c4" stroke-width="0.6" fill="none" stroke-linecap="round"/>'
     out += f'<g clip-path="url(#{cid})">{boca(expr)}</g>'
-    out += f'<clipPath id="{cid}o"><path d="{C.smooth([(x, y - 1.5) for x, y in HEAD])}"/></clipPath>'
+    out += f'<clipPath id="{cid}o"><path d="{C.smooth([(x, y - 1.5) for x, y in HEAD0])}"/></clipPath>'
     out += f'<g clip-path="url(#{cid}o)">{olho(expr, look)}</g>'
     out += "" if roupa.get("sem_orelha") else orelha(ear)      # orelha curta e em pé, aparece por baixo da aba
     out += roupa["cabeca"](col, helmet_dy, expr, ear)
     if expr in ("segura", "preso", "negado"):
         out += (f'<path d="M-11,-1 q-3.2,4.6 0,6.2 q3.2,-1.6 0,-6.2 Z" fill="#bfe9ff"/>'
                 f'<ellipse cx="-11.7" cy="3.2" rx="0.7" ry="1.1" fill="#ffffff"/>')
-    return out
+    return f'<g transform="scale({HK:.4f})">{out}</g>'
 
 
 def britadeira(col=None):
@@ -218,11 +228,11 @@ def britadeira(col=None):
     out += "".join(f'<path d="M{x},-5.4 V5.4" stroke="{shade(MOTOR, -0.32)}" stroke-width="1.1" stroke-linecap="round"/>'
                    for x in (5.6, 7.6))                                         # respiros do motor
     out += f'<path d="M5,-7 H15" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.45"/>'
-    bucha = [(24.6, -4.8), (30.4, -4.4), (30.4, 4.4), (24.6, 4.8)]
+    bucha = [(24.6, -4.8), (29.4, -4.4), (29.4, 4.4), (24.6, 4.8)]
     out += C.vol(bucha, ACO, ACO_D, k=0.4, off=(0, 1.2), closed_d=C.poly_d)
-    ponta = [(30.4, -2.5), (41.6, -2.1), (46.6, 0), (41.6, 2.1), (30.4, 2.5)]
+    ponta = [(29.4, -2.5), (37.6, -2.1), (41.6, 0), (37.6, 2.1), (29.4, 2.5)]     # v2: 5 mais curta (pegada no peito)
     out += C.vol(ponta, ACO_L, ACO, k=0.4, off=(0, 0.9), closed_d=C.poly_d)
-    out += f'<path d="M31,-1 H41" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" opacity="0.6"/>'
+    out += f'<path d="M30,-1 H37" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" opacity="0.6"/>'
     return out
 
 
@@ -232,13 +242,13 @@ def mao(p, back=False, ang=0.0):
 
 def rabo(pose, T, col):
     """Rabo curto e blindado (anéis), saindo baixo por trás do casco."""
-    base = T((-15, -2))
+    base = T((-16, 1))
     lean = pose.get("lean", 0)
     if pose.get("rabo"):
         mid, tip = (tuple(q) for q in pose["rabo"])
     else:
-        mid = C.add(base, C.rot((-6, 3.4), lean * 0.4))
-        tip = C.add(base, C.rot((-12, 6.6), lean * 0.3))
+        mid = C.add(base, C.rot((-5.4, 3.0), lean * 0.4))
+        tip = C.add(base, C.rot((-10.4, 6.0), lean * 0.3))
     pts = C.tube_pts(base, mid, tip, 7.6, 3.0, n=10)
     out = C.vol(pts, CASCO, CASCO_S, k=0.5, off=(0.8, -0.8), dark=CASCO_D, closed_d=C.poly_d)
     for t in (0.35, 0.6, 0.82):                                   # anéis
@@ -301,10 +311,10 @@ def galocha_preta(p, ang, back=False):
 def joelheira(hp, knee, end, col, side):
     """Joelheira de borracha (quem trabalha de britadeira se ajoelha)."""
     w = RIG["leg"][2]
-    c = FELTRO if side == "f" else shade(FELTRO, -0.2)
+    c = "#55505a" if side == "f" else "#433f48"
     u = _dir(hp, knee)
-    p = _lerp(hp, knee, 0.86)
-    return (f'<ellipse cx="{p[0]:.2f}" cy="{p[1]:.2f}" rx="{w * 0.62:.2f}" ry="{w * 0.5:.2f}" fill="{c}" '
+    p = _lerp(hp, knee, 0.9)
+    return (f'<ellipse cx="{p[0]:.2f}" cy="{p[1]:.2f}" rx="{w * 0.42:.2f}" ry="{w * 0.36:.2f}" fill="{c}" '
             f'transform="rotate({math.degrees(math.atan2(u[1], u[0])):.1f} {p[0]:.2f} {p[1]:.2f})"/>'
             + _faixa(_lerp(hp, knee, 0.55), u, w + 0.6, c, 1.4))
 
@@ -338,7 +348,7 @@ def _capacete(col, hdy, aba=True, rot=-4):
     out = f'<g transform="translate(-1,{hdy:.2f}) rotate({rot} 0 -12)">'
     dome = [(-14.6, -10.4), (-13.8, -18.6), (-7.6, -25), (1.6, -27.2), (10.4, -24.6), (15.2, -18.4), (15.6, -11.6),
             (0, -11.4)]
-    out += C.cast([(-16, -10.6), (8, -11.4), (24, -10.2), (24, -8.6), (8, -9), (-16, -8.6)], HEAD, off=(0, 0.6), op=0.18)
+    out += C.cast([(-16, -10.6), (8, -11.4), (24, -10.2), (24, -8.6), (8, -9), (-16, -8.6)], HEAD0, off=(0, 0.6), op=0.18)
     out += C.vol(dome, col, shade(col, -0.16), dark=hcd, off=(2.2, -2.4))
     out += f'<path d="M-5.6,-24 Q3,-28.4 11,-22.6" stroke="{shade(col, 0.28)}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
     if aba:
@@ -405,7 +415,7 @@ def colete_refletivo(col, m):
     f2 = C._linha(m(C._qpts((0, -15.4), (9, -14.4), (18, -15)) + C._qpts((18, -12.6), (9, -12), (0, -13))), True)
     out += (f'<clipPath id="{vc}"><path d="{C.smooth(vest)}"/></clipPath><g clip-path="url(#{vc})">'
             f'<path d="{f1}" fill="{C.STRIPE}"/><path d="{f2}" fill="{C.STRIPE}"/></g>')
-    alca = C._linha(m(C._qpts((4, -34), (-3, -41.6), (-12, -37))))
+    alca = C._linha(m(C._qpts((5, -35.4), (-3, -40.6), (-13, -35.4))))
     out += f'<path d="{alca}" stroke="{shade(col, -0.12)}" stroke-width="4" fill="none" stroke-linecap="round"/>'
     out += f'<path d="{alca}" stroke="{C.STRIPE}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.8"/>'
     return out
@@ -485,7 +495,7 @@ def vestido():
 
 # ---------------------------------------------------------------- poses (mesmos nomes da capivara)
 POSES = {
-    "parado": {"lean": -2, "tool": (19, -45, 90), "feet": [(-9, 0, 0), (8, 0, 0)], "ear": 0},
+    "parado": {"lean": -2, "tool": (23, -41.6, 90), "feet": [(-9, 0, 0), (9, 0, 0)], "ear": 0},
     "corre_contato": {"lean": 16, "dy": 1, "head": -8, "tool": (18, -39, 35), "feet": [(-13, -1, 25), (14, 0, -10)],
                       "ear": 16, "rabo": ((-24, -16), (-30, -12))},
     "pesado_golpe": {"lean": 18, "sq": 0.9, "dy": 3, "head": -10, "tool": (24, -40, 65),
@@ -612,6 +622,104 @@ def roupas():
     return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', defs), W, H
 
 
+def corpo():
+    """Prancha do CORPO refeito, antes × depois (python3 tatu.py corpo). O "antes" é a imagem guardada da v1
+    (art/out/personagens/tatu_v1_ref.png, parado, 4,4×, origem em (230, 520))."""
+    import base64
+    from papel import rough
+    from svg import doc
+    import piloto as P
+    import ariranha as AR
+    W, H = 1920, 1550
+    lb, card, tb = C.label, C.card, C.text_block
+    az, vm, vd = "#2a4a58", "#c8423a", "#1d6b52"
+    salvo = ROUPA[0]
+    ROUPA[0] = "demolidor"
+    chao = lambda x0, x1, y, w=5: f'<path d="M{x0},{y} H{x1}" stroke="#7fb8c4" stroke-width="{w}" stroke-linecap="round"/>'  # noqa: E731
+
+    def bola(x, y, n, cor):
+        return (f'<circle cx="{x:.0f}" cy="{y:.0f}" r="17" fill="{cor}" stroke="#ffffff" stroke-width="3"/>'
+                + lb(x, y + 8, str(n), 22, "#ffffff"))
+
+    b = [f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>',
+         lb(W / 2, 62, "TATU-BOLA — o CORPO refeito (antes × depois)", 44),
+         lb(W / 2, 100, "Só a composição do corpo mudou. Mesma roupa (A, só para comparar), mesmas cores, mesma hitbox 48×72.",
+            22, az, weight=500),
+         lb(W / 2, 128, "A roupa e o colete ficam para depois de o corpo estar aprovado.", 22, az, weight=500)]
+    # ANTES
+    b.append(card(30, 150, 600, 820))
+    b.append(lb(330, 192, "ANTES", 30, vm))
+    b.append(chao(60, 600, 740))
+    png = os.path.join(C.OUT, "tatu_v1_ref.png")
+    if os.path.exists(png):
+        b64 = base64.b64encode(open(png, "rb").read()).decode()
+        b.append(f'<image x="70" y="220" width="520" height="560" href="data:image/png;base64,{b64}"/>')
+    gx, gy, k = 300, 740, 4.4
+    for n, (mx, my) in enumerate(((-30, -52), (-2, -60), (20, -44), (4, -12), (-30, -8)), 1):
+        b.append(bola(gx + mx * k, gy + my * k, n, vm))
+    b.append(tb(56, 790, ["1 · O casco era uma peça MAIOR que o corpo, colada nas costas:",
+                          "     lia como mochila (ou tartaruga).",
+                          "2 · Cabeça pequena e afundada no casco.",
+                          "3 · Mãos na altura da boca; britadeira grudada na barriga.",
+                          "4 · Parte de baixo embolada: coxa escondida, joelheira",
+                          "     preta enorme e a ponta da britadeira no meio.",
+                          "5 · Rabo saindo do casco como um espinho."], 18))
+    # DEPOIS
+    b.append(card(650, 150, 600, 820))
+    b.append(lb(950, 192, "DEPOIS (proposta)", 30, vd))
+    b.append(chao(680, 1220, 740))
+    gx, gy = 920, 740
+    b.append(boneco(POSES["parado"], C.PLAYER[0], gx, gy, k))
+    for n, (mx, my) in enumerate(((-30, -40), (-2, -64), (24, -38), (4, -13), (-29, -5)), 1):
+        b.append(bola(gx + mx * k, gy + my * k, n, vd))
+    b.append(tb(676, 790, ["1 · O casco É o corpo: uma cúpula só, um contorno só;",
+                           "     a barriga clara aparece na frente.",
+                           "2 · Cabeça 13% maior, na frente da cúpula (como os outros).",
+                           "3 · Braços mais compridos: mãos no peito e a britadeira à",
+                           "     frente, com ar entre ela e a barriga (5 px mais curta).",
+                           "4 · Pernas um pouco mais altas; joelheira menor e cinza.",
+                           "5 · Rabo curto, saindo de baixo da cúpula."], 18))
+    # LADO A LADO
+    b.append(card(1270, 150, 620, 820))
+    b.append(lb(1580, 192, "COM OS OUTROS", 30, az))
+    b.append(lb(1580, 222, "mesma escala · e só a silhueta", 20, az, weight=500))
+    b.append(chao(1290, 1870, 500))
+    b.append(capi(C.POSES["parado"], C.PLAYER[0], 1345, 500, 2.5))
+    b.append(ari(AR.POSES["parado"], C.PLAYER[2], 1535, 500, 2.5))
+    b.append(boneco(POSES["parado"], C.PLAYER[1], 1725, 500, 2.5))
+    sil = '<g filter="url(#silh)">{}</g>'
+    b.append(chao(1290, 1870, 800))
+    b.append(sil.format(capi(C.POSES["parado"], C.PLAYER[0], 1345, 800, 2.5)))
+    b.append(sil.format(ari(AR.POSES["parado"], C.PLAYER[2], 1535, 800, 2.5)))
+    b.append(sil.format(boneco(POSES["parado"], C.PLAYER[1], 1725, 800, 2.5)))
+    b.append(tb(1296, 850, ["pera · comprida e fina · cúpula: cada um com", "a sua silhueta, a mesma família."], 18))
+    # MOVIMENTO E TAMANHO DE JOGO
+    b.append(card(30, 990, 1860, 530))
+    b.append(lb(60, 1032, "O CORPO NOVO EM MOVIMENTO E NO TAMANHO DO JOGO", 24, az, "start"))
+    b.append(chao(60, 700, 1330))
+    b.append(boneco(POSES["corre_contato"], C.PLAYER[0], 200, 1330, 2.8))
+    b.append(boneco(POSES["pesado_golpe"], C.PLAYER[0], 480, 1330, 2.8))
+    b.append(lb(380, 1370, "corre · pesado", 20, az, weight=500))
+    b.append(chao(740, 1240, 1330))
+    for j in range(4):
+        b.append(boneco(POSES["parado"], C.PLAYER[j], 800 + j * 120, 1330, 1.6))
+    b.append(lb(990, 1370, "4 jogadores", 20, az, weight=500))
+    b.append(f'<rect x="1290" y="1290" width="570" height="34" fill="#d9c7a6"/>')
+    b.append(C.crate(1310, 1290))
+    b.append(capi(C.POSES["parado"], C.PLAYER[0], 1450, 1290, 1.0))
+    b.append(ari(AR.POSES["parado"], C.PLAYER[2], 1540, 1290, 1.0))
+    b.append(boneco(POSES["parado"], C.PLAYER[1], 1630, 1290, 1.0))
+    b.append(boneco(POSES["corre_contato"], C.PLAYER[3], 1730, 1290, 1.0))
+    b.append(lb(1575, 1370, "tamanho de jogo (1×)", 20, az, weight=500))
+    b.append(tb(60, 1430, ["• Continua: mesmo esqueleto, mesmos botões, hitbox 48×72, casco ocre (nunca na cor do jogador), escudinho, britadeira em T.",
+                           "• Por enquanto só 3 poses (parado, corre, pesado). As outras 7 entram na prancha de design, depois de o corpo ser aprovado."], 19))
+    ROUPA[0] = salvo
+    defs = rough(seed=8, scale=0.7, freq=0.08) + V.filtros(C.PLAYER) + (
+        '<filter id="silh"><feColorMatrix type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.2 0 0 0 0 0.25 0 0 0 1 0"/></filter>'
+        f'<style>@font-face{{font-family:"Fredoka";src:url(data:font/woff2;base64,{P.FONTE}) format("woff2");}}</style>')
+    return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', defs), W, H
+
+
 def teste():
     """Prancha rápida para conferir o desenho: as 3 roupas paradas, grandes (python3 tatu.py teste)."""
     from papel import rough
@@ -633,7 +741,10 @@ def teste():
 
 if __name__ == "__main__":
     from svg import queue, render_all
-    if "teste" in sys.argv[1:]:
+    if "corpo" in sys.argv[1:]:
+        svg, W, H = corpo()
+        queue(svg, f"{C.SRC}/tatu_corpo.svg", f"{C.OUT}/tatu_corpo.png", W, H, 1)
+    elif "teste" in sys.argv[1:]:
         svg, W, H = teste()
         t = os.environ.get("TATU_TESTE", "/tmp/tatu_teste")
         queue(svg, t + ".svg", t + ".png", W, H, 1)
