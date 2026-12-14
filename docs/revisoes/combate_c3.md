@@ -64,7 +64,8 @@ A bateria completa passou: 444 verificações, 0 falhas.
    - Agora todo botão vale 8 ticks e entra no primeiro tick possível. Vale para golpe, esquiva e pulo.
 3. **A Marretada no vazio decidia o cenário no 1º tick ativo.**
    - Agora o cenário é decidido no fim do ativo, sobre toda a área que a marreta varreu.
-4. **Testes que dependiam da ordem.**
+4. **O REVER mostrava a tela de PAUSA por cima do replay.** O vídeo pegou. Corrigido em `ui/menus.gd`, e o REVER ganhou teste.
+5. **Testes que dependiam da ordem.**
    - Rota aérea: um andaime do Canteiro ficava 8 px abaixo dos pés. A rota foi para um trecho de céu livre.
    - Bots: o teste agora usa o próprio sorteio.
 

@@ -254,6 +254,7 @@ func _draw_panel(ci: CanvasItem) -> void:
 func draw_world(ci: CanvasItem) -> void:
 	if not rever or hist.is_empty():
 		return
+	var usados: Array = []   # rótulos já escritos: robôs colados empilham o rótulo em vez de escrever um sobre o outro
 	for sn in hist[clampi(rev_i, 0, hist.size() - 1)]:
 		if sn["pts"].is_empty():
 			continue
@@ -263,12 +264,18 @@ func draw_world(ci: CanvasItem) -> void:
 		for q in sn["cx"]:
 			ci.draw_rect(q, Color(0.85, 0.26, 0.23, 0.35))
 			ci.draw_rect(q, Color("#d9433b"), false, 2.0)
+		if sn["golpe"] == "" and sn["est"] == "":
+			continue
+		var lp: Vector2 = sn["pos"] + Vector2(-120, -122)
+		while usados.any(func(q): return absf(q.x - lp.x) < 240.0 and absf(q.y - lp.y) < 26.0):
+			lp.y -= 28.0
+		usados.append(lp)
 		if sn["golpe"] != "":
 			var cor: Color = BONECO.FASE_COR.get(sn["fase"], Color.GRAY)
 			var tx := "%s · %s %d/%d" % [sn["golpe"], sn["fase"], sn["gt"], sn["tot"]]
-			Kit.text(ci, sn["pos"] + Vector2(-120, -122), tx, 20, cor, HORIZONTAL_ALIGNMENT_CENTER, 240, 5)
-		elif sn["est"] != "":
-			Kit.text(ci, sn["pos"] + Vector2(-120, -122), sn["est"], 18, Color("#2a1a2e"), HORIZONTAL_ALIGNMENT_CENTER, 240, 5)
+			Kit.text(ci, lp, tx, 20, cor, HORIZONTAL_ALIGNMENT_CENTER, 240, 5)
+		else:
+			Kit.text(ci, lp, sn["est"], 18, Color("#2a1a2e"), HORIZONTAL_ALIGNMENT_CENTER, 240, 5)
 
 func _retrato() -> Array:
 	var out := []

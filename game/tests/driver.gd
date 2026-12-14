@@ -1200,6 +1200,17 @@ func lab_test() -> void:
 			break
 	check(saw, "boneco obedece o comportamento (dá marretada)")
 	lab.dummy_i = 0
+	# REVER (combate novo): abre pelo painel no último tick, ◄ volta um, PULAR sai; enquanto revê, a tela é a do
+	# Laboratório (não a PAUSA do jogo)
+	await frames(10)
+	await tap("v0", "start")
+	lab.sel = lab.rows().find("rever")
+	await tap("v0", "jump")
+	var rev_ok: bool = lab.rever and main.paused and not lab.open and lab.rev_i == lab.hist.size() - 1 and lab.hist.size() > 1
+	await tap("v0", "left")
+	rev_ok = rev_ok and lab.rev_i == lab.hist.size() - 2
+	await tap("v0", "jump")
+	check(rev_ok and not lab.rever and not main.paused, "REVER: abre no último tick, ◄ volta um tick, PULAR sai (%d ticks guardados)" % lab.hist.size())
 	# menu curto
 	await tap("v0", "start")
 	check(lab.open and main.paused and lab.rows().size() <= 13, "START abre o menu curto (%d linhas)" % lab.rows().size())
@@ -4809,7 +4820,7 @@ func c3_frames(dir: String) -> void:
 		if rota[2] > 0.0:
 			a.air_jumps = 0
 			b.air_jumps = 0
-		main.cam_lock = [1.9, Vector2(col_x(12) + rota[3] / 2.0, 600.0 - rota[2] * 0.6)]   # perto da luta, no terço de baixo (o letreiro fica em cima)
+		main.cam_lock = [1.9, Vector2(col_x(12) + rota[3] / 2.0, 600.0 - rota[2] * 0.25)]   # perto da luta, no terço de baixo (o letreiro fica em cima)
 		main.lab.slow_i = rota[4]
 		main.lab.hist.clear()
 		main.demo.banner = rota[0]
@@ -4835,7 +4846,7 @@ func c3_frames(dir: String) -> void:
 	main.lab.slow_i = 0
 	# REVER: abre na última rota e volta tick a tick até o 2º acerto
 	main.lab.rever = true
-	main.lab.rev_i = main.lab.hist.size() - 1
+	main.lab.rev_i = maxi(main.lab.hist.size() - 1 - 78, 0)   # o fim do combo (a gravação seguiu com os dois parados)
 	main.paused = true
 	for k in 70:
 		PlayerInput.virtual["v0"] = {"left": k % 2 == 0} if k > 10 else {}

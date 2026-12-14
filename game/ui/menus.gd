@@ -233,7 +233,7 @@ func draw(ci: CanvasItem) -> void:
 		S.INTRO: _draw_intro(ci)
 		S.CONFIGPAD: _draw_config(ci)
 	if main.paused:
-		if main.sandbox and main.tester().open:
+		if main.sandbox and (main.tester().open or main.tester().rever):   # REVER do Laboratório também pausa
 			main.tester().draw(ci)
 		else:
 			_draw_pause(ci)
