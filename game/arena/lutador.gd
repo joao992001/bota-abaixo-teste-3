@@ -89,6 +89,7 @@ var arena_ref: Node = null  # para textos e efeitos na tela
 var esp := {}               # golpe próprio em andamento ({} = nenhum): golpe, t, fase, acertou, erro, alvos_g, ...
 var esp_hbs: Array = []     # caixas deste tick, já no mundo: [Rect2, golpe, grupo]
 var esp_ar := true          # especial no ar (um por pulo)
+var seg_especial := true    # segurando o botão do especial (o Tchibum estoura ao soltar)
 var cd := {}                # recargas próprias (pesado, kit), em ticks
 var motor: Script = null    # bicho_<id>.gd (null = capivara: linha do tempo de golpes.gd)
 var giros := [24.0, 8.0, 14.0]   # giro de quem voa: rápido, devagar, lançado (pose_livre de cada vídeo)
@@ -98,8 +99,13 @@ var _uid := 0
 var _gq := ""               # quadro do golpe neste tick
 var _gl: Array = []         # linha do tempo em uso
 
+## Quanto do especial ▼/►/▲ já recarregou (0..1), para o placar: recarga do kit do bicho (regras_golpe.esp).
 func recarga_frac(k: String) -> float:
-	return 1.0 - float(recarga.get(k, 0)) / maxf(1.0, float(recarga_total.get(k, 1)))
+	var nome: String = entradas.get("especial", {}).get({"baixo": "baixo", "lado": "", "cima": "cima"}.get(k, k), "")
+	var tot := float(regras.get("esp", {}).get("recarga", {}).get(nome, 0))
+	if nome == "" or tot <= 0.0:
+		return 1.0
+	return 1.0 - float(cd.get(nome, 0)) / tot
 
 func configura(id: String, n: int, ctrl: Dictionary) -> void:
 	bicho = id
@@ -207,6 +213,7 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		pend.append(["pesado", dir, BUFFER])
 	if e.get("especial", false):
 		pend.append(["especial", dir, BUFFER])
+	seg_especial = e.get("especial_seg", true)
 	# ---- botões (tenta): cada aperto fica BUFFER ticks tentando, um independente do outro (roteiro dos vídeos)
 	var feitos := []
 	for p in pend:
@@ -508,8 +515,12 @@ func resolve(botao: String, dir: String) -> String:
 func tenta_golpe(botao: String, dir: String) -> bool:
 	if motor != null:
 		return motor.tenta(self, botao, dir)
-	if botao in ["especial", "super"]:
-		return false                      # kit da capivara: etapa 4c
+	return tenta_matriz(botao, dir)
+
+## A matriz pela linha do tempo (capivara: leve/pesado; o kit vai pelo motor bicho_capivara.gd).
+func tenta_matriz(botao: String, dir: String) -> bool:
+	if botao in ["especial", "super", "solta"]:
+		return false
 	if congela > 0 or travado > 0 or preso > 0 or semctrl > 0 or pouso > 0:
 		return false
 	var g := resolve(botao, dir)
@@ -590,6 +601,9 @@ func comeca_esp(nome: String, extra := {}) -> void:
 	estado = "esp"
 	ArenaGolpes.registra("%s: %s" % [nome_log(), golpes.get(nome, {}).get("nome", nome)])
 	ArenaGolpes.eventos.append([ArenaGolpes.t, "comeca", num, nome])
+
+func intangivel() -> bool:
+	return not esp.is_empty() and esp.get("intangivel", false)
 
 func fim_esp() -> void:
 	esp = {}
@@ -828,6 +842,30 @@ func _draw() -> void:
 func _debug(f: Font) -> void:
 	if debug:
 		draw_rect(Rect2(-LARG / 2.0, -ALT, LARG, ALT), Color(1, 0, 0, 0.9), false, 2.0)
+		# F1 (etapa 5): caixas de acerto deste tick (golpe da linha do tempo e golpe próprio/kit), com o nome
+		for cx in caixas_mundo() + esp_hbs:
+			var r: Rect2 = cx[0]
+			var lr := Rect2(r.position - position, r.size)
+			draw_rect(lr, Color(1.0, 0.55, 0.0, 0.28))
+			draw_rect(lr, Color(1.0, 0.45, 0.0, 0.95), false, 2.0)
+			draw_string(f, lr.position + Vector2(2, -4), String(cx[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#7a2a00"))
+		var gs := ""
+		if golpe != "":
+			gs = "%s t%d %s" % [golpe, gt, fase()]
+		elif not esp.is_empty():
+			gs = "%s t%d %s" % [esp["golpe"], int(esp["t"]), esp["fase"]]
+		var st := "%s %.0f%%" % [estado, dano]
+		for k in ["congela", "preso", "semctrl", "travado"]:
+			if int(get(k)) > 0:
+				st += " %s %d" % [k, int(get(k))]
+		if not esp.is_empty() and esp.get("armadura", false):
+			st += " ARMADURA"
+		for i in 2:
+			var tx: String = [gs, st][i]
+			if tx == "":
+				continue
+			draw_string_outline(f, Vector2(-150, 48 + 18 * i), tx, HORIZONTAL_ALIGNMENT_CENTER, 300, 15, 5, Color("#fffaf0"))
+			draw_string(f, Vector2(-150, 48 + 18 * i), tx, HORIZONTAL_ALIGNMENT_CENTER, 300, 15, Color("#7a2a00"))
 		var lw := largura_empurrao()
 		draw_rect(Rect2(-lw, -ALT * 0.5, lw * 2.0, 4.0), Color(0, 0.4, 1, 0.8))
 		var txt := "vx %d  vy %d  ar %d%s%s" % [vx, vy, pulos_ar, "  ESQ" if esq_t > 0 else "", "  pouso" if pouso > 0 else ""]

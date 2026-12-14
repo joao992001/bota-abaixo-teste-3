@@ -120,8 +120,60 @@ def capivara():
               "correndo": "ariete", "nota": "animatic.py: pode_encadear = acertou, segura ou volta, golpe leve; pulo "
                                              "cancela qualquer golpe que acertou na segura"}
     entradas = {"chao": {"leve": "cutucao", "leve_cima": "gancho", "leve_baixo": "rasteira", "pesado": "marretada"},
-                "ar": {"leve": "roda", "leve_cima": "gancho", "leve_baixo": "meteoro", "pesado": "pilao"}}
-    return poses, golpes, num, entradas, regras
+                "ar": {"leve": "roda", "leve_cima": "gancho", "leve_baixo": "meteoro", "pesado": "pilao"},
+                "especial": {"baixo": "tchibum", "cima": "geiser", "": "redemoinho"}}
+    # o KIT (kit_anim.py, CenaKit: _tchibum, _redemoinho, _geiser, _marretao): lógica portada em bicho_capivara.gd
+    import kit_anim as KA
+    trilhas = {}
+
+    def nome_pose(p):
+        p = dict(p)
+        q = _chave(p)
+        poses.setdefault(q, p)
+        return q
+
+    E_ = KA.ESP
+    trilhas["tch_prep"] = [nome_pose(KA.chaves(KA.TCH_PREP, t)) for t in range(E_["tchibum"]["prep"])]
+    trilhas["tch_sub"] = [nome_pose(dict(KA.GUARDA, _sub=True, _u=u, face="normal")) for u in range(E_["tchibum"]["max"])]
+    trilhas["tch_est"] = [nome_pose(KA.chaves(KA.TCH_EST, u)) for u in range(E_["tchibum"]["ativo"])]
+    trilhas["tch_volta"] = [nome_pose(KA.chaves(KA.TCH_VOLTA, u)) for u in range(E_["tchibum"]["volta"])]
+    trilhas["red_prep"] = [nome_pose(KA.chaves(KA.RED_PREP, t)) for t in range(E_["redemoinho"]["prep"])]
+    trilhas["red_gira"] = [nome_pose(KA.pose_gira(u)) for u in range(8)]
+    trilhas["red_volta"] = [nome_pose(KA.chaves(KA.RED_VOLTA, u)) for u in range(E_["redemoinho"]["volta"])]
+    trilhas["gei_prep"] = [nome_pose(KA.chaves(KA.GEI_PREP, t)) for t in range(E_["geiser"]["prep"])]
+    trilhas["gei_sobe"] = [nome_pose(KA.chaves(KA.GEI_SOBE, u)) for u in range(E_["geiser"]["sobe"])]
+    M_ = E_["marretao"]
+    trilhas["mar_prep"] = [nome_pose(dict(KA.chaves(KA.MAR_PREP, t), _gig=KA.escala_marreta(t))) for t in range(M_["prep"])]
+    trilhas["mar_ativo"] = [nome_pose(dict(KA.chaves(KA.MAR_ATIVO, u), _gig=M_["escala"])) for u in range(M_["ativo"])]
+    lst = []
+    for u in range(M_["volta"]):
+        p = KA.chaves(KA.MAR_VOLTA, u)
+        sg = KA.desincha(u)
+        p["_gig"] = sg
+        if u < 20:                                    # a cabeça gigante fica no chão enquanto desincha
+            p["tool"] = (20, -(16.3 * sg + 1), 4 + (46 * (u - 10) / 10 if u >= 10 else 0))
+        lst.append(nome_pose(p))
+    trilhas["mar_volta"] = lst
+    for k, v in KA.GOLPE.items():
+        base = E_.get(k, E_["redemoinho"])
+        num[k] = dict({c: v.get(c) for c in NUMEROS}, tipo="kit", prep=base.get("prep", 0), ativo=base.get("ativo", 0),
+                      segura=0, volta=base.get("volta", 0))
+    regras["motor"] = "capivara"
+    regras["esp"] = {
+        "recarga": {k: v["recarga"] for k, v in E_.items() if "recarga" in v},
+        "tchibum": {k: E_["tchibum"][k] for k in ("prep", "max", "min", "vel", "ativo", "volta")},
+        "redemoinho": {"prep": E_["redemoinho"]["prep"], "ativo": E_["redemoinho"]["ativo"],
+                       "volta": E_["redemoinho"]["volta"], "vel": E_["redemoinho"]["vel"],
+                       "batidas": list(E_["redemoinho"]["batidas"])},
+        "geiser": dict(E_["geiser"]), "marretao": dict(M_),
+        "armadura_tudo": True, "armadura_texto": "NÃO PARA!",
+        # números escritos direto no código do vídeo (CenaKit._tchibum, _redemoinho, _geiser, _marretao, acerta, empurra)
+        "tch_prep_passo": 3.0, "caixa_tchibum": [-30, -124, 30, 4], "tch_levanta": -80.0,
+        "caixa_redemoinho": [4, -74, 72, 0], "red_arrasta": 80.0, "red_freia": 8.0,
+        "caixa_jato": [-72, -48, 72, 4], "caixa_jato_topo": [-30, -10, 30, 0], "gei_sai_vy": -60.0,
+        "mar_zona_x0": 20.0, "caixa_marretao": [-110, 4], "parede": CO.G_ENCOSTA,
+        "nota": "kit_anim.py: números do kit da capivara (a lógica está em game/arena/bicho_capivara.gd)"}
+    return poses, golpes, num, entradas, regras, trilhas
 
 
 # ---------------------------------------------------------------- os outros bichos (golpes próprios, "esp")

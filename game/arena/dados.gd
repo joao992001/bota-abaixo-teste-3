@@ -44,3 +44,8 @@ static func quadros(id: String) -> Dictionary:
 	if _quadros.is_empty():
 		_quadros = ler("data/arena_teste/quadros.json")
 	return _quadros.get(id, {})
+
+## F5 (etapa 5): esquece o que leu, para reler data/ com o jogo aberto.
+static func recarrega() -> void:
+	_quadros = {}
+	_pulo_ar = -1.0

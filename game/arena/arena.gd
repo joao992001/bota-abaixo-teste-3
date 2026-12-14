@@ -14,7 +14,6 @@ var hud: ArenaHud
 var lutadores: Array[ArenaLutador] = []
 var ctrl := {}
 var debug := false
-var _f1 := false
 var autoteste := false
 var _foto := ""      # --arena-foto=caminho.png: tira uma captura depois de 90 quadros e sai (conferência)
 var _quadros := 0
@@ -22,6 +21,16 @@ var demo := false     # --arena-demo: os botões vêm do roteiro de demo.gd (ví
 var demo_log := false
 var demo_cena := {}   # --arena-demo=golpes: ArenaDemo.GOLPES (quem entra, onde, os botões)
 var fx: ArenaEfeitos
+# ---- ferramentas de treino (etapa 5): F2 câmera lenta · F3 boneco · F4 zera · F5 recarrega os números
+const LENTOS := [1, 2, 4, 8]
+const BONECOS := ["parado", "anda", "pula", "bate", "esquiva", "luta"]
+var lento := 1
+var boneco := "parado"
+var _teclas := {}
+var _acum: Array[Dictionary] = []
+var _frame := 0
+var aviso := ""
+var aviso_t := 0
 
 func _ready() -> void:
 	ctrl = ArenaDados.ctrl()
@@ -65,7 +74,16 @@ func _ready() -> void:
 			lutadores[i].dano = float(li["dano"])
 			lutadores[i].protege = 0
 		_camera(true)
+	if "--arena-demo=cenas" in OS.get_cmdline_user_args():
+		demo = true
+		for id in ["capivara", "tatu", "ariranha"]:
+			for c in ArenaDados.ler("data/arena_teste/rotas_%s.json" % id).get("cenas", []):
+				_demo_lista.append([id, c])
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--boneco="):
+			boneco = a.substr(9)
+		if a.begins_with("--lento="):
+			lento = int(a.substr(8))
 		if a.begins_with("--arena-foto="):
 			_foto = a.substr(13)
 			debug = "--debug" in OS.get_cmdline_user_args()
@@ -86,6 +104,9 @@ func _ready() -> void:
 func _physics_process(_dt: float) -> void:
 	if autoteste:
 		return
+	if not _demo_lista.is_empty():
+		_demo_cenas()
+		return
 	if demo:
 		tick(ArenaDemo.entradas(_quadros, demo_cena))
 		if demo_log and _quadros % 10 == 0:
@@ -104,12 +125,26 @@ func _physics_process(_dt: float) -> void:
 			get_viewport().get_texture().get_image().save_png(_foto)
 			get_tree().quit()
 			return
-	var f1 := Input.is_key_pressed(KEY_F1)
-	if f1 and not _f1:
+	if _tecla(KEY_F1):
 		debug = not debug
 		for f in lutadores:
 			f.debug = debug
-	_f1 = f1
+	if _tecla(KEY_F2):
+		lento = LENTOS[(LENTOS.find(lento) + 1) % LENTOS.size()]
+		_avisa("câmera lenta: 1/%d" % lento if lento > 1 else "velocidade normal")
+	if _tecla(KEY_F3):
+		boneco = BONECOS[(BONECOS.find(boneco) + 1) % BONECOS.size()]
+		_avisa("boneco: %s" % boneco)
+	if _tecla(KEY_F4):
+		for f in lutadores:
+			f.dano = 0.0
+			f.barra = 0.0
+			f.renasce(f.nasce)
+		_avisa("tudo zerado")
+	if _tecla(KEY_F5):
+		recarrega()
+	if aviso_t > 0:
+		aviso_t -= 1
 	# entrar / sair / trocar de bicho
 	for dev in PlayerInput.all_devices():
 		var dono := _de(dev)
@@ -131,8 +166,89 @@ func _physics_process(_dt: float) -> void:
 				Audio.play("menu_mover")
 	var entradas: Array[Dictionary] = []
 	for f in lutadores:
-		entradas.append(entrada_de(f.dono))
-	tick(entradas)
+		entradas.append(entrada_de(f.dono) if f.dono != "" else ArenaBoneco.entrada(self, f, boneco))
+	# câmera lenta: o jogo anda 1 tick a cada `lento` quadros; os apertos do meio não se perdem
+	if _acum.size() != entradas.size():
+		_acum = entradas.duplicate()
+	else:
+		for i in entradas.size():
+			var e := entradas[i]
+			for k in ["pulo", "esquiva", "baixo", "leve", "pesado", "especial"]:
+				if _acum[i].get(k, false):
+					e[k] = true
+			_acum[i] = e
+	_frame += 1
+	if _frame % lento != 0:
+		hud.queue_redraw()
+		return
+	tick(_acum)
+	_acum = []
+
+## -- --arena-demo=cenas: o jogo repete as cenas dos vídeos aprovados (capivara, tatu, ariranha), uma atrás da outra,
+## com o nome de cada uma; os mesmos botões que o autoteste confere. É o vídeo de demonstração dos golpes.
+var _demo_lista := []
+var _demo_i := -1
+var _demo: ArenaCena = null
+var _demo_folga := 0
+var _todos: Array[ArenaLutador] = []
+const NOME_BICHO := {"capivara": "CAPIVARA", "tatu": "TATU-BOLA", "ariranha": "ARIRANHA", "tamandua": "TAMANDUÁ"}
+
+func _demo_cenas() -> void:
+	if _todos.is_empty():
+		_todos = lutadores.duplicate()
+	if _demo == null or (_demo.acabou() and _demo_folga <= 0):
+		_demo_i += 1
+		if _demo_i >= _demo_lista.size():
+			get_tree().quit()
+			return
+		var id: String = _demo_lista[_demo_i][0]
+		var c: Dictionary = _demo_lista[_demo_i][1]
+		fx.itens.clear()
+		_demo = ArenaCena.prepara(self, _todos, c, id)
+		_demo_folga = 40
+		titulo = "%s · %s" % [NOME_BICHO.get(id, id), c["nome"]]
+		_camera(true)
+		hud.queue_redraw()
+	if not _demo.acabou():
+		_demo.passo(self)
+	else:
+		_demo_folga -= 1
+		var vazio: Array[Dictionary] = []
+		tick(vazio)
+
+var titulo := ""
+
+func _tecla(k: Key) -> bool:
+	var agora := Input.is_key_pressed(k)
+	var antes: bool = _teclas.get(k, false)
+	_teclas[k] = agora
+	return agora and not antes
+
+func _avisa(txt: String) -> void:
+	aviso = txt
+	aviso_t = 120
+	hud.queue_redraw()
+
+## F5: relê data/ (controller, golpes, bichos, mapa de golpes) e reconfigura cada bicho sem reiniciar:
+## mesmo lugar, mesmo dano, mesmo dono. Para ajustar números com o jogo aberto.
+func recarrega() -> void:
+	Data.ctrl = Data.read_json("data/controller.json")
+	Data.golpes = Data.read_json("data/golpes.json")
+	Data.quadros = Data.read_json("data/golpes_quadros.json")
+	ArenaGolpes.recarrega()
+	ArenaDados.recarrega()
+	ctrl = ArenaDados.ctrl()
+	for f in lutadores:
+		var p := f.position
+		var d := f.dano
+		var fc := f.face
+		var b := f.barra
+		f.configura(f.bicho, f.num, ctrl)
+		f.position = p
+		f.dano = d
+		f.face = fc
+		f.barra = b
+	_avisa("números recarregados de data/")
 
 func _de(dev: String) -> ArenaLutador:
 	for f in lutadores:
@@ -148,7 +264,7 @@ func entrada_de(dev: String) -> Dictionary:
 	return {"x": x, "y": y, "pulo": PlayerInput.dev_pressed(dev, "jump"), "pulo_seg": PlayerInput.dev_held(dev, "jump"),
 		"esquiva": PlayerInput.dev_pressed(dev, "dodge"), "baixo": PlayerInput.dev_pressed(dev, "down"),
 		"leve": PlayerInput.dev_pressed(dev, "hammer"), "pesado": PlayerInput.dev_pressed(dev, "heavy"),
-		"especial": PlayerInput.dev_pressed(dev, "item")}
+		"especial": PlayerInput.dev_pressed(dev, "item"), "especial_seg": PlayerInput.dev_held(dev, "item")}
 
 ## Um tick da arena com as entradas dadas (uma por lutador): movimento, empurrão, acertos, nocaute, câmera.
 func tick(entradas: Array[Dictionary]) -> void:
@@ -185,18 +301,35 @@ func _empurra() -> void:
 				var sg := (1.0 if d > 0.0 else -1.0) if d != 0.0 else float(-a.face)
 				a.position.x -= sg * m
 				b.position.x += sg * m
+	for a in lutadores:                           # Marretão (capivara): parede, quem encosta é afastado na hora
+		var pd: float = a.esp.get("parede", 0.0)
+		if pd <= 0.0:
+			continue
+		for b in lutadores:
+			if b == a or not b.esp.is_empty() or not b.no_chao or b.esq_t > 0:
+				continue
+			var d := b.position.x - a.position.x
+			var falta := pd - absf(d)
+			if falta > 0.0:
+				b.position.x += ((1.0 if d > 0.0 else -1.0) if d != 0.0 else float(a.face)) * falta
 
 ## Câmera de jogo de luta de plataforma: enquadra todos (com margem), aproxima/afasta entre zoom_min e zoom_max.
 func _camera(na_hora := false) -> void:
 	var sv: Array = mapa.cam.get("sempre_ve", [-640, -620, 640, 120])
+	var dc: Dictionary = mapa.cam.get("demo", {})          # demonstração dos golpes: câmera perto da briga
+	var perto := not _demo_lista.is_empty() and not dc.is_empty()
+	if perto:
+		var f0: ArenaLutador = lutadores[0]
+		sv = [f0.position.x - float(dc["meia_largura"]), f0.position.y - float(dc["altura"]), f0.position.x + float(dc["meia_largura"]), f0.position.y + 40.0]
 	var r := Rect2(float(sv[0]), float(sv[1]), float(sv[2]) - float(sv[0]), float(sv[3]) - float(sv[1]))
 	for f in lutadores:
 		if mapa.ko.has_point(f.position):
 			r = r.expand(f.position + Vector2(0, -36))
-	var margem := float(mapa.cam.get("margem", 220.0))
+	var margem := float(dc.get("margem", 120.0)) if perto else float(mapa.cam.get("margem", 220.0))
 	r = r.grow(margem)
 	r = r.grow_individual(0.0, 110.0, 0.0, 0.0)   # espaço para a faixa do HUD em cima
-	var z := clampf(minf(1920.0 / r.size.x, 1080.0 / r.size.y), float(mapa.cam.get("zoom_min", 0.85)), float(mapa.cam.get("zoom_max", 1.35)))
+	var z := clampf(minf(1920.0 / r.size.x, 1080.0 / r.size.y), float(mapa.cam.get("zoom_min", 0.85)),
+		float(dc.get("zoom_max", 2.2)) if perto else float(mapa.cam.get("zoom_max", 1.35)))
 	var alvo := r.get_center()
 	cam.position = alvo if na_hora else cam.position.lerp(alvo, 0.12)
 	cam.zoom = Vector2(z, z) if na_hora else cam.zoom.lerp(Vector2(z, z), 0.08)

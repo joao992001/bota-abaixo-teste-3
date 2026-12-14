@@ -1,0 +1,281 @@
+extends RefCounted
+## KIT DA CAPIVARA na arena (etapa 4): ▼ Tchibum, ► Redemoinho, ▲ Gêiser e ★ Marretão (SUPER), portados linha a linha
+## de art/src/personagens/kit_anim.py (CenaKit: tenta_, comeca_esp, fim_esp, _tchibum, _redemoinho, _geiser, _marretao,
+## acerta, empurra). A matriz (leve/pesado) continua na linha do tempo de golpes.gd (lutador.tenta_matriz).
+## Desenhos de cada tick: data/arena_teste/golpes_capivara.json → trilhas. Números: data/bichos/capivara.json →
+## golpes (tchibum, redemoinho, redemoinho_fim, geiser, marretao) e regras_golpe.esp.
+
+static func N(f: ArenaLutador) -> Dictionary:
+	return f.regras["esp"]
+
+static func _fx(f: ArenaLutador, d: Dictionary) -> Dictionary:
+	if f.arena_ref != null and f.arena_ref.has_method("efeito"):
+		f.arena_ref.efeito(d)
+	return d
+
+static func _fim_fx(e: Dictionary) -> void:
+	for k in ["poca", "lam", "zona", "jato", "giro"]:
+		var d: Dictionary = e.get(k, {})
+		if not d.is_empty() and not d.has("acaba"):
+			d["acaba"] = true
+
+# ---------------------------------------------------------------- botões
+static func tenta(f: ArenaLutador, botao: String, dir: String) -> bool:
+	if botao == "solta":                          # soltou o botão do Tchibum: estoura (depois do mínimo)
+		if not f.esp.is_empty() and f.esp["golpe"] == "tchibum":
+			f.esp["solta"] = true
+			return true
+		return false
+	if not f.esp.is_empty():
+		return false
+	if botao == "especial":
+		if f.congela > 0 or f.travado > 0 or f.preso > 0 or f.semctrl > 0 or f.pouso > 0 or not f.livre():
+			return false
+		var nome: String = {"baixo": "tchibum", "cima": "geiser"}.get(dir, "redemoinho")
+		if int(f.cd[nome]) > 0:
+			f.texto("recarregando", Color("#262320"))
+			return true
+		if not f.no_chao:
+			if not f.esp_ar or nome == "tchibum":
+				return false
+			f.esp_ar = false
+		comeca(f, nome)
+		return true
+	if botao == "super":
+		if f.congela > 0 or f.preso > 0 or f.semctrl > 0 or not f.livre() or not f.no_chao:
+			return false
+		if f.barra < 1.0:
+			f.texto("barra vazia", Color("#262320"))
+			return true
+		f.barra = 0.0
+		f.texto("SUPER!", Color("#c98a00"))
+		comeca(f, "marretao")
+		return true
+	return f.tenta_matriz(botao, dir)
+
+static func pulo_cancela(_f: ArenaLutador) -> bool:
+	return false
+
+static func comeca(f: ArenaLutador, nome: String) -> void:
+	# ninguém empurra quem está no kit (kit_anim.py: CenaKit.empurra); o Marretão empurra os outros (parede)
+	f.comeca_esp(nome, {"x0": f.position.x, "y0": f.position.y, "atravessa": true, "solta": false, "encheu": false,
+		"intangivel": false, "fase_k": "prep"})
+	f.vx = 0.0
+	if nome != "marretao":
+		f.cd[nome] = int(N(f)["recarga"][nome])
+
+static func _fim(f: ArenaLutador, ar := false) -> void:
+	_fim_fx(f.esp)
+	var vx0 := f.vx
+	f.fim_esp()
+	if ar:
+		f.esp_ar = false
+		f.vx = vx0
+	else:
+		f.vx = 0.0
+
+# ---------------------------------------------------------------- um tick
+static func tick(f: ArenaLutador, e: Dictionary) -> void:
+	match String(e["golpe"]):
+		"tchibum":
+			_tchibum(f, e)
+		"redemoinho":
+			_redemoinho(f, e)
+		"geiser":
+			_geiser(f, e)
+		"marretao":
+			_marretao(f, e)
+
+## ▼ Tchibum: mergulha, nada escondida (golpe não pega) enquanto segura, estoura para cima.
+static func _tchibum(f: ArenaLutador, e: Dictionary) -> void:
+	var q: Dictionary = N(f)["tchibum"]
+	var t: int = e["t"]
+	var y0: float = e["y0"]
+	if not f.seg_especial and e["fase_k"] == "sub":
+		e["solta"] = true                          # jogador de verdade: soltou o botão
+	match String(e["fase_k"]):
+		"prep":
+			e["fase"] = "prep"
+			f.mostra("tch_prep", t)
+			f.position.x += f.face * float(N(f)["tch_prep_passo"])
+			if t == 2:
+				e["poca"] = _fx(f, {"tipo": "poca", "t": 0, "dur": 100000, "x": f.position.x + f.face * 24.0, "y": y0, "cor": f.num})
+			if t == int(q["prep"]) - 1:
+				e["fase_k"] = "sub"
+				e["t0"] = t + 1
+				_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x + f.face * 18.0, y0), "n": 12, "seed": t})
+		"sub":
+			e["fase"] = "ativo"
+			var u: int = t - int(e["t0"])
+			f.position.x += f.face * float(q["vel"])
+			e["poca"]["x"] = f.position.x
+			f.mostra("tch_sub", u)
+			if u % 6 == 0:
+				_fx(f, {"tipo": "anel", "t": 0, "dur": 16, "p": Vector2(f.position.x, y0)})
+			if (e["solta"] and u >= int(q["min"])) or u >= int(q["max"]) - 1:
+				e["fase_k"] = "estouro"
+				e["t1"] = t + 1
+				_fx(f, {"tipo": "coluna", "t": -1, "dur": 26, "p": Vector2(f.position.x, y0), "seed": t})
+		"estouro":
+			e["fase"] = "ativo"
+			var u: int = t - int(e["t1"])
+			f.mostra("tch_est", u)
+			if u < int(q["ativo"]):
+				var cx: Array = N(f)["caixa_tchibum"]
+				f.esp_hbs.append([Rect2(f.position.x + float(cx[0]), y0 + float(cx[1]), float(cx[2]) - float(cx[0]),
+					float(cx[3]) - float(cx[1])), "tchibum", "a"])
+			if u == int(q["ativo"]) - 1:
+				e["fase_k"] = "volta"
+				e["t2"] = t + 1
+		_:
+			e["fase"] = "volta"
+			var u: int = t - int(e["t2"])
+			f.mostra("tch_volta", u)
+			if u == 9:
+				_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x, y0), "n": 8, "seed": t})
+			if u >= int(q["volta"]) - 1:
+				_fim(f)
+				return
+	e["intangivel"] = e["fase_k"] == "sub"
+
+## ► Redemoinho: gira deslizando na água; 2 batidas prendem e arrastam, a 3ª lança.
+static func _redemoinho(f: ArenaLutador, e: Dictionary) -> void:
+	var r: Dictionary = N(f)["redemoinho"]
+	var t: int = e["t"]
+	var prep := int(r["prep"])
+	var ativo := int(r["ativo"])
+	var vel := float(r["vel"])
+	var y0: float = e["y0"]
+	if t < prep:
+		e["fase"] = "prep"
+		f.mostra("red_prep", t)
+		if t == 2:
+			e["lam"] = _fx(f, {"tipo": "lamina", "t": 0, "dur": 100000, "x0": f.position.x - f.face * 20.0,
+				"x1": f.position.x + f.face * 20.0, "y": y0})
+			_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x, y0), "n": 8, "seed": t})
+		return
+	if t < prep + ativo:
+		e["fase"] = "ativo"
+		var u := t - prep
+		if u == 0:
+			e["giro"] = _fx(f, {"tipo": "giro", "t": 0, "dur": 100000, "dono": f})
+		f.position.x += f.face * vel
+		if e.has("lam"):
+			e["lam"]["x1"] = f.position.x + f.face * 20.0
+		f.mostra("red_gira", u % 8)
+		var bat: Array = r["batidas"]
+		if float(u) in bat or u in bat:
+			var ultima: bool = u == int(bat[bat.size() - 1])
+			f.esp_hbs.append([f.ret_mundo(N(f)["caixa_redemoinho"]), "redemoinho_fim" if ultima else "redemoinho", "b%d" % u])
+		if f.arena_ref != null:
+			for o in f.arena_ref.lutadores:
+				if e["arrasta"].has(o.num) and o.preso > 0 and o.no_chao:
+					o.position.x = f.position.x + f.face * float(N(f)["red_arrasta"])     # preso no redemoinho: vai junto
+					o.vx = f.face * vel * 60.0
+		return
+	e["fase"] = "volta"
+	var u := t - prep - ativo
+	if u == 0 and e.has("giro"):
+		e["giro"]["acaba"] = true
+	f.position.x += f.face * vel * maxf(0.0, 1.0 - u / float(N(f)["red_freia"]))
+	if e.has("lam"):
+		e["lam"]["x1"] = f.position.x + f.face * 20.0
+	f.mostra("red_volta", u)
+	if u == 0:
+		_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x + f.face * 24.0, y0), "n": 10, "seed": t, "frente": f.face})
+	if u >= int(r["volta"]) - 1:
+		_fim(f)
+
+## ▲ Gêiser: o jato lança quem está do lado e leva a capivara para o alto.
+static func _geiser(f: ArenaLutador, e: Dictionary) -> void:
+	var g: Dictionary = N(f)["geiser"]
+	var t: int = e["t"]
+	var prep := int(g["prep"])
+	var y0: float = e["y0"]
+	var x0: float = e["x0"]
+	if t < prep:
+		e["fase"] = "prep"
+		f.mostra("gei_prep", t)
+		if t == 0:
+			e["poca"] = _fx(f, {"tipo": "poca", "t": 0, "dur": 100000, "x": f.position.x, "y": y0, "cor": f.num, "bolhas": true})
+		return
+	e["fase"] = "ativo"
+	var u := t - prep
+	if u == 0:
+		e["jato"] = _fx(f, {"tipo": "jato", "t": 0, "dur": 100000, "x": f.position.x, "y": y0, "topo": 0.0})
+	var sobe := float(g["sobe"])
+	var yy: float = y0 - float(g["alt"]) * (1.0 - pow(1.0 - minf(1.0, (u + 1) / sobe), 2.0))
+	f.vy = (yy - f.position.y) * 60.0
+	f.position.y = yy
+	f.no_chao = absf(yy - y0) < 0.01
+	e["jato"]["topo"] = yy - y0
+	f.mostra("gei_sobe", u)
+	if u < int(g["jato"]):
+		var a: Array = N(f)["caixa_jato"]
+		var b: Array = N(f)["caixa_jato_topo"]
+		f.esp_hbs.append([Rect2(x0 + float(a[0]), y0 + float(a[1]), float(a[2]) - float(a[0]), float(a[3]) - float(a[1])), "geiser", "a"])
+		f.esp_hbs.append([Rect2(x0 + float(b[0]), yy + float(b[1]), float(b[2]) - float(b[0]), y0 + float(b[3]) - yy - float(b[1])), "geiser", "a"])
+	if u >= int(g["sobe"]) - 1:
+		f.vy = float(N(f)["gei_sai_vy"])
+		_fim(f, true)
+
+## ★ Marretão (SUPER): a marreta incha (aguenta golpe e não para), crava e faz KABUM! na faixa toda.
+static func _marretao(f: ArenaLutador, e: Dictionary) -> void:
+	var m: Dictionary = N(f)["marretao"]
+	var t: int = e["t"]
+	var prep := int(m["prep"])
+	var ativo := int(m["ativo"])
+	var y0: float = e["y0"]
+	e["armadura"] = t < prep
+	e["parede"] = float(N(f)["parede"]) if f.no_chao else 0.0
+	if t < prep:
+		e["fase"] = "prep"
+		f.mostra("mar_prep", t)
+		if t == 2:
+			var a := f.position.x + f.face * float(N(f)["mar_zona_x0"])
+			var b := f.position.x + f.face * (float(N(f)["mar_zona_x0"]) + float(m["alcance"]))
+			e["zx0"] = minf(a, b)
+			e["zx1"] = maxf(a, b)
+			e["zona"] = _fx(f, {"tipo": "zona", "t": 0, "dur": 100000, "x0": e["zx0"], "x1": e["zx1"], "y": y0, "cor": f.num, "some": true})
+		return
+	if t < prep + ativo:
+		e["fase"] = "ativo"
+		var u := t - prep
+		f.mostra("mar_ativo", u)
+		var x0: float = e["zx0"]
+		var x1: float = e["zx1"]
+		if u == 1:
+			e["zona"]["acaba"] = true
+			_fx(f, {"tipo": "racha", "t": 0, "dur": 60, "x0": x0, "x1": x1, "y": y0, "seed": t})
+			_fx(f, {"tipo": "kabum", "t": 0, "dur": 16, "p": Vector2(x0 + (x1 - x0) * (0.78 if f.face > 0 else 0.22), y0 - 150.0), "cor": f.num})
+			_fx(f, {"tipo": "lascas", "t": 0, "dur": 24, "p": Vector2((x0 + x1) / 2.0, y0), "seed": t})
+			if f.arena_ref != null and f.arena_ref.has_method("tremor"):
+				f.arena_ref.tremor(14)
+		if u >= 1:
+			var cx: Array = N(f)["caixa_marretao"]
+			f.esp_hbs.append([Rect2(x0, y0 + float(cx[0]), x1 - x0, float(cx[1]) - float(cx[0])), "marretao", "a"])
+		return
+	e["fase"] = "volta"
+	var u := t - prep - ativo
+	f.mostra("mar_volta", u)
+	if u == 14:
+		_fx(f, {"tipo": "pof", "t": 0, "dur": 14, "p": Vector2(f.position.x + f.face * 60.0, y0 - 20.0)})
+	if u >= int(m["volta"]) - 1:
+		_fim(f)
+
+## Acertou alguém com o kit (kit_anim.py: CenaKit.acerta, depois do acerto comum).
+static func acertou(a: ArenaLutador, b: ArenaLutador, g: Dictionary) -> void:
+	var e := a.esp
+	e["acertou"] = true
+	if e["golpe"] == "tchibum":                  # o estouro levanta quem estava em cima da poça
+		b.position.y = minf(b.position.y, float(e["y0"]) + float(N(a)["tch_levanta"]))
+		b.no_chao = false
+	if e["golpe"] == "redemoinho" and g["nome"] == "Redemoinho":
+		e["arrasta"][b.num] = true
+
+## Barrinha de quem acertou com o kit: só o 1º acerto de cada especial enche (+10%).
+static func barra_ganho(a: ArenaLutador, _g: Dictionary, _padrao: float) -> float:
+	if a.esp.get("encheu", false):
+		return 0.0
+	a.esp["encheu"] = true
+	return 0.1

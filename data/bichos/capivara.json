@@ -260,6 +260,86 @@
       "paira": null,
       "zera_vx": null,
       "encadeia": {}
+    },
+    "tchibum": {
+      "nome": "Tchibum",
+      "botao": "pesado",
+      "prep": 10,
+      "ativo": 4,
+      "segura": 0,
+      "volta": 20,
+      "congela": 5,
+      "atordoa": null,
+      "dano": 8,
+      "angulo": 85,
+      "forca": 950,
+      "forca_por": 10.0,
+      "reacao": "lancado",
+      "tipo": "kit"
+    },
+    "redemoinho": {
+      "nome": "Redemoinho",
+      "botao": "leve",
+      "prep": 6,
+      "ativo": 24,
+      "segura": 0,
+      "volta": 14,
+      "congela": 2,
+      "atordoa": 10,
+      "dano": 2,
+      "angulo": 0,
+      "forca": 0,
+      "forca_por": 0.0,
+      "reacao": "encolhe",
+      "tipo": "kit"
+    },
+    "redemoinho_fim": {
+      "nome": "Redemoinho!",
+      "botao": "pesado",
+      "prep": 6,
+      "ativo": 24,
+      "segura": 0,
+      "volta": 14,
+      "congela": 4,
+      "atordoa": null,
+      "dano": 4,
+      "angulo": 30,
+      "forca": 760,
+      "forca_por": 8.0,
+      "reacao": "lancado",
+      "tipo": "kit"
+    },
+    "geiser": {
+      "nome": "Gêiser",
+      "botao": "pesado",
+      "prep": 5,
+      "ativo": 0,
+      "segura": 0,
+      "volta": 0,
+      "congela": 4,
+      "atordoa": null,
+      "dano": 6,
+      "angulo": 80,
+      "forca": 900,
+      "forca_por": 9.0,
+      "reacao": "lancado",
+      "tipo": "kit"
+    },
+    "marretao": {
+      "nome": "Marretão",
+      "botao": "pesado",
+      "prep": 24,
+      "ativo": 4,
+      "segura": 0,
+      "volta": 40,
+      "congela": 8,
+      "atordoa": null,
+      "dano": 18,
+      "angulo": 45,
+      "forca": 1300,
+      "forca_por": 16.0,
+      "reacao": "lancado",
+      "tipo": "kit"
     }
   },
   "entradas": {
@@ -274,6 +354,11 @@
       "leve_cima": "gancho",
       "leve_baixo": "meteoro",
       "pesado": "pilao"
+    },
+    "especial": {
+      "baixo": "tchibum",
+      "cima": "geiser",
+      "": "redemoinho"
     }
   },
   "regras_golpe": {
@@ -286,6 +371,85 @@
     "termina_ao_pousar": false,
     "recarga_pesado": 54,
     "correndo": "ariete",
-    "nota": "animatic.py: pode_encadear = acertou, segura ou volta, golpe leve; pulo cancela qualquer golpe que acertou na segura"
+    "nota": "animatic.py: pode_encadear = acertou, segura ou volta, golpe leve; pulo cancela qualquer golpe que acertou na segura",
+    "motor": "capivara",
+    "esp": {
+      "recarga": {
+        "tchibum": 240,
+        "redemoinho": 150,
+        "geiser": 180
+      },
+      "tchibum": {
+        "prep": 10,
+        "max": 40,
+        "min": 6,
+        "vel": 5.0,
+        "ativo": 4,
+        "volta": 20
+      },
+      "redemoinho": {
+        "prep": 6,
+        "ativo": 24,
+        "volta": 14,
+        "vel": 10.0,
+        "batidas": [
+          0,
+          8,
+          16
+        ]
+      },
+      "geiser": {
+        "prep": 5,
+        "jato": 6,
+        "sobe": 18,
+        "alt": 224,
+        "recarga": 180
+      },
+      "marretao": {
+        "prep": 24,
+        "ativo": 4,
+        "volta": 40,
+        "alcance": 192,
+        "escala": 2.4
+      },
+      "armadura_tudo": true,
+      "armadura_texto": "NÃO PARA!",
+      "tch_prep_passo": 3.0,
+      "caixa_tchibum": [
+        -30,
+        -124,
+        30,
+        4
+      ],
+      "tch_levanta": -80.0,
+      "caixa_redemoinho": [
+        4,
+        -74,
+        72,
+        0
+      ],
+      "red_arrasta": 80.0,
+      "red_freia": 8.0,
+      "caixa_jato": [
+        -72,
+        -48,
+        72,
+        4
+      ],
+      "caixa_jato_topo": [
+        -30,
+        -10,
+        30,
+        0
+      ],
+      "gei_sai_vy": -60.0,
+      "mar_zona_x0": 20.0,
+      "caixa_marretao": [
+        -110,
+        4
+      ],
+      "parede": 88,
+      "nota": "kit_anim.py: números do kit da capivara (a lógica está em game/arena/bicho_capivara.gd)"
+    }
   }
 }

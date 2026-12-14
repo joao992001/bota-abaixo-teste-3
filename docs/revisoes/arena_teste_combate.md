@@ -37,8 +37,20 @@ arte nova (adesivo). O jogo antigo fica como está. Objetivo: **lapidar o combat
    - `lutador.gd` escolhe o quadro como a `pose_livre` (esquiva → pouso → ar → corre → parado); rótulo P1–P4 em cima.
    - Vídeo do jogo de verdade: `art/out/arena/arena_etapa3.mp4` (roteiro de botões em `game/arena/demo.gd`; gravar com
      `game/override.cfg` temporário de 1920×1080 e `--write-movie`, ver o topo de `demo.gd`).
-4. **Combate** — golpes leves/pesados/aéreos e esquiva de cada bicho, com acerto, empurrão, porcentagem e lançamento; depois o kit (▼ ► ▲ ★).
-5. **Ferramentas de lapidar** — mostrar caixas de acerto, câmera lenta, boneco de treino, trocar de bicho na hora, ler números de novo sem reiniciar.
+4. **Combate** *(feito para capivara, tatu e ariranha, 2026-12-14; tamanduá espera o usuário aprovar o vídeo)* —
+   matriz (leve, pesado, aéreos) + kit (▼ ► ▲ ★) de cada bicho, tirados do Python por tick:
+   - `python3 art/src/personagens/golpes_arena.py` → poses em `game/assets/arena/bichos/<id>/g*.png`,
+     `data/arena_teste/golpes_<id>.json` (linha do tempo: pose, caixas, passo, trilhas do kit) e `data/bichos/<id>.json`
+     (números e `regras`); `rotas_arena.py` → `data/arena_teste/rotas_<id>.json` (rotas garantidas e cenas do vídeo
+     gravadas pelo Python: entrada por tick + resultado).
+   - Godot: `lutador.gd` (matriz), `golpes.gd` (resolvedor: congelada, preso, sem controle, lançamento, choque,
+     proteção/armadura, buffer), motor do kit por bicho `bicho_<motor>.gd` (`regras.motor` no json).
+   - Prova: o autoteste refaz cada rota e cada cena do vídeo e confere acerto, % e posição com o Python
+     (`cena.gd` toca uma cena; a demo usa o mesmo).
+5. **Ferramentas de lapidar** *(feito)* — F1 caixas e números · F2 câmera lenta (1/2, 1/4, 1/8) · F3 boneco de treino
+   (parado, anda, pula, bate, esquiva, luta; ritmo em `mapa.json` → `boneco`) · F4 zera % e barra · F5 relê os números
+   (`data/`) sem reiniciar · START troca de bicho. No executável, uma pasta `data/` ao lado do `.exe` vale por cima da
+   de dentro (F5 relê dela).
 
 ## Mapa (data/arena_teste/mapa.json)
 | Nível | O quê | Tipo | Largura | Altura |

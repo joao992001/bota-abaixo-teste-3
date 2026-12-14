@@ -339,3 +339,7 @@ static func acertou(a: ArenaLutador, b: ArenaLutador, g: Dictionary) -> void:
 	if a.esp["golpe"] == "cambalhota" and g["botao"] == "leve":
 		var ar: Array = N(a)["camb_arrasta"]
 		a.esp["arrasta"][b.num] = [maxf(float(ar[0]), (b.position.x - a.position.x) * a.face), float(ar[1])]
+
+## Barrinha de quem acertou com um golpe próprio (o vídeo: +20% pesado, +10% leve; a família do Bando não enche)
+static func barra_ganho(_a: ArenaLutador, g: Dictionary, padrao: float) -> float:
+	return 0.0 if g.get("familia", false) else padrao

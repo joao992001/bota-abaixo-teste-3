@@ -48,11 +48,18 @@ func _draw() -> void:
 	for i in n:
 		_cartao(arena.lutadores[i], Rect2(xs[i], CARD_Y, CARD_W, CARD_H))
 	Kit.text(self, Vector2(0, 62), "ARENA DE TESTE", 30, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 8)
-	var ajuda := "◄► anda · PULAR pula (segure = mais alto; no ar, pulo extra) · ▼ desce do andaime / cai mais rápido · " \
-		+ "ESQUIVA + direção · START troca de bicho · F1 caixas e números · VOLTAR sai"
-	Kit.text(self, Vector2(0, 1058), ajuda, 22, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 7)
+	var ajuda := "◄► anda · PULAR (segure = mais alto) · LEVE · PESADO · ESPECIAL + direção · LEVE+PESADO = SUPER · " \
+		+ "ESQUIVA + direção · START troca de bicho · VOLTAR sai"
+	Kit.text(self, Vector2(0, 1030), ajuda, 20, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 7)
+	var ferr := "F1 caixas e números · F2 câmera lenta (1/%d) · F3 boneco: %s · F4 zera · F5 recarrega os números" % [
+		arena.lento, arena.boneco]
+	Kit.text(self, Vector2(0, 1060), ferr, 18, Color("#ffe9a8"), HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 6)
+	if arena.titulo != "":
+		Kit.text(self, Vector2(0, 160), arena.titulo, 40, Color("#ffe9a8"), HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 9)
+	if arena.aviso_t > 0:
+		Kit.text(self, Vector2(0, 150), arena.aviso, 30, Color("#ffe9a8"), HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 8)
 	if arena.debug:
-		Kit.text(self, Vector2(0, 186), "F1: caixa vermelha = corpo 48×72 · barra azul = caixa de empurrão · zoom %.2f" % arena.cam.zoom.x,
+		Kit.text(self, Vector2(0, 186), "F1: vermelho = corpo 48×72 · azul = empurrão · laranja = caixa de acerto · zoom %.2f" % arena.cam.zoom.x,
 			18, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 6)
 
 func _cartao(f: ArenaLutador, r: Rect2) -> void:

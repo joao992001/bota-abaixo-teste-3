@@ -68,6 +68,22 @@
       896,
       80
     ],
-    "nota_camera": "sempre_ve = retângulo [x0,y0,x1,y1] que a câmera nunca corta (laje, andaimes, viga e o gancho); depois enquadra quem estiver fora dele."
+    "nota_camera": "sempre_ve = retângulo [x0,y0,x1,y1] que a câmera nunca corta (laje, andaimes, viga e o gancho); depois enquadra quem estiver fora dele.",
+    "demo": {
+      "nota": "--arena-demo=cenas: enquadra a briga (px em volta do 1º lutador)",
+      "meia_largura": 260.0,
+      "altura": 260.0,
+      "margem": 90.0,
+      "zoom_max": 2.2
+    }
+  },
+  "boneco": {
+    "nota": "boneco de treino (F3, game/arena/boneco.gd): ritmo em ticks de 1/60 s e distâncias em px",
+    "anda_ticks": 90,
+    "pula_cada": 60,
+    "bate_cada": 45,
+    "pesado_cada": 4,
+    "perto": 150.0,
+    "luta_perto": 120.0
   }
 }

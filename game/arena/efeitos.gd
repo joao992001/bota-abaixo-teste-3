@@ -4,6 +4,9 @@ extends Node2D
 ## poeira da onda do Pilão e textos curtos ("recarregando", "quica!", o dano). Tudo dura poucos ticks.
 
 const INK := Color("#2a1a2e")
+const AGUA := Color("#86d6e8")
+const AGUA_D := Color("#4aa9c6")
+const AGUA_L := Color("#d6f4fa")
 const CREME := Color("#fffaf0")
 var itens: Array = []        # {tipo, p, t, dur, ...}
 
@@ -12,7 +15,7 @@ func passo() -> void:
 		it["t"] += 1
 		if it.get("acaba", false) and not it.has("t_fim"):     # a faixa do Bando: some em 8 ticks depois do fim
 			it["t_fim"] = it["t"]
-			it["dur"] = it["t"] + 8
+			it["dur"] = it["t"] + int(it.get("some_em", {"poca": 10, "lamina": 20, "jato": 12, "giro": 4, "zona": 1}.get(it["tipo"], 8)))
 	itens = itens.filter(func(it): return it["t"] < it["dur"])
 	queue_redraw()
 
@@ -30,6 +33,150 @@ func choque(p: Vector2, pesado: bool) -> void:
 func onda(p: Vector2, face: int) -> void:
 	itens.append({"tipo": "onda", "p": p, "t": 0, "dur": 18, "face": face})
 
+## Fim gradual dos efeitos que duram o golpe todo (1 → 0 depois do "acaba").
+func _some(it: Dictionary, n: float) -> float:
+	return 1.0 if not it.has("t_fim") else maxf(0.0, 1.0 - float(it["t"] - it["t_fim"]) / n)
+
+func _gotas(c: Vector2, seed_: int, n: int, idade: int, vmin: float, vmax: float, a0: float, a1: float, vida := 22) -> void:
+	var rnd := RandomNumberGenerator.new()
+	rnd.seed = seed_
+	for i in n:
+		var a := deg_to_rad(rnd.randf_range(a0, a1))
+		var v := rnd.randf_range(vmin, vmax)
+		var r := rnd.randf_range(1.8, 3.2) * (1.0 - 0.5 * idade / vida)
+		var p := c + Vector2(cos(a) * v * idade, sin(a) * v * idade + 0.5 * 0.75 * idade * idade)
+		if p.y > c.y + 1.0 or idade > vida:
+			continue
+		draw_circle(p, r + 1.0, AGUA_D)
+		draw_circle(p, r, AGUA)
+
+func _coluna(x: float, y: float, topo: float, larg: float) -> void:
+	var pts := PackedVector2Array([Vector2(x - larg - 5.0, y + 2.0), Vector2(x - larg, y + topo * 0.5), Vector2(x - larg * 0.7, y + topo),
+		Vector2(x, y + topo - 9.0), Vector2(x + larg * 0.7, y + topo), Vector2(x + larg, y + topo * 0.5), Vector2(x + larg + 5.0, y + 2.0)])
+	draw_colored_polygon(pts, Color(AGUA, 0.93))
+	draw_polyline(PackedVector2Array([Vector2(x - 5.0, y + topo + 8.0), Vector2(x - 7.0, y + topo * 0.5), Vector2(x - 4.0, y - 2.0)]), AGUA_L, 3.0)
+
+func _agua(it: Dictionary) -> void:
+	var idade: int = it["t"]
+	match it["tipo"]:
+		"poca":
+			var sc := minf(1.0, 0.35 + idade / 4.0) * _some(it, 10.0)
+			var rx := 30.0 * sc
+			var c := Vector2(it["x"], it["y"])
+			draw_set_transform(c, 0.0, Vector2(1.0, 0.24))
+			draw_circle(Vector2(0, 5), rx + 2.6, Data.COLORS[int(it["cor"]) % Data.COLORS.size()])
+			draw_circle(Vector2(0, 3), rx, AGUA_D)
+			draw_circle(Vector2.ZERO, rx * 0.9, AGUA)
+			draw_set_transform(Vector2.ZERO)
+			if it.get("bolhas", false) and not it.has("t_fim"):
+				for i in 5:
+					var bx := -24.0 + fmod(37.0 * (i + 1) + 13.0 * (idade / 2), 48.0)
+					draw_arc(c + Vector2(bx, -4.0 - fmod(idade * 3.0 + i * 7.0, 22.0)), 2.0, 0, TAU, 10, AGUA_D, 1.3)
+		"anel":
+			var u := idade / 16.0
+			draw_set_transform(it["p"] + Vector2(0, 0.5), 0.0, Vector2(1.0, (6.0 + 5.0 * u) / (26.0 + 26.0 * u)))
+			draw_arc(Vector2.ZERO, 26.0 + 26.0 * u, 0, TAU, 32, Color(AGUA_D, 1.0 - u), 2.2 * (1.0 - u) * 4.0)
+			draw_set_transform(Vector2.ZERO)
+		"lamina":
+			var op := _some(it, 20.0)
+			var x0: float = minf(it["x0"], it["x1"])
+			var x1: float = maxf(it["x0"], it["x1"])
+			draw_rect(Rect2(x0, it["y"] - 3.0, x1 - x0, 5.0), Color(AGUA, 0.95 * op))
+			var x := x0 + 10.0
+			while x < x1 - 10.0:
+				draw_line(Vector2(x, it["y"] - 1.2), Vector2(minf(x + 7.0, x1 - 10.0), it["y"] - 1.2), Color(AGUA_L, op), 1.2)
+				x += 13.0
+		"espirra":
+			var fr: int = it.get("frente", 0)
+			var a0 := -170.0 if fr == 0 else (-80.0 if fr > 0 else -160.0)
+			var a1 := -10.0 if fr == 0 else (-20.0 if fr > 0 else -100.0)
+			_gotas(it["p"], int(it["seed"]), int(it["n"]), idade, 4.0, 9.0, a0, a1)
+		"coluna":
+			var h := 126.0 * minf(1.0, (idade + 1) / 3.0) if idade < 7 else 126.0 * maxf(0.0, 1.0 - (idade - 7) / 9.0)
+			if h > 4.0 and idade < 16:
+				_coluna(it["p"].x, it["p"].y, -h, 18.0)
+			_gotas(it["p"], int(it["seed"]), 16, idade, 5.0, 11.0, -165.0, -15.0)
+		"jato":
+			var topo: float = it["topo"]
+			var larg := 16.0
+			if it.has("t_fim"):
+				var q := float(idade - int(it["t_fim"])) / 12.0
+				topo *= (1.0 - q)
+				larg *= (1.0 - 0.4 * q)
+			_coluna(it["x"], it["y"], minf(-6.0, topo), larg)
+			if idade < 30:
+				_gotas(Vector2(it["x"], it["y"]), 7, 14, idade, 4.0, 8.0, -175.0, -5.0, 26)
+		"giro":
+			var f: Node2D = it["dono"]
+			if not is_instance_valid(f):
+				return
+			for i in 3:
+				var dy: float = [-10.0, -34.0, -58.0][i]
+				var rx: float = [38.0, 42.0, 36.0][i]
+				var c: Vector2 = f.position + Vector2(0, dy)
+				draw_set_transform(c, 0.0, Vector2(1.0, 0.22))
+				for j in 6:                                  # anel tracejado girando
+					var a := float(j) / 6.0 * TAU + idade * 0.35 + i
+					draw_arc(Vector2.ZERO, rx, a, a + 0.75, 8, Color(AGUA if sin(a + 0.4) > 0.0 else AGUA_D, 0.9), [4.0, 3.4, 2.8][i] * 4.0)
+				draw_set_transform(Vector2.ZERO)
+		"zona":
+			if it.has("t_fim"):
+				return
+			var cor: Color = Data.COLORS[int(it["cor"]) % Data.COLORS.size()]
+			var op := 0.7 + 0.3 * sin(idade * 0.9)
+			var x0: float = it["x0"]
+			var x1: float = it["x1"]
+			var y: float = it["y"]
+			draw_rect(Rect2(x0, y - 3.0, x1 - x0, 8.0), Color(CREME, 0.9 * op))
+			var x := x0 + 4.0
+			while x < x1:
+				draw_colored_polygon(PackedVector2Array([Vector2(x, y - 3), Vector2(x + 6, y - 3), Vector2(x, y + 5), Vector2(x - 6, y + 5)]), Color(cor, op))
+				x += 12.0
+			draw_rect(Rect2(x0, y - 3.0, x1 - x0, 8.0), Color(cor, op), false, 1.6)
+			for q in [0.3, 0.7]:
+				var sx: float = x0 + (x1 - x0) * q
+				var sy := y - 54.0 + 4.0 * sin(idade * 0.6)
+				draw_line(Vector2(sx, sy), Vector2(sx, y - 16.0), Color(cor, op), 3.0)
+				draw_colored_polygon(PackedVector2Array([Vector2(sx, y - 16.0), Vector2(sx - 4.4, y - 23.0), Vector2(sx + 4.4, y - 23.0)]), Color(cor, op))
+		"racha":
+			var op := 1.0 if idade < 40 else (60.0 - idade) / 20.0
+			var rnd := RandomNumberGenerator.new()
+			rnd.seed = int(it["seed"])
+			var x := float(it["x0"]) + 4.0
+			while x < float(it["x1"]):
+				var y: float = it["y"]
+				var p1 := Vector2(x + rnd.randf_range(-7, 7), y + 9.0)
+				draw_polyline(PackedVector2Array([Vector2(x, y + 3.0), p1, p1 + Vector2(rnd.randf_range(-7, 7), 7.0)]), Color(INK, 0.7 * op), 2.0)
+				x += 12.0
+		"kabum":
+			var s := minf(1.0, idade / 3.0) * (1.0 + 0.15 * maxf(0.0, 1.0 - idade / 6.0))
+			var a := 1.0 if idade < 12 else (16.0 - idade) / 4.0
+			var cor: Color = Data.COLORS[int(it["cor"]) % Data.COLORS.size()]
+			draw_colored_polygon(_estrela(it["p"], 62.0 * s, 12, 0.1), Color(INK, a))
+			draw_colored_polygon(_estrela(it["p"], 56.0 * s, 12, 0.1), Color(cor, a))
+			draw_colored_polygon(_estrela(it["p"], 44.0 * s, 12, 0.1), Color(CREME, a))
+			var f := ThemeDB.fallback_font
+			draw_string_outline(f, it["p"] + Vector2(-90, 10.0 * s), "KABUM!", HORIZONTAL_ALIGNMENT_CENTER, 180, int(30 * s) + 1, 6, Color(CREME, a))
+			draw_string(f, it["p"] + Vector2(-90, 10.0 * s), "KABUM!", HORIZONTAL_ALIGNMENT_CENTER, 180, int(30 * s) + 1, Color(INK, a))
+		"lascas":
+			var rnd := RandomNumberGenerator.new()
+			rnd.seed = int(it["seed"])
+			for i in 9:
+				var vx := rnd.randf_range(-5, 5)
+				var vy := rnd.randf_range(-11, -5)
+				var ang := deg_to_rad(rnd.randf_range(0, 180) + idade * 25.0)
+				var p: Vector2 = it["p"] + Vector2(vx * idade, vy * idade + 0.45 * idade * idade)
+				if p.y > it["p"].y + 2.0:
+					continue
+				draw_set_transform(p, ang)
+				draw_rect(Rect2(-5, -3, 10, 6), Color("#d9c7a6"))
+				draw_rect(Rect2(-5, 1, 10, 2), Color("#a88f68"))
+				draw_set_transform(Vector2.ZERO)
+		"pof":
+			var u := idade / 14.0
+			for d in [[0, 0, 7], [9, -5, 5], [-8, -6, 5], [4, 8, 4]]:
+				draw_circle(it["p"] + Vector2(d[0], d[1]) * (1.0 + 2.0 * u), d[2] * (1.0 + u), Color(CREME, 0.95 * (1.0 - u)))
+
 func _estrela(c: Vector2, r: float, pontas: int, giro: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	for i in pontas * 2:
@@ -40,8 +187,10 @@ func _estrela(c: Vector2, r: float, pontas: int, giro: float) -> PackedVector2Ar
 func _draw() -> void:
 	var f := ThemeDB.fallback_font
 	for it in itens:
+		if int(it["t"]) < 0:
+			continue
 		var k: float = float(it["t"]) / float(it["dur"])
-		var p: Vector2 = it["p"]
+		var p: Vector2 = it.get("p", Vector2.ZERO)
 		match it["tipo"]:
 			"texto":
 				var y := p + Vector2(-120, -30.0 * k)
@@ -62,6 +211,8 @@ func _draw() -> void:
 					var d := Vector2(cos(ang), sin(ang))
 					draw_line(p + d * r * 0.4, p + d * r, Color(INK, a), 6.0)
 					draw_line(p + d * r * 0.4, p + d * r, Color(CREME, a), 3.0)
+			"poca", "anel", "lamina", "espirra", "coluna", "jato", "giro", "zona", "racha", "kabum", "lascas", "pof":
+				_agua(it)       # capivara: kit da água (kit_anim.py: fx_atras / fx_frente)
 			"berro":      # ariranha: 3 arcos brancos saindo da boca (um lado ou os dois)
 				var idade: int = it["t"]
 				var lados: Array = [it["face"]] if it["lado"] else [1, -1]

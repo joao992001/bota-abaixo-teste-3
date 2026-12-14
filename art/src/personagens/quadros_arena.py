@@ -149,7 +149,11 @@ def _svg(bicho, pose, col):
     C._n[0] = 0                                  # o giz é sorteado por um contador: zerado, as 2 cores saem iguais
     corpo = P.corpo(pose, col, 0, 0, 1, 1, ' filter="url(#adesivo)"')
     body = f'<g filter="url(#rough)"><g transform="scale({ESC}) translate({-x0},{-y0})">{corpo}</g></g>'
-    return doc(w, h, body, P.defs()), w, h
+    defs = P.defs()
+    if pose.get("_sub"):                         # Tchibum: só a cabeça fora d'água (kit_anim.defs: sob_agua)
+        defs += ('<clipPath id="sob_agua" clipPathUnits="userSpaceOnUse"><rect x="-300" y="-300" width="600" '
+                 'height="299.2"/></clipPath>')
+    return doc(w, h, body, defs), w, h
 
 
 def gera(bicho):

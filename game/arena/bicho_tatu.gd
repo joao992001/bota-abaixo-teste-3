@@ -368,3 +368,7 @@ static func acertou(a: ArenaLutador, b: ArenaLutador, g: Dictionary) -> void:
 		a.esp["arrasta"][b.num] = [maxf(60.0, (b.position.x - a.position.x) * a.face), -8.0]
 	if a.esp["golpe"] in ["terremoto", "bola", "bate_estaca"]:
 		a.congela = mini(a.congela, 3)
+
+## Barrinha de quem acertou com um golpe próprio (o vídeo: +20% pesado, +10% leve)
+static func barra_ganho(_a: ArenaLutador, _g: Dictionary, padrao: float) -> float:
+	return padrao

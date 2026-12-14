@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 cd "$ROOT"
-tar --exclude=./game/.godot --exclude=./out --exclude=./.git --exclude='*.zip' --exclude=./art/out -cf - . | tar -xf - -C "$TMP"
+tar --exclude=./game/.godot --exclude=./game/override.cfg --exclude=./out --exclude=./.git --exclude='*.zip' --exclude=./art/out -cf - . | tar -xf - -C "$TMP"
 # mapas e regras ficam fora do projeto Godot: vão para dentro só na cópia
 cp -r data "$TMP/game/data"
 cp -r levels "$TMP/game/levels"

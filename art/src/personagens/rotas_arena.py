@@ -38,6 +38,11 @@ def _registra(Cena, G):
                 Cena.comeca_ari(s, f, nome)
                 s.reg.append([s.t, "comeca", f.nome, nome])
 
+        if hasattr(Cena, "comeca_esp") and not hasattr(Cena, "comeca_tat") and not hasattr(Cena, "comeca_ari"):
+            def comeca_esp(s, f, nome):                 # o kit da capivara (CenaKit)
+                Cena.comeca_esp(s, f, nome)
+                s.reg.append([s.t, "comeca", f.nome, nome])
+
         def acerta(s, a, b, g, ponto, mult=1.0):
             Cena.acerta(s, a, b, g, ponto, mult)
             s.reg.append([s.t, "acerta", a.nome, b.nome, g["nome"], round(b.pct, 2)])
@@ -161,6 +166,8 @@ if __name__ == "__main__":
     if bicho == "capivara":
         import animatic as AN
         extra = cenas(AN, AN.Cena, AN.cenas())
+        import kit_anim as KA
+        extra += cenas(KA, KA.CenaKit, KA.cenas())
     elif bicho == "tatu":
         import tatu_anim as TA
         extra = cenas(TA, TA.CenaTatu, TA.cenas())

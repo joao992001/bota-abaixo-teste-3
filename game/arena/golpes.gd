@@ -75,6 +75,10 @@ static func resolve(lutadores: Array[ArenaLutador]) -> void:
 				if a.ja_acertou(b, grupo) or not toca(r, cb):
 					continue
 				a.marca_alvo(b, grupo)
+				if b.intangivel():                  # Tchibum: debaixo d'água o golpe passa por cima
+					b.texto("não pega!", Color("#2f7a4f"))
+					registra("%s passa por cima de %s (debaixo d'água)" % [a.numeros(cx[1]).get("nome", "?"), b.nome_log()])
+					break
 				if b.esq_t > esq0:
 					b.texto("esquivou!", Color("#2f7a4f"))
 					registra("%s esquivou de %s" % [b.nome_log(), a.numeros(cx[1]).get("nome", "?")])
@@ -87,7 +91,7 @@ static func resolve(lutadores: Array[ArenaLutador]) -> void:
 		if a.esp.is_empty() or a.esp_hbs.is_empty() or a.congela > 0:
 			continue
 		for b in lutadores:
-			if a == b:
+			if a == b or b.intangivel():
 				continue
 			var cb := corpo(b)
 			for cx in a.esp_hbs:
@@ -175,8 +179,12 @@ static func acerta(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vecto
 		a.congela = cong_a                      # quem bate é a família (O Bando): ela não congela
 	if not a.esp.is_empty() and a.motor != null:
 		a.motor.acertou(a, b, g)
-	if not familia:
-		a.barra = minf(1.0, a.barra + (0.2 if g.get("botao") == "pesado" else 0.1))
+	var ganho := 0.2 if g.get("botao") == "pesado" else 0.1
+	if not a.esp.is_empty() and a.motor != null:
+		ganho = a.motor.barra_ganho(a, g, ganho)
+	elif familia:
+		ganho = 0.0
+	a.barra = minf(1.0, a.barra + ganho)
 	b.barra = minf(1.0, b.barra + 0.05)
 
 static func _acerta_comum(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vector2, mult: float) -> void:

@@ -4,12 +4,20 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARENA DE TESTE: etapa 3 feita, bichos e mapa desenhados no jogo; TAMANDUÁ: vídeo entregue)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARENA DE TESTE: golpes + kits de capivara, tatu e ariranha; ferramentas F1–F5; executável)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
-permissão do usuário, a cada vez. Se este texto não fala do kit da capivara, você está no ramo errado:
+permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**▶▶ PRÓXIMO CHAT (2026-12-14, fim do uso deste):** o usuário pediu "Implementar os golpes, as mecânicas e depois liberar o executável para a gente." Siga `docs/revisoes/arena_teste_combate.md` § "Próximo chat" (onde estão os números de cada bicho, o caminho recomendado, a prova e a exportação). Estado: arena etapas 1–3 feitas (mapa maior aprovado; bichos desenhados no jogo; vídeo `art/out/arena/arena_etapa3.mp4`), autoteste da arena 0 falhas em 53, bateria completa 0 falhas, último commit da etapa 3 = `864851b`.
+**▶▶ ONDE PARAMOS (2026-12-14):** pedido "Implementar os golpes, as mecânicas e depois liberar o executável". Feito:
+etapa 4 (matriz + kit ▼►▲★) de **capivara, tatu e ariranha**, iguais aos vídeos (autoteste refaz as rotas e cenas do
+Python e confere acerto, % e posição); etapa 5 (F1 caixas · F2 câmera lenta · F3 boneco · F4 zera · F5 relê `data/`);
+vídeo `art/out/arena/arena_etapa4.mp4` (`--arena-demo=cenas`); executável exportado (`tools/exportar.sh`, modelos
+4.7.1 instalados nesta máquina; o `.exe` não roda aqui). Detalhes e comandos: `docs/revisoes/arena_teste_combate.md`.
+**Próximo:** (1) perguntar ao usuário se aprova o vídeo do tamanduá e a Picaretada A (~146 px) ou B (~170 px, pegada
+maior) — uma pergunta de cada vez; (2) portar o tamanduá igual aos outros (`tamandua_anim.py` → `golpes_arena.py`/
+`rotas_arena.py` → `bicho_tamandua.gd`: vigas/piso, formigueiro, linguada, fisga, abraço); (3) depois perguntar os nomes
+da ariranha e do tatu.
 
 **⚠ LEIA PRIMEIRO (2026-12-14): um CHAT PARALELO trabalhou aqui** (vídeo do tamanduá e arena de teste, etapas 1 e 2) e guardou outros trabalhos do usuário. Tudo está em `docs/RETOMADA_2026-12-14_chat_paralelo.md`: o que foi feito, o que não refazer, pendências e perguntas. O repositório `joao992001/bota-abaixo` não existe mais.
 

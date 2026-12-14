@@ -227,81 +227,14 @@ static func _cenas(arena: Node, todos: Array[ArenaLutador], id: String) -> void:
 	var vazio: Array[Dictionary] = []
 	arena.mapa.atravessaveis = vazio
 	for c in dados.get("cenas", []):
-		var nomes := []
-		var fs: Array[ArenaLutador] = []
-		for i in c["lutadores"].size():
-			var li: Dictionary = c["lutadores"][i]
-			var f := todos[i]
-			f.configura(String(li.get("bicho", id)), i, arena.ctrl)
-			f.renasce(Vector2(float(li["x"]), float(li["y"])))
-			f.face = int(li["face"])
-			f.dano = float(li["pct"])
-			f.barra = float(li.get("barra", 0.0))
-			f.protege = 0
-			f.no_chao = true
-			nomes.append(li["nome"])
-			fs.append(f)
-		arena.lutadores = fs
-		ArenaGolpes.t = 0
-		ArenaGolpes.eventos = []
-		var anda := {}
-		var segura := {}        # índice → ticks segurando PULAR
-		var feitas := {}
+		var cena := ArenaCena.prepara(arena, todos, c, id)
+		var fs := cena.fs
+		var nomes := cena.nomes
 		var pos_ok := true
 		var pos_det := ""
 		var ip := 0
 		for tt in int(c["dur"]):
-			var ent: Array[Dictionary] = []
-			for f in fs:
-				ent.append({"x": int(anda.get(f.num, 0))})
-			for rb in c["roteiro"]:
-				var t0 := int(rb[0])
-				var k := "%d|%s|%s|%s" % [t0, rb[1], rb[2], rb[3]]
-				if not (t0 <= tt and tt < t0 + 8) or feitas.has(k):
-					continue
-				var i: int = nomes.find(rb[1])
-				var f: ArenaLutador = fs[i]
-				var tipo := String(rb[2])
-				if tipo in ["leve", "pesado", "especial", "super"]:
-					var tinha := f.golpe
-					var gt0 := f.gt
-					var uid0: int = f.esp.get("uid", -1)
-					var dr := "" if rb[3] == null or String(rb[3]) == "frente" else String(rb[3])
-					if f.tenta_golpe(tipo, dr):
-						feitas[k] = true
-						if tipo in ["leve", "pesado"]:
-							f.lancado = false
-						if f.golpe != tinha or f.gt != gt0 or f.esp.get("uid", -1) != uid0:      # o roteiro do vídeo solta a direção ao começar um golpe
-							anda[f.num] = 0
-							ent[i]["x"] = 0
-					continue
-				if f.congela > 0 or f.travado > 0 or f.preso > 0 or f.semctrl > 0 or f.pouso > 0:
-					continue
-				feitas[k] = true
-				match tipo:
-					"anda":
-						anda[f.num] = int(rb[3])
-						ent[i]["x"] = int(rb[3])
-					"vira":
-						f.face = -f.face
-					"pulo":
-						ent[i]["pulo"] = true
-						segura[i] = int(rb[3]) if rb[3] != null else 10
-					"esquiva":
-						var d: Vector2 = {"tras": Vector2(-1, 0), "frente": Vector2(1, 0), "cima": Vector2(0, -1), "baixo": Vector2(0, 1),
-							"baixo-frente": Vector2(1, 1), "baixo-tras": Vector2(-1, 1), "cima-frente": Vector2(1, -1)}[String(rb[3])]
-						ent[i]["esquiva"] = true
-						ent[i]["x"] = int(d.x) * f.face
-						ent[i]["y"] = int(d.y)
-			var hold0 := []
-			for i in fs.size():
-				hold0.append(fs[i].pulo_hold)
-				if segura.get(i, 0) > 0:
-					ent[i]["pulo_seg"] = true
-			arena.tick(ent)
-			for i in fs.size():          # o vídeo segura PULAR por N ticks de subida, contados do tick em que pulou
-				if segura.get(i, 0) > 0 and fs[i].pulo_hold != hold0[i]:
-					segura[i] -= 1
+			cena.passo(arena)
 			if OS.get_environment("CENA_DBG") == String(c["nome"]).left(1):
 				var l := "t%d" % tt
 				for f in fs:

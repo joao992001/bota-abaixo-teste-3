@@ -9,7 +9,10 @@ var ko := Rect2()
 var spawns: Array[Vector2] = []
 var cam := {}
 
+var dados := {}     # o mapa.json inteiro (o boneco de treino lê "boneco" daqui)
+
 func carrega(m: Dictionary) -> void:
+	dados = m
 	solidos.clear()
 	atravessaveis.clear()
 	spawns.clear()

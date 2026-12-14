@@ -32,7 +32,10 @@ func _ready() -> void:
 	print("Bota-Abaixo: %d imagens carregadas em %d ms" % [n, Time.get_ticks_msec() - t0])
 
 func read_text(rel: String) -> String:
-	for base in ["res://", root_dir + "/"]:
+	var bases := ["res://", root_dir + "/"]
+	if OS.has_feature("template"):        # jogo exportado: uma pasta data/ ao lado do executável vale mais (F5 relê)
+		bases.push_front(OS.get_executable_path().get_base_dir() + "/")
+	for base in bases:
 		if FileAccess.file_exists(base + rel):
 			return FileAccess.get_file_as_string(base + rel)
 	push_error("Arquivo não encontrado: " + rel)
