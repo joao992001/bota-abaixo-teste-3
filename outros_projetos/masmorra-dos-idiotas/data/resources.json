@@ -1,0 +1,599 @@
+{
+ "_doc": "80 Recursos, 1 cópia cada, 10 por atributo. Sem valores numéricos.",
+ "attributes": [
+  {
+   "id": "ARM",
+   "name": "Arma"
+  },
+  {
+   "id": "DEF",
+   "name": "Defesa"
+  },
+  {
+   "id": "FOR",
+   "name": "Força"
+  },
+  {
+   "id": "AGI",
+   "name": "Agilidade"
+  },
+  {
+   "id": "MAG",
+   "name": "Magia"
+  },
+  {
+   "id": "FER",
+   "name": "Ferramenta"
+  },
+  {
+   "id": "INT",
+   "name": "Intimidação"
+  },
+  {
+   "id": "COR",
+   "name": "Coragem"
+  }
+ ],
+ "resources": [
+  {
+   "id": "R01",
+   "name": "Espada Torta",
+   "attribute": "ARM",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R01.png"
+  },
+  {
+   "id": "R02",
+   "name": "Machado Cego",
+   "attribute": "ARM",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R02.png"
+  },
+  {
+   "id": "R03",
+   "name": "Adaga Enferrujada",
+   "attribute": "ARM",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R03.png"
+  },
+  {
+   "id": "R04",
+   "name": "Porrete de Carvalho",
+   "attribute": "ARM",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R04.png"
+  },
+  {
+   "id": "R05",
+   "name": "Escudo Furado",
+   "attribute": "DEF",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R05.png"
+  },
+  {
+   "id": "R06",
+   "name": "Elmo de Panela",
+   "attribute": "DEF",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R06.png"
+  },
+  {
+   "id": "R07",
+   "name": "Armadura de Sucata",
+   "attribute": "DEF",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R07.png"
+  },
+  {
+   "id": "R08",
+   "name": "Tampa de Barril",
+   "attribute": "DEF",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R08.png"
+  },
+  {
+   "id": "R09",
+   "name": "Força Bruta",
+   "attribute": "FOR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R09.png"
+  },
+  {
+   "id": "R10",
+   "name": "Músculos Duvidosos",
+   "attribute": "FOR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R10.png"
+  },
+  {
+   "id": "R11",
+   "name": "Punho de Pedra",
+   "attribute": "FOR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R11.png"
+  },
+  {
+   "id": "R12",
+   "name": "Chute de Gigante",
+   "attribute": "FOR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R12.png"
+  },
+  {
+   "id": "R13",
+   "name": "Furtividade Duvidosa",
+   "attribute": "AGI",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R13.png"
+  },
+  {
+   "id": "R14",
+   "name": "Salto Desesperado",
+   "attribute": "AGI",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R14.png"
+  },
+  {
+   "id": "R15",
+   "name": "Botas Velozes",
+   "attribute": "AGI",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R15.png"
+  },
+  {
+   "id": "R16",
+   "name": "Reflexos de Gato",
+   "attribute": "AGI",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R16.png"
+  },
+  {
+   "id": "R17",
+   "name": "Cajado Duvidoso",
+   "attribute": "MAG",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R17.png"
+  },
+  {
+   "id": "R18",
+   "name": "Livro de Feitiços",
+   "attribute": "MAG",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R18.png"
+  },
+  {
+   "id": "R19",
+   "name": "Varinha Improvisada",
+   "attribute": "MAG",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R19.png"
+  },
+  {
+   "id": "R20",
+   "name": "Bola de Fogo",
+   "attribute": "MAG",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R20.png"
+  },
+  {
+   "id": "R21",
+   "name": "Lança Remendada",
+   "attribute": "ARM",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R21.png"
+  },
+  {
+   "id": "R22",
+   "name": "Colete de Travesseiros",
+   "attribute": "DEF",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R22.png"
+  },
+  {
+   "id": "R23",
+   "name": "Fúria de Taverna",
+   "attribute": "FOR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R23.png"
+  },
+  {
+   "id": "R24",
+   "name": "Esquiva Atrapalhada",
+   "attribute": "AGI",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R24.png"
+  },
+  {
+   "id": "R25",
+   "name": "Poção Arcana Instável",
+   "attribute": "MAG",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R25.png"
+  },
+  {
+   "id": "R26",
+   "name": "Corda Quase Nova",
+   "attribute": "FER",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R26.png"
+  },
+  {
+   "id": "R27",
+   "name": "Chave Enferrujada",
+   "attribute": "FER",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R27.png"
+  },
+  {
+   "id": "R28",
+   "name": "Martelo de Brinquedo",
+   "attribute": "FER",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R28.png"
+  },
+  {
+   "id": "R29",
+   "name": "Tocha Molhada",
+   "attribute": "FER",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R29.png"
+  },
+  {
+   "id": "R30",
+   "name": "Kit de Gambiarra",
+   "attribute": "FER",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R30.png"
+  },
+  {
+   "id": "R31",
+   "name": "Cara de Poucos Amigos",
+   "attribute": "INT",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R31.png"
+  },
+  {
+   "id": "R32",
+   "name": "Grito de Guerra",
+   "attribute": "INT",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R32.png"
+  },
+  {
+   "id": "R33",
+   "name": "Ameaça Vazia",
+   "attribute": "INT",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R33.png"
+  },
+  {
+   "id": "R34",
+   "name": "Olhar Mortal",
+   "attribute": "INT",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R34.png"
+  },
+  {
+   "id": "R35",
+   "name": "Dentes à Mostra",
+   "attribute": "INT",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R35.png"
+  },
+  {
+   "id": "R36",
+   "name": "Coragem Inesperada",
+   "attribute": "COR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R36.png"
+  },
+  {
+   "id": "R37",
+   "name": "Bravura Líquida",
+   "attribute": "COR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R37.png"
+  },
+  {
+   "id": "R38",
+   "name": "Peito Estufado",
+   "attribute": "COR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R38.png"
+  },
+  {
+   "id": "R39",
+   "name": "Heroísmo Inconsciente",
+   "attribute": "COR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R39.png"
+  },
+  {
+   "id": "R40",
+   "name": "Amuleto da Sorte",
+   "attribute": "COR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R40.png"
+  },
+  {
+   "id": "R41",
+   "name": "Frigideira de Guerra",
+   "attribute": "ARM",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R41.png"
+  },
+  {
+   "id": "R42",
+   "name": "Rolo de Macarrão",
+   "attribute": "ARM",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R42.png"
+  },
+  {
+   "id": "R43",
+   "name": "Linguiça Petrificada",
+   "attribute": "ARM",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R43.png"
+  },
+  {
+   "id": "R44",
+   "name": "Peixe Congelado",
+   "attribute": "ARM",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R44.png"
+  },
+  {
+   "id": "R45",
+   "name": "Foice de Quintal",
+   "attribute": "ARM",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R45.png"
+  },
+  {
+   "id": "R46",
+   "name": "Porta de Taverna",
+   "attribute": "DEF",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R46.png"
+  },
+  {
+   "id": "R47",
+   "name": "Capacete de Balde",
+   "attribute": "DEF",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R47.png"
+  },
+  {
+   "id": "R48",
+   "name": "Cota de Colheres",
+   "attribute": "DEF",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R48.png"
+  },
+  {
+   "id": "R49",
+   "name": "Escudo de Vime",
+   "attribute": "DEF",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R49.png"
+  },
+  {
+   "id": "R50",
+   "name": "Couraça de Casca de Árvore",
+   "attribute": "DEF",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R50.png"
+  },
+  {
+   "id": "R51",
+   "name": "Cabeçada de Touro",
+   "attribute": "FOR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R51.png"
+  },
+  {
+   "id": "R52",
+   "name": "Abraço Esmagador",
+   "attribute": "FOR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R52.png"
+  },
+  {
+   "id": "R53",
+   "name": "Arremesso de Barril",
+   "attribute": "FOR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R53.png"
+  },
+  {
+   "id": "R54",
+   "name": "Puxão de Ogro",
+   "attribute": "FOR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R54.png"
+  },
+  {
+   "id": "R55",
+   "name": "Dedo de Aço",
+   "attribute": "FOR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R55.png"
+  },
+  {
+   "id": "R56",
+   "name": "Cambalhota Improvisada",
+   "attribute": "AGI",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R56.png"
+  },
+  {
+   "id": "R57",
+   "name": "Corrida de Covarde",
+   "attribute": "AGI",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R57.png"
+  },
+  {
+   "id": "R58",
+   "name": "Equilíbrio de Taverna",
+   "attribute": "AGI",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R58.png"
+  },
+  {
+   "id": "R59",
+   "name": "Passos de Rato",
+   "attribute": "AGI",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R59.png"
+  },
+  {
+   "id": "R60",
+   "name": "Mergulho Desesperado",
+   "attribute": "AGI",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R60.png"
+  },
+  {
+   "id": "R61",
+   "name": "Cristal Temperamental",
+   "attribute": "MAG",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R61.png"
+  },
+  {
+   "id": "R62",
+   "name": "Feitiço de Congelamento",
+   "attribute": "MAG",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R62.png"
+  },
+  {
+   "id": "R63",
+   "name": "Chapéu Encantado",
+   "attribute": "MAG",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R63.png"
+  },
+  {
+   "id": "R64",
+   "name": "Relâmpago de Bolso",
+   "attribute": "MAG",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R64.png"
+  },
+  {
+   "id": "R65",
+   "name": "Runa Rabiscada",
+   "attribute": "MAG",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R65.png"
+  },
+  {
+   "id": "R66",
+   "name": "Pé de Cabra Torto",
+   "attribute": "FER",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R66.png"
+  },
+  {
+   "id": "R67",
+   "name": "Picareta Desdentada",
+   "attribute": "FER",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R67.png"
+  },
+  {
+   "id": "R68",
+   "name": "Escada Dobrável",
+   "attribute": "FER",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R68.png"
+  },
+  {
+   "id": "R69",
+   "name": "Gancho de Açougue",
+   "attribute": "FER",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R69.png"
+  },
+  {
+   "id": "R70",
+   "name": "Alicate Teimoso",
+   "attribute": "FER",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R70.png"
+  },
+  {
+   "id": "R71",
+   "name": "Risada Sinistra",
+   "attribute": "INT",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R71.png"
+  },
+  {
+   "id": "R72",
+   "name": "Máscara Assustadora",
+   "attribute": "INT",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R72.png"
+  },
+  {
+   "id": "R73",
+   "name": "Sombra Ameaçadora",
+   "attribute": "INT",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R73.png"
+  },
+  {
+   "id": "R74",
+   "name": "Nariz a Nariz",
+   "attribute": "INT",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R74.png"
+  },
+  {
+   "id": "R75",
+   "name": "Reputação Inventada",
+   "attribute": "INT",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R75.png"
+  },
+  {
+   "id": "R76",
+   "name": "Joelhos Trêmulos",
+   "attribute": "COR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R76.png"
+  },
+  {
+   "id": "R77",
+   "name": "Coragem Engarrafada",
+   "attribute": "COR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R77.png"
+  },
+  {
+   "id": "R78",
+   "name": "Herói por Acidente",
+   "attribute": "COR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R78.png"
+  },
+  {
+   "id": "R79",
+   "name": "Olhos Fechados",
+   "attribute": "COR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R79.png"
+  },
+  {
+   "id": "R80",
+   "name": "Último Pingo de Coragem",
+   "attribute": "COR",
+   "copies": 1,
+   "art": "res://assets/cards/resources/R80.png"
+  }
+ ]
+}

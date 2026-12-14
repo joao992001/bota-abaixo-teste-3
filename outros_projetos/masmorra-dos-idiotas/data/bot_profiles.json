@@ -1,0 +1,16 @@
+{
+ "_doc": "Personalidades e dificuldades dos bots. Pesos entre 0 e 1 (bias entre -1 e 1). A dificuldade nunca dá informação secreta.",
+ "personalities": {
+  "honesto":    {"name": "Honesto",    "desc": "Prioriza declarações verdadeiras.",                 "bluff_when_match": 0.0,  "contest_bias": -0.05, "risk_aversion": 0.5, "greed": 0.5, "vengeance": 0.2, "sabotage_bias": 0.0,  "early_trick": 0.10, "honest_talk": 0.9},
+  "mentiroso":  {"name": "Mentiroso",  "desc": "Blefa com frequência elevada.",                    "bluff_when_match": 0.35, "contest_bias": 0.10,  "risk_aversion": 0.3, "greed": 0.6, "vengeance": 0.3, "sabotage_bias": 0.10, "early_trick": 0.45, "honest_talk": 0.3},
+  "covarde":    {"name": "Covarde",    "desc": "Evita riscos e Contestações perigosas.",           "bluff_when_match": 0.0,  "contest_bias": -0.25, "risk_aversion": 0.9, "greed": 0.3, "vengeance": 0.1, "sabotage_bias": -0.15,"early_trick": 0.20, "honest_talk": 0.7},
+  "ganancioso": {"name": "Ganancioso", "desc": "Prioriza Tesouros e recompensas.",                 "bluff_when_match": 0.05, "contest_bias": 0.05,  "risk_aversion": 0.4, "greed": 0.95,"vengeance": 0.2, "sabotage_bias": 0.05, "early_trick": 0.15, "honest_talk": 0.5},
+  "vingativo":  {"name": "Vingativo",  "desc": "Mira quem o prejudicou antes.",                    "bluff_when_match": 0.05, "contest_bias": 0.0,   "risk_aversion": 0.5, "greed": 0.5, "vengeance": 0.95,"sabotage_bias": 0.10, "early_trick": 0.15, "honest_talk": 0.5},
+  "calculista": {"name": "Calculista", "desc": "Avalia probabilidades, posição e informação.",     "bluff_when_match": 0.0,  "contest_bias": 0.0,   "risk_aversion": 0.5, "greed": 0.6, "vengeance": 0.2, "sabotage_bias": 0.0,  "early_trick": 0.30, "honest_talk": 0.5}
+ },
+ "difficulties": {
+  "facil":   {"name": "Fácil",   "noise": 0.35, "memory": false, "card_counting": false, "history": false},
+  "normal":  {"name": "Normal",  "noise": 0.15, "memory": true,  "card_counting": false, "history": true},
+  "dificil": {"name": "Difícil", "noise": 0.05, "memory": true,  "card_counting": true,  "history": true}
+ }
+}

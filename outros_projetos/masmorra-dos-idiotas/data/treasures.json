@@ -1,0 +1,52 @@
+{
+ "_doc": "HIPÓTESE de balanceamento (não definitiva). Valores privados; quantidade pública.",
+ "status": "hipotese",
+ "treasure_distribution": [
+  {
+   "value": 1,
+   "count": 17
+  },
+  {
+   "value": 2,
+   "count": 17
+  },
+  {
+   "value": 3,
+   "count": 13
+  },
+  {
+   "value": 4,
+   "count": 8
+  },
+  {
+   "value": 5,
+   "count": 5
+  }
+ ],
+ "debt_physical_distribution": {
+  "_doc": "Só referência física; no digital as Dívidas são registros numéricos com origem.",
+  "status": "hipotese",
+  "values": [
+   {
+    "value": -1,
+    "count": 10
+   },
+   {
+    "value": -2,
+    "count": 12
+   },
+   {
+    "value": -3,
+    "count": 6
+   },
+   {
+    "value": -4,
+    "count": 4
+   },
+   {
+    "value": -5,
+    "count": 4
+   }
+  ]
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "_doc": "12 modelos, 28 cartas.",
+ "complications": [
+  {
+   "id": "C01",
+   "name": "Maldição do Azar Cômico",
+   "copies": 3,
+   "text": "Em caso de fracasso, aumente a penalidade do aventureiro em um Tesouro ou um ponto de Dívida, conforme aplicável.",
+   "effect": "C01",
+   "art": "res://assets/cards/complications/C01.png"
+  },
+  {
+   "id": "C02",
+   "name": "Mochila Rasgada",
+   "copies": 3,
+   "text": "O aventureiro descarta uma carta aleatória da mão.",
+   "effect": "C02",
+   "art": "res://assets/cards/complications/C02.png"
+  },
+  {
+   "id": "C03",
+   "name": "Pânico Repentino",
+   "copies": 1,
+   "text": "Substitua o Recurso apresentado por uma carta aleatória da mão do aventureiro, mantendo o atributo declarado.",
+   "effect": "C03",
+   "art": "res://assets/cards/complications/C03.png"
+  },
+  {
+   "id": "C04",
+   "name": "Escorregão",
+   "copies": 2,
+   "text": "Em caso de sucesso, reduza a recompensa do aventureiro em um Tesouro, podendo chegar a zero.",
+   "effect": "C04",
+   "art": "res://assets/cards/complications/C04.png"
+  },
+  {
+   "id": "C05",
+   "name": "Glória Roubada",
+   "copies": 2,
+   "text": "Em caso de sucesso do aventureiro, o Sabotador recebe um Tesouro do monte.",
+   "effect": "C05",
+   "art": "res://assets/cards/complications/C05.png"
+  },
+  {
+   "id": "C06",
+   "name": "Taxa Inesperada",
+   "copies": 3,
+   "text": "Em caso de sucesso, o aventureiro também recebe uma Dívida fixa de −1 ponto.",
+   "effect": "C06",
+   "art": "res://assets/cards/complications/C06.png"
+  },
+  {
+   "id": "C07",
+   "name": "Pulga Atrás da Orelha",
+   "copies": 3,
+   "text": "Se o Contestador vencer a Contestação, ele recebe um Tesouro adicional.",
+   "effect": "C07",
+   "art": "res://assets/cards/complications/C07.png"
+  },
+  {
+   "id": "C08",
+   "name": "Confusão Generalizada",
+   "copies": 2,
+   "text": "Observe duas cartas aleatórias da mão do aventureiro. Você pode trocar uma delas por uma carta da sua mão.",
+   "effect": "C08",
+   "art": "res://assets/cards/complications/C08.png"
+  },
+  {
+   "id": "C09",
+   "name": "Silêncio Constrangedor",
+   "copies": 3,
+   "text": "Revele publicamente uma carta aleatória da mão do aventureiro.",
+   "effect": "C09",
+   "art": "res://assets/cards/complications/C09.png"
+  },
+  {
+   "id": "C10",
+   "name": "Mãos Atadas",
+   "copies": 3,
+   "text": "O aventureiro deverá descartar o Recurso apresentado ao final da Missão, mesmo sem Contestação.",
+   "effect": "C10",
+   "art": "res://assets/cards/complications/C10.png"
+  },
+  {
+   "id": "C11",
+   "name": "Divisão Injusta",
+   "copies": 1,
+   "text": "Em caso de sucesso, receba um dos Tesouros conquistados pelo aventureiro, à escolha dele.",
+   "effect": "C11",
+   "art": "res://assets/cards/complications/C11.png"
+  },
+  {
+   "id": "C12",
+   "name": "Fiscalização Surpresa",
+   "copies": 2,
+   "text": "Observe secretamente o Recurso apresentado pelo aventureiro.",
+   "effect": "C12",
+   "art": "res://assets/cards/complications/C12.png"
+  }
+ ]
+}

@@ -1,5 +1,7 @@
 # Estilo visual — cartoon vetorial próximo das referências
 
+> Guia geral (para este e outros projetos) de como uma referência artística vira o estilo do jogo inteiro: `docs/guia_referencia_visual.md`.
+
 > **Atual (2026-11-24) — vale por cima do resto deste arquivo:** personagens e cenário são **papel e giz** (formas recortadas
 > sem contorno preto, textura de giz/rabisco, bordas tremidas, sombra de um lado), decidido com o usuário em 2026-11-20 a partir
 > das refs 2–4. **Contorno grosso só na interface** (`game/ui/kit.gd`). Robôs: 8 modelos só de aparência, sem acessórios

@@ -1,0 +1,101 @@
+{
+ "_doc": "12 modelos, 28 cartas. 'copies' é a quantidade física aprovada.",
+ "tricks": [
+  {
+   "id": "T01",
+   "name": "Sorte de Principiante",
+   "copies": 2,
+   "text": "Observe duas cartas do monte de Ações. Você pode trocá-las por cartas da sua mão e substituir o Recurso apresentado.",
+   "effect": "T01",
+   "art": "res://assets/cards/tricks/T01.png"
+  },
+  {
+   "id": "T02",
+   "name": "Mão Leve",
+   "copies": 3,
+   "text": "Observe duas cartas aleatórias da mão de um adversário. Você pode trocar uma delas por uma carta da sua mão.",
+   "effect": "T02",
+   "art": "res://assets/cards/tricks/T02.png"
+  },
+  {
+   "id": "T03",
+   "name": "Era Essa Aqui!",
+   "copies": 3,
+   "text": "Substitua o Recurso apresentado por outra carta da sua mão, mantendo o atributo declarado.",
+   "effect": "T03",
+   "art": "res://assets/cards/tricks/T03.png"
+  },
+  {
+   "id": "T04",
+   "name": "Milagre de Última Hora",
+   "copies": 2,
+   "text": "Em caso de fracasso, anule a penalidade da Missão.",
+   "effect": "T04",
+   "art": "res://assets/cards/tricks/T04.png"
+  },
+  {
+   "id": "T05",
+   "name": "Gambiarra Genial",
+   "copies": 2,
+   "text": "Anule a Complicação apresentada pelo Sabotador.",
+   "effect": "T05",
+   "art": "res://assets/cards/tricks/T05.png"
+  },
+  {
+   "id": "T06",
+   "name": "Dos Males, o Menor",
+   "copies": 3,
+   "text": "Em caso de fracasso, reduza a penalidade em um Tesouro ou um ponto de Dívida, conforme aplicável.",
+   "effect": "T06",
+   "art": "res://assets/cards/tricks/T06.png"
+  },
+  {
+   "id": "T07",
+   "name": "Gorjeta do Herói",
+   "copies": 2,
+   "text": "Em caso de sucesso, receba um Tesouro adicional.",
+   "effect": "T07",
+   "art": "res://assets/cards/tricks/T07.png"
+  },
+  {
+   "id": "T08",
+   "name": "Eu Avisei!",
+   "copies": 2,
+   "text": "Se comprovar sua declaração em uma Contestação, receba um Tesouro adicional.",
+   "effect": "T08",
+   "art": "res://assets/cards/tricks/T08.png"
+  },
+  {
+   "id": "T09",
+   "name": "Olho de Mercador",
+   "copies": 3,
+   "text": "Em caso de sucesso, compre um Tesouro adicional e devolva um dos Tesouros recém-recebidos à sua escolha.",
+   "effect": "T09",
+   "art": "res://assets/cards/tricks/T09.png"
+  },
+  {
+   "id": "T10",
+   "name": "Ninguém Viu Nada!",
+   "copies": 1,
+   "text": "Anule a Contestação, devolva a aposta ao Contestador e adquira a Dívida indicada na Missão.",
+   "effect": "T10",
+   "art": "res://assets/cards/tricks/T10.png"
+  },
+  {
+   "id": "T11",
+   "name": "Pra Ninguém Sair Feliz",
+   "copies": 2,
+   "text": "Se o Contestador vencer a Contestação, ele recupera sua aposta, mas não recebe o Tesouro adicional normal.",
+   "effect": "T11",
+   "art": "res://assets/cards/tricks/T11.png"
+  },
+  {
+   "id": "T12",
+   "name": "Plano B",
+   "copies": 3,
+   "text": "Em caso de fracasso, compre duas cartas de Ações, mantenha uma e descarte a outra, respeitando a reposição da mão.",
+   "effect": "T12",
+   "art": "res://assets/cards/tricks/T12.png"
+  }
+ ]
+}
