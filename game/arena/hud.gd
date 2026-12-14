@@ -51,8 +51,9 @@ func _draw() -> void:
 	var ajuda := "◄► anda · PULAR (segure = mais alto) · LEVE · PESADO · ESPECIAL + direção · LEVE+PESADO = SUPER · " \
 		+ "ESQUIVA + direção · START troca de bicho · VOLTAR sai"
 	Kit.text(self, Vector2(0, 1030), ajuda, 20, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 7)
-	var ferr := "F1 caixas e números · F2 câmera lenta (1/%d) · F3 boneco: %s · F4 zera · F5 recarrega os números" % [
-		arena.lento, arena.boneco]
+	var pf: Dictionary = ArenaGolpes.perfis().get(ArenaGolpes.perfil_atual(), {})
+	var ferr := "F1 caixas · F2 câmera lenta (1/%d) · F3 boneco: %s · F4 zera · F5 recarrega os números · F6 congelada: %s" % [
+		arena.lento, arena.boneco, String(pf.get("nome", ArenaGolpes.perfil_atual()))]
 	Kit.text(self, Vector2(0, 1060), ferr, 18, Color("#ffe9a8"), HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 6)
 	if arena.titulo != "":
 		Kit.text(self, Vector2(0, 160), arena.titulo, 40, Color("#ffe9a8"), HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 9)

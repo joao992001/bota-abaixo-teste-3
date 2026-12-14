@@ -6,6 +6,7 @@ shader_type canvas_item;
 uniform sampler2D mascara : filter_linear;
 uniform vec4 cor = vec4(1.0);
 uniform int efeito = 0;
+uniform float clarao = 0.0;   // J1: clarão creme no tick do impacto (0..1)
 const vec3 INK = vec3(0.1647, 0.1020, 0.1804);
 const vec3 CREME = vec3(1.0, 0.98, 0.94);
 
@@ -27,5 +28,6 @@ void fragment() {
 		c = mix(vec3(l), c, 0.35) * 0.8 + 0.2;
 		c = mix(CREME, c, mi);
 	}
+	c = mix(c, CREME, clarao);
 	COLOR = vec4(c, b.a);
 }

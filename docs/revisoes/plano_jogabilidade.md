@@ -288,6 +288,17 @@ Toda etapa termina assim:
 - **Achado:** o tatu e a ariranha não têm choque na arena. O choque só olha as caixas da linha do tempo da capivara;
   os golpes deles são "golpe próprio" (`esp`) e passam direto (`golpes.gd: resolve`, parte 1). Entra na J2/J6.
 
+**Depois da J1 (2026-12-14):** paridade 94/94 com o perfil "atual"; grupo novo `regras` (14 conferências: som,
+vibração, tremor, rastro, quem apanha treme, clarão, coice só no pesado, F6 nos 3 perfis).
+- Congelada leve / pesado por perfil do F6: atual 2/6 · 2/3 · 2/5; **média 4/9 · 5/7 · 4/8**; forte 5/12 · 6/10 · 5/11.
+- Cutucão → Batida → Revés acertando: atual 19 t, média 23 t, forte 25 t (todos ≤ 36 t, na meta).
+- Leve apertado no 1º tick de uma congelada de 6 / 9 / 12 t: **sai no t7 / t10 / t13** (antes: perdido com 9 e 12).
+  A espera do botão agora para durante a congelada: é um item sem regra da J3, trazido para a J1 para o F6 ser justo.
+- Apertos perdidos em 200: 122 · 144 · 105 (quase igual: o grosso é "recarregando" e golpe fora de hora, J3).
+- Desvios do texto da J1 (sem mudar regra): os sons são do pack aprovado (`ba_*`, `docs/manuais/audio.md`), não os
+  nomes do sfxforge; o vento do preparo fica mudo (o manual manda "golpe no vazio = mudo"); a arena não tem
+  evento de parede, então não há som de parede. O pouso comum é mudo; só o pouso de quem foi lançado faz barulho.
+
 ## 6. Ordem e dependências
 ```
 J0 medir ─ J1 impacto ─ J2 um só sistema ─ J3 entrada ─ J4 corpos ─ J5 ritmo ─ J6 choque ─ J7 encadear ─ J8 caixa ─ J9 animação ─ J10 playtest

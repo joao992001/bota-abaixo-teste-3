@@ -21,6 +21,7 @@ var demo := false     # --arena-demo: os botões vêm do roteiro de demo.gd (ví
 var demo_log := false
 var demo_cena := {}   # --arena-demo=golpes: ArenaDemo.GOLPES (quem entra, onde, os botões)
 var fx: ArenaEfeitos
+var imp := ArenaImpacto.new()   # som, vibração, tremor e coice do acerto (plano_jogabilidade J1)
 # ---- ferramentas de treino (etapa 5): F2 câmera lenta · F3 boneco · F4 zera · F5 recarrega os números
 const LENTOS := [1, 2, 4, 8]
 const BONECOS := ["parado", "anda", "pula", "bate", "esquiva", "luta"]
@@ -84,6 +85,8 @@ func _ready() -> void:
 			boneco = a.substr(9)
 		if a.begins_with("--lento="):
 			lento = int(a.substr(8))
+		if a.begins_with("--perfil="):        # perfil de congelada (F6) desde o começo: atual, media, forte
+			ArenaGolpes.perfil = a.substr(9)
 		if a.begins_with("--arena-foto="):
 			_foto = a.substr(13)
 			debug = "--debug" in OS.get_cmdline_user_args()
@@ -150,6 +153,8 @@ func _physics_process(_dt: float) -> void:
 		_avisa("tudo zerado")
 	if _tecla(KEY_F5):
 		recarrega()
+	if _tecla(KEY_F6):
+		_avisa("congelada: " + ArenaGolpes.proximo_perfil())
 	if aviso_t > 0:
 		aviso_t -= 1
 	# entrar / sair / trocar de bicho
@@ -279,9 +284,13 @@ func tick(entradas: Array[Dictionary]) -> void:
 		lutadores[i].passo(entradas[i] if i < entradas.size() else {}, mapa)
 	_empurra()
 	ArenaGolpes.resolve(lutadores)
+	imp.passo()
+	fx.rastros(lutadores)
 	fx.passo()
 	for f in lutadores:
 		if f.fora(mapa):
+			imp.som("ko", f.num)
+			Audio.duck()
 			f.kos += 1
 			f.renasce(Vector2(f.nasce.x, ArenaLutador.VOLTA_Y))
 			f.protege = ArenaLutador.PROTEGE_VOLTA
@@ -340,6 +349,7 @@ func _camera(na_hora := false) -> void:
 	var alvo := r.get_center()
 	cam.position = alvo if na_hora else cam.position.lerp(alvo, 0.12)
 	cam.zoom = Vector2(z, z) if na_hora else cam.zoom.lerp(Vector2(z, z), 0.08)
+	cam.offset = imp.deslocamento() / cam.zoom.x       # tremor e coice em px de tela (J1)
 
 # ---------------------------------------------------------------- textos e efeitos dos golpes (etapa 4)
 func texto(p: Vector2, txt: String, cor_t: Color) -> void:
@@ -348,9 +358,15 @@ func texto(p: Vector2, txt: String, cor_t: Color) -> void:
 func fx_acerto(a: ArenaLutador, b: ArenaLutador, ponto: Vector2, g: Dictionary, d: float, pesado: bool) -> void:
 	fx.acerto(ponto, Data.COLORS[a.num % Data.COLORS.size()], pesado)
 	fx.texto(b.position + Vector2(0, -150), "%d%%" % roundi(b.dano), Color("#b3261e"), "dano%d" % b.num)
+	imp.acerto(a, b, d, pesado)
 
 func fx_choque(meio: Vector2, pesado: bool) -> void:
 	fx.choque(meio, pesado)
+	imp.choque(pesado)
+
+## Sons de movimento do lutador (J1): pulo, pulo no ar, esquiva, esquiva no ar, pouso forte de quem foi lançado.
+func evento(f: ArenaLutador, tipo: String) -> void:
+	imp.som(tipo, f.num)
 
 ## Efeito próprio de um golpe (onda do Berro, faixa do Bando...): o dicionário fica vivo, o golpe pode mudá-lo.
 func efeito(d: Dictionary) -> void:

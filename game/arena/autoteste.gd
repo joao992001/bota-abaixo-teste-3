@@ -13,7 +13,8 @@ static func ok(cond: bool, nome: String, det: String) -> void:
 
 ## Grupos (plano_jogabilidade.md J0): "paridade" = as conferências com os vídeos e o movimento (derrubam o teste se
 ## falharem) · "sensacao" = medidas do que o jogador sente contra as metas do plano (sensacao.gd; não derrubam).
-## -- --arena-teste [--grupo=paridade|sensacao]   (sem --grupo: os dois)
+## "regras" = regras novas do plano que têm de valer (derrubam): canais do acerto (J1), perfis de congelada (F6).
+## -- --arena-teste [--grupo=paridade|regras|sensacao]   (sem --grupo: todos; RESULTADO = a paridade)
 static func roda(arena: Node) -> void:
 	var todos: Array[ArenaLutador] = arena.lutadores.duplicate()
 	var grupo := "todos"
@@ -27,6 +28,16 @@ static func roda(arena: Node) -> void:
 		print("ARENA DE TESTE — grupo PARIDADE (movimento + rotas e cenas iguais aos vídeos)")
 		for l in linhas:
 			print(l)
+	var falhas_p := falhas
+	var n_p := linhas.size()
+	if grupo in ["todos", "regras"]:
+		linhas = []
+		_regras(arena, todos)
+		arena.lutadores = todos
+		print("ARENA DE TESTE — grupo REGRAS (canais do acerto, perfis de congelada)")
+		for l in linhas:
+			print(l)
+		print("REGRAS: %d falha(s) em %d verificações" % [falhas - falhas_p, linhas.size()])
 	if grupo in ["todos", "sensacao"]:
 		ArenaSensacao.roda(arena, todos)
 		arena.lutadores = todos
@@ -36,7 +47,7 @@ static func roda(arena: Node) -> void:
 		print("SENSAÇÃO: %d de %d na meta (+ %d só medidas)" % [ArenaSensacao.na_meta, ArenaSensacao.com_meta,
 			ArenaSensacao.linhas.size() - ArenaSensacao.com_meta])
 	if grupo in ["todos", "paridade"]:
-		print("RESULTADO: %d falha(s) em %d verificações" % [falhas, linhas.size()])
+		print("RESULTADO: %d falha(s) em %d verificações" % [falhas_p, n_p])
 	arena.get_tree().quit(1 if falhas else 0)
 
 static func _paridade(arena: Node, todos: Array[ArenaLutador]) -> void:
@@ -273,4 +284,76 @@ static func _cenas(arena: Node, todos: Array[ArenaLutador], id: String) -> void:
 		var igual := JSON.stringify(reg) == JSON.stringify(c["reg"])
 		ok(igual and pos_ok, "%s: cena %s igual ao vídeo" % [id, c["nome"]], "%d eventos%s%s" % [reg.size(),
 			"" if igual else " · godot %s × vídeo %s" % [JSON.stringify(reg), JSON.stringify(c["reg"])], pos_det])
+	arena.mapa.atravessaveis = atr
+
+# ---------------------------------------------------------------- grupo REGRAS
+## J1 (impacto): cada acerto dispara som, vibração, tremor e rastro; quem apanha treme e pisca; o pesado dá o coice;
+## os perfis de congelada (F6) dão 2/6, 4/9 e 5/12 no Cutucão/Marretada; o perfil "atual" é o número de cada golpe.
+static func _regras(arena: Node, todos: Array[ArenaLutador]) -> void:
+	var atr: Array[Dictionary] = arena.mapa.atravessaveis
+	var vazio: Array[Dictionary] = []
+	arena.mapa.atravessaveis = vazio
+	var x0: float = (arena.mapa.solidos[0] as Rect2).position.x + 500.0
+	var a := todos[0]
+	var b := todos[1]
+	var imp: ArenaImpacto = arena.imp
+	var g: Dictionary = {}
+	for bt in ["leve", "pesado"]:
+		a.configura("capivara", 0, arena.ctrl)
+		b.configura("capivara", 1, arena.ctrl)
+		arena.lutadores = [a, b] as Array[ArenaLutador]
+		a.renasce(Vector2(x0, -2))
+		b.renasce(Vector2(x0 + 100.0, -2))
+		a.face = 1
+		b.face = -1
+		_roda(arena, 12, [{}, {}])
+		var c0: Dictionary = imp.cont.duplicate()
+		var r0: int = arena.fx.rastro_pontos
+		ArenaGolpes.eventos = []
+		var hit := -1
+		var pos: Array = []
+		var clar := -1.0
+		for t in 60:
+			var n0 := ArenaGolpes.eventos.size()
+			_roda(arena, 1, [{bt: t == 0}, {}])
+			for ev in ArenaGolpes.eventos.slice(n0):
+				if ev[1] == "acerta" and hit < 0:
+					hit = t
+					clar = float((b.sprite.material as ShaderMaterial).get_shader_parameter("clarao"))
+			if hit >= 0 and b.congela > 0 and pos.size() < 2:
+				pos.append(b.sprite.position)
+		var nome := "Cutucão" if bt == "leve" else "Marretada"
+		var dv := {}
+		for k in c0:
+			dv[k] = int(imp.cont[k]) - int(c0[k])
+		ok(hit >= 0 and dv["som"] >= 1 and dv["vibra"] >= 2 and dv["tremor"] >= 1, "impacto: %s acerta → som, vibração dos 2, tremor" % nome,
+			"som +%d · vibração +%d · tremor +%d" % [dv["som"], dv["vibra"], dv["tremor"]])
+		ok(arena.fx.rastro_pontos > r0, "impacto: %s deixa rastro" % nome, "%d pontos" % (arena.fx.rastro_pontos - r0))
+		var tp := float(Data.ctrl["impacto"]["treme_px"])
+		ok(pos.size() == 2 and absf((pos[0] - pos[1]).length() - 2.0 * tp) < 0.01, "impacto: quem apanha treme na congelada (%s)" % nome,
+			"desenho em %s (no chão de lado, no ar para cima e para baixo)" % str(pos))
+		ok(absf(clar - float(Data.ctrl["impacto"]["clarao_forca"])) < 0.001, "impacto: clarão no tick do acerto (%s)" % nome, "clarão %.2f" % clar)
+		if bt == "pesado":
+			ok(dv["coice"] == 1, "impacto: a Marretada dá o coice na câmera", "coice +%d" % dv["coice"])
+		else:
+			ok(dv["coice"] == 0, "impacto: o Cutucão não dá coice", "coice +%d" % dv["coice"])
+	# pulo e esquiva tocam som
+	a.renasce(Vector2(x0, -2))
+	b.renasce(Vector2(x0 + 400.0, -2))
+	_roda(arena, 12, [{}, {}])
+	var s0: int = imp.cont["som"]
+	_roda(arena, 30, [{"pulo": true, "pulo_seg": true}, {}])
+	_roda(arena, 40, [{}, {}])
+	_roda(arena, 20, [{"esquiva": true, "x": 1}, {}])
+	ok(int(imp.cont["som"]) - s0 >= 2, "impacto: pulo e esquiva tocam som", "som +%d" % (int(imp.cont["som"]) - s0))
+	# perfis de congelada (F6)
+	var cut: Dictionary = a.golpes["cutucao"]
+	var mar: Dictionary = a.golpes["marretada"]
+	var antes := ArenaGolpes.perfil
+	for pf in [["atual", int(cut["congela"]), int(mar["congela"])], ["media", 4, 9], ["forte", 5, 12]]:
+		ArenaGolpes.perfil = pf[0]
+		var cl := ArenaGolpes.congela_de(cut)
+		var cm := ArenaGolpes.congela_de(mar)
+		ok(cl == pf[1] and cm == pf[2], "F6: perfil %s → Cutucão / Marretada" % pf[0], "%d / %d (esperado %d / %d)" % [cl, cm, pf[1], pf[2]])
+	ArenaGolpes.perfil = antes
 	arena.mapa.atravessaveis = atr

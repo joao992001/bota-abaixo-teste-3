@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARENA DE TESTE: golpes + kits de capivara, tatu e ariranha; ferramentas F1–F5; executável)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARENA DE TESTE: golpes + kits de capivara, tatu e ariranha; ferramentas F1–F6; plano de jogabilidade J1)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -17,9 +17,14 @@ o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bon
   (`game/arena/sensacao.gd`, 30 metas + 12 medidas; não derruba o teste). Números "hoje" no §5 do plano.
   Só a sensação: `godot --headless --path game --fixed-fps 60 res://arena/arena.tscn -- --arena-teste --grupo=sensacao` (5 s).
   O lutador conta "aperto perdido" (F1 mostra "perdidos N de M" e o motivo).
-- **Próximo: J1 (impacto)** — som, quem apanha treme, tremor de tela + coice no pesado, vibração, rastro, clarão,
-  F6 com 3 perfis de congelada; exportar o executável; perguntar a D5 (qual perfil).
-- Depois: J2 (sistema único de golpe; pergunta D1) → J3 … J10. O tamanduá espera a J2.
+- **J1 FEITA (falta a resposta da D5):** `game/arena/impacto.gd` (som do pack `ba_*` com tom por jogador, vibração,
+  tremor de tela + coice no pesado, desligável em OPÇÕES › tremor); quem apanha treme ±3 px na congelada; rastro do
+  golpe (`efeitos.gd`); clarão de 1 t (`bicho.gdshader`); **F6 troca a congelada** (atual 2/6 · média 4/9 · forte 5/12,
+  `controller.json › hitstop.perfis`; `-- --perfil=media` liga desde o começo). A espera do botão para durante a
+  congelada. Autoteste: grupo novo `regras` (14, 0 falhas), paridade 94/94. Executável mandado ao usuário.
+- **Próximo:** esperar a D5 (qual perfil de congelada). Com a resposta: pôr o escolhido em `hitstop.perfil`, uma linha
+  em `docs/decisoes.md`, e seguir para a J2 (sistema único de golpe; no fim pergunta a D1) → J3 … J10.
+  O tamanduá espera a J2.
 
 **⚠ LEIA PRIMEIRO (2026-12-14): um CHAT PARALELO trabalhou aqui** (vídeo do tamanduá e arena de teste, etapas 1 e 2) e guardou outros trabalhos do usuário. Tudo está em `docs/RETOMADA_2026-12-14_chat_paralelo.md`: o que foi feito, o que não refazer, pendências e perguntas. O repositório `joao992001/bota-abaixo` não existe mais.
 

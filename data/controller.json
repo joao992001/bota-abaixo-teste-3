@@ -29,6 +29,28 @@
   "ataque_pesado": {"preparo": 0.4, "ativo": 0.07, "recupera_acerto": 0.16, "recupera_erro": 0.5, "recarga": 0.9, "recarga_cancelada": 0.5, "alcance_px": 70, "mov_mult_preparo": 0.25, "mov_mult_recupera_erro": 0.15, "avanco_px_s": 260},
   "esquiva": {"vel": 1080, "duracao": 0.17, "protecao": 0.13, "recarga": 0.5, "vel_final": 0.35},
   "arremesso": {"sem_controle_base": 0.07, "sem_controle_por": 0.0018, "sem_controle_max": 0.32, "retorno_s": 0.5, "controle_inicial": 0.15, "giro_min_vel": 700},
-  "hitstop": {"rapido": 0.035, "pesado": 0.085, "por_dano": 0.0003, "max": 0.13},
+  "hitstop": {"rapido": 0.035, "pesado": 0.085, "por_dano": 0.0003, "max": 0.13,
+    "nota_arena": "ARENA DE TESTE (plano_jogabilidade J1): congelada do acerto por perfil, troca ao vivo no F6. atual = o 'congela' de cada golpe (data/bichos); os outros: base + (dano do golpe − dano_ref) × por_dano, arredondado, de 1 até max (ticks). leve/pesado = o Cutucão (3%) e a Marretada (14%).",
+    "perfil": "atual",
+    "perfis": {
+      "atual": {"do_golpe": true, "nome": "atual (2/6)"},
+      "media": {"leve": 4, "pesado": 9, "dano_ref_leve": 3, "dano_ref_pesado": 14, "por_dano": 0.2, "max": 14, "nome": "média (4/9)"},
+      "forte": {"leve": 5, "pesado": 12, "dano_ref_leve": 3, "dano_ref_pesado": 14, "por_dano": 0.25, "max": 16, "nome": "forte (5/12)"}
+    }
+  },
+  "impacto": {
+    "nota": "ARENA DE TESTE (plano_jogabilidade J1): os canais do acerto. Só somam: não mudam a simulação. px = pixels de tela; t = ticks de 1/60 s. Sons = ids do pack aprovado (game/autoload/audio.gd, Audio.APROVADO); vazio = mudo. Golpe no vazio fica mudo (docs/manuais/audio.md).",
+    "treme_px": 3,
+    "tremor_por_dano": 0.5, "tremor_pesado_min": 5, "tremor_max": 9, "tremor_decai_px": 0.7,
+    "coice_px": 6, "coice_ticks": 9,
+    "clarao_ticks": 1, "clarao_forca": 0.7,
+    "rastro_px": 14,
+    "vibra": {"nota": "[motor fraco, motor forte, segundos]", "bate": [0.25, 0.0, 0.06], "apanha": [0.5, 0.35, 0.12], "pesado": [0.9, 1.0, 0.15]},
+    "tom_jogador": [1.0, 1.06, 0.94, 1.12],
+    "pouso_forte_vel": 700,
+    "sons": {"acerto_leve": "ba_impacto_rapido", "acerto_pesado": "ba_impacto_pesado", "choque_leve": "ba_marreta_rapida",
+      "choque_pesado": "ba_marreta_pesada", "pulo": "ba_salto", "pulo_ar": "ba_salto_duplo", "esquiva": "ba_dash_solo",
+      "esquiva_ar": "ba_dash_aereo", "pouso_forte": "ba_aterrissa_pesada", "ko": "ba_ko_fora", "preparo": ""}
+  },
   "combo": {"janela_s": 0.4, "corrida_vel": 0.75, "alcance_cima_px": 70, "alcance_baixo_px": 70}
 }

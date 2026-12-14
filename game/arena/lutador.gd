@@ -199,7 +199,9 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 	salto_t += 1
 	_buf_pulo_antes = buf_pulo
 	_buf_esq_antes = buf_esq
-	for a in ["desce_t", "protege", "buf_pulo", "buf_esq"]:
+	# o aperto guardado não conta durante a congelada (plano J3, item 1; trazido para a J1 por causa dos perfis do F6):
+	# o que foi apertado na congelada sai no 1º tick livre
+	for a in (["desce_t", "protege", "buf_pulo", "buf_esq"] if congela == 0 else ["desce_t", "protege"]):
 		set(a, maxi(0, int(get(a)) - 1))
 	coyote = maxi(0, coyote - 1)
 	if buf_pulo == 0 and _buf_pulo_antes == 1:
@@ -216,7 +218,8 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		buf_esq = BUFFER
 		apertos += 1
 	for p in pend:
-		p[2] -= 1
+		if congela == 0:
+			p[2] -= 1
 		if p[2] <= 0:
 			_perdeu(_nome_aperto(p), "venceu")
 	pend = pend.filter(func(p): return p[2] > 0)
@@ -267,6 +270,7 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		lancado = false
 		esq_t = int(round(float(c["esquiva"]["duracao"]) * 60.0))
 		esq_cd = int(round(float(c["esquiva"]["recarga"]) * 60.0))
+		_evento("esquiva" if no_chao else "esquiva_ar")
 		pulo_hold = 0
 		buf_esq = 0
 	# pulo (no chão, na beirada pelo coyote, ou no ar enquanto houver pulos); cancela golpe que acertou
@@ -285,6 +289,7 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		else:
 			pulo_v = 0.0
 		if pulo_v > 0.0:
+			_evento("pulo_ar" if salto_t == 0 else "pulo")
 			para_golpe()
 			estado = "livre"
 			lancado = false
@@ -466,9 +471,12 @@ func _move(mapa: ArenaMapa) -> void:
 		lancado = true
 		rec_t = 30
 		texto("quica!", Color("#262320"))
+		_evento("pouso_forte")
 		return
 	if no_chao:
 		if not estava:
+			if (lancado or silhueta()) and vy_antes > float(Data.ctrl.get("impacto", {}).get("pouso_forte_vel", 700.0)):
+				_evento("pouso_forte")      # só quem foi lançado e bate forte no chão (manual de áudio)
 			if vy_antes > 200.0 and esq_t == 0 and golpe == "":
 				pouso = POUSO
 			var pz: Dictionary = linha().get("pousa", {}) if golpe != "" else {}
@@ -573,7 +581,10 @@ func tenta_matriz(botao: String, dir: String) -> bool:
 	comeca(g)
 	return true
 
+var golpe_n := 0             # conta os golpes começados (o rastro de cada golpe é separado)
+
 func comeca(g: String) -> void:
+	golpe_n += 1
 	golpe = g
 	gt = 0
 	erro = false
@@ -629,6 +640,7 @@ func ja_acertou(b: ArenaLutador, grupo: String) -> bool:
 # ---- golpes próprios (esp)
 func comeca_esp(nome: String, extra := {}) -> void:
 	_uid += 1
+	golpe_n += 1
 	esp = {"uid": _uid, "golpe": nome, "t": 0, "fase": "prep", "acertou": false, "erro": false, "no_ar": not no_chao,
 		"alvos_g": {}, "pouso_t": -1, "arrasta": {}, "armadura": false, "atravessa": false}
 	esp.merge(extra, true)
@@ -683,6 +695,11 @@ func marca_alvo(b: ArenaLutador, grupo: String) -> void:
 
 func nome_log() -> String:
 	return "P%d" % (num + 1)
+
+## Som de movimento (J1): a arena toca o id de data/controller.json → impacto.sons[tipo].
+func _evento(tipo: String) -> void:
+	if arena_ref != null and arena_ref.has_method("evento"):
+		arena_ref.evento(self, tipo)
 
 func texto(txt: String, cor_t: Color) -> void:
 	if arena_ref != null and arena_ref.has_method("texto"):
@@ -801,6 +818,13 @@ func _anima() -> void:
 		sprite.offset = off * esc
 		sprite.rotation = 0.0
 	sprite.scale = Vector2(float(face) / esc * sq.x, 1.0 / esc * sq.y)
+	# J1: quem apanha treme na congelada (só o desenho; a caixa do corpo não mexe): de lado no chão, para cima e para
+	# baixo no ar, alternando a cada tick; e um clarão creme no tick do impacto (data/controller.json → impacto)
+	var imp: Dictionary = Data.ctrl.get("impacto", {})
+	if congela > 0 and (silhueta() or travado > 0):
+		var tp := float(imp.get("treme_px", 3.0)) * (1.0 if tick % 2 == 0 else -1.0)
+		sprite.position += Vector2(tp, 0.0) if no_chao else Vector2(0.0, tp)
+	mat.set_shader_parameter("clarao", float(imp.get("clarao_forca", 0.0)) if tick - hit_t < int(imp.get("clarao_ticks", 0)) else 0.0)
 	sprite.visible = not (protege > 0 and (tick / 4) % 2 == 0)
 	_familia()
 

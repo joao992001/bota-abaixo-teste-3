@@ -9,6 +9,58 @@ const AGUA_D := Color("#4aa9c6")
 const AGUA_L := Color("#d6f4fa")
 const CREME := Color("#fffaf0")
 var itens: Array = []        # {tipo, p, t, dur, ...}
+# ---- rastro do golpe (plano_jogabilidade J1; bíblia §8 / estudo §3): a ponta das caixas ativas de cada golpe vira uma
+# faixa de giz na cor do jogador com miolo creme, que some em rastro_ticks (data/golpes.json). Kit fica de fora (tem o
+# próprio efeito). Só desenho: não muda a simulação.
+var _rastro := {}            # "num|golpe_n" → {"cor": Color, "pts": [[Vector2, tick]]}
+var _rt := 0
+var rastro_pontos := 0       # quantos pontos de rastro já foram gravados (autoteste)
+
+func rastros(lutadores: Array) -> void:
+	_rt += 1
+	for f in lutadores:
+		var cx: Array = f.caixas_mundo()
+		if cx.is_empty() and not f.esp.is_empty() and f.golpes.get(String(f.esp["golpe"]), {}).get("tipo", "") == "mov":
+			cx = f.esp_hbs
+		if cx.is_empty():
+			continue
+		var meio: Vector2 = f.position + Vector2(0, -36)
+		var ponta := Vector2.ZERO
+		var dist := -1.0
+		for c in cx:
+			var r: Rect2 = c[0]
+			var p := r.get_center()
+			if p.distance_to(meio) > dist:
+				dist = p.distance_to(meio)
+				ponta = p
+		var k := "%d|%d" % [f.num, f.golpe_n]
+		if not _rastro.has(k):
+			_rastro[k] = {"cor": Data.COLORS[f.num % Data.COLORS.size()], "pts": []}
+		_rastro[k]["pts"].append([ponta, _rt])
+		rastro_pontos += 1
+	var vida := int(Data.golpes.get("rastro_ticks", 10))
+	for k in _rastro.keys():
+		var pts: Array = _rastro[k]["pts"]
+		_rastro[k]["pts"] = pts.filter(func(q): return _rt - int(q[1]) < vida)
+		if _rastro[k]["pts"].is_empty():
+			_rastro.erase(k)
+
+func _desenha_rastros() -> void:
+	var vida := float(Data.golpes.get("rastro_ticks", 10))
+	var w := float(Data.ctrl.get("impacto", {}).get("rastro_px", 14.0))
+	for k in _rastro:
+		var pts: Array = _rastro[k]["pts"]
+		var cor: Color = _rastro[k]["cor"]
+		for i in range(1, pts.size()):
+			var p0: Vector2 = pts[i - 1][0]
+			var p1: Vector2 = pts[i][0]
+			var vivo := 1.0 - float(_rt - int(pts[i][1])) / vida
+			if vivo <= 0.0:
+				continue
+			var lw := w * (0.35 + 0.65 * vivo)
+			draw_line(p0, p1, Color(cor, 0.85 * vivo), lw, true)
+			draw_circle(p1, lw / 2.0, Color(cor, 0.85 * vivo))
+			draw_line(p0, p1, Color(CREME, 0.9 * vivo), lw * 0.4, true)
 
 func passo() -> void:
 	for it in itens:
@@ -185,6 +237,7 @@ func _estrela(c: Vector2, r: float, pontas: int, giro: float) -> PackedVector2Ar
 	return pts
 
 func _draw() -> void:
+	_desenha_rastros()
 	var f := ThemeDB.fallback_font
 	for it in itens:
 		if int(it["t"]) < 0:

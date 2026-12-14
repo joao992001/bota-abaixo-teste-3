@@ -19,6 +19,35 @@ static func linhas(bicho: String) -> Dictionary:
 static func recarrega() -> void:
 	_linhas.clear()
 
+# ---- congelada do acerto por perfil (plano_jogabilidade J1, F6): data/controller.json → hitstop.perfis
+static var perfil := ""                     # "" = o de controller.json → hitstop.perfil
+
+static func perfis() -> Dictionary:
+	return Data.ctrl.get("hitstop", {}).get("perfis", {})
+
+static func perfil_atual() -> String:
+	if perfil == "" or not perfis().has(perfil):
+		perfil = String(Data.ctrl.get("hitstop", {}).get("perfil", "atual"))
+	return perfil
+
+## F6: o próximo perfil da lista (atual → média → forte → atual). Devolve o nome para o aviso na tela.
+static func proximo_perfil() -> String:
+	var ks: Array = perfis().keys()
+	if ks.is_empty():
+		return "sem perfis"
+	perfil = String(ks[(ks.find(perfil_atual()) + 1) % ks.size()])
+	return String(perfis()[perfil].get("nome", perfil))
+
+## Ticks de congelada de um golpe: o "congela" do próprio golpe (perfil atual) ou a fórmula do perfil.
+static func congela_de(g: Dictionary) -> int:
+	var p: Dictionary = perfis().get(perfil_atual(), {})
+	if p.is_empty() or p.get("do_golpe", false):
+		return int(g["congela"])
+	var pes: bool = g.get("botao") == "pesado"
+	var base := float(p["pesado"] if pes else p["leve"])
+	var ref := float(p["dano_ref_pesado"] if pes else p["dano_ref_leve"])
+	return clampi(int(round(base + (float(g["dano"]) - ref) * float(p["por_dano"]))), 1, int(p["max"]))
+
 static func registra(txt: String) -> void:
 	registro.append("t%4d %s" % [t, txt])
 	if registro.size() > 400:
@@ -155,7 +184,7 @@ static func acerta(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vecto
 		var dn := float(g["dano"]) * mult
 		b.dano += dn
 		a.acertou = true
-		a.congela = maxi(a.congela, int(g["congela"]))
+		a.congela = maxi(a.congela, congela_de(g))
 		b.congela = maxi(b.congela, 2)
 		a.fx_acerto(b, ponto, g, dn, false)
 		b.texto(String(be.get("armadura_texto", "ARMADURA!")), Color("#c98a00"))
@@ -195,7 +224,7 @@ static func _acerta_comum(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto
 	if g.get("paira") != null and not a.no_chao:
 		a.paira = int(g["paira"])               # acertar a Roda segura você no ar junto com o alvo
 		a.vy = minf(a.vy, 0.0)
-	var st := int(g["congela"])
+	var st := congela_de(g)
 	a.congela = maxi(a.congela, st)
 	b.congela = maxi(b.congela, st)
 	var sem_ctrl := b.preso > 0 or b.semctrl > 0 or b.estado in ["lancado", "preso"]
