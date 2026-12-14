@@ -145,23 +145,41 @@ const ESPECIAIS_RIVAIS := ["Tchibum", "Redemoinho", "Redemoinho!", "Gêiser", "M
 
 static func acerta(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vector2, mult: float) -> void:
 	var leve: bool = g["botao"] == "leve" and not g["nome"] in ESPECIAIS_RIVAIS
-	if not b.esp.is_empty() and b.esp.get("armadura", false) and leve:    # ARMADURA: o leve não para nem empurra
+	var be: Dictionary = b.regras.get("esp", {})
+	if not b.esp.is_empty() and b.esp.get("armadura", false) and (leve or be.get("armadura_tudo", false)):
+		# ARMADURA (tatu: só o leve; o Bando da ariranha: tudo): leva o dano e não para nem é empurrado
 		var dn := float(g["dano"]) * mult
 		b.dano += dn
 		a.acertou = true
 		a.congela = maxi(a.congela, int(g["congela"]))
 		b.congela = maxi(b.congela, 2)
 		a.fx_acerto(b, ponto, g, dn, false)
-		b.texto("ARMADURA!", Color("#c98a00"))
+		b.texto(String(be.get("armadura_texto", "ARMADURA!")), Color("#c98a00"))
 		registra("%s acerta %s em %s (%d%%) — armadura: não para" % [a.nome_log(), g["nome"], b.nome_log(), int(round(b.dano))])
 		eventos.append([t, "acerta", a.num, b.num, String(g["nome"]), snappedf(b.dano, 0.01)])
-		a.barra = minf(1.0, a.barra + 0.1)
-		b.barra = minf(1.0, b.barra + 0.05)
+		a.barra = minf(1.0, a.barra + (0.2 if g["botao"] == "pesado" else 0.1))
+		b.barra = minf(1.0, b.barra + float(be.get("armadura_barra_alvo", 0.05)))
 		return
 	if not b.esp.is_empty():
 		b.texto("INTERROMPIDO!", Color("#c98a00"))
 		registra("%s: golpe INTERROMPIDO" % b.nome_log())
 		b.fim_esp()
+	var face_a := a.face
+	var cong_a := a.congela
+	if g.get("dois_lados", false) and b.position.x != a.position.x:     # pega dos dois lados: lança para longe
+		a.face = 1 if b.position.x > a.position.x else -1
+	_acerta_comum(a, b, g, ponto, mult)
+	a.face = face_a
+	var familia: bool = g.get("familia", false)
+	if familia:
+		a.congela = cong_a                      # quem bate é a família (O Bando): ela não congela
+	if not a.esp.is_empty() and a.motor != null:
+		a.motor.acertou(a, b, g)
+	if not familia:
+		a.barra = minf(1.0, a.barra + (0.2 if g.get("botao") == "pesado" else 0.1))
+	b.barra = minf(1.0, b.barra + 0.05)
+
+static func _acerta_comum(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vector2, mult: float) -> void:
 	var arr: Dictionary = gj()["arremesso"]
 	var pr: Dictionary = gj()["protecao"]
 	var ca: Dictionary = Data.ctrl["arremesso"]
@@ -212,10 +230,6 @@ static func acerta(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vecto
 	b.anima_agora()
 	var pesado: bool = g.get("botao") == "pesado"
 	a.fx_acerto(b, ponto, g, dano, pesado)
-	if not a.esp.is_empty() and a.motor != null:
-		a.motor.acertou(a, b, g)
 	registra("%s acerta %s em %s (%d%%, seq %d%s; %s)" % [a.nome_log(), g["nome"], b.nome_log(), int(round(b.dano)), b.seq,
 		", proteção" if prot else "", ("preso %d t" % b.preso) if b.preso > 0 else ("sem controle %d t" % b.semctrl)])
 	eventos.append([t, "acerta", a.num, b.num, String(g["nome"]), snappedf(b.dano, 0.01)])
-	a.barra = minf(1.0, a.barra + (0.2 if pesado else 0.1))
-	b.barra = minf(1.0, b.barra + 0.05)

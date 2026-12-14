@@ -212,5 +212,9 @@ func fx_acerto(a: ArenaLutador, b: ArenaLutador, ponto: Vector2, g: Dictionary, 
 func fx_choque(meio: Vector2, pesado: bool) -> void:
 	fx.choque(meio, pesado)
 
+## Efeito próprio de um golpe (onda do Berro, faixa do Bando...): o dicionário fica vivo, o golpe pode mudá-lo.
+func efeito(d: Dictionary) -> void:
+	fx.itens.append(d)
+
 func fx_onda(f: ArenaLutador) -> void:
 	fx.onda(f.position, f.face)

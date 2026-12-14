@@ -127,7 +127,7 @@ def capivara():
 # ---------------------------------------------------------------- os outros bichos (golpes próprios, "esp")
 def _numeros(g):
     e = {k: g.get(k) for k in NUMEROS}
-    for k in ("paira", "volta_erro", "pulo_cancela", "grande", "ar", "armadura_prep"):
+    for k in ("paira", "volta_erro", "pulo_cancela", "grande", "ar", "armadura_prep", "dois_lados", "familia"):
         if g.get(k) is not None:
             e[k] = g[k]
     return e
@@ -235,7 +235,88 @@ def tatu():
     return poses, golpes, num, entradas, regras, trilhas
 
 
-BICHOS = {"capivara": capivara, "tatu": tatu}
+def ariranha():
+    """A ariranha (ariranha_anim.py, CenaAri._ari e o kit): a lógica portada à mão para a Godot
+    (game/arena/bicho_ariranha.gd); daqui saem os desenhos e as caixas de cada tick, calculadas da pose como no vídeo
+    (caixa_chaves: a cabeça das chaves na pose e na meia-pose anterior)."""
+    import ariranha_anim as M
+    import kit_anim as KA
+    import coreografia as CO
+    poses, golpes, trilhas = {}, {}, {}
+
+    def nome_pose(p):
+        p = dict(p)
+        for k in ("fx", "fx_b"):
+            p.pop(k, None)
+        q = _chave(p)
+        poses.setdefault(q, p)
+        return q
+
+    for nome, g in M.MOV.items():
+        def linha(erro):
+            keys = g["chaves_erro"] if erro and "chaves_erro" in g else g["chaves"]
+            out, ant = [], None
+            for t in range(M.total(g, erro)):
+                p = KA.chaves(keys, t)
+                fase = M.fase_de(g, t, erro)
+                tk = {"q": nome_pose(p), "f": fase, "dx": _r(g.get("passo", {}).get(t, 0.0)), "hb": []}
+                if fase == "ativo":
+                    if "caixa" in g:
+                        cx = g["caixa"]
+                    else:
+                        a0 = ant or p
+                        cx = M.caixa_chaves(p, g["acerta"]) + M.caixa_chaves(CO.lerp(a0, p, 0.5), g["acerta"])
+                    tk["hb"] = [[_r(r[0]), _r(r[1]), _r(r[2]), _r(r[3]), nome, "a"] for r in cx]
+                out.append(tk)
+                ant = p
+            return out
+        d = {"ticks": linha(False)}
+        if g.get("volta_erro"):
+            d["erro"] = {"em": g["prep"] + g["ativo"], "ticks": linha(True)}
+        golpes[nome] = d
+    for nm, keys in (("prego_pouso", M.PREGO_POUSO), ("zig_prep", M.ZIG_PREP), ("zig_fim", M.ZIG_FIM),
+                     ("camb_prep", M.CAMB_PREP), ("bando_prep", M.BANDO_PREP), ("bando_torce", M.BANDO_TORCE),
+                     ("bando_fim", M.BANDO_FIM)):
+        trilhas[nm] = [nome_pose(KA.chaves(keys, t)) for t in range(keys[-1][0] + 1)]
+    b = M.KIT["berro"]
+    trilhas["berro"] = [nome_pose(KA.chaves(M.BERRO, t)) for t in range(b["prep"] + b["ativo"] + b["volta"])]
+    trilhas["zig_dash"] = [nome_pose(dict(M.ZIG_DASH, face="grito"))]
+    trilhas["zig_dash_zag"] = [nome_pose(dict(M.ZIG_DASH, face="satisfeito"))]
+    trilhas["zig_vira"] = [nome_pose(dict(M.ZIG_VIRA))]
+    trilhas["camb_giro"] = [nome_pose(dict(M.CAMB_GIRO_P, spin=360.0 * (u + 1) / M.CAMB_GIRO)) for u in range(M.CAMB_GIRO)]
+    trilhas["familia"] = [nome_pose(dict(p, face="satisfeito")) for p in M.CORRE]
+    trilhas["familia_mae"] = [nome_pose(dict(p, face="grito")) for p in M.CORRE]
+    num = {}
+    for tipo, dic in (("mov", M.MOV), ("kit", M.KIT)):
+        for k, v in dic.items():
+            num[k] = dict(_numeros(v), tipo=tipo, prep=v["prep"], ativo=v["ativo"], segura=v["segura"], volta=v["volta"])
+            if v.get("encadeia"):
+                num[k]["encadeia"] = dict(v["encadeia"])
+    for k in ("bando", "mae"):
+        num[k]["familia"] = True          # quem bate é a família: ela não congela nem enche a barra
+    esp = {"recarga": dict(M.RECARGA), "prego_vx": M.PREGO_VX, "zig_vel": M.ZIG_VEL, "zig_vira_t": M.ZIG_VIRA_T,
+           "camb_alt": M.CAMB_ALT, "camb_giro": M.CAMB_GIRO, "camb_vx": M.CAMB_VX, "bando_vel": M.BANDO_VEL,
+           "bando_cada": M.BANDO_CADA, "bando_faixa": M.BANDO_FAIXA,
+           "bando": [[k, g] for k, g in M.BANDO], "caixa_berro": [list(r) for r in M.KIT["berro"]["caixa"]],
+           "armadura_tudo": True, "armadura_texto": "NÃO PARA!", "armadura_barra_alvo": 0.0,
+           # números escritos direto no código do vídeo (CenaAri.comeca_ari, _ari, _k_zigue, _k_cambalhota, _k_bando)
+           "moinho_vy": 0.35, "paira_freio": 0.5, "prego_vy": 700.0, "moinho_g": 0.5, "freia_vy": 0.6, "freia_vx": 0.85,
+           "torpedo_v_prep": 700.0, "torpedo_v0": 1000.0, "torpedo_freio": 45.0, "torpedo_volta_div": 4.0,
+           "caixa_zigue": [-8, -46, 50, 2], "caixa_camb": [-28, -78, 58, 4], "camb_sai_vy": -60.0,
+           "camb_arrasta": [56.0, -12.0], "bando_sai": 70.0, "bando_passa": 140.0, "bando_lado": 20.0,
+           "caixa_familia": [-22, -70, 24, 2], "bando_faixa_x0": 30.0,
+           "nota": "ariranha_anim.py: números do kit e da física dos golpes (a lógica está em game/arena/bicho_ariranha.gd)"}
+    regras = {"motor": "ariranha", "esp": esp, "giros": [24.0, 8.0, 14.0],
+              "nota": "golpes próprios (esp): encadeia só na segura de um golpe que acertou; pulo cancela os que têm "
+                      "pulo_cancela, na segura ou volta; esquiva não cancela"}
+    entradas = {"chao": {"leve": "beliscao", "leve_cima": "alavanca", "leve_baixo": "rabada", "pesado": "chave_dupla"},
+                "ar": {"leve": "moinho", "leve_baixo": "prego", "leve_cima": "moinho", "pesado": "tesourada"},
+                "correndo": "torpedo",
+                "especial": {"baixo": "berro", "cima": "cambalhota", "": "zigue"}}
+    return poses, golpes, num, entradas, regras, trilhas
+
+
+BICHOS = {"capivara": capivara, "tatu": tatu, "ariranha": ariranha}
 
 
 def gera(bicho, imagens=True):

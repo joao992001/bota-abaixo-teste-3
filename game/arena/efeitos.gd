@@ -10,6 +10,9 @@ var itens: Array = []        # {tipo, p, t, dur, ...}
 func passo() -> void:
 	for it in itens:
 		it["t"] += 1
+		if it.get("acaba", false) and not it.has("t_fim"):     # a faixa do Bando: some em 8 ticks depois do fim
+			it["t_fim"] = it["t"]
+			it["dur"] = it["t"] + 8
 	itens = itens.filter(func(it): return it["t"] < it["dur"])
 	queue_redraw()
 
@@ -59,6 +62,30 @@ func _draw() -> void:
 					var d := Vector2(cos(ang), sin(ang))
 					draw_line(p + d * r * 0.4, p + d * r, Color(INK, a), 6.0)
 					draw_line(p + d * r * 0.4, p + d * r, Color(CREME, a), 3.0)
+			"berro":      # ariranha: 3 arcos brancos saindo da boca (um lado ou os dois)
+				var idade: int = it["t"]
+				var lados: Array = [it["face"]] if it["lado"] else [1, -1]
+				for sd in lados:
+					for i in 3:
+						var r := 16.0 + idade * 6.5 + i * 13.0
+						var op := maxf(0.0, 0.95 - idade / 16.0 - i * 0.18)
+						var a0 := 0.0 if sd > 0 else PI
+						draw_arc(p + Vector2(1.2, 1.4), r, a0 - deg_to_rad(50), a0 + deg_to_rad(50), 16, Color(INK, op * 0.35), 0.8)
+						draw_arc(p, r, a0 - deg_to_rad(50), a0 + deg_to_rad(50), 16, Color(CREME, op), 4.2 - i)
+			"faixa":      # O Bando: faixa amarela no chão com setas, piscando enquanto a família corre
+				var x0: float = minf(it["x0"], it["x1"])
+				var x1: float = maxf(it["x0"], it["x1"])
+				var op := 1.0 if (not it.has("t_fim") and (int(it["t"]) / 4) % 2 == 0) else 0.55
+				if it.has("t_fim"):
+					op *= maxf(0.0, 1.0 - float(it["t"] - it["t_fim"]) / 8.0)
+				var y: float = it["y"] + 1.0
+				draw_rect(Rect2(x0, y - 2.0, x1 - x0, 5.0), Color(Color("#f2c84b"), op))
+				var sd: float = it["face"]
+				var x := x0 + 4.0
+				while x < x1 - 4.0:
+					var b := x + (0.0 if sd > 0 else 5.0)
+					draw_polyline(PackedVector2Array([Vector2(b, y - 2.0), Vector2(b + 5.0 * sd, y + 0.5), Vector2(b, y + 3.0)]), Color(INK, op), 1.4)
+					x += 14.0
 			"onda":
 				var a := 1.0 - k
 				for s in [-1, 1]:

@@ -371,8 +371,8 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 			vy *= 0.3
 	# pulo sustentado: enquanto segura, a subida não perde velocidade
 	if pulo_hold > 0:
-		if e.get("pulo_seg", false):
-			vy = minf(vy, -pulo_v)
+		if e.get("pulo_seg", false):     # segurando: força cheia; só o último pulo no ar segura a 82% (animatic.py)
+			vy = minf(vy, -pulo_vel() * (ArenaDados.pulo_ar_mult() if pulos_ar == 0 else 1.0))
 			pulo_hold -= 1
 			g_mult = 0.0
 		else:
@@ -752,6 +752,45 @@ func _anima() -> void:
 		sprite.rotation = 0.0
 	sprite.scale = Vector2(float(face) / esc * sq.x, 1.0 / esc * sq.y)
 	sprite.visible = not (protege > 0 and (tick / 4) % 2 == 0)
+	_familia()
+
+## O Bando (ariranha): os filhotes e a mãe correndo pela faixa (ariranha_anim.py: familia_svg).
+var _fam: Array[Sprite2D] = []
+func _familia() -> void:
+	var corre: Array = esp.get("corre", []) if not esp.is_empty() else []
+	while _fam.size() < corre.size():
+		var s2 := Sprite2D.new()
+		s2.centered = false
+		var m2 := ShaderMaterial.new()
+		m2.shader = preload("res://arena/bicho.gdshader")
+		m2.set_shader_parameter("cor", Data.COLORS[num % Data.COLORS.size()])
+		s2.material = m2
+		add_child(s2)
+		_fam.append(s2)
+	for i in _fam.size():
+		var s2 := _fam[i]
+		if i >= corre.size():
+			s2.visible = false
+			continue
+		var cc: Dictionary = corre[i]
+		var idade: int = int(esp["t"]) - int(cc["t0"])
+		var op := 1.0 if cc["viva"] else maxf(0.0, 1.0 - float(int(esp["t"]) - int(cc["fim"])) / 6.0)
+		s2.visible = op > 0.0
+		if not s2.visible:
+			continue
+		var gl := ArenaGolpes.linhas(bicho)
+		var tr: Array = gl["trilhas"]["familia_mae" if cc["g"] == "mae" else "familia"]
+		var nome: String = tr[int(idade * float(regras["esp"]["bando_vel"]) / 8.0) % tr.size()]
+		var pasta := "arena/bichos/%s/" % bicho
+		s2.texture = Data.tex(pasta + nome)
+		(s2.material as ShaderMaterial).set_shader_parameter("mascara", Data.tex(pasta + nome + "_m"))
+		var o: Array = gl["quadros"][nome]
+		var e2 := float(gl["escala"])
+		var k: float = cc["k"]
+		s2.position = Vector2(float(cc["x"]) - position.x, float(esp["y0"]) - position.y)
+		s2.offset = Vector2(float(o[0]), float(o[1])) * e2
+		s2.scale = Vector2(float(cc["face"]) * k / e2, k / e2)
+		s2.modulate.a = op
 
 # ---------------------------------------------------------------- desenho provisório (forma simples, etapa 2)
 const PELO := {"capivara": Color("#9a6a3e"), "ariranha": Color("#6b4630"), "tatu": Color("#b08a5e"), "tamandua": Color("#8c8a86")}

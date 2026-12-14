@@ -31,7 +31,7 @@ static func roda(arena: Node) -> void:
 	var alvo := a.largura_empurrao() + b.largura_empurrao()
 	ok(absf(d - alvo) < 1.0, "empurrão capivara × tamanduá", "distância %.1f (soma das larguras %.0f)" % [d, alvo])
 	# golpes (etapa 4): as rotas garantidas de cada vídeo aprovado, caso a caso, iguais às do Python
-	for id in ["capivara", "tatu"]:
+	for id in ["capivara", "tatu", "ariranha"]:
 		_rotas(arena, todos[0], todos[1], id)
 		_cenas(arena, todos, id)
 	arena.lutadores = todos
@@ -163,15 +163,16 @@ static func _rotas(arena: Node, a: ArenaLutador, b: ArenaLutador, id: String) ->
 		b.configura(bs[1], 1, arena.ctrl)
 		var nomes := ["Azul", "Rosa"] if r.has("fila") else ["A", "B"]
 		for caso in r["casos"]:
-			var alt := float(r["alt"])
+			var alts: Array = r["alt"] if r["alt"] is Array else [r["alt"], r["alt"]]     # altura de cada um (no ar)
+			var alt := float(alts[0])
 			a.renasce(Vector2(x0, alt))
-			b.renasce(Vector2(x0 + float(caso["d"]), alt))
+			b.renasce(Vector2(x0 + float(caso["d"]), float(alts[1])))
 			a.face = 1
 			b.face = -1
 			b.dano = float(caso["pct"])
 			for f in [a, b]:
 				f.protege = 0
-				f.no_chao = alt == 0.0
+				f.no_chao = f.position.y == 0.0
 				if r.get("pulos_ar") != null:
 					f.pulos_ar = int(r["pulos_ar"])
 			ArenaGolpes.t = 0
