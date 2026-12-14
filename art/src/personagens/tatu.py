@@ -275,6 +275,21 @@ def _lerp(a, b, t):
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
+def _fivela(p, s=1.6):
+    return (f'<rect x="{p[0] - s:.2f}" y="{p[1] - s:.2f}" width="{2 * s:.2f}" height="{2 * s:.2f}" rx="0.5" fill="none" '
+            f'stroke="{ACO}" stroke-width="0.9"/>')
+
+
+def _costura(pts, cor="#ffffff", op=0.55):
+    return (f'<path d="{C._linha(pts)}" stroke="{cor}" stroke-width="0.55" fill="none" stroke-dasharray="1.1 0.9" '
+            f'opacity="{op}"/>')
+
+
+def _cinto(m, cor, larg=3.0, y=-6.4):
+    d = C._linha(m(C._qpts((-23, y - 1.4), (-4, y + 2.4), (17, y))))
+    return f'<path d="{d}" stroke="{cor}" stroke-width="{larg}" fill="none"/>'
+
+
 # ---------------------------------------------------------------- ROUPAS DA OBRA (proposta de 2026-12-14)
 WEB, WEB_L = "#34303a", "#57505e"
 BOTINA, BOTINA_B, BOTINA_S = "#c48a45", "#a7733a", "#5a4038"
@@ -282,7 +297,7 @@ BORR, BORR_B, BORR_S = "#3a3a40", "#2e2e33", "#1d1d21"          # galocha preta 
 FELTRO = "#2d2b31"
 
 
-def _bota(p, ang, back, cor, cor_b, sola, alta=False, biqueira=False):
+def _bota(p, ang, back, cor, cor_b, sola, alta=False, biqueira=False, faixa=False, piche=False):
     col = cor_b if back else cor
     k = 1.06
     cano = [(-5.6, -11.2), (1.6, -11.6)] if alta else [(-5.6, -8.4), (1.8, -9.0)]
@@ -293,6 +308,26 @@ def _bota(p, ang, back, cor, cor_b, sola, alta=False, biqueira=False):
     out += f'<path d="{C.poly_d(so)}" fill="{shade(sola, -0.12) if back else sola}"/>'
     bico = [C.add(C.rot((x * k, y * k), ang), p) for x, y in ((6.6, -6), (11.4, -3.6), (12.8, -0.6), (6.4, -0.6))]
     out += f'<path d="{C.smooth(bico)}" fill="{(shade(ACO, -0.1) if back else ACO) if biqueira else shade(col, 0.16)}"/>'
+    P = lambda x, y: C.add(C.rot((x * k, y * k), ang), p)  # noqa: E731
+    if not alta:                                                 # cadarço cruzado e a língua da botina
+        lng = [P(-0.4, -9.6), P(2.6, -10.4), P(3.4, -8.2), P(0.6, -7.6)]
+        out += f'<path d="{C.smooth(lng)}" fill="{shade(col, -0.12)}"/>'
+        for x, y in ((2.2, -7.4), (3.8, -6.2), (5.4, -5.0)):
+            a, b = P(x - 1.1, y - 0.9), P(x + 1.1, y + 0.9)
+            c, d = P(x - 1.1, y + 0.9), P(x + 1.1, y - 0.9)
+            out += (f'<path d="M{a[0]:.2f},{a[1]:.2f} L{b[0]:.2f},{b[1]:.2f} M{c[0]:.2f},{c[1]:.2f} L{d[0]:.2f},{d[1]:.2f}" '
+                    f'stroke="#f2e6cf" stroke-width="0.6" stroke-linecap="round" opacity="0.9"/>')
+    sc = [P(-5.2, -1.6), P(12.2, -1.6)]                          # costura da sola
+    out += (f'<path d="M{sc[0][0]:.2f},{sc[0][1]:.2f} L{sc[1][0]:.2f},{sc[1][1]:.2f}" stroke="#f2e6cf" stroke-width="0.5" '
+            f'stroke-dasharray="1 0.8" opacity="0.6"/>')
+    if faixa:                                                    # galocha: faixa refletiva no cano
+        f0, f1 = P(-5.6, -8.4), P(2.4, -8.8)
+        out += (f'<path d="M{f0[0]:.2f},{f0[1]:.2f} L{f1[0]:.2f},{f1[1]:.2f}" stroke="{C.STRIPE if not back else shade(C.STRIPE, -0.15)}" '
+                f'stroke-width="2"/>')
+    if piche:                                                    # respingos de piche (asfalto)
+        for x, y, r in ((3, -4, 1.1), (8.6, -2.4, 0.8), (-2.4, -5.6, 0.7), (10.6, -0.8, 0.6)):
+            q = P(x, y)
+            out += f'<ellipse cx="{q[0]:.2f}" cy="{q[1]:.2f}" rx="{r * 1.2:.2f}" ry="{r:.2f}" fill="#1f1d22" opacity="0.85"/>'
     return out
 
 
@@ -301,11 +336,11 @@ def botina_aco(p, ang, back=False):
 
 
 def botina(p, ang, back=False):
-    return _bota(p, ang, back, BOTINA, BOTINA_B, BOTINA_S)
+    return _bota(p, ang, back, BOTINA, BOTINA_B, BOTINA_S, piche=True)
 
 
 def galocha_preta(p, ang, back=False):
-    return _bota(p, ang, back, BORR, BORR_B, BORR_S, alta=True)
+    return _bota(p, ang, back, BORR, BORR_B, BORR_S, alta=True, faixa=True)
 
 
 def joelheira(hp, knee, end, col, side):
@@ -316,10 +351,11 @@ def joelheira(hp, knee, end, col, side):
     p = _lerp(hp, knee, 0.9)
     return (f'<ellipse cx="{p[0]:.2f}" cy="{p[1]:.2f}" rx="{w * 0.42:.2f}" ry="{w * 0.36:.2f}" fill="{c}" '
             f'transform="rotate({math.degrees(math.atan2(u[1], u[0])):.1f} {p[0]:.2f} {p[1]:.2f})"/>'
-            + _faixa(_lerp(hp, knee, 0.55), u, w + 0.6, c, 1.4))
+            + _faixa(_lerp(hp, knee, 0.55), u, w + 0.6, c, 1.4)
+            + _fivela(_lerp(hp, knee, 0.55), 1.4))
 
 
-def _calca(hp, knee, end, col, side, faixa_t, ate=1.0):
+def _calca(hp, knee, end, col, side, faixa_t, ate=1.0, remendo=False, piche=False):
     a, b, w0, w1 = RIG["leg"]
     c = col if side == "f" else shade(col, -0.16)
     fim = _lerp(knee, end, ate)
@@ -329,17 +365,28 @@ def _calca(hp, knee, end, col, side, faixa_t, ate=1.0):
         t, seg = faixa_t
         p0, p1 = (hp, knee) if seg == "coxa" else (knee, fim)
         out += _faixa(_lerp(p0, p1, t), _dir(p0, p1), w0 + 1.2, C.STRIPE if side == "f" else shade(C.STRIPE, -0.15), 2.4)
+    if remendo:                                                   # joelho reforçado, costurado
+        q = _lerp(hp, knee, 0.86)
+        ang = math.degrees(math.atan2(knee[1] - hp[1], knee[0] - hp[0]))
+        out += (f'<g transform="translate({q[0]:.2f},{q[1]:.2f}) rotate({ang:.1f})">'
+                f'<rect x="-3" y="-3.4" width="6" height="6.8" rx="1.6" fill="{shade(c, -0.22)}"/>'
+                f'<rect x="-2.2" y="-2.6" width="4.4" height="5.2" rx="1.1" fill="none" stroke="{shade(c, 0.3)}" '
+                f'stroke-width="0.5" stroke-dasharray="0.9 0.7"/></g>')
+    if piche:
+        for t, dx, r in ((0.3, 1.2, 0.9), (0.7, -1.4, 0.7)):
+            q = _lerp(knee, fim, t)
+            out += f'<ellipse cx="{q[0] + dx:.2f}" cy="{q[1]:.2f}" rx="{r * 1.3:.2f}" ry="{r:.2f}" fill="#1f1d22" opacity="0.8"/>'
     return out
 
 
 def calca_macacao(hp, knee, end, col, side):
     """Perna do macacão (faixa refletiva na canela)."""
-    return _calca(hp, knee, end, col, side, (0.4, "canela"))
+    return _calca(hp, knee, end, col, side, (0.4, "canela"), remendo=True)
 
 
 def calca_faixa(hp, knee, end, col, side):
     """Calça de brim (faixa refletiva na coxa), cinza-azulada: a cor do jogador fica no capacete e no suspensório."""
-    return _calca(hp, knee, end, "#5d6a7a", side, (0.5, "coxa"), ate=0.85)
+    return _calca(hp, knee, end, "#5d6a7a", side, (0.5, "coxa"), ate=0.85, remendo=True, piche=True)
 
 
 # --- cabeças
@@ -366,6 +413,8 @@ def capacete_abafador(col, hdy, expr, ear=0.0):
             + C.S(ellipse_d(-5.4, -2.4, 4.6, 5.4), FELTRO, (-10.6, -8.4, -0.4, 3.6), k=0.4)
             + C.S(ellipse_d(-5.0, -2.4, 3.0, 3.8), "#f2c230", (-8.4, -6.6, -1.6, 1.8), k=0.4)
             + f'<ellipse cx="-4.6" cy="-3.6" rx="1.2" ry="1.6" fill="#ffffff" opacity="0.45"/>')
+    out += (f'<circle cx="-7" cy="-20.4" r="2.9" fill="#ffffff"/>'                       # adesivo de segurança
+            f'<path d="M-7,-22.2 V-18.6 M-8.8,-20.4 H-5.2" stroke="#2e9e55" stroke-width="1.3"/>')
     # óculos de proteção levantados, presos no capacete (elástico na cor escura)
     out += (f'<path d="M-12.6,-15.6 Q0,-19 12.4,-15.2" stroke="{WEB}" stroke-width="2.2" fill="none"/>'
             f'<rect x="4.6" y="-19.8" width="10.4" height="6" rx="2.8" fill="{WEB}"/>'
@@ -383,6 +432,8 @@ def capacete_mineiro(col, hdy, expr, ear=0.0):
             f'<ellipse cx="5.4" cy="-1.2" rx="0.8" ry="1.4" fill="#ffffff"/>'
             f'<path d="M7.6,-3 l7,-3 M7.8,0 l8,0 M7.6,3 l7,3" stroke="#ffe27a" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/></g>')
     out += f'<path d="M-13.4,-17 Q0,-21.4 11,-20" stroke="{WEB}" stroke-width="1.8" fill="none"/>'
+    out += (f'<rect x="-9.6" y="-23.4" width="5.6" height="3.6" rx="0.8" fill="#f2c230" transform="rotate(-14 -6.8 -21.6)"/>'
+            f'<path d="M-8.6,-22.6 l3.4,0.4" stroke="#2c2a2e" stroke-width="0.7" transform="rotate(-14 -6.8 -21.6)"/>')
     return out + "</g>"
 
 
@@ -418,6 +469,33 @@ def colete_refletivo(col, m):
     alca = C._linha(m(C._qpts((5, -35.4), (-3, -40.6), (-13, -35.4))))
     out += f'<path d="{alca}" stroke="{shade(col, -0.12)}" stroke-width="4" fill="none" stroke-linecap="round"/>'
     out += f'<path d="{alca}" stroke="{C.STRIPE}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.8"/>'
+    out += _costura(m([(14.4, -28), (15.8, -18), (15, -8), (11, -4.4), (5, -4.8)]))
+    out += _costura(m([(3, -32.6), (9.6, -32.8)]))
+    bol = m([(3.4, -20.6), (9.2, -20.6), (9, -15.6), (3.6, -15.6)])           # bolso com o lápis de carpinteiro
+    lap = m([(6.4, -20.4), (7.2, -25.2), (8.6, -25), (8, -20.2)])
+    out += f'<path d="{C.poly_d(lap)}" fill="#e8892e"/>'
+    pt = m([(7.2, -25.2), (7.9, -26.8), (8.6, -25)])
+    out += f'<path d="{C.poly_d(pt)}" fill="#f0d9b0"/>'
+    out += f'<path d="{C.poly_d(bol)}" fill="{shade(col, -0.14)}"/>'
+    out += f'<path d="{C.poly_d(m([(3.2, -20.8), (9.4, -20.8), (9.4, -19), (3.2, -19)]))}" fill="{shade(col, -0.26)}"/>'
+    out += _costura(m([(4.2, -16.4), (8.4, -16.4)]), op=0.5)
+    cx, cy = m([(4.6, -29.6)])[0]                                                   # crachá preso na alça
+    out += (f'<path d="M{cx:.2f},{cy - 4.4:.2f} v1.6" stroke="{ACO}" stroke-width="0.8"/>'
+            f'<rect x="{cx - 1.8:.2f}" y="{cy - 2.8:.2f}" width="3.6" height="4.6" rx="0.5" fill="#fbf8ee"/>'
+            f'<rect x="{cx - 1.8:.2f}" y="{cy - 2.8:.2f}" width="3.6" height="1.2" fill="{shade(col, -0.3)}"/>'
+            f'<rect x="{cx - 1.2:.2f}" y="{cy - 1.2:.2f}" width="1.5" height="1.7" fill="#b48f78"/>')
+    out += _cinto(m, "#6b4a2e", 3.2)                                                # cinto de ferramentas de couro
+    out += _fivela(m([(14, -6.6)])[0], 1.7)
+    tal = m([(-7.4, -7), (-8.8, -13.6), (-7.6, -13.8), (-6.4, -7)])               # talhadeira e martelinho na bolsa
+    out += f'<path d="{C.poly_d(tal)}" fill="{ACO}"/>'
+    cab = m([(-3.6, -7), (-3.2, -13), (-2, -13), (-2.4, -7)])
+    out += f'<path d="{C.poly_d(cab)}" fill="#c48a45"/>'
+    cab2 = m([(-4.6, -13), (-0.6, -13.4), (-0.6, -15), (-4.6, -14.8)])
+    out += f'<path d="{C.poly_d(cab2)}" fill="{ACO_D}"/>'
+    bolsa = m([(-10, -7.4), (-0.6, -7.4), (-1, 1.6), (-5, 2.8), (-9.4, 1.6)])
+    out += C.vol(bolsa, "#8a5f37", "#6b4a2e", k=0.5, off=(1, -1), closed_d=C.poly_d)
+    out += f'<path d="{C.poly_d(m([(-10.2, -7.6), (-0.4, -7.6), (-0.8, -4.2), (-9.8, -4.2)]))}" fill="#6b4a2e"/>'
+    out += _costura(m([(-9, -3.2), (-5, -2.4), (-1.6, -3.2)]), "#e8cfa6", 0.7)
     return out
 
 
@@ -430,8 +508,18 @@ def macacao_mascara(col, m):
     bx, by = m([(12.2, -20)])[0]
     out += (f'<rect x="{bx - 3:.2f}" y="{by - 2:.2f}" width="6" height="5.4" rx="1.1" fill="{shade(col, -0.22)}"/>'
             f'<path d="M{bx - 2.6:.2f},{by - 0.8:.2f} h5.2" stroke="{shade(col, 0.25)}" stroke-width="0.8"/>')
+    out += _costura(m([(14.2, -28), (15.6, -16), (14.8, -4), (10.6, 0.6)]))
+    out += _costura(m([(3.4, -31.6), (9.6, -32)]))
     cint = C._linha(m(C._qpts((-23, -7.4), (-6, -4.6), (17, -6.2))))
     out += f'<path d="{cint}" stroke="{C.STRIPE}" stroke-width="2.4" fill="none"/>'
+    out += _fivela(m([(13.6, -6.2)])[0], 1.5)
+    cabo = C._linha(m(C._qpts((-9, -11.4), (-21, -26), (1, -39))))               # cabo da lanterna até o capacete
+    out += f'<path d="{cabo}" stroke="{WEB}" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+    bat = m([(-12.6, -12.4), (-5, -12.4), (-5, -4.4), (-12.6, -4.4)])            # bateria da lanterna no cinto
+    out += C.vol(bat, WEB, "#25222a", k=0.4, off=(0.8, -0.8), closed_d=C.poly_d)
+    lx, ly = m([(-7, -10.2)])[0]
+    out += f'<circle cx="{lx:.2f}" cy="{ly:.2f}" r="0.9" fill="#7fe07a"/>'
+    out += _costura(m([(-11.6, -6.6), (-6, -6.6)]), "#8a8494", 0.8)
     mx, my = m([(10.4, -33.4)])[0]                                   # máscara de pó pendurada
     out += (f'<path d="M{mx - 6:.2f},{my - 3:.2f} Q{mx - 1:.2f},{my + 2:.2f} {mx + 3:.2f},{my - 4:.2f}" stroke="{WEB}" stroke-width="0.9" fill="none"/>'
             + C.S(C.smooth([(mx - 1.4, my - 1.6), (mx + 4.6, my - 2.6), (mx + 6.4, my + 1.6), (mx + 3.6, my + 5),
@@ -455,6 +543,17 @@ def suspensorio_x(col, m):
     out += f'<path d="{cint}" stroke="{WEB}" stroke-width="3.2" fill="none"/>'
     bx, by = m([(14.6, -6.2)])[0]
     out += f'<rect x="{bx - 2.4:.2f}" y="{by - 2:.2f}" width="4.8" height="4" rx="0.7" fill="{ACO}" stroke="{ACO_D}" stroke-width="0.6"/>'
+    for p0 in ((4, -35), (14.6, -33)):                                            # presilhas do suspensório
+        q = m([p0])[0]
+        out += f'<rect x="{q[0] - 1.6:.2f}" y="{q[1] - 1:.2f}" width="3.2" height="2.4" rx="0.5" fill="{ACO}"/>'
+    sq = m([(-19.4, -15.6), (-14.6, -15.6), (-14.2, -6), (-19.8, -6)])           # squeeze de água (sol do asfalto)
+    out += C.vol(sq, "#e9eef2", "#c5cdd4", k=0.4, off=(0.8, -0.8), closed_d=C.poly_d)
+    out += f'<path d="{C.poly_d(m([(-19.6, -12.4), (-14.4, -12.4), (-14.4, -10), (-19.6, -10)]))}" fill="{col}"/>'
+    out += f'<path d="{C.poly_d(m([(-18.2, -15.4), (-15.8, -15.4), (-16.2, -17.6), (-17.8, -17.6)]))}" fill="{WEB}"/>'
+    toa = m([(-9.6, -6.6), (-2.6, -6.6), (-2.2, 5), (-6, 3.8), (-10, 5.2)])     # toalhinha pendurada no cinto
+    out += C.vol(toa, "#f6f3ea", "#d9d4c6", k=0.5, off=(0.8, -0.8), closed_d=C.poly_d)
+    for y in (-1.6, 0.6):
+        out += f'<path d="{C._linha(m([(-9.8, y), (-2.4, y)]))}" stroke="{col}" stroke-width="1" fill="none"/>'
     return out
 
 
@@ -531,25 +630,30 @@ OPCOES = [("demolidor", "A · DEMOLIDOR", True, [
               "  da obra.",
               "• Capacete com aba, ABAFADOR de",
               "  ouvido e óculos de proteção na aba.",
-              "• Colete refletivo pela frente; a alça",
-              "  passa por cima do casco.",
-              "• Joelheira e botina de bico de aço."]),
+              "• Colete refletivo com bolso, lápis de",
+              "  carpinteiro e crachá; alça sobre o casco.",
+              "• Cinto de couro com bolsa: talhadeira",
+              "  e martelinho. Adesivo de segurança.",
+              "• Joelheira com fivela; botina de bico",
+              "  de aço, com cadarço."]),
           ("tuneleiro", "B · TUNELEIRO", False, [
               "Tatu cava: abre o túnel da obra.",
               "• Capacete de mineiro com a",
               "  lanterna grande.",
-              "• Macacão pela frente (zíper, bolso)",
-              "  e cinto refletivo; a orelha curta",
-              "  aparece por baixo da aba.",
-              "• Galocha preta de túnel."]),
+              "• Macacão (zíper, bolso, costuras),",
+              "  joelho reforçado, máscara de pó.",
+              "• Bateria da lanterna no cinto, com o",
+              "  cabo subindo pelo casco até o capacete.",
+              "• Galocha preta com faixa refletiva."]),
           ("asfalteiro", "C · ASFALTEIRO", False, [
               "Enrola e rola como o rolo do asfalto.",
               "• Capacete com o PANO DE NUCA na",
               "  cor do jogador (balança atrás).",
-              "• Suspensório refletivo em X, por cima",
-              "  da barriga e do casco.",
-              "• Calça de brim com faixa e botina.",
-              ""])]
+              "• Suspensório refletivo em X (presilhas",
+              "  de metal), squeeze de água nas costas",
+              "  e toalhinha de suor no cinto.",
+              "• Calça de brim com faixa e joelho",
+              "  reforçado; botina, tudo com piche."])]
 
 
 def roupas():
@@ -557,7 +661,7 @@ def roupas():
     from papel import rough
     from svg import doc
     import piloto as P
-    W, H = 1920, 1745
+    W, H = 1920, 1830
     salvo = ROUPA[0]
     lb, card, tb = C.label, C.card, C.text_block
     az = "#2a4a58"
@@ -568,7 +672,7 @@ def roupas():
             az, weight=500),
          lb(W / 2, 128, "Igual para todos: proteção de cabeça, luva e bota de obra, faixa refletiva e a cor do jogador grande.",
             22, az, weight=500)]
-    b.append(card(30, 150, 360, 1355))
+    b.append(card(30, 150, 360, 1440))
     b.append(lb(210, 192, "JÁ APROVADOS", 28, az))
     b.append(lb(210, 222, "capivara · ariranha", 20, az, weight=500))
     b.append(chao(50, 370, 640))
@@ -587,7 +691,7 @@ def roupas():
         x0 = 410 + i * 500
         cx = x0 + 240
         ROUPA[0] = r
-        b.append(card(x0, 150, 480, 1355))
+        b.append(card(x0, 150, 480, 1440))
         b.append(lb(cx, 192, nome, 27, "#1d6b52" if rec else az))
         if rec:
             b.append(lb(cx, 222, "★ recomendo", 20, "#1d6b52"))
@@ -610,9 +714,9 @@ def roupas():
         b.append(lb(cx, 1295, "tamanho de jogo (1×): capivara, ariranha, tatu", 18, az, weight=500))
         b.append(tb(x0 + 26, 1335, [n for n in notas if n], 18))
     ROUPA[0] = salvo
-    b.append(card(30, 1525, 1860, 200))
-    b.append(lb(60, 1567, "RECOMENDO A · DEMOLIDOR", 24, "#1d6b52", "start"))
-    b.append(tb(60, 1603, [
+    b.append(card(30, 1610, 1860, 200))
+    b.append(lb(60, 1652, "RECOMENDO A · DEMOLIDOR", 24, "#1d6b52", "start"))
+    b.append(tb(60, 1688, [
         "• É o dono da britadeira, que é a arma dele: o abafador de ouvido e os óculos na aba dizem \"britadeira\" mesmo de longe.",
         "  O casco fica todo à mostra (é a marca do tatu); a cor do jogador vai no capacete, no colete e nas manoplas da britadeira.",
         "• Nas 3: casco ocre de verdade (nunca na cor do jogador), escudinho na testa, rabo curto com anéis e a britadeira em T.",

@@ -51,8 +51,9 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
     gente tá apresentando dos outros personagens".
   - **Corpo v2 APROVADO** ("Ficou bom, pode seguir com as roupas"): `tatu_corpo.png` (`python3 tatu.py corpo`),
     `design_tatu.md` §0.
-  - **Roupas refeitas com o corpo novo:** `tatu_roupas.png` (`python3 tatu.py roupas`). Esperam a escolha (A demolidor,
-    recomendada · B tuneleiro · C asfalteiro) junto com a resposta do colete (abaixo).
+  - **Roupas refeitas com o corpo novo e MAIS DETALHADAS** (o usuário pediu "mais detalhes na composição" = roupas
+    mais ricas; lista em `design_tatu.md` §2): `tatu_roupas.png` (`python3 tatu.py roupas`). Esperam a escolha
+    (A demolidor, recomendada · B tuneleiro · C asfalteiro) junto com a resposta do colete (abaixo).
   - **Próximo passo exato:** com a roupa escolhida, a prancha de design com as 10 poses (modelo: `ariranha.py`,
     `prancha()`).
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do

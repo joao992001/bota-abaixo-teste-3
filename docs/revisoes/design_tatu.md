@@ -52,6 +52,15 @@ não tá muito coerente com o que a gente tá apresentando dos outros personagen
 | Pernas e pés | joelheira · botina de bico de aço | perna do macacão (faixa na canela) · galocha preta | calça de brim com faixa · botina |
 | Por quê | é o dono da britadeira: abafador e óculos dizem "britadeira" | tatu cava: abre o túnel da obra | enrola e rola como o rolo do asfalto (combina com o kit de casco) |
 
+**Detalhes a mais (pedido do usuário em 2026-12-14: "quero mais detalhes na composição" = roupas mais ricas):**
+- A: bolso com lápis de carpinteiro, crachá na alça, costuras, cinto de couro com bolsa (talhadeira e martelinho),
+  adesivo de segurança no capacete, joelheira com fivela, botina com cadarço.
+- B: costuras, fivela no cinto refletivo, bateria da lanterna no cinto com o cabo subindo pelo casco, adesivo no
+  capacete, joelho reforçado, galocha com faixa refletiva no cano.
+- C: presilhas de metal no suspensório, squeeze de água nas costas, toalhinha de suor no cinto, joelho reforçado,
+  respingos de piche na calça e na botina.
+- Para todas: botinas com cadarço e costura na sola.
+
 **Recomendo A.**
 - É a profissão da arma dele.
 - O abafador é uma peça nova no elenco: nem a capivara nem a ariranha usam.
