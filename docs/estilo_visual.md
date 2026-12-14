@@ -5,6 +5,9 @@
 > das refs 2–4. **Contorno grosso só na interface** (`game/ui/kit.gd`). Robôs: 8 modelos só de aparência, sem acessórios
 > (`.claude/skills/personagens-e-acessorios`). Não há mais peças com dono nem "cor do dono"; os mapas Andaimes/Cais Noturno
 > viraram 12 temas (`art/src/cenarios/temas*.py`). O resto abaixo é a v2 original, para consulta das referências.
+> **Personagem (2026-12-14, design C aprovado):** a capivara continua papel e giz, mas recortada como **adesivo**: borda
+> creme (não preta) + sombra leve em volta do boneco inteiro. Efeito de acerto = balão de quadrinho com a palavra do golpe.
+> Detalhes: `docs/revisoes/design_capivara.md` e `art/src/personagens/visual.py`.
 
 **Meta:** quem olhar uma captura de Bota-Abaixo ao lado das referências deve achar que é "da mesma família": mesmo traço, mesmas formas gordinhas, mesma vivacidade. **Personagens, emblemas e nomes são nossos.**
 

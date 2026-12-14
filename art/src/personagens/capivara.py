@@ -353,7 +353,7 @@ def head_svg(col, expr, ear=0.0, helmet_dy=0.0, look=(1.2, 0.3)):
     out += f'<g clip-path="url(#{cid})"><g transform="translate({SNOUT_DX},0)">{mouth_svg(expr)}</g></g>'
     out += ESTILO["olho"](expr, look) if "olho" in ESTILO else eye_svg(expr, look)
     if "chapeu" in ESTILO:
-        out += ESTILO["chapeu"](col, helmet_dy, expr)
+        out += ESTILO["chapeu"](col, helmet_dy, expr, ear)
     else:   # capacete de obra na cor do jogador (sombra chapada embaixo da cúpula, aba com volume)
         hc, hcd = col, shade(col, -0.3)
         dome = [(-17, -13), (-15, -22), (-6, -28.5), (6, -28.5), (15, -22), (18, -13), (0, -12)]

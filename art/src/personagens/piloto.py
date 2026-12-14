@@ -34,7 +34,7 @@ TMP = os.environ.get("PILOTO_TMP", f"/tmp/claude-0/piloto_quadros_{CENA}")
 ATUA = os.environ.get("PILOTO_SEM_ATUACAO") != "1"   # camada de atuação (pés, molas, exagero, tremor); 1 = só a coreografia
 ROTULO = os.environ.get("PILOTO_ROTULO", "")          # texto grande no alto (vídeo de comparação)
 SAIDA = os.environ.get("PILOTO_SAIDA", "piloto_sequencia.mp4")
-LOOK = os.environ.get("PILOTO_LOOK", "atual")         # proposta de design (visual.py): atual, A, B ou C
+LOOK = os.environ.get("PILOTO_LOOK", "C")             # design (visual.py): C aprovado em 2026-12-14; "atual" = o de antes
 V.usa(LOOK)
 FONTE = base64.b64encode(open(os.path.join(C.ROOT, "game/assets/fonts/fredoka-700.woff2"), "rb").read()).decode()
 CREME, CREME_B = "#f6ecd6", "#c9b48f"
@@ -250,6 +250,19 @@ def acertos(cena, sh, golpe_em):
                 b.append(f'<g transform="translate({cx:.1f},{cy:.1f}) scale({k:.3f})">'
                          f'{V.efeito(LOOK, pesado, idade, e.get("dir", 1), e.get("cor", "#ffffff"), e["t"], e.get("golpe", ""))}</g>')
             continue
+        if LOOK == "C" and e["tipo"] == "clang":                         # choque de marretas: balão de metal
+            cx, cy = tela(cena, e["x"], e["y"], sh)
+            b.append(f'<g transform="translate({cx:.1f},{cy:.1f}) scale({k:.3f})">{V.clang_C(e["s"] > 1.2, idade, e["t"])}</g>')
+            continue
+        if LOOK == "C" and e["tipo"] == "poeira" and 0 <= idade < 16:       # nuvem de desenho: creme com sombra
+            for ox, r in ((-26, 7), (-12, 10), (0, 12), (13, 10), (27, 7)):
+                cx, cy = tela(cena, e["x"] + ox * e["s"] * (1 + idade / 10), -r * 0.6 - idade * 0.6, sh)
+                rr = r * e["s"] * k * (1 - idade / 20)
+                op = 0.95 * (1 - idade / 16)
+                b.append(f'<circle cx="{cx:.1f}" cy="{cy + rr * 0.18:.1f}" r="{max(0, rr):.1f}" fill="#cfc4b2" opacity="{op:.2f}"/>'
+                         f'<circle cx="{cx - rr * 0.08:.1f}" cy="{cy - rr * 0.04:.1f}" r="{max(0, rr * 0.9):.1f}" fill="#fffaf0" '
+                         f'opacity="{op:.2f}"/>')
+            continue
         if LOOK == "B" and e["tipo"] == "poeira" and 0 <= idade < 18:       # poeira redonda marrom (ref1)
             rnd = random.Random(e["t"] * 7)
             for ox, r in ((-26, 7), (-13, 10), (0, 12), (13, 10), (26, 7)):
@@ -356,6 +369,8 @@ def textos(cena, sh):
         idade = cena.t - t["t"]
         if "%" in t["txt"] and t["t"] < ultimo_pct:
             continue                                   # o acerto novo substitui o número anterior
+        if LOOK == "C" and t["txt"] == "CLANG!":
+            continue                                   # no C o CLANG é o balão de metal (acertos)
         if 0 <= idade < 18:
             cx, cy = tela(cena, t["x"], t["y"] - 24 - idade * 2.4, sh)
             sz = (30 if "%" in t["txt"] else 24) * k * 0.42 * (1.25 if idade < 3 else 1.0)

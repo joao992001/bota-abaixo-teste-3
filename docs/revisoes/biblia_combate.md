@@ -118,6 +118,10 @@ outro e também a marreta dele, **vale o choque**.
 ## 7. Reações do atingido
 Metade da graça da troca está aqui.
 
+> **Design C (aprovado em 2026-12-14):** no acerto, quem apanha vira **silhueta de tinta escura por 3 ticks** (quadro de
+> impacto); depois aparece o próprio desenho, **desbotado e com borda creme**, enquanto estiver preso/sem controle.
+> Substitui "silhueta creme" na tabela abaixo. Os tempos não mudam.
+
 | Reação | Quando | O que se vê | Ticks |
 |---|---|---|---|
 | **Encolhe** | Cutucão, Batida, Roda | silhueta creme, encolhe 2 t, treme, desliza 20–40 px, olho apertado | 14 |
@@ -130,6 +134,11 @@ Metade da graça da troca está aqui.
 
 ## 8. Efeito de cada golpe (para C2/C4)
 O traço do golpe é uma forma grossa de papel e giz na trajetória da marreta, com borda na cor do jogador. Fica 8–12 t sumindo.
+
+> **Design C (aprovado em 2026-12-14):** o traço vira um borrão de desenho animado (3 tiras na cor do jogador + miolo
+> creme); a "estrela" do impacto vira **balão de quadrinho** com a palavra do golpe (Cutucão PÁ!, Batida TUM!, Revés PLAFT!,
+> Emenda/Marretada CRÁS!, Pilão BUUM!, Gancho TOC!, Rasteira ZÁS!, Aríete PUF!, Roda TÓIN!, Meteoro BLAM!) + linhas de
+> impacto; o pesado tem estrela amarela atrás e é maior. Choque de marretas = balão de metal "CLANG!" com faíscas.
 
 | Golpe | Forma do traço | Impacto |
 |---|---|---|

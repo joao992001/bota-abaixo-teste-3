@@ -10,8 +10,11 @@ ganchos de capivara.ESTILO, e o efeito de acerto / rastro / reação de quem apa
   C · ADESIVO  recorte de adesivo (borda creme em volta do boneco), olhão, capacete com as orelhas para fora; marretão
                de listras de obra; acerto = balão de quadrinho com a onomatopeia do golpe.
 
-Uso: python3 art/src/personagens/visual.py  → art/out/personagens/design_capivara.png (prancha das 3 propostas)
-     PILOTO_LOOK=A python3 art/src/personagens/piloto.py 65,77  → a mesma luta com a proposta A
+O USUÁRIO ESCOLHEU A C (2026-12-14): é o padrão do piloto. A e B ficam guardadas (dá para misturar peças).
+
+Uso: python3 art/src/personagens/visual.py            → art/out/personagens/capivara_prancha.png (prancha oficial, C)
+     python3 art/src/personagens/visual.py propostas  → art/out/personagens/design_capivara.png (as 3 propostas)
+     PILOTO_LOOK=atual python3 art/src/personagens/piloto.py 65,77  → a mesma luta com o desenho de antes
 """
 import math
 import os
@@ -125,7 +128,7 @@ def olho_C(expr, look):
 
 
 # ---------------------------------------------------------------- chapéus
-def chapeu_A(col, hdy, expr):
+def chapeu_A(col, hdy, expr, ear=0.0):
     """Capacete pequeno, no alto e jogado para trás: mostra a testa chata e a orelha."""
     hcd = shade(col, -0.3)
     dome = [(-13, -16.6), (-12.4, -23.6), (-7, -29.2), (2, -30.6), (9.4, -26.6), (12.4, -17.6), (0, -16.4)]
@@ -138,7 +141,7 @@ def chapeu_A(col, hdy, expr):
     return out + "</g>"
 
 
-def oculos_B(col, hdy, expr):
+def oculos_B(col, hdy, expr, ear=0.0):
     """Sem capacete: óculos de proteção na testa, elástico na cor do jogador."""
     cid = f"ob{C._n[0]}"
     C._n[0] += 1
@@ -156,7 +159,7 @@ def oculos_B(col, hdy, expr):
     return out + "</g>"
 
 
-def chapeu_C(col, hdy, expr):
+def chapeu_C(col, hdy, expr, ear=0.0):
     """Capacete redondo com as duas orelhas saindo por furos em cima."""
     hcd = shade(col, -0.3)
     out = f'<g transform="translate(0,{hdy:.2f}) rotate(-5 0 -14)">'
@@ -168,7 +171,8 @@ def chapeu_C(col, hdy, expr):
     out += f'<path d="M7,-30 Q14,-25.6 15.6,-18" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.6"/>'
     for ex, ey, a, far in ((-10.5, -27.6, -24, True), (-3.4, -30.6, 6, False)):    # furo + orelha (a de trás mais escura)
         out += f'<ellipse cx="{ex}" cy="{ey + 0.6}" rx="4.2" ry="1.5" fill="{shade(col, -0.5)}"/>'
-        out += (f'<g transform="translate({ex},{ey}) rotate({a})">'
+        a += ear * (0.55 if far else 0.7)          # as orelhas balançam atrasadas (corrida, pulo, pancada)
+        out += (f'<g transform="translate({ex},{ey}) rotate({a:.1f})">'
                 + C.S(ellipse_d(0, -3.6, 4.0, 5.0), C.FUR_BS if far else C.FUR, (-5, -10, 5, 2), k=0.45, dark=C.FUR_D)
                 + f'<ellipse cx="0.6" cy="-3.4" rx="1.9" ry="3.0" fill="{shade(C.FUR_D, -0.3)}"/></g>')
     return out + "</g>"
@@ -321,7 +325,7 @@ def marreta_C(col=None):
     corpo = [(-12, -10.4), (12, -10.4), (13.2, -8), (13.2, 8), (12, 10.4), (-12, 10.4), (-13.2, 8), (-13.2, -8)]
     cid = f"mc{C._n[0]}"
     C._n[0] += 1
-    out += '<g transform="translate(38.5,0) rotate(90)">'
+    out += '<g transform="translate(37.5,0) rotate(90)">'
     out += (f'<path d="M-13,-9 Q-19.6,0 -13,9 Z" fill="{ACO_F}"/><path d="M13,-9 Q19.6,0 13,9 Z" fill="{ACO_F}"/>'
             f'<path d="M-15.6,-5 Q-17.4,0 -15.6,5" stroke="{ACO_L}" stroke-width="1" fill="none" opacity="0.7"/>')
     out += C.vol(corpo, "#eceae4", "#bdb9b0", k=0.42, off=(0, 2.6), closed_d=C.poly_d)
@@ -524,6 +528,33 @@ def _efeito_C(pesado, idade, d, cor, seed, golpe):
     return "".join(out)
 
 
+def clang_C(pesado, idade, seed):
+    """Choque de marretas no estilo C: balão de metal "CLANG!" com faíscas amarelas que abrem (pesado maior)."""
+    vida = 14 if pesado else 10
+    if not 0 <= idade < vida:
+        return ""
+    rnd = random.Random(seed)
+    R = 22.0 if pesado else 15.0
+    s = _escala_pop(idade, vida)
+    out = []
+    for i in range(14 if pesado else 10):           # faíscas: riscos amarelos que voam para fora
+        a = math.radians(i * 360 / (14 if pesado else 10) + rnd.uniform(-10, 10))
+        r0 = R * (0.9 + 0.35 * idade)
+        r1 = r0 + R * (0.5 - 0.03 * idade)
+        if idade < 8 and r1 > r0:
+            out.append(f'<path d="M{math.cos(a) * r0:.1f},{math.sin(a) * r0:.1f} L{math.cos(a) * r1:.1f},{math.sin(a) * r1:.1f}" '
+                       f'stroke="#ffd84a" stroke-width="{2.4 * (1 - idade / 8):.2f}" stroke-linecap="round"/>')
+    if s > 0.05:
+        bal = _estrela_irregular(rnd, 12, R, R * 0.7)
+        out.append(f'<g transform="scale({1.3 * s:.3f},{s:.3f})"><path d="{_pol(bal)}" fill="{ACO_D}" transform="translate(1.8,2.2)"/>'
+                   f'<path d="{_pol(bal)}" fill="#dfe5ea"/><path d="{_pol(bal, 0.55)}" fill="#ffffff"/></g>')
+        tam = R * 0.5
+        for dx, dy, c in ((1.2, 1.4, "#ffd84a"), (0, 0, INK)):
+            out.append(f'<text x="{dx}" y="{tam * 0.36 + dy:.1f}" text-anchor="middle" font-family="Fredoka" font-weight="700" '
+                       f'font-size="{tam:.1f}" fill="{c}" transform="scale({s:.3f})">CLANG!</text>')
+    return "".join(out)
+
+
 # ---------------------------------------------------------------- quem apanha e o adesivo (filtros SVG)
 def filtros(cores):
     """Filtros: adesivo (borda creme + sombra) e, por cor de jogador, o clarão na cor de quem bateu."""
@@ -681,8 +712,77 @@ def prancha():
     return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', defs), W, H
 
 
+def prancha_oficial():
+    """Prancha da capivara no design C aprovado (substitui a do refino 1): herói, rostos, poses, cores, tamanho de jogo."""
+    from papel import rough
+    from svg import doc
+    import piloto as P
+    W, H = 1920, 2010
+    lb, card, tb = C.label, C.card, C.text_block
+    b = [f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>',
+         lb(W / 2, 62, "CAPIVARA — design C \"adesivo\" (aprovado em 2026-12-14)", 44),
+         lb(W / 2, 100, "Boneco de curvas em papel e giz, recortado como adesivo (borda creme), desenhado quadro a quadro por "
+            "código. Mais perto do UCH (ref4).", 22, "#2a4a58", weight=500)]
+    b.append(card(30, 130, 700, 620))
+    b.append(lb(380, 172, "PARADO (apoiado na marreta)", 26, "#2a4a58"))
+    gx, gy = 300, 700
+    b.append(f'<path d="M60,{gy} H700" stroke="#7fb8c4" stroke-width="6" stroke-linecap="round"/>')
+    b.append(_boneco("C", C.POSES["parado"], C.PLAYER[0], gx, gy, 4.6))
+    b.append(card(750, 130, 1140, 620))
+    b.append(lb(1320, 172, "ROSTOS (olhão; trocam com a ação)", 26, "#2a4a58"))
+    exprs = [("normal", "normal"), ("piscar", "piscar"), ("esforco", "esforço"), ("susto", "susto"),
+             ("vitoria", "vitória"), ("apanha", "apanhou"), ("tonto", "tonto"), ("eliminado", "eliminado")]
+    for i, (e, nm) in enumerate(exprs):
+        x, y = 860 + (i % 4) * 270, 340 + (i // 4) * 270
+        b.append(_cabeca("C", C.PLAYER[0], e, x, y, 3.2))
+        b.append(lb(x + 25, y + 95, nm, 24))
+    b.append(card(30, 770, 1860, 700))
+    b.append(lb(W / 2, 812, "POSES-CHAVE", 26, "#2a4a58"))
+    for i, (key, nm) in enumerate(C.POSE_NAMES):
+        cx, gy = 150 + (i % 5) * 380, 1120 + (i // 5) * 290
+        b.append(f'<path d="M{cx - 120},{gy} H{cx + 170}" stroke="#7fb8c4" stroke-width="5" stroke-linecap="round"/>')
+        b.append(_boneco("C", C.POSES[key], C.PLAYER[0], cx, gy, 2.25))
+        b.append(lb(cx + 25, gy + 36, nm, 23))
+    b.append(card(30, 1490, 860, 300))
+    b.append(lb(460, 1532, "4 JOGADORES (capacete, colete e marreta na cor)", 26, "#2a4a58"))
+    for i in range(4):
+        cx = 140 + i * 200
+        b.append(f'<path d="M{cx - 80},1760 H{cx + 100}" stroke="#7fb8c4" stroke-width="5" stroke-linecap="round"/>')
+        b.append(_boneco("C", C.POSES["parado"], C.PLAYER[i], cx, 1760, 2.05))
+    b.append(card(910, 1490, 980, 300))
+    b.append(lb(1400, 1532, "TAMANHO DE JOGO (1x): caixote 64 px · tracejado = hitbox 48×72", 24, "#2a4a58"))
+    b.append('<rect x="940" y="1700" width="920" height="60" fill="#d9c7a6"/>')
+    b.append(C.crate(990, 1700))
+    for i in range(4):
+        b.append(_boneco("C", C.POSES["parado"], C.PLAYER[i], 1150 + i * 110, 1700, 1.0))
+    b.append(f'<rect x="1126" y="1628" width="48" height="72" fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="5 4"/>')
+    b.append(_boneco("C", C.POSES["corre_contato"], C.PLAYER[1], 1700, 1700, 1.0))
+    b.append(_boneco("C", C.POSES["pesado_golpe"], C.PLAYER[2], 1760, 1700, 1.0))
+    b.append(card(30, 1810, 1860, 180))
+    b.append(lb(60, 1852, "DESIGN C", 24, "#1d6b52", "start"))
+    b.append(tb(60, 1886, [
+        "• Recorte de adesivo: borda creme + sombra leve em volta do boneco inteiro (lê em qualquer fundo).",
+        "• Olhão com brilho; capacete redondo na cor do jogador com as ORELHAS saindo por furos (balançam atrasadas).",
+        "• Luva e bota de obra (mão e pé separados do pelo); colete com 2 faixas refletivas.",
+        "• Marretão de listras de obra na cor do jogador (cabe na caixa de acerto de sempre)."], 19))
+    b.append(lb(1180, 1852, "ACERTO (piloto)", 24, "#2a4a58", "start"))
+    b.append(tb(1180, 1886, [
+        "Balão de quadrinho com a palavra do golpe + linhas;",
+        "quem apanha: tinta escura 3 ticks, depois desbota;",
+        "rastro em 3 tiras; choque = balão de metal CLANG!.",
+        "Nome: a decidir."], 19))
+    usa("atual")
+    defs = rough(seed=8, scale=0.7, freq=0.08) + filtros(C.PLAYER) + (
+        f'<style>@font-face{{font-family:"Fredoka";src:url(data:font/woff2;base64,{P.FONTE}) format("woff2");}}</style>')
+    return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', defs), W, H
+
+
 if __name__ == "__main__":
     from svg import queue, render_all
-    svg, W, H = prancha()
-    queue(svg, f"{C.SRC}/design_capivara.svg", f"{C.OUT}/design_capivara.png", W, H, 1)
+    if "propostas" in sys.argv:
+        svg, W, H = prancha()
+        queue(svg, f"{C.SRC}/design_capivara.svg", f"{C.OUT}/design_capivara.png", W, H, 1)
+    else:
+        svg, W, H = prancha_oficial()
+        queue(svg, f"{C.SRC}/prancha.svg", f"{C.OUT}/capivara_prancha.png", W, H, 1)
     print("prancha:", render_all())
