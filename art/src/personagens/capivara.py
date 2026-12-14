@@ -442,11 +442,16 @@ def draw(pose, col, expr=None):
         parts["leg_" + side] = (tube(hp, knee, end, lw0, lw1, col_leg, sh_leg)
                                 + foot(add(end, rot((0, 3.5), fa)), fa, side == "b"))
         parts["legpts_" + side] = tube_pts(hp, knee, end, lw0, lw1)
+    om = pose.get("ombro") or (0, 0)          # ombro avança/recolhe/sobe (no tronco); o de trás vai 60%
     for side, gi in ((("b", 0), ("f", 1)) if pose.get("swap") else (("b", 1), ("f", 0))):
-        sh = T(RIG["sh_" + side])
+        k_om = 1.0 if side == "f" else 0.6
+        sh = T(add(RIG["sh_" + side], (om[0] * k_om, om[1] * k_om)))
         target = grips[gi]
-        if pose.get("free") == side:          # mão solta (balança na corrida)
+        if pose.get("free") == side:          # mão solta (balança na corrida); longe demais = braço esticado
             target = tuple(pose["hand_free"])
+            dd = math.hypot(target[0] - sh[0], target[1] - sh[1])
+            if dd > a + b - 0.3:
+                target = add(sh, ((target[0] - sh[0]) * (a + b - 0.3) / dd, (target[1] - sh[1]) * (a + b - 0.3) / dd))
         el, end = ik(sh, target, a, b, lambda q: q[1] - q[0] * 0.3)
         col_arm, sh_arm = (FUR_B, FUR_BS) if side == "b" else (FUR, FUR_S)
         parts["arm_" + side] = tube(sh, el, end, w0, w1, col_arm, sh_arm)
@@ -455,7 +460,7 @@ def draw(pose, col, expr=None):
         reach = math.hypot(target[0] - sh[0], target[1] - sh[1])
         if reach > a + b + 0.5:
             print(f"  aviso: mão {side} não alcança a pegada ({reach:.1f} > {a + b})")
-    neck = T(RIG["neck"])
+    neck = T(add(RIG["neck"], pose.get("pescoco") or (0, 0)))     # pescoço estica/encolhe (no tronco)
     hang = lean + pose.get("curva", 0) + pose.get("head", 0)
     hcx, hcy = add(neck, rot(RIG["head_c"], hang))
     head = (f'<g transform="translate({hcx:.2f},{hcy:.2f}) rotate({hang:.2f})">'

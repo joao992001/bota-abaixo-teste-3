@@ -41,6 +41,85 @@ VOLTA_P = {"lean": 12, "sq": 0.97, "dy": 1, "tool": (21, -32, 390), "feet": [(-1
 G2_MID = {"lean": 18, "dx": 8, "sq": 0.97, "head": -10, "tool": (34, -38, -12), "feet": [(-14, 0, 15), (19, 0, 0)],
           "face": "grito", "ear": -20}
 G2_END = {"lean": 10, "dx": 8, "tool": (24, -48, -46), "feet": [(-13, 0, 10), (17, 0, 0)], "face": "esforco", "ear": -10}
+# ---------------------------------------------------------------- refino 3 do piloto (2026-12-14): um desenho por tick
+# Cutucão, Batida e Revés ganham uma chave em CADA tick do preparo, do ativo e da segura (antes: 2 ou 3 chaves e
+# interpolação reta, com todas as juntas virando juntas no mesmo tick). Regras do desenho:
+#  • antecipação com arco (a marreta sobe/desce por fora, não em linha reta);
+#  • quebra das juntas em sequência: no último tick do preparo o QUADRIL já foi para a frente e o PEITO ainda está
+#    para trás (curva negativa); no acerto o peito chega e a CABEÇA fica para trás; a cabeça alcança depois;
+#  • ombro e pescoço se mexem (ombro avança no acerto, recolhe no preparo); no Revés a mão de trás solta a marreta
+#    e abre para trás (contrapeso) e o corpo dá a volta de verdade (flip = cos do giro, recorte de papel virando).
+# A marreta dos ticks que viram caixa de acerto (último do preparo + ativos) é a MESMA de antes.
+def _q(lean, dx, dy, sq, curva, hang, tool, feet, face="esforco", ear=0.0, **kw):
+    """Pose pelo ângulo final da cabeça (hang = lean + curva + head): fica fácil escrever a cabeça que atrasa."""
+    p = {"lean": lean, "dx": dx, "dy": dy, "sq": sq, "curva": curva, "head": hang - lean - curva, "tool": tool,
+         "feet": feet, "face": face, "ear": ear}
+    p.update(kw)
+    return p
+
+
+PE_G = [(-10, 0, 5), (12, 0, 0)]
+CU = [  # Cutucão — recolhe, carrega, o quadril sai na frente, estocada esticada, o peito e a cabeça chegam depois
+    _q(4, -2, 2, 1.02, -5, 2, (9, -35, 10), PE_G, ear=8, pescoco=(-1, 0.5)),
+    _q(-8, -5, 5, 1.06, -16, -14, (2, -33, 0), [(-12, 0, 0), (11, 0, 0)], ear=14, ombro=(-4, 0), pescoco=(-3, 1)),
+    _q(12, 4, 6, 1.02, -36, -16, K.G1A_PREP["tool"], [(-12, 0, 8), (19, 0, 0)], ear=16, ombro=(-5, 0), pescoco=(-3, 1)),
+    _q(26, 8, 4, 0.82, 2, 2, K.G1A_HIT["tool"], [(-15, 0, 18), (23, 0, 0)], "grito", -24, helmet_dy=1, ombro=(5, 1),
+       pescoco=(3, 0)),
+    _q(28, 8, 5, 0.9, 14, 22, G1A_OVER["tool"], [(-15, 0, 18), (23, 0, 0)], "grito", -8, helmet_dy=1, ombro=(4, 1),
+       pescoco=(2, 0)),
+    _q(22, 6, 4, 0.95, 12, 16, K.G1A_FOLLOW["tool"], [(-13, 0, 18), (21, 0, 0)], ear=6, ombro=(2, 0), pescoco=(1, 0)),
+    _q(19, 5, 3, 0.97, 8, 14, (33, -29, 9), [(-13, 0, 16), (20, 0, 0)], ear=8, ombro=(1, 0)),
+    _q(17, 4, 3, 0.98, 4, 12, (31, -30, 11), [(-13, 0, 14), (19, 0, 0)], ear=4),
+]
+CU_9 = _q(11, 2, 1, 1.01, -3, 9, (22, -34, 17), [(-11, 0, 6), (14, 0, 0)], ear=2)
+BA = [  # Batida — a marreta sobe pela frente num arco, passa por cima da cabeça, o corpo arqueia e desce esmagando
+    _q(12, 0, 1, 1.03, -6, -2, (26, -48, -45), [(-11, 0, 5), (13, 0, 0)], ear=10, ombro=(1, -2)),
+    _q(-4, -2, -2, 1.1, -18, -20, (7, -55, -95), [(-12, 0, 0), (11, 0, 0)], ear=18, tool_back=True, ombro=(-1, -3),
+       pescoco=(-1, -1)),
+    _q(10, 3, 3, 1.06, -38, -26, K.G1B_PREP["tool"], [(-12, 0, 6), (17, 0, 0)], ear=20, tool_back=True, ombro=(-2, -3),
+       pescoco=(-2, 0)),
+    _q(22, 5, 5, 0.8, 4, 6, K.G1B_HIT["tool"], [(-14, 0, 12), (20, 0, 0)], "grito", -22, helmet_dy=2, ombro=(3, 2),
+       pescoco=(2, 1)),
+    _q(25, 6, 6, 0.85, 14, 22, G1B_OVER["tool"], [(-14, 0, 12), (20, 0, 0)], "grito", -6, helmet_dy=1, ombro=(3, 2),
+       pescoco=(1, 1)),
+    _q(21, 5, 5, 0.89, 14, 22, K.G1B_FOLLOW["tool"], [(-14, 0, 12), (20, 0, 0)], ear=6, ombro=(2, 1)),
+    _q(18, 4, 4, 0.93, 9, 18, (23, -32, 44), [(-13, 0, 10), (19, 0, 0)], ear=8, ombro=(1, 0)),
+    _q(15, 3, 3, 0.96, 4, 14, (22, -33, 38), [(-13, 0, 8), (18, 0, 0)], ear=4),
+]
+BA_9 = _q(10, 1, 1, 1.01, -3, 8, (19, -35, 28), [(-11, 0, 6), (14, 0, 0)], ear=2)
+# Revés — tira a marreta do chão, leva por baixo para trás, torce; o quadril sai na frente e a varrida vai com UMA mão
+# (a de trás abre para trás); a marreta segue subindo e o corpo gira uma volta inteira com ela esticada.
+TRAS = (-6, -32)            # mão de trás solta: abre para trás e para baixo (contrapeso)
+RV = [
+    _q(12, 3, 4, 0.96, 4, 10, (16, -46, 88), [(-13, 0, 10), (18, 0, 0)], ear=4, ombro=(2, 1)),
+    _q(2, 0, 3, 1.0, -8, -2, (6, -44, 128), [(-13, 0, 0), (15, 0, 0)], ear=12, tool_back=True, ombro=(-3, 0)),
+    _q(-10, -3, 4, 1.04, -20, -18, (-6, -42, 156), [(-14, 0, -5), (12, 0, 0)], ear=16, tool_back=True, ombro=(-4, -1),
+       pescoco=(-2, 0)),
+    _q(8, 3, 5, 1.0, -38, -20, K.G2_PREP["tool"], [(-13, 0, 0), (17, 0, 0)], ear=18, tool_back=True, ombro=(-5, -1),
+       pescoco=(-2, 0)),
+    _q(18, 7, 3, 0.86, 2, 2, K.G2_HIT["tool"], [(-14, 0, 15), (20, 0, 0)], "grito", -20, free="b", hand_free=TRAS,
+       ombro=(5, 0), pescoco=(2, 0)),
+    _q(22, 8, 3, 0.9, 12, 14, G2_MID["tool"], [(-14, 0, 15), (20, 0, 0)], "grito", -8, free="b", hand_free=(-1, -47),
+       ombro=(5, -1), pescoco=(1, 0)),
+    _q(16, 8, 2, 0.95, 14, 20, G2_END["tool"], [(-13, 0, 10), (17, 0, 0)], ear=4, free="b", hand_free=(-1, -55),
+       ombro=(3, -2)),
+]
+# o giro: ângulo do corpo por tick depois do ativo (0 = de frente para o rival); flip = cos (recorte de papel virando)
+RV_GIRO = [20, 55, 100, 150, 200, 245, 285, 320, 342, 355, 360, 360]          # ticks 7..18
+RV_FERRO = [(24, -52, -56), (26, -48, -34), (27, -46, -20), (26, -44, -14), (26, -44, -12), (26, -44, -12),
+            (26, -44, -12), (25, -42, -6), (22, -40, 6), (18, -38, 14), (17, -37, 18), (16, -36, 20)]
+RV_CORPO = [  # lean, dx, dy, sq, curva, hang (o corpo inclina para trás contra a marreta e cai no peso no fim)
+    (10, 6, 1, 1.03, 10, 18), (4, 3, 0, 1.05, 4, 10), (0, 1, 0, 1.04, 0, 4), (-2, 0, 0, 1.03, -2, 0),
+    (-2, 0, 0, 1.03, -2, 0), (-1, 0, 0, 1.03, -2, 0), (1, 0, 1, 1.02, -1, 2), (4, 1, 1, 1.0, 0, 4),
+    (8, 2, 2, 0.96, 2, 8), (12, 2, 3, 0.93, 4, 12), (10, 1, 1, 1.01, 1, 10), (8, 0, 0, 1.0, 0, 8)]
+for i, (th, ferro, (le, dx_, dy_, sq_, cu, ha)) in enumerate(zip(RV_GIRO, RV_FERRO, RV_CORPO)):
+    p = _q(le, dx_, dy_, sq_, cu, ha, ferro, [(-11, 0, 0), (12, 0, 0)], "normal" if i >= 9 else "esforco",
+           12 if 2 <= i <= 6 else 0, flip=round(math.cos(math.radians(th)), 3))
+    if i < 2:
+        p.update(free="b", hand_free=[(-10, -52), (-10, -44)][i])
+    RV.append(p)
+DESENHADOS = ("cutucao", "batida", "reves")
+
 UP_MID = {"lean": 2, "sq": 1.06, "tool": (20, -46, -30), "feet": [(-11, 0, 5), (12, 0, 0)], "face": "grito", "ear": -10}
 UP_LAND = {"sq": 0.86, "dy": 4, "lean": 6, "tool": (0, -52, -118), "tool_back": True, "feet": [(-11, 0, 0), (12, 0, 0)],
            "face": "esforco"}
@@ -77,13 +156,12 @@ def sp(pose, ang):
 # tick -1 = pose em que o golpe começa (guarda); a primeira chave visível é o 1º tick do preparo.
 # Letras: A antecipação · C contato · S segura · V volta à guarda.
 CHAVES = {
-    "cutucao": [(-1, GUARDA, ""), (2, K.G1A_PREP, "out", "A"), (3, K.G1A_HIT, "lin", "C"), (4, G1A_OVER, "out"),
-                (5, K.G1A_FOLLOW, "out", "S"), (7, dict(K.G1A_FOLLOW, lean=17, sq=0.98), "io"), (12, GUARDA, "io", "V")],
-    "batida": [(-1, GUARDA, ""), (2, K.G1B_PREP, "out", "A"), (3, K.G1B_HIT, "lin", "C"), (4, G1B_OVER, "out"),
-               (5, K.G1B_FOLLOW, "out", "S"), (7, dict(K.G1B_FOLLOW, lean=15, sq=0.95), "io"), (12, GUARDA, "io", "V")],
-    "reves": [(-1, GUARDA, ""), (3, K.G2_PREP, "out", "A"), (4, K.G2_HIT, "lin", "C"), (5, G2_MID, "lin"),
-              (6, G2_END, "out"), (7, dict(G2_END, lean=8), "out", "S"), (10, dict(G2_END, lean=5, sq=1.02), "io"),
-              (13, K.G2_GIRO2, "io"), (16, K.G2_GIRO3, "io"), (19, GUARDA, "io", "V")],
+    "cutucao": ([(-1, GUARDA, "")] + [(t, CU[t], "io", {2: "A", 3: "C", 5: "S"}.get(t, "")) for t in range(8)]
+                + [(9, CU_9, "io"), (12, GUARDA, "io", "V")]),
+    "batida": ([(-1, GUARDA, "")] + [(t, BA[t], "io", {2: "A", 3: "C", 5: "S"}.get(t, "")) for t in range(8)]
+               + [(9, BA_9, "io"), (12, GUARDA, "io", "V")]),
+    "reves": ([(-1, GUARDA, "")] + [(t, RV[t], "io", {3: "A", 4: "C", 7: "S"}.get(t, "")) for t in range(19)]
+              + [(19, GUARDA, "io", "V")]),
     "gancho": [(-1, GUARDA, ""), (3, K.UP_PREP, "out", "A"), (4, UP_MID, "lin", "C"), (5, K.UP_HIT, "lin"),
                (6, dict(K.UP_HIT, air=-15, sq=1.2, tool=(-6, -64, -110)), "out"), (7, K.UP_FOLLOW, "out", "S"),
                (9, dict(K.UP_FOLLOW, air=-10, sq=1.06), "io"), (12, UP_LAND, "in"), (18, GUARDA, "io", "V")],
@@ -238,7 +316,7 @@ def confere(nome):
         assert ERRO_MARRETADA[-1][0] == total(nome, True)
 
 
-DEFP = dict(A.DEF, spin=0.0, flip=1.0, spin_c=SPIN_C)
+DEFP = dict(A.DEF, spin=0.0, flip=1.0, spin_c=SPIN_C, curva=0.0, ombro=(0.0, 0.0), pescoco=(0.0, 0.0))
 
 
 def lerp(a, b, t):
@@ -280,7 +358,9 @@ def juntas(pose):
     sx, sy = 1 / sq ** 0.5, sq ** 0.5
     lean = pose.get("lean", 0)
     hip = (pose.get("dx", 0), -C.RIG["hip_h"] + pose.get("dy", 0))
-    T = lambda p: C.add(C.rot((p[0] * sx, p[1] * sy), lean), hip)  # noqa: E731
+    B = C.curva_fn(pose.get("curva", 0)) or (lambda p: p)              # mesma geometria do capivara.draw
+    T = lambda p: C.add(C.rot((B(p)[0] * sx, B(p)[1] * sy), lean), hip)  # noqa: E731
+    om, pe = pose.get("ombro") or (0, 0), pose.get("pescoco") or (0, 0)
     Gp, Ang = pose["tool"][:2], pose["tool"][2]
     grips = [C.add(Gp, C.rot(g, Ang)) for g in C.GRIPS]
     a, b = C.RIG["arm"][:2]
@@ -293,13 +373,14 @@ def juntas(pose):
         knee, end = C.ik(hp, ankle, la, lb, lambda q: q[0] * 1.0)
         J["perna_" + side] = [hp, knee, end, C.add(end, C.rot((6, 3.5), fa))]
     for side, gi in ((("b", 0), ("f", 1)) if pose.get("swap") else (("b", 1), ("f", 0))):
-        sh = T(C.RIG["sh_" + side])
+        k_om = 1.0 if side == "f" else 0.6
+        sh = T(C.add(C.RIG["sh_" + side], (om[0] * k_om, om[1] * k_om)))
         target = tuple(pose["hand_free"]) if pose.get("free") == side else grips[gi]
         el, end = C.ik(sh, target, a, b, lambda q: q[1] - q[0] * 0.3)
         J["braco_" + side] = [sh, el, end]
         J["alcance"] = max(J["alcance"], math.hypot(target[0] - sh[0], target[1] - sh[1]) - (a + b))
-    neck = T(C.RIG["neck"])
-    hang = lean + pose.get("head", 0)
+    neck = T(C.add(C.RIG["neck"], pe))
+    hang = lean + pose.get("curva", 0) + pose.get("head", 0)
     hc = C.add(neck, C.rot(C.RIG["head_c"], hang))
     J["cabeca"] = [C.add(C.rot(q, hang), hc) for q in C.HEAD]
     J["olho"] = C.add(C.rot(C.EYE, hang), hc)

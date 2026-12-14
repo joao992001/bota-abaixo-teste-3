@@ -10,6 +10,12 @@ Esta camada só mexe no corpo, por isso os combos continuam garantidos:
 3. Exagero por golpe: preparo mais carregado e acerto mais comprometido, só no corpo e na cabeça.
 4. Tremor do acerto: na congelada, quem apanha treme; as molas param junto com o tempo.
 5. Respiração na guarda.
+Refino 3 (2026-12-14): Cutucão, Batida e Revés têm um desenho por tick feito à mão na coreografia (CO.DESENHADOS);
+para eles esta camada NÃO soma exagero nem molas no tronco (o desenho já tem), só pés, orelhas e capacete, e mais:
+6. Congelada viva: nos ticks congelados do acerto a marreta fica cravada, mas o corpo segue em sequência
+   (quadril chega primeiro, depois o peito, por último a cabeça) até a pose do tick seguinte; quem bate treme pouco.
+7. Quadro esticado: no tick do acerto, cópias da marreta no caminho que ela fez em 1 tick (some no tick seguinte).
+8. Giro do Revés: rastro de rodopio enquanto o corpo vira (flip).
 """
 import math
 
@@ -151,6 +157,34 @@ def _agacha(p):
     return min(9.0, max(0.0, precisa))
 
 
+def _desenhado(f):
+    return f.golpe in CO.DESENHADOS
+
+
+def _mistura(a, b, u):
+    """Congelada: cada grupo de juntas anda para a pose seguinte no seu tempo (quadril → peito → cabeça)."""
+    v = dict(a)
+    grupos = ((("lean", "dx", "dy", "sq"), min(1.0, u * 1.6)), (("curva", "ombro"), u), (("head", "pescoco"), u ** 1.7))
+    for ks, w in grupos:
+        for k in ks:
+            x0, x1 = a.get(k, CO.DEFP.get(k)), b.get(k, CO.DEFP.get(k))
+            if isinstance(x0, (tuple, list)):
+                v[k] = tuple(p + (q - p) * w for p, q in zip(x0, x1))
+            else:
+                v[k] = x0 + (x1 - x0) * w
+    return v
+
+
+def _fantasmas(t0, t1, n=4):
+    """Cópias da marreta no caminho de 1 tick (mesma interpolação do traço e da caixa de acerto)."""
+    out = []
+    for i in range(1, n + 1):
+        u = i / (n + 1)
+        out.append((t0[0] + (t1[0] - t0[0]) * u, t0[1] + (t1[1] - t0[1]) * u, t0[2] + (t1[2] - t0[2]) * u,
+                    0.16 + 0.34 * u))
+    return out
+
+
 def atua(cena):
     """Chamar depois de cena.passo(): põe f.pose_vis em cada lutador."""
     for f in cena.L:
@@ -160,15 +194,33 @@ def atua(cena):
         at["cong"] = f.congela
         if parado and at["vis"] is not None:             # o tempo parou: as molas também; quem apanha treme
             v = dict(at["vis"])
+            imp = at.get("imp")
+            if imp and not f.silhueta():                 # 6. congelada viva de quem bate
+                imp["k"] += 1
+                u = imp["k"] / (imp["n"] + 1)
+                v = _mistura(imp["p0"], imp["p1"], u)
+                v["tool"] = imp["p0"]["tool"]            # a marreta fica cravada
+                v["ear"] = imp["p0"].get("ear", 0) + (imp["p1"].get("ear", 0) - imp["p0"].get("ear", 0)) * u \
+                    + at["ore"].passo(0.0)
+                v["helmet_dy"] = imp["p0"].get("helmet_dy", 0) + at["cap"].passo(0.0)
+                v["dx"] = v.get("dx", 0) + (0.9 if cena.t % 2 else -0.9) * (1 - u)
+                if imp["k"] == 1 and imp.get("fant"):
+                    v["ghosts"] = [(x, y, a, op * 0.45) for x, y, a, op in imp["fant"][-2:]]
+                else:
+                    v.pop("ghosts", None)
+                at["vis"] = v
             if f.silhueta():
                 v["dx"] = v.get("dx", 0) + (2.4 if cena.t % 2 else -2.4)
             f.pose_vis = v
             continue
+        at["imp"] = None
         vx = f.x - at["x"]
         ax = (vx - at["vx"]) * f.face
         at["x"], at["vx"] = f.x, vx
         correndo = not f.golpe and abs(f.vx) > 60
-        livre = (not f.no_chao()) or f.esq_t > 0 or p.get("spin") or correndo or f.estado == "lancado"
+        livre = ((not f.no_chao()) or f.esq_t > 0 or p.get("spin") or correndo or f.estado == "lancado"
+                 or abs(p.get("flip", 1.0) - 1.0) > 0.01)
+        desenho = _desenhado(f)
         # 3. exagero do golpe
         fase, u = _fase(f)
         if fase == "ativo" and at.get("fase") == "prep":
@@ -176,8 +228,9 @@ def atua(cena):
                 at[k].encaixa()
             at["cab"].x = at["cab"].v = 0.0             # a cabeça também chega junto no acerto
             at["cab_abs"] = None
+        contato = fase == "ativo" and at.get("fase") == "prep"
         at["fase"] = fase
-        if fase:
+        if fase and not desenho:
             for k, d in EXAGERO.get(f.golpe, {}).get(fase, {}).items():
                 base = p.get(k, 1.0 if k == "sq" else 0.0)
                 p[k] = base * (1 + (d - 1) * u) if k == "sq" else base + d * u
@@ -195,6 +248,12 @@ def atua(cena):
             for k in ("lean", "dy", "sq", "curva"):
                 at[k].ant = None
             at["lean_ant"] = None
+        elif desenho:                                    # o desenho já tem a passada do ponto e o assentar
+            for k in ("lean", "curva", "sq"):
+                at[k].encaixa()
+                at[k].ant = p.get(k, 1.0 if k == "sq" else 0.0)
+            at["tronco"].x = at["tronco"].v = 0.0
+            at["lean_ant"] = p.get("lean", 0)
         else:
             lean_alvo = p.get("lean", 0)
             d_lean = 0.0 if at.get("lean_ant") is None else lean_alvo - at["lean_ant"]
@@ -207,7 +266,11 @@ def atua(cena):
         if not livre:
             p["feet"] = _anda_pes(f, at, p, livre)
             p["dy"] = max(p.get("dy", 0), _agacha(p))
-            p["dy"] = at["dy"].passo(p["dy"])
+            if desenho:
+                at["dy"].encaixa()
+                at["dy"].ant = p["dy"]
+            else:
+                p["dy"] = at["dy"].passo(p["dy"])
         else:
             at["pes"] = None
         # cabeça atrasa do tronco e do passo; orelhas e capacete sacodem
@@ -216,11 +279,21 @@ def atua(cena):
         at["cab_abs"] = cab_abs
         d_dy = p.get("dy", 0) - at["dy_ant"]
         at["dy_ant"] = p.get("dy", 0)
-        cab = at["cab"].passo(-0.3 * d_cab - 0.7 * ax)
+        cab = at["cab"].passo((-0.1 if desenho else -0.3) * d_cab - 0.7 * ax)
         p["head"] = p.get("head", 0) + cab
         p["ear"] = p.get("ear", 0) + at["ore"].passo(-1.1 * (d_cab + cab - (at.get("cab_x") or 0)) + 1.8 * d_dy - 0.6 * f.vy * AN.DT)
         at["cab_x"] = cab
         p["helmet_dy"] = p.get("helmet_dy", 0) + at["cap"].passo(-0.45 * d_dy + 0.05 * f.vy * AN.DT)
+        if desenho and contato and at.get("vis"):       # 7. quadro esticado (1 tick de golpe)
+            fant = _fantasmas(at["vis"]["tool"], p["tool"])
+            p["ghosts"] = fant
+            fr, _, _ = AN.golpe_dados(f.golpe, f.erro)
+            prox = fr[min(len(fr) - 1, f.gt)]
+            at["imp"] = {"p0": dict(p, ghosts=[]), "p1": dict(prox), "k": 0, "n": f.congela, "fant": fant}
+        if desenho and abs(p.get("flip", 1.0) - 1.0) > 0.01 and f.golpe == "reves":     # 8. rodopio
+            op = min(1.0, (1.0 - p["flip"]) * 0.8)
+            p["fx_b"] = [("elipse", 0, -44, 40, 9, 200, 340, 3.2 * op)]
+            p["fx"] = [("elipse", 0, -44, 40, 9, 20, 160, 3.2 * op)]
         at["face"] = f.face
         at["vis"] = p
         f.pose_vis = p

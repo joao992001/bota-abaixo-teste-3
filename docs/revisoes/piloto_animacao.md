@@ -93,6 +93,46 @@ O usuário aprovou a direção e pediu para corrigir a sobreposição e o traço
 - a marreta ainda vai do alto ao acerto em 1 tick, com o traço fazendo a passagem;
 - na câmera lenta ¼ cada tick aparece 4 vezes, porque é o que o jogo mostra.
 
+## Refino 3 (2026-12-14): um desenho por tick nos 3 golpes
+Veredito do refino 2: "já melhorou, mas ainda tem muito a andar" (duro, pouca articulação, poucos quadros de verdade).
+
+**Diagnóstico** — prancha `docs/revisoes/piloto_animacao/diagnostico_refino2.png` (tira da Rosa t34–72, trilha das juntas
+e gráfico de quanto cada junta gira por tick; gerador `diagnostico.py` na mesma pasta):
+- **Quadro parado:** o desenho do acerto se repetia igual por 3–4 ticks seguidos (congelada). Quase 40% da sequência.
+- **Tudo vira junto:** quadril, peito, cabeça e marreta davam o salto no MESMO tick (picos alinhados no gráfico).
+  Peito e cabeça giravam 50–80° num tick; a marreta, 150°.
+- **Preparo em rampa reta:** cada tick andava a mesma fração para a pose seguinte, todas as juntas juntas.
+- **Braço que pula de lado:** as duas mãos presas na marreta; quando ela gira, o cotovelo trocava de lado.
+- **Revés sem giro:** só a marreta rodava; o corpo ficava parado (o "corpo dá a volta" da C2 nunca era desenhado).
+
+**O que mudou:**
+1. **Um desenho por tick** no preparo, no acerto e na segura dos 3 golpes (`coreografia.py`, listas `CU`, `BA`, `RV`).
+   Antes eram 2–3 poses e interpolação reta.
+2. **Antecipação de verdade:** recolhe e carrega (corpo para trás e para baixo) antes de soltar; a marreta sobe e
+   desce por arcos (na Batida passa por cima da cabeça; no Revés vai por baixo, rente ao chão, para trás).
+3. **Quebra em sequência:** no último tick do preparo o QUADRIL já foi para a frente e o PEITO ainda está arqueado
+   para trás; no acerto o peito chega e a CABEÇA fica para trás; a cabeça alcança nos ticks seguintes.
+4. **Quadro esticado:** no tick do acerto o corpo estica na direção do golpe e aparecem cópias da marreta no
+   caminho que ela fez naquele 1 tick.
+5. **Congelada viva:** a marreta fica cravada, mas o corpo continua (quadril, depois peito, depois cabeça) e as
+   orelhas balançam; quem bate treme de leve.
+6. **Mais juntas no boneco** (`capivara.py`): `ombro` (avança no acerto, recolhe no preparo), `pescoco` (estica e
+   encolhe) e a mão de trás SOLTA no Revés (varre com uma mão, a outra abre para trás e volta a pegar).
+7. **O Revés gira de verdade:** o corpo dá a volta inteira com a marreta esticada (recorte de papel virando, largura =
+   cosseno do giro) e um anel de rodopio; termina caindo no peso e assentando na guarda.
+
+**O que NÃO mudou:** tempos (`golpes.json`), a marreta nos ticks que viram caixa de acerto e o passo do corpo.
+Conferido: caixas e passo idênticos aos de antes em `golpes_quadros.json`; `animatic.py garantias` (4 rotas em todas as
+distâncias e %) e `--so=combate2` na Godot OK. A camada de atuação não soma mais exagero nem molas nestes 3 golpes
+(o desenho já tem); continua com pés plantados, orelhas e capacete.
+
+**Comparação:** `art/out/personagens/piloto_antes_depois.mp4` — refino 2 em cima, refino 3 embaixo, mesma luta e
+mesmo tick (tempo real, câmera lenta ¼, tempo real). Prancha nova: `piloto_animacao/diagnostico_refino3.png`.
+
+**Ainda é limite:**
+- nos ticks do giro o corpo fica estreito (recorte virando); na câmera lenta isso aparece;
+- os outros golpes ainda usam a coreografia da C2 com a atuação do refino 2.
+
 ## O que ainda quero refinar (honesto)
 - **No impacto, o focinho de quem bate ainda encosta em quem apanha.** É contato, não fusão.
 - **A estrela do Revés** nasce baixa, perto do pé, porque fica no ponto de contato da caixa.
@@ -100,7 +140,7 @@ O usuário aprovou a direção e pediu para corrigir a sobreposição e o traço
 - **Sem som.**
 
 ## Próximo passo
-O usuário aprova a direção ou aponta o que mudar. Depois:
+O usuário aprova a direção do refino 3 ou aponta o que mudar. Depois:
 1. refinar esta cena até ficar perfeita;
 2. os outros golpes e as 7 cenas, no mesmo padrão;
 3. só então, o jogo.

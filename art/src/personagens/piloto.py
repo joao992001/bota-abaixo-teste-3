@@ -224,6 +224,8 @@ def corpo(pose, col, px, py, k, face, extra=""):
     p = dict(pose)
     sx = p.pop("_sx", 1.0)
     sy = p.pop("_sy", 1.0)
+    fl = p.get("flip", 1.0)                      # corpo virando (recorte de papel): largura = cos do giro
+    sx *= math.copysign(max(0.55, abs(fl)), fl)
     return (f'<g transform="translate({px:.1f},{py:.1f}) scale({k * face * sx:.3f},{k * sy:.3f})"{extra}>'
             f'{C.draw(p, col)}</g>')
 

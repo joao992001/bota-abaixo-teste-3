@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (piloto, refino 2 entregue; passagem de chat)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (piloto, refino 3 entregue)
 **AGORA (2026-12-14, mudou): nada de combate no jogo por enquanto.** O usuário quer refinar o combate e as ANIMAÇÕES
 no vídeo, com a capivara desenhada, antes de qualquer coisa no jogo. Em andamento: **piloto da sequência** (Cutucão →
 Batida → Revés) com a capivara aprovada → `art/src/personagens/piloto.py`. O Laboratório voltou a abrir com o combate
@@ -17,9 +17,12 @@ atuação `art/src/personagens/atuacao.py` (pés plantados com passo, molas, exa
 só no corpo, combos intactos. Comparação: `art/out/personagens/piloto_antes_depois.mp4`.
 **Veredito do usuário (2026-12-14): "já melhorou, mas ainda tem muito a andar"** — ainda duro; quer mais
 articulação, ação fluida e natural, mais quadros de animação. Pediu troca de chat (prompt de passagem no chat).
-**Próximo (a nova sessão):** redesenhar as poses-chave dos 3 golpes com quadros de passagem de verdade
-(antecipação, arcos, quebra das juntas em sequência, quadro esticado no swing de 1 tick, follow-through e assentar),
-articular mais o boneco se preciso (soltar uma mão, ombro, pescoço) e entregar SEMPRE antes × depois em vídeo.
+**Refino 3 ENTREGUE (proposta, ramo `claude/brave-planck-brqeyk`):** um desenho por tick nos 3 golpes (listas `CU`, `BA`,
+`RV` em `coreografia.py`), antecipação e arcos, quadril → peito → cabeça em sequência, quadro esticado no acerto,
+congelada viva, `ombro`/`pescoco`/mão solta no `capivara.py`, Revés com giro de verdade (`flip`). Tempos e marreta dos
+ticks ativos iguais (garantias + `--so=combate2` OK). Doc: seção "Refino 3" do `piloto_animacao.md`; diagnóstico
+antes/depois em `docs/revisoes/piloto_animacao/`; vídeo `piloto_antes_depois.mp4` (refino 2 em cima, 3 embaixo).
+**Próximo:** o que o usuário apontar no refino 3; depois levar o mesmo método aos outros golpes e às 7 cenas.
 Regra: não mexer em tempos nem na marreta dos ticks ativos sem rodar `animatic.py garantias` + `--so=combate2`.
 Na lista do Claude: estrela do Revés baixa, cenário simples, som. Depois: os outros golpes e as 7 cenas. Ao pôr no jogo: o `robot.gd` ainda não tem a caixa de empurrão, e o visual da Godot precisa da atuação e da dobra.
 

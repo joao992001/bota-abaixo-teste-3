@@ -310,7 +310,10 @@ class Cena:
                 f.estado = "livre"
             else:
                 p = dict(fr[f.gt])
-                if f.inicio is not None and f.gt < 2:
+                if f.golpe in CO.DESENHADOS:            # desenho por tick: só o 1º tick mistura com a pose de onde veio
+                    if f.inicio is not None and f.gt == 0:
+                        p = CO.lerp(f.inicio, p, 0.7)
+                elif f.inicio is not None and f.gt < 2:
                     p = CO.lerp(f.inicio, p, (f.gt + 1) / 3)
                 f.pose = p
                 f.x += f.face * s.passo_livre(f, rdx[f.gt])

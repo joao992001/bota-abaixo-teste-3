@@ -54,6 +54,7 @@
 - 2026-12-14 · Piloto: direção visual aprovada ("pode corrigir a sobreposição e o traço") — usuário. Distância de corpo 40 → 88 px + caixa de empurrão no chão (4 px/tick); quem apanha entra na pose de apanhar no tick do acerto; traço só na fase ativa — Claude (prova das 4 rotas passa até 92 px).
 - 2026-12-14 · Piloto: "os bonecos parecem muito duros", falta articulação e fluidez — usuário. Diagnóstico: faltava atuação, não quadros (60/s já). Feito: dobra do tronco na cintura + camada de atuação por cima da coreografia (pés plantados, molas, exagero, tremor), só no corpo, sem mexer em marreta nem tempos — Claude.
 - 2026-12-14 · Refino 2 avaliado: "já melhorou, mas ainda tem muito a andar"; trocar de chat com prompt de passagem — usuário.
+- 2026-12-14 · Piloto, refino 3: Cutucão, Batida e Revés desenhados tick a tick na coreografia (a atuação não soma molas neles); boneco ganha `ombro`, `pescoco` e mão solta; o giro do Revés é desenhado como recorte virando (`flip`) — sessão principal (proposta).
 ## 2026-11-20 — Personalização dos robôs (Garagem)
 - Corpo neutro pintado pela Godot (qualquer cor) + padrão pintado com a 2ª cor + detalhes sem tinta (tela da TV, pescoço).
 - A cor do jogador deixa de ser a cor do corpo nos robôs da Garagem: identificação por setinha "P1" e cor no placar.
