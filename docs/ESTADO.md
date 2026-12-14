@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA aprovada; TATU-BOLA: vídeo dos golpes)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA aprovada; TATU-BOLA: fichas dos golpes)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala do kit da capivara, você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -58,12 +58,17 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
     `art/out/personagens/golpes_tatu.png` (`SVG_TIMEOUT=240000 python3 art/src/personagens/golpes_tatu.py`).
     Estocada → Tranco · Fura-teto · Tremor · Trombada · Rodada · Galochada · Britadeira tripla (+ Arrombo) ·
     Bate-estaca; kit ▼ Bola de canhão · ► Boliche · ▲ Britadeira-foguete · ★ Terremoto. Armadura contra leves.
-  - **Vídeo demonstrativo entregue, espera aprovação:** `art/out/personagens/tatu_demo.mp4`, 10 cenas contra
+  - **VÍDEO DEMONSTRATIVO APROVADO** ("Aprovo", com o Terremoto a cada 20 t): `art/out/personagens/tatu_demo.mp4`, 10 cenas contra
     capivaras (tempo real + câmera lenta ¼). Gerador `python3 art/src/personagens/tatu_anim.py` (`log` · `garantias` ·
     `N` · `N t1,t2`), subclasse da `CenaKit` como o da ariranha. As 3 rotas garantidas dão 0 falhas. O que o vídeo
     mudou nos números: `golpes_tatu.md` §5 (Terremoto com ondas a cada 20 t, não 12).
-  - **Próximo passo exato:** aprovado o vídeo, as fichas dos golpes do tatu → números (`data/bichos/tatu.json`).
-    Depois o 4º bicho, o tamanduá.
+  - **Fichas dos golpes entregues, esperam aprovação:** `art/out/personagens/fichas_tatu/1_sequencia … 5_kit.png`
+    (16 blocos, um desenho por tick, caixas, rival encostado, armadura e painel com a ponta da britadeira).
+    Gerador `python3 art/src/personagens/fichas_tatu.py [1-5]` (`tabela` = só os tempos). Ele grava cada tick da
+    própria `CenaTatu` (os números são os do vídeo), desenha cada tatu com cairosvg e monta a página com PIL. Uma página
+    em SVG inteiro passava de 100 MB e derrubava o Chromium. Doc: `golpes_tatu.md` §6.
+  - **Próximo passo exato:** aprovadas as fichas, os números do tatu em `data/bichos/tatu.json` (só o arquivo, nada
+    no jogo). Depois o 4º bicho, o tamanduá.
   - Ainda em aberto: colete da ariranha (faixa para o arnês?) e os nomes da ariranha e do tatu.
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
@@ -74,7 +79,7 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - engenhoca (em espera);
   - só no fim, o jogo.
 - **Decisões que esperam o usuário:**
-  - o vídeo dos golpes do tatu (`tatu_demo.mp4`) e a troca do Terremoto para ondas a cada 20 t;
+  - as fichas dos golpes do tatu (`fichas_tatu/*.png`);
   - **o colete (pergunte junto com a roupa do tatu).** O usuário não quer um bicho com "literalmente o mesmo visual"
     do outro, e citou o colete da capivara. Mesmo assim, a ariranha ficou com o colete de 2 faixas igual ao da capivara,
     e o demolidor do tatu também tem colete listrado. Mostre isso e pergunte se ele quer trocar o colete por outra peça
@@ -83,7 +88,9 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - o nome da ariranha. Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
-**ÚLTIMO (2026-12-14): vídeo demonstrativo da ariranha** ("É melhor um vídeo demonstrativo dele usando as habilidades"). `ariranha_anim.py` → `ariranha_demo.mp4`, 8 cenas; garantias com 0 falhas. Nada no jogo.
+**ÚLTIMO (2026-12-14): fichas dos golpes do tatu** depois de o usuário aprovar o vídeo `tatu_demo.mp4` ("Aprovo"). `fichas_tatu.py` → 5 páginas. Nada no jogo.
+
+**Antes (2026-12-14): vídeo demonstrativo da ariranha** ("É melhor um vídeo demonstrativo dele usando as habilidades"). `ariranha_anim.py` → `ariranha_demo.mp4`, 8 cenas; garantias com 0 falhas. Nada no jogo.
 
 **Antes (2026-12-14): golpes da ariranha definidos (proposta)** depois de o usuário aprovar a prancha de design ("aprovo, pode começar a definir os golpes da ariranha"). `golpes_ariranha.md` + `golpes_ariranha.png`. Nada no jogo.
 

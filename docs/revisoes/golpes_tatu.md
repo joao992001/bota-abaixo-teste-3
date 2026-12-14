@@ -1,4 +1,4 @@
-# Tatu-bola — os golpes (definição APROVADA, 2026-12-14; vídeo em §5)
+# Tatu-bola — os golpes (definição e vídeo APROVADOS, 2026-12-14; fichas em §6)
 
 **Pedido do usuário:** "Aprovo, pode seguir com os golpes". A prancha de design do tuneleiro e a esquiva "vira bola e
 rola" foram aprovadas. Este é o passo 2 do processo do bicho (manual `combate_animacao.md` §7): os 8 golpes da matriz e
@@ -67,7 +67,7 @@ o kit, em ticks.
 - Britadeira tripla 30/8/4/12 · 18% com armadura no preparo: igual ao elenco. O kit segue as ideias do elenco (Bola de
   canhão, Boliche, Britadeira-foguete, Terremoto).
 
-## 5. O vídeo demonstrativo (2026-12-14, espera aprovação)
+## 5. O vídeo demonstrativo (2026-12-14, APROVADO: "Aprovo")
 **Pedido do usuário:** "Aprovo" (a definição acima). Vídeo: `art/out/personagens/tatu_demo.mp4`, 10 cenas contra
 capivaras, cada uma em tempo real, em câmera lenta ¼ e em tempo real de novo.
 
@@ -92,5 +92,24 @@ capivaras, cada uma em tempo real, em câmera lenta ¼ e em tempo real de novo.
 | Bola de canhão / Bate-estaca | — | quem levou a queda **não leva a onda** | 1 acerto por alvo |
 | Pulo | "mais baixo" | 92% da velocidade da capivara (~85% da altura) | |
 
-## 6. Próximo passo (manual §7)
-Aprovado o vídeo: as fichas dos golpes do tatu e os números (`data/bichos/tatu.json`).
+## 6. As fichas (2026-12-14, esperam aprovação)
+`art/out/personagens/fichas_tatu/`, gerador `art/src/personagens/fichas_tatu.py`:
+
+| Página | Golpes |
+|---|---|
+| `1_sequencia.png` | Estocada · Tranco · Arrombo |
+| `2_chao.png` | Fura-teto · Tremor · Trombada |
+| `3_ar.png` | Rodada · Galochada · Bate-estaca (acertou e errou) |
+| `4_pesado.png` | Britadeira tripla (acertou e errou) |
+| `5_kit.png` | Bola de canhão · Boliche · Britadeira-foguete · Terremoto |
+
+- Cada bloco tem a intenção e um desenho por tick, com a fase na barra.
+  - A câmera segue o tatu; o tracejado marca o rival encostado (92 px).
+  - Vermelho é a caixa de acerto; o anel dourado é a armadura.
+- O painel sobrepõe os ticks no lugar real e mostra o caminho da ponta da britadeira, colorido pela fase.
+- Ao lado vão os números e as notas de efeito, som e câmera.
+- Tudo é gravado da própria `CenaTatu` do vídeo, então tempos e números são exatamente os do vídeo.
+  - Para conferir só os tempos: `python3 fichas_tatu.py tabela`.
+
+## 7. Próximo passo (manual §7)
+Aprovadas as fichas: os números do tatu em `data/bichos/tatu.json` (só o arquivo; nada no jogo nem no `golpes.json`).
