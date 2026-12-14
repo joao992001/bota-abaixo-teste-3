@@ -14,7 +14,8 @@ etapa 4 (matriz + kit ▼►▲★) de **capivara, tatu e ariranha**, iguais aos
 Python e confere acerto, % e posição); etapa 5 (F1 caixas · F2 câmera lenta · F3 boneco · F4 zera · F5 relê `data/`);
 vídeo `art/out/arena/arena_etapa4.mp4` (`--arena-demo=cenas`); executável exportado (`tools/exportar.sh`, modelos
 4.7.1 instalados nesta máquina; o `.exe` não roda aqui). Detalhes e comandos: `docs/revisoes/arena_teste_combate.md`.
-**Próximo:** (1) perguntar ao usuário se aprova o vídeo do tamanduá e a Picaretada A (~146 px) ou B (~170 px, pegada
+**NOVO (2026-12-14, depois da entrega):** o usuário jogou e achou "bonita, mas ruim de jogar". Pediu SÓ um relatório técnico (sem mexer no jogo) para outro chat fazer o plano de ação: `docs/revisoes/relatorio_jogabilidade_arena.md`. **Siga esse plano antes do tamanduá.**
+**Depois:** (1) perguntar ao usuário se aprova o vídeo do tamanduá e a Picaretada A (~146 px) ou B (~170 px, pegada
 maior) — uma pergunta de cada vez; (2) portar o tamanduá igual aos outros (`tamandua_anim.py` → `golpes_arena.py`/
 `rotas_arena.py` → `bicho_tamandua.gd`: vigas/piso, formigueiro, linguada, fisga, abraço); (3) depois perguntar os nomes
 da ariranha e do tatu.
