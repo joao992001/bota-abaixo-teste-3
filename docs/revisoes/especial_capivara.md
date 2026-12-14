@@ -63,11 +63,36 @@ Cada bicho terá 3 especiais por direção e 1 SUPER do seu jeito. Ninguém repe
 - tamanduá: a língua puxa um rival;
 - lobo-guará: salto gigante.
 
-## 4. Próximo passo (aguarda OK)
-1. Animar os 4 golpes tick a tick no vídeo, do mesmo jeito dos golpes do piloto, começando pelo Tchibum.
+## 4. Animação no vídeo (2026-12-14)
+Vídeo `art/out/personagens/kit_capivara.mp4`: as 4 cenas, cada uma em tempo real, depois em câmera lenta ¼ e de novo
+em tempo real. Gerador `art/src/personagens/kit_anim.py`. Ele usa a mesma simulação do piloto (física, acerto,
+congelada, preso/lançado) e o desenho C; os números de cima moram em `ESP`/`GOLPE` dentro dele.
+- **▼ Tchibum:**
+  - pula de cabeça e some na poça, ficando só a cabeça com o capacete;
+  - a poça anda 5 px/t; o Cutucão da Rosa passa por cima ("não pega!");
+  - solta o botão → coluna d'água, e a vítima sobe junto em cima do jato.
+- **► Redemoinho:**
+  - o pião vira de costas de uma vez a cada meia volta;
+  - rastro creme da marreta e anéis d'água em volta;
+  - lâmina d'água no chão;
+  - as 2 primeiras batidas prendem e arrastam a Rosa na frente; a 3ª (PLAFT!) lança.
+- **▲ Gêiser:**
+  - poça borbulha, o jato acerta quem está do lado (XUÁ!) e leva a capivara para o alto;
+  - lá em cima ela emenda o Meteoro.
+- **★ Marretão:**
+  - a marreta incha até 2,4× e a área listrada pisca no chão;
+  - o Aríete da Rosa acerta no preparo ("NÃO PARA!") e ela é empurrada para fora do corpo;
+  - KABUM!: chão racha, lascas e poeira; a marreta desincha devagar ("pof") e a capivara sua.
+- Quem está no especial não é empurrado. O Marretão é uma parede: quem encosta é afastado.
+- O estouro do Tchibum levanta a vítima 80 px, para as duas não ficarem uma em cima da outra.
+- Antes × depois: não existe "antes". Os 4 golpes são novos.
+
+## 5. Próximo passo (aguarda OK)
+1. O usuário julga o vídeo; ajustar o que apontar.
 2. Fazer as fichas com os números acima.
 3. Depois de aprovados no vídeo, levá-los a `golpes.json` e rodar as garantias.
 
 ## Histórico
 - 2026-12-14, proposta 1: barrinha + 3 opções de especial único (A Tchibum, B Ofurô, C Marretão).
 - O usuário reorganizou: as opções A e C ficam, B sai, entram o golpe de lado e o Gêiser.
+- "Perfeito podemos animar": os 4 golpes animados tick a tick no vídeo (§4).
