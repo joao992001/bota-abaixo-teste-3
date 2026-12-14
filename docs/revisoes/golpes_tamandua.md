@@ -86,6 +86,56 @@ o kit, em ticks.
 **Aprovação (2026-12-14):** o usuário respondeu "Prossiga" à pergunta "Você aprova a definição dos golpes e o cabo
 mais comprido, para eu fazer o vídeo demonstrativo do tamanduá?". A definição e o cabo 52 estão aprovados.
 
-## 5. Próximo passo (manual §7)
-Definição aprovada: agora o vídeo demonstrativo, com o tamanduá contra capivaras (modelo `tatu_anim.py`). Depois as fichas
-e os números (`data/bichos/tamandua.json`).
+## 5. Vídeo demonstrativo (proposta, 2026-12-14)
+- Vídeo: `art/out/personagens/tamandua_demo.mp4`, com 11 cenas contra capivaras (tempo real, câmera lenta ¼ e tempo real
+  de novo).
+- Gerador: `python3 art/src/personagens/tamandua_anim.py`. Ele estende a `CenaKit`, como o `tatu_anim.py`, e não mexe
+  no animatic, no piloto, no kit nem no tatu. Comandos: `log [n]` · `garantias` · `alcance` · `N` · `N t1,t2`.
+- Cenas:
+  1. Fisgada → Varrida de longe;
+  2. Fincada;
+  3. Varre-pé → Arco alto → Moinho;
+  4. Investida;
+  5. Picaretada;
+  6. esquiva com o rabo → Âncora;
+  7. Bicada;
+  8. ▼ Formigueiro → Fisgada → Varrida;
+  9. ► Linguada → Fisgada → Varrida;
+  10. ▲ Fisga e sobe (viga pendurada no guindaste) → Fisgada → Varrida lá em cima;
+  11. ★ Abraço.
+- **Tempos, dano, ângulos e recargas são os da definição** (§2 e §3), sem mudança.
+
+**Garantias (`… garantias`): 0 falhas.**
+- Fisgada → Varrida: 544 casos em que o 1º acerta.
+- Fisgada → Fincada: 544 casos.
+- Varre-pé → Arco alto: 432 casos.
+- Linguada → Fisgada → Varrida: 25 casos (de 120 a 320 px).
+
+**O que o vídeo acrescentou (desenho e passo; os números aprovados não mudaram):**
+- **As caixas de acerto seguem o DESENHO da picareta:** cabeça, bico, pá e, na Varrida e no Varre-pé, o cabo, todos
+  contando a "pega".
+- **Passo à frente** no preparo da Varrida, da Fincada e do Arco alto, como a capivara faz. A Fisgada empurra a vítima
+  ~20 px, e sem o passo a rota garantida falhava de longe: 80 falhas na Varrida, 197 na Fincada e 432 no Arco alto.
+  Com o passo, todas dão 0.
+- O Arco alto virou um arco de trás para a frente, que termina na altura do peito: é onde quem levou o Varre-pé está.
+- **A Bicada ganhou uma cena própria.** Depois do Moinho, o tamanduá passa a vítima no ar e a bicada não tem onde pegar.
+- A Âncora desce a 300 px/s (5 px por tick) enquanto crava: ele não despenca.
+- A viga pendurada só existe neste vídeo, para mostrar o "Fisga e sobe" com beirada. Sem beirada, ele sobe 1,5 bloco;
+  está no código, mas não aparece em cena.
+
+**Alcance medido (`… alcance`, centro a centro, capivara parada; colada = 88 px):**
+
+| Golpe | Medido | Definição |
+|---|---|---|
+| Fisgada | 88–154 | 66–146 |
+| Varre-pé | 88–140 | 30–150 |
+| Arco alto | anti-aéreo; no chão só pega colado (88) | por cima |
+| **Picaretada** | **88–146** | **60–190** |
+
+**PERGUNTA PENDENTE (regra 1):** a Picaretada pega até ~146 px (2,3 blocos), não até 190 (3 blocos). Com o cabo 52 e
+a pega de 17, a cabeça não chega mais longe. Opções:
+- **A.** Aceitar ~2,3 blocos (recomendado: continua sendo o golpe mais longo do elenco no chão);
+- **B.** Uma pega maior, só na Picaretada (as mãos escorregam até o fim do cabo), chegando a ~170 px.
+
+## 6. Próximo passo (manual §7)
+Vídeo aprovado → fichas (modelo `fichas_tatu.py`) → números (`data/bichos/tamandua.json`).
