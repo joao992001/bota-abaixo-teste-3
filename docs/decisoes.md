@@ -72,6 +72,7 @@
 - 2026-12-14 · Golpes da ariranha mostrados em VÍDEO, não em prancha ("É melhor um vídeo demonstrativo dele usando as habilidades") — usuário. `ariranha_anim.py` (estende a `CenaKit`) → `ariranha_demo.mp4`, 8 cenas. Tempos iguais à definição; o vídeo acrescentou passos à frente, o avanço do Prego (240 px/s) e da Cambalhota (150 px/s, levando o preso) e o lançamento dos dois lados (Rabada, Berro). Garantias: 0 falhas — Claude.
 - 2026-12-14 · Ariranha APROVADA em vídeo ("Eu gostei bastante. Acho que a gente já pode prosseguir pro próximo") — usuário. Próximo bicho: o tatu-bola, pela ordem do `elenco_bichos.md` §5; as fichas e os números da ariranha ficam na fila — Claude.
 - 2026-12-14 · Tatu-bola: 3 roupas da obra propostas (A demolidor, com abafador e óculos na aba; B tuneleiro, com lanterna; C asfalteiro, com pano de nuca); recomendo A. Casco ocre de verdade, nunca na cor do jogador; britadeira em T com motor de aço e manoplas na cor do jogador — Claude (`design_tatu.md`, `tatu_roupas.png`).
+- 2026-12-14 · Um 3º chat continua exatamente de onde o 2º parou (o tatu-bola); o 2º fica parado enquanto isso — usuário. Pergunta do colete registrada no "Retomar aqui": a ariranha e o tatu repetem o colete listrado da capivara (resposta pendente) — usuário/Claude.
 ## 2026-11-20 — Personalização dos robôs (Garagem)
 - Corpo neutro pintado pela Godot (qualquer cor) + padrão pintado com a 2ª cor + detalhes sem tinta (tela da TV, pescoço).
 - A cor do jogador deixa de ser a cor do corpo nos robôs da Garagem: identificação por setinha "P1" e cor no placar.
