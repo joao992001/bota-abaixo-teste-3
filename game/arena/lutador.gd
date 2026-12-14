@@ -80,6 +80,11 @@ var cd_pesado := 0
 var giro := 0.0
 var hit_t := -99
 var pend: Array = []        # apertos de LEVE/PESADO esperando: [botão, direção, ticks que faltam]
+# ---- medida (plano_jogabilidade J0): aperto perdido = aperto guardado que venceu sem virar ação, ou que foi gasto
+# sem começar nada ("recarregando", "barra vazia"). Só conta e registra; não muda o jogo. Aparece no F1.
+var apertos := 0
+var perdidos := 0
+var perdido_ult := ""       # o último perdido (F1)
 var choca := true           # as caixas deste bicho chocam com as de outro golpe (animatic.py: choque)
 var golpes := {}            # números (data/bichos/<id>.json → golpes)
 var entradas := {}
@@ -192,19 +197,32 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 	_mapa = mapa
 	tick += 1
 	salto_t += 1
+	_buf_pulo_antes = buf_pulo
+	_buf_esq_antes = buf_esq
 	for a in ["desce_t", "protege", "buf_pulo", "buf_esq"]:
 		set(a, maxi(0, int(get(a)) - 1))
 	coyote = maxi(0, coyote - 1)
+	if buf_pulo == 0 and _buf_pulo_antes == 1:
+		_perdeu("pulo", "venceu")
+	if buf_esq == 0 and _buf_esq_antes == 1:
+		_perdeu("esquiva", "venceu")
 	var ex: int = int(e.get("x", 0))
 	var ey: int = int(e.get("y", 0))
 	var dir := "cima" if ey < 0 else ("baixo" if ey > 0 else "")
 	if e.get("pulo", false):
 		buf_pulo = BUFFER
+		apertos += 1
 	if e.get("esquiva", false):
 		buf_esq = BUFFER
+		apertos += 1
 	for p in pend:
 		p[2] -= 1
+		if p[2] <= 0:
+			_perdeu(_nome_aperto(p), "venceu")
 	pend = pend.filter(func(p): return p[2] > 0)
+	for k in ["leve", "pesado", "especial"]:
+		if e.get(k, false):
+			apertos += 1
 	if e.get("leve", false) and e.get("pesado", false):
 		pend.append(["super", "", BUFFER])          # leve + pesado juntos = SUPER
 	elif e.get("leve", false):
@@ -217,8 +235,11 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 	# ---- botões (tenta): cada aperto fica BUFFER ticks tentando, um independente do outro (roteiro dos vídeos)
 	var feitos := []
 	for p in pend:
+		var antes := _marca_golpe()
 		if tenta_golpe(p[0], p[1]):
 			feitos.append(p)
+			if _marca_golpe() == antes:
+				_perdeu(_nome_aperto(p), "gasto sem ação")
 			if p[0] in ["leve", "pesado"]:
 				lancado = false
 	for p in feitos:
@@ -464,6 +485,21 @@ func _move(mapa: ArenaMapa) -> void:
 		lancado = false
 	elif estava and pulo_hold == 0 and vy >= 0.0:
 		coyote = COYOTE      # acabou de sair da beirada andando
+
+# ---- medida do aperto perdido (J0)
+var _buf_pulo_antes := 0
+var _buf_esq_antes := 0
+
+func _marca_golpe() -> String:
+	return "%s|%d|%d" % [golpe, gt, int(esp.get("uid", -1))]
+
+func _nome_aperto(p: Array) -> String:
+	return String(p[0]) + ("" if String(p[1]) == "" else " " + String(p[1]))
+
+func _perdeu(o_que: String, porque: String) -> void:
+	perdidos += 1
+	perdido_ult = "%s (%s)" % [o_que, porque]
+	ArenaGolpes.registra("%s: aperto perdido: %s" % [nome_log(), perdido_ult])
 
 # ---------------------------------------------------------------- golpes (etapa 4)
 func livre() -> bool:
@@ -869,5 +905,10 @@ func _debug(f: Font) -> void:
 		var lw := largura_empurrao()
 		draw_rect(Rect2(-lw, -ALT * 0.5, lw * 2.0, 4.0), Color(0, 0.4, 1, 0.8))
 		var txt := "vx %d  vy %d  ar %d%s%s" % [vx, vy, pulos_ar, "  ESQ" if esq_t > 0 else "", "  pouso" if pouso > 0 else ""]
+		if apertos > 0:              # J0: apertos perdidos (venceu no buffer ou gasto sem começar nada)
+			var tps := ["perdidos %d de %d" % [perdidos, apertos], perdido_ult]
+			for i in 2:
+				draw_string_outline(f, Vector2(-80, 84 + 16 * i), tps[i], HORIZONTAL_ALIGNMENT_CENTER, 160, 14, 5, Color("#fffaf0"))
+				draw_string(f, Vector2(-80, 84 + 16 * i), tps[i], HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color("#b3261e"))
 		draw_string_outline(f, Vector2(-120, 26), txt, HORIZONTAL_ALIGNMENT_CENTER, 240, 16, 5, Color("#fffaf0"))
 		draw_string(f, Vector2(-120, 26), txt, HORIZONTAL_ALIGNMENT_CENTER, 240, 16, Color("#2a1a2e"))

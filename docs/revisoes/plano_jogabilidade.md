@@ -264,18 +264,29 @@ Toda etapa termina assim:
 - Só se mexe em números de `data/`, com F5 recarregando ao vivo.
 
 ## 5. Metas (como saber que ficou "liso")
+"Hoje" = medido pelo jogo na J0 (2026-12-14), grupo `sensacao` do autoteste
+(`-- --arena-teste --grupo=sensacao`, `game/arena/sensacao.gd`). Números de capivara · tatu · ariranha quando mudam.
+
 | Medida | Hoje (J0 mede) | Meta | De onde vem |
 |---|---|---|---|
-| Apertos perdidos em 200 apertos de roteiro | ? | **0** | regra 1 |
-| Do botão até o golpe começar | 1 t | ≤ 1 t | já é bom |
-| Congelada leve / pesado | 2 / 6 | escolhida no F6 (palpite 4 / 9–10) | §2.3 |
-| Cutucão → Batida → Revés (acertando) | ? | ≤ 36 t (0,6 s) com congelada | relatório §10 |
-| 3 leves no vazio | não sai | ≤ 36 t | D9 |
-| Marretada errada, até poder agir | 92 t | ≤ 48 t (0,8 s) | relatório §10, Rivals 1,5× |
-| Andar através de um boneco parado | nunca | ≤ 20 t | D2 |
-| SUPER com 4 t de diferença | 0% | 100% | D3 |
-| Pulo comum: trava no pouso | 4 t | 0–1 t | D7 |
-| Choques leve × leve por minuto (boneco "luta") | ? | ≤ 1 | D8 |
+| Apertos perdidos em 200 apertos de roteiro | **123 · 145 · 106** (contra boneco parado) | **0** | regra 1 |
+| Do botão até o golpe começar | 1 t (os 3, leve e pesado) | ≤ 1 t | já é bom |
+| Congelada leve / pesado | 2 / 6 · 2 / 3 · 2 / 5 | escolhida no F6 (palpite 4 / 9–10) | §2.3 |
+| Cutucão → Batida → Revés (acertando) | **19 t** (martelando a cada 4 t; tatu Estocada → Tranco 20 t, ariranha 3 Beliscões 17 t) | ≤ 36 t (0,6 s) com congelada | relatório §10 |
+| 3 leves no vazio | não sai (os 3: repete o 1º golpe) | ≤ 36 t | D9 |
+| Marretada errada, até poder agir | **65 t** (Britadeira 77, Chave dupla 46). O relatório dizia 92: somou o começo duas vezes (a linha do erro já conta desde o tick 0) | ≤ 48 t (0,8 s) | relatório §10, Rivals 1,5× |
+| Andar através de um boneco parado | 23 t, arrastando o boneco 20 px | ≤ 20 t | D2 |
+| SUPER com 4 t de diferença | 0% (só sai com 0 t; com 2 t também não) | 100% | D3 |
+| Pulo comum: trava no pouso | 4 t (os 3) | 0–1 t | D7 |
+| Choques leve × leve por minuto (boneco "luta") | 0 (os bonecos se acertam ~100× por minuto) | ≤ 1 | D8 |
+
+**Medidas extras da J0 (sem linha na tabela):**
+- Leve apertado no 1º tick de uma congelada: com 6 t sai no 1º tick livre; com 9 t e 12 t **se perde** (o aperto
+  vence durante a congelada). Isso importa na J1: os perfis "média" e "forte" do F6 vão comer apertos até a J3.
+- Pesado apertado 4 t antes de a recarga acabar: **perdido** nos 3 ("recarregando" gasta o aperto).
+- Do botão até a caixa ligar: leve 4 · 8 · 3 t; pesado 25 · 31 · 17 t.
+- **Achado:** o tatu e a ariranha não têm choque na arena. O choque só olha as caixas da linha do tempo da capivara;
+  os golpes deles são "golpe próprio" (`esp`) e passam direto (`golpes.gd: resolve`, parte 1). Entra na J2/J6.
 
 ## 6. Ordem e dependências
 ```

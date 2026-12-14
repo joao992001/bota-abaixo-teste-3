@@ -89,6 +89,10 @@ func _ready() -> void:
 			debug = "--debug" in OS.get_cmdline_user_args()
 			for f in lutadores:
 				f.debug = debug
+	if "--debug" in OS.get_cmdline_user_args():          # F1 ligado desde o começo (capturas e gravações)
+		debug = true
+		for f in lutadores:
+			f.debug = true
 	if autoteste:
 		ArenaAutoteste.roda(self)
 		return
@@ -139,6 +143,9 @@ func _physics_process(_dt: float) -> void:
 		for f in lutadores:
 			f.dano = 0.0
 			f.barra = 0.0
+			f.apertos = 0
+			f.perdidos = 0
+			f.perdido_ult = ""
 			f.renasce(f.nasce)
 		_avisa("tudo zerado")
 	if _tecla(KEY_F5):

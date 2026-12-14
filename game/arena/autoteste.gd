@@ -11,8 +11,35 @@ static func ok(cond: bool, nome: String, det: String) -> void:
 	if not cond:
 		falhas += 1
 
+## Grupos (plano_jogabilidade.md J0): "paridade" = as conferências com os vídeos e o movimento (derrubam o teste se
+## falharem) · "sensacao" = medidas do que o jogador sente contra as metas do plano (sensacao.gd; não derrubam).
+## -- --arena-teste [--grupo=paridade|sensacao]   (sem --grupo: os dois)
 static func roda(arena: Node) -> void:
 	var todos: Array[ArenaLutador] = arena.lutadores.duplicate()
+	var grupo := "todos"
+	for g in OS.get_cmdline_user_args():
+		if g.begins_with("--grupo="):
+			grupo = g.substr(8)
+	if grupo in ["todos", "paridade"]:
+		_paridade(arena, todos)
+	arena.lutadores = todos
+	if grupo in ["todos", "paridade"]:
+		print("ARENA DE TESTE — grupo PARIDADE (movimento + rotas e cenas iguais aos vídeos)")
+		for l in linhas:
+			print(l)
+	if grupo in ["todos", "sensacao"]:
+		ArenaSensacao.roda(arena, todos)
+		arena.lutadores = todos
+		print("ARENA DE TESTE — grupo SENSAÇÃO (medidas contra as metas do plano; não derrubam o teste)")
+		for l in ArenaSensacao.linhas:
+			print(l)
+		print("SENSAÇÃO: %d de %d na meta (+ %d só medidas)" % [ArenaSensacao.na_meta, ArenaSensacao.com_meta,
+			ArenaSensacao.linhas.size() - ArenaSensacao.com_meta])
+	if grupo in ["todos", "paridade"]:
+		print("RESULTADO: %d falha(s) em %d verificações" % [falhas, linhas.size()])
+	arena.get_tree().quit(1 if falhas else 0)
+
+static func _paridade(arena: Node, todos: Array[ArenaLutador]) -> void:
 	for id in ArenaDados.BICHOS:
 		var f: ArenaLutador = todos[0]
 		f.configura(id, 0, arena.ctrl)
@@ -34,12 +61,6 @@ static func roda(arena: Node) -> void:
 	for id in ["capivara", "tatu", "ariranha"]:
 		_rotas(arena, todos[0], todos[1], id)
 		_cenas(arena, todos, id)
-	arena.lutadores = todos
-	print("ARENA DE TESTE — autoteste do movimento")
-	for l in linhas:
-		print(l)
-	print("RESULTADO: %d falha(s) em %d verificações" % [falhas, linhas.size()])
-	arena.get_tree().quit(1 if falhas else 0)
 
 static func _roda(arena: Node, n: int, e: Array, ate := Callable()) -> int:
 	var ent: Array[Dictionary] = []

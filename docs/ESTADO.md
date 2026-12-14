@@ -9,17 +9,17 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**▶▶ ONDE PARAMOS (2026-12-14):** pedido "Implementar os golpes, as mecânicas e depois liberar o executável". Feito:
-etapa 4 (matriz + kit ▼►▲★) de **capivara, tatu e ariranha**, iguais aos vídeos (autoteste refaz as rotas e cenas do
-Python e confere acerto, % e posição); etapa 5 (F1 caixas · F2 câmera lenta · F3 boneco · F4 zera · F5 relê `data/`);
-vídeo `art/out/arena/arena_etapa4.mp4` (`--arena-demo=cenas`); executável exportado (`tools/exportar.sh`, modelos
-4.7.1 instalados nesta máquina; o `.exe` não roda aqui). Detalhes e comandos: `docs/revisoes/arena_teste_combate.md`.
-**NOVO (2026-12-14, depois da entrega):** o usuário jogou e achou "bonita, mas ruim de jogar". Pediu SÓ um relatório técnico (sem mexer no jogo) para outro chat fazer o plano de ação: `docs/revisoes/relatorio_jogabilidade_arena.md`. **Siga esse plano antes do tamanduá.**
-**PLANO DE AÇÃO PRONTO (2026-12-14, 3º chat):** `docs/revisoes/plano_jogabilidade.md` — referências (Smash, Rivals, SF6, Brawlhalla, Celeste, Vlambeer) + 11 etapas J0–J10, cada uma jogável/testada/commit. **Espera o usuário responder as decisões D1–D9 (§3).** J0 (medir) e J1 (impacto: som, tremor, vibração, rastro, F6 da congelada) não mudam regra e começam já; cada decisão é perguntada na etapa dela, uma por vez. **Prompt pronto para o chat que executa: §9 do plano.** O tamanduá espera a J2 (sistema único de golpe).
-**Depois:** (1) perguntar ao usuário se aprova o vídeo do tamanduá e a Picaretada A (~146 px) ou B (~170 px, pegada
-maior) — uma pergunta de cada vez; (2) portar o tamanduá igual aos outros (`tamandua_anim.py` → `golpes_arena.py`/
-`rotas_arena.py` → `bicho_tamandua.gd`: vigas/piso, formigueiro, linguada, fisga, abraço); (3) depois perguntar os nomes
-da ariranha e do tatu.
+**▶▶ ONDE PARAMOS (2026-12-14, noite): executando o PLANO DE JOGABILIDADE** (`docs/revisoes/plano_jogabilidade.md`;
+o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bonita, mas ruim de jogar"; diagnóstico em
+`docs/revisoes/relatorio_jogabilidade_arena.md`. Regra: J0, J1 e a refatoração J2 estão aprovadas; cada decisão D1–D9
+é perguntada na etapa dela, uma por relatório, e só entra com "sim".
+- **J0 FEITA:** autoteste da arena em 2 grupos: `paridade` (os 94 de antes, 0 falhas) e `sensacao`
+  (`game/arena/sensacao.gd`, 30 metas + 12 medidas; não derruba o teste). Números "hoje" no §5 do plano.
+  Só a sensação: `godot --headless --path game --fixed-fps 60 res://arena/arena.tscn -- --arena-teste --grupo=sensacao` (5 s).
+  O lutador conta "aperto perdido" (F1 mostra "perdidos N de M" e o motivo).
+- **Próximo: J1 (impacto)** — som, quem apanha treme, tremor de tela + coice no pesado, vibração, rastro, clarão,
+  F6 com 3 perfis de congelada; exportar o executável; perguntar a D5 (qual perfil).
+- Depois: J2 (sistema único de golpe; pergunta D1) → J3 … J10. O tamanduá espera a J2.
 
 **⚠ LEIA PRIMEIRO (2026-12-14): um CHAT PARALELO trabalhou aqui** (vídeo do tamanduá e arena de teste, etapas 1 e 2) e guardou outros trabalhos do usuário. Tudo está em `docs/RETOMADA_2026-12-14_chat_paralelo.md`: o que foi feito, o que não refazer, pendências e perguntas. O repositório `joao992001/bota-abaixo` não existe mais.
 
