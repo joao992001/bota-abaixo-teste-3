@@ -100,3 +100,4 @@
 - 2026-12-14 · Arena de teste, prancha do mapa: usuário "Queria mais espaço" → proposta 2: laje 18→26 blocos, andaimes 4→5, viga 6→8, nocaute a 13 blocos da beirada; câmera abre até ~0,91 (bichos ~80 px). Autoteste tira as posições do mapa.json.
 - 2026-12-14 · Arena de teste: prancha do mapa (proposta 2, mais espaço) APROVADA ("Sim aprovo prossiga") → etapa 3 (mapa desenhado e quadros de movimento dos 4 bichos no jogo).
 - 2026-12-14 · Arena de teste, etapa 3 feita: mapa desenhado (camadas da prancha 2) e os 4 bichos com os quadros dos vídeos aprovados (quadros_arena.py; cor do jogador por shader base + máscara × cor, 1 imagem por pose para as 4 cores). Vídeo do jogo: art/out/arena/arena_etapa3.mp4. Autoteste da arena 0 falhas em 53.
+- 2026-12-14 · Fim do uso deste chat: próximo chat faz a etapa 4 (golpes e kit dos 4 bichos na arena, tirados dos vídeos), a etapa 5 (ferramentas) e exporta o .exe. Plano em arena_teste_combate.md § "Próximo chat".

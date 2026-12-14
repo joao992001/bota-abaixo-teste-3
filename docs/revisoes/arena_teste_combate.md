@@ -59,3 +59,38 @@ Pulo ≈ 3,9 blocos (tatu ≈ 3,5): todos sobem um nível com 1 pulo. Nocaute: s
   → corrida, altura do pulo, sobe no andaime, ▼ desce, andaime → viga, pulos no ar, nocaute e volta, esquiva, quadro
   de cada estado (×4 bichos) e empurrão: **0 falhas em 53**.
 - Captura: `xvfb-run -a godot --path game res://arena/arena.tscn -- --arena-foto=saida.png [--debug]`.
+
+## Próximo chat: etapa 4 (golpes e mecânicas), etapa 5 (ferramentas) e o executável
+Pedido do usuário (2026-12-14, ao fim da etapa 3): "Implementar os golpes, as mecânicas e depois liberar o executável
+para a gente." A etapa 3 foi vista ("Certo") e não precisa de nova aprovação.
+
+**Onde estão os números de cada bicho (o vídeo aprovado é o gabarito):**
+| Bicho | Golpes e kit | Linha do tempo por tick (pose, caixas, passo) |
+|---|---|---|
+| capivara | `data/golpes.json` (C2) + kit em `kit_anim.py` (`docs/revisoes/especial_capivara.md`) | `data/golpes_quadros.json` (golpes da C2) |
+| ariranha | só nos dicionários de `ariranha_anim.py` (`golpes_ariranha.md`); fichas ainda não feitas | da cena do vídeo |
+| tatu | `data/bichos/tatu.json` (golpes + kit, = vídeo e fichas aprovados) | da cena do vídeo / `fichas_tatu.py` |
+| tamanduá | só nos dicionários de `tamandua_anim.py` (`golpes_tamandua.md` §5); vídeo ainda espera aprovação (pergunta A/B da Picaretada) | da cena do vídeo |
+
+`data/bichos/<id>.json` de capivara, ariranha e tamanduá só têm `corpo`: acrescente `golpes`/`kit` sem apagar `corpo`.
+
+**Caminho recomendado (o mesmo da etapa 3: tirar do Python, nunca redesenhar nem reinventar):**
+1. **Exportar a linha do tempo de cada golpe** rodando a cena do vídeo com um roteiro de 1 golpe e gravando, por
+   tick, a pose desenhada (`f.pose_vis` depois de `AT.atua`), as caixas de acerto (`cena.hitboxes_de(f)`), o passo à
+   frente e a fase. Estender `quadros_arena.py` (mesma técnica base + máscara, mesmo contador de giz zerado) →
+   imagens em `game/assets/arena/bichos/<id>/` e `data/arena_teste/golpes_<id>.json`. Os números de dano, preso,
+   lançamento e recarga vão para `data/bichos/<id>.json`.
+2. **Godot:** o `lutador.gd` toca a linha do tempo do golpe; o resolvedor de acertos é portado de
+   `animatic.py`/`kit_anim.py` (`colisoes`, `acerta`: congelada, preso, sem controle, lançamento pela %, choque de
+   marretas, acerto simultâneo, proteção, buffer de 8 ticks). Já existe um porte da C3 para a capivara em
+   `game/modes/combate.gd` (`docs/revisoes/combate_c3.md`): use como referência. O HUD já lê `dano`,
+   `recarga`/`recarga_total` e `barra` do lutador. Depois o kit (▼ ► ▲ e o SUPER ★ com leve + pesado).
+3. **Prova:** o autoteste roda as rotas garantidas de cada bicho (as do comando `garantias` de cada `*_anim.py`) e
+   confere com o Python: a mesma entrada dá o mesmo resultado (acerta, % e posição). Rode a bateria completa 1× no fim.
+4. **Entrega:** vídeo do jogo com os golpes (`demo.gd` com um roteiro novo; gravação no topo de `demo.gd`) → usuário.
+5. **Etapa 5:** F1 com caixas, câmera lenta, boneco de treino que age, recarregar os números sem reiniciar.
+6. **Executável:** `GODOT=<godot 4.7.1> bash tools/exportar.sh` (modelos 4.7.1 em
+   `~/.local/share/godot/export_templates/4.7.1.stable`; se faltarem, baixar `Godot_v4.7.1-stable_export_templates.tpz`
+   das releases da Godot no GitHub e conferir o SHA512). Testar o build Linux numa pasta limpa
+   (`--headless --fixed-fps 60 -- --autotest` e a arena), zipar `out/build/windows/Bota-Abaixo.exe` e enviar ao usuário.
+   O `.exe` não roda aqui (Wine quebra neste servidor): diga isso.
