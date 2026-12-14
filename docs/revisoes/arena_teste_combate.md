@@ -69,10 +69,15 @@ Pulo ≈ 3,9 blocos (tatu ≈ 3,5): todos sobem um nível com 1 pulo. Nocaute: s
 - Jogar: menu principal → ARENA DE TESTE. Quem aperta PULAR entra num boneco; START troca de bicho.
 - Autoteste (sem tela): `godot --headless --path game --fixed-fps 60 res://arena/arena.tscn -- --arena-teste`
   → corrida, altura do pulo, sobe no andaime, ▼ desce, andaime → viga, pulos no ar, nocaute e volta, esquiva, quadro
-  de cada estado (×4 bichos) e empurrão: **0 falhas em 53**.
+  de cada estado (×4 bichos), empurrão, rotas garantidas e cenas dos vídeos de capivara, tatu e ariranha:
+  **0 falhas em 94** (2026-12-14).
+- Vídeo das cenas no jogo: `--arena-demo=cenas` (gravar como no topo de `demo.gd`) → `art/out/arena/arena_etapa4.mp4`.
+- Executável: `GODOT=godot bash tools/exportar.sh` → `out/build/`. O executável não aceita cena na linha de comando:
+  `./Bota-Abaixo.x86_64 --headless --fixed-fps 60 -- --arena-teste` (o `main.gd` abre a arena). Testado numa pasta
+  limpa em 2026-12-14: arena 0 falhas em 94, bateria `--autotest` OK. Zip para o usuário: `.exe` + `data/` + `LEIA-ME.txt`.
 - Captura: `xvfb-run -a godot --path game res://arena/arena.tscn -- --arena-foto=saida.png [--debug]`.
 
-## Próximo chat: etapa 4 (golpes e mecânicas), etapa 5 (ferramentas) e o executável
+## Etapa 4, etapa 5 e o executável (FEITOS em 2026-12-14, exceto o tamanduá — guia abaixo segue valendo para ele)
 Pedido do usuário (2026-12-14, ao fim da etapa 3): "Implementar os golpes, as mecânicas e depois liberar o executável
 para a gente." A etapa 3 foi vista ("Certo") e não precisa de nova aprovação.
 
