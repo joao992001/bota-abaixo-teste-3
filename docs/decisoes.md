@@ -62,6 +62,7 @@
 - 2026-12-14 · Especial por bicho: barrinha que enche durante a luta e solta um golpe único do bicho, várias vezes por luta (estilo Super do Brawl Stars), tipo diferente para cada bicho — usuário. Proposta da capivara: A Tchibum (recomendada), B Ofurô, C Marretão; botão sugerido leve+pesado juntos — Claude (a escolher).
 - 2026-12-14 · Kit do bicho: botão ESPECIAL + direção = golpes próprios (capivara: ▼ Tchibum, ► sai girando deslizando na água, ▲ jato d'água); Marretão = SUPER da barrinha; Ofurô sai; engenhoca em espera, decide depois — usuário. Nomes (Redemoinho, Gêiser), tempos, recargas e SUPER com leve+pesado juntos — Claude (proposta).
 - 2026-12-14 · Kit animado no vídeo ("Perfeito podemos animar") — usuário. Detalhes de animação (vítima sobe no estouro do Tchibum, Marretão empurra quem encosta, rastro do pião) — Claude (proposta, no vídeo).
+- 2026-12-14 · Vídeo do kit da capivara APROVADO ("FICOU MUITO BOM") — usuário. Kit do bicho entra no manual de personagem (§5).
 ## 2026-11-20 — Personalização dos robôs (Garagem)
 - Corpo neutro pintado pela Godot (qualquer cor) + padrão pintado com a 2ª cor + detalhes sem tinta (tela da TV, pescoço).
 - A cor do jogador deixa de ser a cor do corpo nos robôs da Garagem: identificação por setinha "P1" e cor no placar.

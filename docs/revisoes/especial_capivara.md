@@ -87,8 +87,8 @@ congelada, preso/lançado) e o desenho C; os números de cima moram em `ESP`/`GO
 - O estouro do Tchibum levanta a vítima 80 px, para as duas não ficarem uma em cima da outra.
 - Antes × depois: não existe "antes". Os 4 golpes são novos.
 
-## 5. Próximo passo (aguarda OK)
-1. O usuário julga o vídeo; ajustar o que apontar.
+## 5. Próximo passo
+1. ~~O usuário julga o vídeo~~ — aprovado em 2026-12-14.
 2. Fazer as fichas com os números acima.
 3. Depois de aprovados no vídeo, levá-los a `golpes.json` e rodar as garantias.
 
@@ -96,3 +96,4 @@ congelada, preso/lançado) e o desenho C; os números de cima moram em `ESP`/`GO
 - 2026-12-14, proposta 1: barrinha + 3 opções de especial único (A Tchibum, B Ofurô, C Marretão).
 - O usuário reorganizou: as opções A e C ficam, B sai, entram o golpe de lado e o Gêiser.
 - "Perfeito podemos animar": os 4 golpes animados tick a tick no vídeo (§4).
+- 2026-12-14: o usuário aprovou o vídeo ("FICOU MUITO BOM"). Próximo: fichas.

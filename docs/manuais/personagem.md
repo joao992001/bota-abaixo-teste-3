@@ -94,3 +94,26 @@ recorta os amassados) e `especial` (ver Passo 4). Em `TOOL_BOX[id]`, a caixa da 
 - Veículo no elenco → **sempre humanoide**.
 - Impacto com a ferramenta atrasada → **descida dentro do preparo** (Passo 4).
 - Golpes iguais entre robôs → cada um com preparo, golpe e esquiva **de silhueta diferente** (arco × estocada × giro × pulo).
+
+## 5. Kit do bicho: 3 especiais + SUPER (aprovado em vídeo em 2026-12-14; ainda fora do jogo)
+Referência viva: a capivara. Definição em `docs/revisoes/especial_capivara.md`, vídeo
+`art/out/personagens/kit_capivara.mp4`, gerador `art/src/personagens/kit_anim.py`.
+- **Formato:**
+  - botão ESPECIAL + direção = 3 golpes próprios (▼, ► também sem direção, ▲), cada um com recarga e ícone no HUD;
+  - leve + pesado juntos com a barrinha cheia = SUPER;
+  - a engenhoca está em espera.
+- **Barrinha:** leve +10, pesado +20, especial que acerta +10 (uma vez por uso), apanhar +5.
+- **Cada bicho tem tema próprio** (a capivara é a água); ninguém repete o da outra.
+- **Ordem de trabalho:**
+  1. prancha com as poses-chave;
+  2. definição (tempos, dano, recarga) aprovada;
+  3. animar tick a tick no vídeo (nova classe de cena como a `CenaKit`, sem mexer em `animatic.py`/`piloto.py`);
+  4. fichas;
+  5. `golpes.json` + garantias;
+  6. só então o jogo.
+- **Lições do vídeo da capivara:**
+  - vítima e atacante não podem ocupar o mesmo lugar no impacto: o golpe que sobe levanta a vítima;
+  - o SUPER com armadura afasta quem encosta;
+  - giro precisa de rastro da ferramenta para ler como giro;
+  - texto ("não pega!", "NÃO PARA!") perto de quem fala, nunca no alto da tela;
+  - depois de lançar para cima, a vítima se afasta no ar para não cair na cabeça de quem bateu.
