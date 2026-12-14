@@ -106,9 +106,9 @@ mais comprido, para eu fazer o vídeo demonstrativo do tamanduá?". A definiçã
 - **Tempos, dano, ângulos e recargas são os da definição** (§2 e §3), sem mudança.
 
 **Garantias (`… garantias`): 0 falhas.**
-- Fisgada → Varrida: 544 casos em que o 1º acerta.
-- Fisgada → Fincada: 544 casos.
-- Varre-pé → Arco alto: 432 casos.
+- Fisgada → Varrida: 416 casos em que o 1º acerta.
+- Fisgada → Fincada: 416 casos.
+- Varre-pé → Arco alto: 304 casos.
 - Linguada → Fisgada → Varrida: 25 casos (de 120 a 320 px).
 
 **O que o vídeo acrescentou (desenho e passo; os números aprovados não mudaram):**
@@ -120,17 +120,19 @@ mais comprido, para eu fazer o vídeo demonstrativo do tamanduá?". A definiçã
 - O Arco alto virou um arco de trás para a frente, que termina na altura do peito: é onde quem levou o Varre-pé está.
 - **A Bicada ganhou uma cena própria.** Depois do Moinho, o tamanduá passa a vítima no ar e a bicada não tem onde pegar.
 - A Âncora desce a 300 px/s (5 px por tick) enquanto crava: ele não despenca.
+- **Caixa de empurrão dele = 60** (a da capivara é 44): o focinho vai ~66 px à frente e, com 44, colado ele entrava no
+  desenho da rival. Por isso o "colado" com ele é 104 px.
 - A viga pendurada só existe neste vídeo, para mostrar o "Fisga e sobe" com beirada. Sem beirada, ele sobe 1,5 bloco;
   está no código, mas não aparece em cena.
 
-**Alcance medido (`… alcance`, centro a centro, capivara parada; colada = 88 px):**
+**Alcance medido (`… alcance`, centro a centro, capivara parada; colado = 104 px):**
 
 | Golpe | Medido | Definição |
 |---|---|---|
-| Fisgada | 88–154 | 66–146 |
-| Varre-pé | 88–140 | 30–150 |
-| Arco alto | anti-aéreo; no chão só pega colado (88) | por cima |
-| **Picaretada** | **88–146** | **60–190** |
+| Fisgada | 104–154 | 66–146 |
+| Varre-pé | 104–140 | 30–150 |
+| Arco alto | 104–176 (pega na altura do peito e por cima) | por cima |
+| **Picaretada** | **104–146** | **60–190** |
 
 **PERGUNTA PENDENTE (regra 1):** a Picaretada pega até ~146 px (2,3 blocos), não até 190 (3 blocos). Com o cabo 52 e
 a pega de 17, a cabeça não chega mais longe. Opções:

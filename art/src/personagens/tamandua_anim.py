@@ -45,7 +45,7 @@ INK = C.INK
 RUN_TAM = 544.0                  # 8,5 blocos/s (capivara 9 = 576)
 RUN_CAPI = AN.RUN
 PULOS_AR = 1                     # peso normal, 1 pulo no ar (igual à capivara)
-LARG = {"capivara": 44.0, "tamandua": 44.0}   # caixa de empurrão = soma das duas larguras
+LARG = {"capivara": 44.0, "tamandua": 60.0}   # caixa de empurrão = soma das duas larguras (o focinho dele vai ~66 px à frente)
 PERNA_TAM = sum(M.RIG["leg"][:2]) - 0.4
 SPC = (0, -40)                   # centro do giro do corpo dele
 L_PIC = M.PONTA_PIC              # da pegada da frente ao olho da picareta (52)
@@ -790,7 +790,7 @@ class CenaTam(KA.CenaKit):
             f.pose = dict(ABR_CORRE[(u // 3) % 2])
             for b in sorted((o for o in s.L if o is not f), key=lambda o: abs(o.x - f.x)):
                 frente = (b.x - f.x) * f.face
-                if 0 < frente <= 70 and abs(b.y - f.y) < 60:
+                if 0 < frente <= par(f, b) + 12 and abs(b.y - f.y) < 60:
                     if b.esq_t > round((AN.ESQ["duracao"] - AN.ESQ["protecao"]) * 60):
                         s.texto(b, "esquivou!", "#2f7a4f")
                         continue
@@ -1245,6 +1245,7 @@ def L_(nome, cor, x, face, pct=30, bicho="capivara", y=0.0):
 
 
 BIC_T0, BIC_T1, BIC_H = 18, 30, 8
+MO = (39, 44, 50)
 
 
 def cenas():
@@ -1257,8 +1258,8 @@ def cenas():
                        [A_(-70), R_(62)], [(10, "Azul", "leve"), (18, "Azul", "pesado")], 76, lento=(8, 56)))
     out.append(CenaTam("VARRE-PÉ → ARCO ALTO → MOINHO", "▼ leve · ▲ leve (garantido) · pula atrás · Moinho no ar",
                        [A_(-50), R_(48, pct=20)],
-                       [(10, "Azul", "leve", "baixo"), (18, "Azul", "leve", "cima"), (37, "Azul", "pulo", 10),
-                        (37, "Azul", "anda", 1), (40, "Azul", "anda", 0), (46, "Azul", "leve")],
+                       [(10, "Azul", "leve", "baixo"), (18, "Azul", "leve", "cima"), (MO[0], "Azul", "pulo", 10),
+                        (MO[0], "Azul", "anda", 1), (MO[1], "Azul", "anda", 0), (MO[2], "Azul", "leve")],
                        92, lento=(8, 76)))
     out.append(CenaTam("INVESTIDA", "leve correndo: a picareta deitada como lança, desliza ~1 bloco",
                        [A_(-330), R_(80)], [(4, "Azul", "anda", 1), (34, "Azul", "leve")], 84, lento=(28, 70)))
@@ -1284,7 +1285,7 @@ def cenas():
                        [A_(-20), R_(150, y=-192)], [(10, "Azul", "especial", "cima"), (40, "Azul", "leve"),
                                                     (48, "Azul", "leve")], 96, lento=(8, 80), vigas=[(40, 210, -192)]))
     out.append(CenaTam("★ ABRAÇO", "SUPER (barrinha cheia · leve + pesado): corre, agarra, 2 apertos e arremessa para trás",
-                       [A_(-70), R_(80), L_("Verde", "verde", -260, 1, 30)],
+                       [A_(-70), R_(130), L_("Verde", "verde", -260, 1, 30)],
                        [(10, "Azul", "super")], 150, lento=(18, 112), barra={"Azul": 100}))
     return out
 
@@ -1446,7 +1447,7 @@ def alcance():
               ("Picaretada", ("pesado",))]
     for nome, bt in botoes:
         pega = []
-        for d in range(88, 260, 2):
+        for d in range(104, 260, 2):
             a = L_("Azul", "azul", 0, 1, 0, "tamandua")
             r = L_("Rosa", "rosa", d, -1, 30)
             cena = CenaTam("t", "", [a, r], [(2, "Azul") + bt], 70)
@@ -1454,7 +1455,7 @@ def alcance():
             if any(f"Azul acerta {nome}" in ln for ln in cena.log):
                 pega.append(d)
         txt = f"{min(pega)}–{max(pega)} px" if pega else "não pega"
-        print(f"{nome:12s} pega a capivara de {txt} (centro a centro; colada = 88)")
+        print(f"{nome:12s} pega a capivara de {txt} (centro a centro; colado = 104)")
 
 
 if __name__ == "__main__":
