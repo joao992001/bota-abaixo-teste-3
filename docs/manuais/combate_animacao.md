@@ -1,0 +1,227 @@
+# Manual — COMBATE e ANIMAÇÃO dos bichos (tudo em vídeo, por enquanto)
+
+Porta de entrada única desta frente de trabalho. Uma conversa nova que leia este arquivo, mais o "▶ Retomar aqui" do
+`docs/ESTADO.md`, deve conseguir continuar sem perguntar nada que já foi decidido. Os detalhes de cada etapa estão nos
+documentos de `docs/revisoes/` apontados aqui.
+
+## 0. Onde estamos (atualizado em 2026-12-14)
+- **Fase:**
+  - combate e animação são refinados **só em vídeo**, com a capivara desenhada;
+  - **nada vai para o jogo** até o usuário liberar ("Nada de combate no jogo por enquanto", reforçado em 2026-12-14:
+    "ainda não acho que devemos colocar no jogo");
+  - o Laboratório do jogo abre com o combate antigo; a versão greybox C3 está guardada (`docs/revisoes/combate_c3.md`).
+- **Aprovado pelo usuário:**
+
+  | Etapa | Documento | Arquivo de saída |
+  |---|---|---|
+  | C1, bíblia de combate | `biblia_combate.md` | — |
+  | C2, números e coreografia | `coreografia_c2.md` | `data/golpes.json` |
+  | Capivara como personagem-piloto | `estrategia_personagem_animacao.md` | — |
+  | Design C ("adesivo") | `design_capivara.md` | — |
+  | Piloto das 7 cenas, um desenho por tick | `piloto_animacao.md` (refinos 1–4) | — |
+  | Kit da capivara: definição | `especial_capivara.md` | — |
+  | Kit da capivara: vídeo ("FICOU MUITO BOM") | — | `art/out/personagens/kit_capivara.mp4` |
+
+- **Próximo:**
+  - **fichas dos 4 golpes do kit** (o usuário aprovou em 2026-12-14);
+  - continuam fora do jogo e fora do `golpes.json`.
+  - A ordem do resto está no §7.
+
+## 1. Regras do usuário (valem sempre; frases dele entre aspas)
+1. "Não mude uma linha do plano aprovado sem me perguntar." Tempos, dano, ângulos e nomes aprovados só mudam com a
+   pergunta feita antes. Se o vídeo mostrar que um número aprovado está ruim, **pergunte**, mostrando o problema.
+2. "Sem IA de imagem." Toda arte sai de código Python que escreve SVG.
+3. "Abra e olhe as imagens e os quadros do mp4 antes de entregar." Veja o §6.
+4. "Não me mande um vídeo que pareça igual ao anterior." A mudança tem de ser visível. Se for sutil, mostre antes ×
+   depois lado a lado ou com zoom.
+5. **Antes × depois** quando for refino: mesma luta, mesmo tick. Golpe novo não tem "antes"; diga isso com honestidade.
+6. Nada de combate no jogo por enquanto (veja o §0).
+7. Privacidade: nunca ponha e-mail ou dados pessoais do usuário em serviço externo.
+8. Sem PR, a não ser que ele peça. Não construa ferramenta antes de precisar.
+9. Conversa:
+   - português simples, curto;
+   - relatório de entrega com **até 15 linhas**, terminando com **UMA pergunta**;
+   - o usuário fala por voz: interprete a intenção;
+   - em dúvida de design, ofereça A/B e recomende uma.
+
+## 2. Como é uma entrega (checklist, nesta ordem)
+1. Gerar a prancha (PNG) ou o vídeo (mp4) com o gerador da pasta `art/src/personagens/`.
+2. **Olhar:** quadros soltos dos ticks importantes, folha de contato e quadros tirados do próprio mp4 (§6). Corrigir e
+   olhar de novo.
+3. Se mudou tempo de golpe em `data/golpes.json` ou a marreta nos ticks ativos, rodar as 3 verificações do §5.
+4. Documentação:
+   - doc curto em `docs/revisoes/<tema>.md`: o que foi feito, o que a verificação pegou, limites e próximo passo;
+   - "▶ Retomar aqui" do `docs/ESTADO.md` reescrito (curto, com o próximo passo exato);
+   - linha em `docs/decisoes.md` dizendo quem decidiu (usuário) e o que é proposta (Claude);
+   - quando o usuário aprova algo novo, também o manual certo (o kit está em `personagem.md` §5).
+5. Commit e push (§9). PNG e mp4 entram com `git add -f`.
+6. Mandar o arquivo com `SendUserFile` e o relatório (até 15 linhas e UMA pergunta).
+
+## 3. Mapa dos arquivos (`art/src/personagens/`)
+| Arquivo | O que faz | Comando | Saída |
+|---|---|---|---|
+| `capivara.py` | Boneco de curvas: `draw(pose, cor, expr)`; `ESTILO` = ganchos do design | (não rode sozinho: a prancha oficial sai do `visual.py`) | — |
+| `visual.py` | Design C, o oficial (A e B ficaram como propostas): olho, capacete, roupa, marreta, balão de acerto, reação de quem apanha | `python3 visual.py` (prancha oficial C) · `… propostas` (A/B/C) | `capivara_prancha.png`, `design_capivara.png` |
+| `anima.py` | `ease`, `lerp_pose`, poses básicas e clipes de movimento | `python3 anima.py` | `capivara_movimentos.mp4` |
+| `coreografia.py` | Poses-chave **por tick** de cada golpe (`CU`, `BA`, `RV`, `NOVAS`, `PESADOS`, `ERRO_NOVO`), hitbox da marreta e fichas | `python3 coreografia.py` (fichas) · `… dados` (confere e grava `data/golpes_quadros.json`) | `coreografia/*.png` |
+| `animatic.py` | **Simulação** tick a tick: `Cena` e `Lutador`, roteiro de botões, física, acerto, choque, congelada, preso/lançado, proteções | `… log` (eventos) · `… garantias` (prova as rotas) · sem argumento (vídeo palito) | `animatic_combate.mp4` |
+| `atuacao.py` | Camada de atuação, só no corpo: pés plantados, molas, exagero, tremor, respiração | usada pelo piloto | — |
+| `piloto.py` | Desenha a simulação com a capivara C: câmera, fundo, traços, efeitos, textos, HUD, câmera lenta | `python3 piloto.py` · `… 38,45` (ticks soltos) · `PILOTO_CENA=1..7` · `PILOTO_LOOK=atual` (desenho antigo) | `piloto_sequencia.mp4`, `piloto/*.png` |
+| `especial.py` | Pranchas do especial e do kit | `python3 especial.py` · `… propostas` | `kit_capivara.png`, `especial_capivara.png` |
+| `kit_anim.py` | **Kit animado:** `CenaKit` estende a `Cena` (especiais, barrinha, SUPER) e reusa o desenho do piloto | `… log` · `… N t1,t2` (ticks soltos) · `… N` (uma cena) · sem argumento (as 4) | `kit_capivara.mp4`, `kit/*.png` |
+| `combate.py` | Versão antiga (24 quadros/s, antes da bíblia) | — | só histórico |
+
+Os números ficam em `data/golpes.json` (golpes básicos), `data/controller.json` (física e esquiva) e, **só por enquanto**,
+em `ESP`/`GOLPE` dentro do `kit_anim.py` (o kit sobe para o `golpes.json` quando o combate puder mudar).
+
+Todos os comandos rodam a partir de `art/src/personagens/`. As saídas vão para `art/out/personagens/`, que está fora
+do git (veja o §9).
+
+## 4. Como a luta vira vídeo
+1. `golpes.json` dá os tempos de cada golpe (preparo, ativo, segura, volta), dano, ângulo, força e congelada.
+2. `coreografia.py` dá a pose de cada tick e a caixa de acerto (cabeça de ferro da marreta + 4 px).
+3. `animatic.py` simula a luta a partir de um **roteiro de botões**:
+   - cada entrada é `(tick, "Nome", ação, argumento)` e fica 8 ticks no buffer;
+   - ações:
+     - `"leve"`/`"pesado"`, com direção `"cima"`, `"baixo"`, `"frente"` ou nenhuma;
+     - `"anda"` com -1, 0 ou 1;
+     - `"pulo"` com quantos ticks segura;
+     - `"esquiva"` com a direção;
+     - `"vira"`.
+   - O kit acrescenta `"especial"` (`"baixo"`, `"frente"`, `"cima"` ou nada), `"super"` e `"solta"` (sai do Tchibum).
+4. Ordem dentro de um tick (`Cena.passo`):
+   1. roteiro;
+   2. `atualiza` de cada lutador;
+   3. `empurra` (caixa de empurrão: ninguém fica a menos de 88 px no chão);
+   4. `colisoes` e `acerta`;
+   5. câmera;
+   6. `t += 1`.
+5. `atuacao.atua(cena)` põe vida no corpo e grava a pose final em `f.pose_vis`.
+6. `piloto.quadro_svg` desenha o quadro, que é rasterizado pelo Chromium (`tools/render_svg.js`); depois o ffmpeg
+   monta o mp4.
+7. Sequência de cada cena no vídeo:
+   1. cartão de título (100 quadros);
+   2. tempo real;
+   3. pausa;
+   4. câmera lenta ¼ do trecho `lento=(a, b)`;
+   5. pausa;
+   6. tempo real de novo.
+
+**Chaves da pose (`capivara.draw`):**
+- corpo: `lean` (inclinação), `sq` (amassa e estica), `dx`/`dy` (desloca), `air` (altura);
+- marreta: `tool=(x, y, ângulo)`, `tool_back` (atrás do corpo), `tool_sx` (marreta em perspectiva no giro);
+- pés: `feet=[(x, y, ângulo), (x, y, ângulo)]`;
+- cabeça e rosto: `face` (expressão), `ear`, `head`, `look`, `helmet_dy`;
+- giro: `spin`, `spin_c`, `flip` (vira de costas sem estreitar);
+- articulação: `curva` (dobra na cintura), `ombro`, `pescoco`;
+- mão: `hand_free` (mão solta).
+
+Curvas de `ease`: `"io"`, `"in"`, `"out"`, `"lin"`.
+
+**Para estender sem quebrar o que foi aprovado:** faça uma subclasse (como a `CenaKit`) e troque `P.corpo` ou outro
+desenho por fora. **Não edite `animatic.py`/`piloto.py`** para coisa nova: os vídeos antigos têm de continuar iguais.
+
+## 5. Verificações (quando mudar tempo ou marreta dos ticks ativos)
+```
+cd art/src/personagens
+python3 animatic.py garantias      # ~2 s; as 4 rotas garantidas, em todas as distâncias e %, têm de dar N/N
+python3 coreografia.py dados       # confere chaves × tempos e alcance das mãos; regrava data/golpes_quadros.json
+godot --headless --path game --fixed-fps 60 -- --autotest --so=combate2   # rodar a partir da raiz do repositório
+```
+O que falhar corrige o **número**, não o desenho. Número aprovado só muda com pergunta ao usuário (§1).
+
+## 6. Como olhar antes de entregar
+- **Simular primeiro:** `python3 kit_anim.py log` (ou `animatic.py log`). Confira se cada acerto acontece no tick
+  esperado. Mexer em posição inicial ou roteiro muda tudo; rode o `log` de novo.
+- **Ticks soltos:** `python3 kit_anim.py 2 15,21,31` grava `art/out/personagens/kit/2_0015.png`… Para o piloto:
+  `PILOTO_CENA=3 python3 piloto.py 38,45`.
+- **Folha de contato:** junta vários PNG numa imagem só (mais barato de olhar):
+  ```
+  python3 -c "from PIL import Image; import glob
+  ims=[Image.open(f).convert('RGB').resize((864,486)) for f in sorted(glob.glob('art/out/personagens/kit/2_*.png'))]
+  o=Image.new('RGB',(864*3,486*((len(ims)+2)//3)),'white')
+  [o.paste(im,((i%3)*864,(i//3)*486)) for i,im in enumerate(ims)]; o.save('/tmp/folha.png')"
+  ```
+- **Quadros do mp4 final:** quadro n = 100 (cartão) + tick, no primeiro trecho em tempo real.
+  ```
+  ffmpeg -i kit_cena1.mp4 -vf "select='eq(n\,150)+eq(n\,160)',scale=640:-1" -vsync 0 /tmp/v_%02d.png
+  ```
+- **O que procurar:**
+  - dois bonecos ocupando o mesmo lugar;
+  - texto longe de quem fala ou fora da tela;
+  - efeito tapando o golpe;
+  - marreta atravessando o corpo;
+  - pé patinando;
+  - giro que não parece giro;
+  - vítima que cai na cabeça de quem bateu;
+  - título errado no cartão.
+
+## 7. Como fazer um golpe novo ou o kit de outro bicho
+1. **Prancha de proposta** (como o `especial.py`), com preparo · ativo · resultado de cada golpe e as regras.
+   O usuário escolhe.
+2. **Definição em doc** (`docs/revisoes/especial_<bicho>.md`, modelo: `especial_capivara.md` §2): tempos em ticks,
+   dano, ângulo, força, recarga e papel. Registre em `decisoes.md` o que foi decisão dele e o que foi proposta sua.
+3. **Animar tick a tick no vídeo:**
+   - uma cena de demonstração por golpe, com um rival que reage;
+   - poses-chave em listas `(tick, pose, curva)` e a função `chaves()`;
+   - efeitos em `fx_atras`/`fx_frente`;
+   - HUD com barrinha e ícones de recarga.
+   - Olhe e corrija (§6). Entregue.
+4. Aprovado → **fichas** (como as de `coreografia.py`: um desenho por tick + linha do tempo + hitbox).
+5. Fichas aprovadas → números para o `golpes.json` + as 3 verificações do §5.
+6. **Só com o usuário liberando:** levar ao jogo (Laboratório primeiro). Avisos que já se sabe:
+   - o `robot.gd` ainda não tem a caixa de empurrão;
+   - o desenho na Godot precisa da atuação e da dobra.
+
+Formato do kit (aprovado):
+- ESPECIAL + direção = 3 golpes próprios, com recarga;
+- leve + pesado com a barrinha cheia = SUPER;
+- engenhoca em espera;
+- regras da barrinha: `personagem.md` §5.
+
+## 8. Armadilhas já encontradas (não repetir)
+- **Memória:** no máximo **2 renders em paralelo**, cada um com seu `SVG_JOBS=<arquivo>.json`. Com 4 estourou a memória.
+  Cena longa → rode as cenas separadas (`kit_anim.py N`) e junte com
+  `ffmpeg -f concat -safe 0 -i lista.txt -c copy saida.mp4`.
+- **Tempo:** uma cena de ~120 ticks com câmera lenta leva alguns minutos. Rode em segundo plano.
+- **Fonte:** a Fredoka vai embutida no SVG (`piloto.FONTE`, de `game/assets/fonts/`). Em Fredoka, "IV" vira "N"
+  ("CAPNARA"); escreva `CAPI<tspan dx="3">V</tspan>ARA`. O título da prancha fica fora do filtro `rough`.
+- **Registro (`log`):** o formato é `f"t{t:4d} …"`. Para tirar o tick de volta, use `int(linha[1:5])`.
+- **Sobreposição:**
+  - no impacto que sobe, levante a vítima (Tchibum: vítima a -80 px);
+  - SUPER com armadura afasta quem encosta;
+  - especiais que passam por baixo não empurram.
+- **Texto:** coloque perto de quem fala (`y` de -60 a -130 do lutador), nunca no alto da tela.
+- **Giro:** só virar o corpo não lê como giro. Precisa de `flip` + `tool_sx` + rastro da ferramenta + anéis.
+- **Vítima lançada para cima** cai de volta na cabeça de quem bateu. No roteiro, faça ela se afastar no ar.
+- **Ângulo aprovado** (ex.: Tchibum 85°) não se troca para resolver desenho. Resolva no desenho ou pergunte.
+- **Conferir contra o doc aprovado** antes de renderizar: o pião chegou a bater 2 ticks depois do combinado. Foi
+  pego e corrigido para 0, 8 e 16.
+
+## 9. Git, ramos e arquivos
+- Trabalho atual no ramo **`claude/brave-planck-brqeyk`**, espelhado em `claude/dreamy-franklin-lu4is0`:
+  ```
+  git push origin claude/brave-planck-brqeyk
+  git push origin claude/brave-planck-brqeyk:claude/dreamy-franklin-lu4is0
+  ```
+  O `main` só recebe com permissão do usuário. **Se você abriu numa conversa nova e o `docs/ESTADO.md` não fala do
+  kit da capivara, você está no ramo errado:** rode `git fetch origin && git checkout claude/brave-planck-brqeyk`.
+- `art/out/` é ignorado pelo git: entregas (png/mp4) entram com `git add -f`. Quadros soltos e vídeos por cena não
+  entram.
+- Antes de cada commit, descarte o lixo do gerador:
+  ```
+  git checkout -- art/out/.jobs.json art/src/__pycache__/
+  ```
+- Fim de commit:
+  ```
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_017desNFWDCfetF2NJmydbgV
+  ```
+  Numa sessão nova, use a linha que o próprio ambiente indicar.
+- Ferramentas:
+  - Python 3 com `cairosvg` e `PIL`;
+  - Node com Playwright e Chromium;
+  - `ffmpeg`;
+  - Godot 4.7.1.
+  
+  Na nuvem: `bash tools/setup_nuvem.sh` (veja o `COMO_TRABALHAR.md` §7).

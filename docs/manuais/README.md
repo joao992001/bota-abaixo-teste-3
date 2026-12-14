@@ -12,6 +12,7 @@ Antes de criar qualquer coisa, leia [`sistema_criacao.md`](sistema_criacao.md) (
 | **Spell** nova (ou levar uma spell para outro mapa) | [`spells.md`](spells.md) → [`derruba/spell.md`](derruba/spell.md) | `data/modos.json` (definição) + `spells_permitidas` do manifesto do mapa (autorização) | `--so=spells,mapa` |
 | **Evento** novo / corrigir evento | [`eventos.md`](eventos.md) → [`derruba/evento.md`](derruba/evento.md) | biblioteca de eventos (`data/modos.json` → `eventos.lista`) + `cenas[].eventos` do manifesto | `--so=eventos,lab` |
 | **Perigo / mecanismo / armadilha** | [`perigos_mecanismos.md`](perigos_mecanismos.md) → [`derruba/perigos_mecanismos.md`](derruba/perigos_mecanismos.md) | `cenas[].mecanismos` do manifesto | `--so=mecanismos` |
+| **Golpe, especial, SUPER ou animação de combate** de um bicho (capivara e próximos) — **só em vídeo por enquanto** | [`combate_animacao.md`](combate_animacao.md) (porta de entrada: regras do usuário, entrega, arquivos, comandos, armadilhas) + [`personagem.md`](personagem.md) §5 (formato do kit) | `data/golpes.json`, `art/src/personagens/*.py`, `docs/revisoes/especial_capivara.md` | `animatic.py garantias` + `--so=combate2` |
 | **Robô** (personagem) | [`personagem.md`](personagem.md) — global, não pertence a modo nem mapa | `art/src/robos/elenco.py`, `modelos.json` | `--so=robos` + `--equipa=DIR` |
 | **Skin** | [`skins.md`](skins.md) — origem no MAPA; **ainda não implementar** | `docs/fases/<modo>/<mapa>/skins.md` | — |
 | **Som** | [`audio.md`](audio.md) | packs aprovados em `audio/pack_*` | `--so=som` |
@@ -20,7 +21,7 @@ Antes de criar qualquer coisa, leia [`sistema_criacao.md`](sistema_criacao.md) (
 ## 2. Mapa dos documentos
 | Nível | Documento | Vale para |
 |---|---|---|
-| Jogo | `sistema_criacao.md`, `personagem.md`, `skins.md`, `spells.md`, `eventos.md`, `perigos_mecanismos.md`, `audio.md` | todos os modos |
+| Jogo | `sistema_criacao.md`, `personagem.md`, `combate_animacao.md`, `skins.md`, `spells.md`, `eventos.md`, `perigos_mecanismos.md`, `audio.md` | todos os modos |
 | Modo Derruba | `derruba/README.md` (regras do modo) · `derruba/mapa.md` (método VALIDADO de fase) · `derruba/mapa_cartilha.md` · `derruba/spell.md` · `derruba/evento.md` · `derruba/perigos_mecanismos.md` | só o Derruba |
 | Mapa | `docs/fases/derruba/f1_canteiro/` (biblioteca da Fase 1) · `docs/fases/derruba/_modelo/` (modelo vazio) | um mapa |
 | Dados | `data/modos.json` (modo: classes, destruição, bibliotecas de spells/eventos) · `data/mapas/<modo>/<mapa>.json` (manifesto) · `data/mapas/ferramentas.json` · `levels/*.lvl` (geometria) | código lê |

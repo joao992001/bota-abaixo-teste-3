@@ -4,7 +4,36 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (KIT DA CAPIVARA animado e APROVADO)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (passagem de bastão: combate e animação em vídeo)
+**Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` está atrás e
+só recebe com permissão do usuário. Se este texto não fala do kit da capivara, você está no ramo errado:
+`git fetch origin && git checkout claude/brave-planck-brqeyk`.
+
+**Frente atual: COMBATE e ANIMAÇÃO da capivara, só em VÍDEO.** O manual único dessa frente é
+`docs/manuais/combate_animacao.md`. Ele traz as regras do usuário, o checklist de entrega, o mapa de arquivos, os
+comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
+- **Nada no jogo:** o usuário reforçou em 2026-12-14 ("ainda não acho que devemos colocar no jogo").
+- **Aprovado:**
+  - C1, bíblia de combate;
+  - C2, `data/golpes.json` + coreografia;
+  - design C da capivara;
+  - piloto das 7 cenas, um desenho por tick;
+  - kit da capivara: definição e vídeo `art/out/personagens/kit_capivara.mp4` ("FICOU MUITO BOM").
+- **Kit da capivara:** ▼ Tchibum · ► Redemoinho · ▲ Gêiser · ★ Marretão (SUPER).
+  - Definição: `docs/revisoes/especial_capivara.md`.
+  - Gerador: `art/src/personagens/kit_anim.py`.
+  - Formato do kit para todos os bichos: `docs/manuais/personagem.md` §5.
+- **Próximo passo exato:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
+  `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
+  (iguais ao `especial_capivara.md` §2). Entregue a prancha seguindo o checklist do manual, §2.
+- **Depois, sem pressa e sempre perguntando:**
+  - números do kit para o `golpes.json` + garantias;
+  - kit dos outros bichos (ideias: tatu, ariranha, tamanduá, lobo-guará);
+  - engenhoca (em espera);
+  - só no fim, o jogo.
+- **Decisões que esperam o usuário:** nenhuma aberta além das acima. Histórico completo em `docs/decisoes.md`.
+
+## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
 **ÚLTIMO (2026-12-14): os 4 golpes do kit animados tick a tick no vídeo** ("Perfeito podemos animar"). Vídeo `art/out/personagens/kit_capivara.mp4` (4 cenas: tempo real → lenta ¼ → tempo real); gerador `art/src/personagens/kit_anim.py` (estende a cena do animatic e o desenho do piloto sem mexer neles; `log` = só simula; `N t1,t2` = quadros soltos em `art/out/personagens/kit/`; cenas em paralelo no máximo 2, depois `ffmpeg concat`). Números em `ESP`/`GOLPE` dentro dele, iguais ao `especial_capivara.md` §2. Nada no jogo nem em `golpes.json`. **O usuário aprovou o vídeo ("FICOU MUITO BOM").** Formato do kit registrado em `docs/manuais/personagem.md` §5. **Próximo:** fichas dos 4 golpes; depois `golpes.json` + garantias (o jogo continua sem combate novo até o usuário liberar).
 
 **Antes (2026-12-14): o usuário definiu o formato do kit.** Botão ESPECIAL + direção = golpes próprios do bicho; barrinha cheia (leve+pesado juntos) = SUPER; engenhoca EM ESPERA. Capivara: ▼ TCHIBUM (mergulho), ► REDEMOINHO (gira deslizando na água; também sem direção), ▲ GÊISER (jato que a leva para cima), ★ MARRETÃO (SUPER). Ofurô saiu. Definição com tempos, dano e recarga: `docs/revisoes/especial_capivara.md`; prancha `art/out/personagens/kit_capivara.png` (`art/src/personagens/especial.py`; `propostas` = prancha antiga). Nada no jogo nem em `golpes.json`.

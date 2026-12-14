@@ -5,7 +5,7 @@ Vale para qualquer conta e qualquer conversa nova. Ordem de leitura ao começar:
 por isso a passagem de bastão (§6) é obrigatória.
 
 ## 1. Conversa com o usuário
-- Português do Brasil, **curto e direto** (relatório de marco ≤ 15 linhas). O usuário fala por voz: interprete a
+- Português do Brasil, **curto e direto** (relatório de marco ≤ 15 linhas, terminando com **UMA pergunta**). O usuário fala por voz: interprete a
   intenção; se algo estiver ambíguo, **pergunte com opções A/B e recomende uma** (ele responde "A", "sim", "pode seguir").
 - Quando ele disser "não entendi", reexplique com **exemplo concreto** e sem jargão.
 - Ele já aprovou trabalhar sem pedir licença a cada passo ("não precisa ficar perguntando"): execute; pergunte só
@@ -23,6 +23,8 @@ por isso a passagem de bastão (§6) é obrigatória.
    pega crash que o teste sem tela não pega). Olhe as capturas; corrija sobreposição/texto vazando antes de entregar.
 
 ### 2a. Método para personagem, animação e combate (validado em 2026-12-13: capivara + combate C0–C2)
+**Trabalho do dia a dia desta frente (regras fixas do usuário, checklist de entrega, arquivos, comandos, armadilhas):
+`docs/manuais/combate_animacao.md`.** Hoje tudo é em VÍDEO; nada vai para o jogo sem o usuário liberar.
 Detalhes: `docs/revisoes/estrategia_personagem_animacao.md` e `protocolo_combate.md`. Medir e provar antes de desenhar.
 1. **Diagnóstico antes de fazer:** rode o jogo, capture, ache a causa (não o sintoma). Caminhos numa tabela
    (custo · resultado · quem faz), recomende um e diga os riscos.
@@ -46,8 +48,10 @@ Detalhes: `docs/revisoes/estrategia_personagem_animacao.md` e `protocolo_combate
 - Testes: `godot --headless --path game --fixed-fps 60 -- --autotest --so=a,b` durante; **bateria completa 1×** no fim
   (~20 min, rode em segundo plano; referência atual: ~443 verificações, 0 falhas). Teste novo para cada coisa nova.
 - Testes não podem depender da ordem: quem cria bots/estado volta ao menu no fim (`main.go_menu()`).
-- Commit + push no fim de cada etapa que funciona (`git -c push.negotiate=true push origin main`). O hook de
-  "uncommitted changes": `art/out/.jobs.json` é lixo do gerador → `git checkout -- art/out/.jobs.json`.
+- Commit + push no fim de cada etapa que funciona, **no ramo de trabalho indicado no "Retomar aqui"** (em 2026-12-14:
+  `claude/brave-planck-brqeyk`, espelhado no ramo da sessão). O `main` só recebe com permissão do usuário.
+- O hook de "uncommitted changes": `art/out/.jobs.json` e `art/src/__pycache__/` são lixo do gerador →
+  `git checkout -- art/out/.jobs.json art/src/__pycache__/`. PNG/mp4 de entrega entram com `git add -f` (`art/out/` é ignorado).
 
 ## 4. Entregas que o usuário pede com frequência
 - **Vídeo de gameplay:** `--video=DIR --arena=canteiro_obras --virada=16 --rota=total|moderada --dur=42`
@@ -66,7 +70,9 @@ mapa, vale em todas as cenas; o que é de uma cena só é **perigo da cena** (A1
    **o próximo passo exato** e as decisões que esperam o usuário. Curto; detalhes nos arquivos apontados.
 2. Registre decisões novas (A##) e avaliações pendentes.
 3. Commit + push. Responda ao usuário com o texto para colar na conversa nova:
-   > Leia o CLAUDE.md, o docs/COMO_TRABALHAR.md e o "Retomar aqui" do docs/ESTADO.md e continue de onde parou.
+   > No ramo claude/brave-planck-brqeyk do bota-abaixo-teste-3: leia o CLAUDE.md, o docs/COMO_TRABALHAR.md, o "Retomar aqui"
+   > do docs/ESTADO.md e o manual que ele indicar, e continue de onde parou.
+   (Troque o ramo se o "Retomar aqui" disser outro. Se o trabalho já estiver no `main`, basta abrir no `main`.)
 
 ## 7. Ambiente na nuvem (conta nova ou máquina nova)
 `tools/setup_nuvem.sh` instala Godot 4.7.1 + RTK (checksums conferidos) e importa o projeto. Se a sessão começar sem
