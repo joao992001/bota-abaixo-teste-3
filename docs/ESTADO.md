@@ -70,12 +70,14 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - **Números: `data/bichos/tatu.json`** (corpo, 10 golpes, kit), tirados dos dicionários do `tatu_anim.py` = vídeo
     e fichas. Nada no jogo; o jogo só lê quando o usuário liberar. **O tatu está pronto em vídeo.**
 - **AGORA: o 4º bicho, o TAMANDUÁ-BANDEIRA (longo alcance, picareta de cabo comprido).**
-  - Passo 1 entregue, espera a escolha: 3 roupas DA OBRA em `art/out/personagens/tamandua_roupas.png`
-    (`python3 art/src/personagens/tamandua.py roupas`; `… teste` = folha rápida). Doc `docs/revisoes/design_tamandua.md`.
-  - A · Valeteiro (recomendo) · B · Sinaleiro · C · Topógrafo. Corpo: focinho em tubo, faixa preta no ombro, braço
-    claro com pulseira e 2 garras, rabo-bandeira, língua comprida no grito. Nenhuma usa o colete de 2 faixas.
-  - **Próximo passo exato:** escolhida a roupa, a prancha de design com as 10 poses, os rostos e a esquiva própria
-    (modelo `tatu.py prancha`); depois a definição dos golpes.
+  - 3 roupas DA OBRA (`tamandua_roupas.png`, `python3 art/src/personagens/tamandua.py roupas`). **O usuário escolheu
+    a C · TOPÓGRAFO** ("C"). Corpo: focinho em tubo, faixa preta no ombro, braço claro com pulseira e 2 garras,
+    rabo-bandeira, língua comprida no grito.
+  - **Prancha de design entregue, espera aprovação:** `art/out/personagens/tamandua_prancha.png`
+    (`… tamandua.py prancha`). Esquiva própria proposta: **se cobre com o rabo-bandeira** e escorrega para trás.
+    Doc `docs/revisoes/design_tamandua.md` §3.
+  - **Próximo passo exato:** aprovadas a prancha e a esquiva, a definição dos golpes (8 da matriz + kit ▼ Formigueiro ·
+    ► Linguada · ▲ fisga a beirada · ★ Abraço), como `golpes_tatu.md`.
   - Ainda em aberto: colete da ariranha (faixa para o arnês?) e os nomes da ariranha e do tatu.
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
@@ -86,7 +88,7 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - engenhoca (em espera);
   - só no fim, o jogo.
 - **Decisões que esperam o usuário:**
-  - a roupa do tamanduá (A valeteiro, B sinaleiro, C topógrafo; `tamandua_roupas.png`);
+  - a prancha de design do tamanduá topógrafo e a esquiva "se cobre com o rabo" (`tamandua_prancha.png`);
   - **o colete (pergunte junto com a roupa do tatu).** O usuário não quer um bicho com "literalmente o mesmo visual"
     do outro, e citou o colete da capivara. Mesmo assim, a ariranha ficou com o colete de 2 faixas igual ao da capivara,
     e o demolidor do tatu também tem colete listrado. Mostre isso e pergunte se ele quer trocar o colete por outra peça
@@ -95,7 +97,9 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - o nome da ariranha. Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
-**ÚLTIMO (2026-12-14): tamanduá, 3 roupas da obra** (`tamandua_roupas.png`), esperando a escolha.
+**ÚLTIMO (2026-12-14): tamanduá topógrafo ("C")**, prancha de design entregue (`tamandua_prancha.png`).
+
+**Antes (2026-12-14): tamanduá, 3 roupas da obra** (`tamandua_roupas.png`).
 
 **Antes (2026-12-14): fichas do tatu APROVADAS e números em `data/bichos/tatu.json`**; começa o tamanduá.
 

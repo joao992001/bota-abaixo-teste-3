@@ -1,4 +1,4 @@
-# Tamanduá-bandeira — 3 roupas DA OBRA (PROPOSTA, 2026-12-14)
+# Tamanduá-bandeira — design (roupa C · TOPÓGRAFO escolhida, 2026-12-14; prancha em §3)
 
 **Pedido do usuário:** com o tatu pronto em vídeo ("Sim e sigamos para o próximo"), o próximo é o **tamanduá**, o 4º
 bicho (`elenco_bichos.md` §5). Este é o passo 1 do processo de cada bicho (`combate_animacao.md` §7): o desenho, para
@@ -33,6 +33,18 @@ roupa da frente e na fita do cabo.
 
 Nenhuma das 3 usa o colete de 2 faixas da capivara (a decisão do colete continua em aberto, sem mudança).
 
-## 3. Próximo passo
-O usuário escolhe a roupa → prancha de design com as 10 poses e os rostos (modelo `tatu.py prancha`) e a esquiva
-própria → definição dos golpes.
+## 3. Roupa escolhida: C · TOPÓGRAFO ("C") e a prancha de design
+- `ROUPA = ["topografo"]` no `tamandua.py`. O corpo não recebeu pedido de mudança.
+- Prancha: `art/out/personagens/tamandua_prancha.png`, gerada com `python3 art/src/personagens/tamandua.py prancha`.
+  - Parado apoiado na picareta, com a régua de 92 px.
+  - 8 rostos; no grito sai a língua.
+  - As 10 poses-chave.
+  - 4 jogadores, lado a lado com os outros 3 (com a hitbox) e o tamanho de jogo.
+- **Esquiva própria (proposta):** ele agacha e se cobre com o rabo-bandeira, como o tamanduá dorme, e escorrega para
+  trás. Na pose `esquiva` (`rabo_frente`) o rabo é desenhado por cima do corpo.
+- **Golpe rápido = Fisgada:** a picareta vai reta à frente e o bico fisga (`elenco_bichos.md` §2: 6/3/2/9, alcance
+  66–146 px).
+
+## 4. Próximo passo
+Aprovadas a prancha e a esquiva: a definição dos golpes, com os 8 da matriz e o kit ▼ Formigueiro · ► Linguada ·
+▲ fisga a beirada · ★ Abraço (`elenco_bichos.md` §4). Modelo: `golpes_tatu.md`.

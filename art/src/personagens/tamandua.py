@@ -440,7 +440,7 @@ ROUPAS = {
     "sinaleiro": {"cabeca": capacete_apito, "corpo": jaqueta_sinal, "estilo": {"pe": bota_preta, "perna": calca_sinal}},
     "topografo": {"cabeca": capacete_oculos, "corpo": polo_topo, "estilo": {"pe": botina_aco, "perna": calca_cargo}},
 }
-ROUPA = ["valeteiro"]
+ROUPA = ["topografo"]          # escolhida pelo usuário em 2026-12-14 ("C")
 
 TROCA = {"TORSO": TORSO, "HEAD": HEAD, "RIG": RIG, "GRIPS": GRIPS, "FUR": FUR, "FUR_S": FUR_S, "FUR_D": FUR_D,
          "FUR_B": FUR_B, "FUR_BS": FUR_BS, "head_svg": head_svg, "torso_svg": torso_svg, "tool_svg": picareta}
@@ -490,15 +490,28 @@ POSES = {
                      "face": "grito", "ear": 18, "helmet_dy": -2, "rabo": ((-36, -30), (-54, -34)),
                      "fx_b": [("arco", 4, -46, 72, -150, 25, 9)],
                      "fx": [("estrela", 76, -6, 14), ("pedras", 78, 0), ("poeira", 76, 0, 1.0)]},
-    "esquiva": {"lean": 58, "dy": 8, "sq": 1.1, "head": -36, "tool": (40, -14, 12), "feet": [(-24, -8, 70), (-18, -3, 60)],
-                "face": "esquiva", "ear": -30, "rabo": ((-34, -40), (-50, -54)), "fx_b": [("linhas", -28, -42, 4, 22)]},
+    # esquiva própria (proposta): agacha e se cobre com o rabo-bandeira, como o tamanduá dorme, escorregando para trás
+    "esquiva": {"lean": 16, "dy": 9, "sq": 0.84, "head": 26, "dx": -4, "tool": (14, -32, 2), "feet": [(-12, 0, 0), (12, 0, 0)],
+                "face": "esquiva", "ear": -20, "rabo_frente": True, "rabo": ((-14, -84), (34, -62)),
+                "fx_b": [("linhas", 34, -30, 4, 18)], "fx": [("poeira", 20, 0, 0.8)]},
 }
-NOMES_POSE = {"rapido": "golpe rápido: fisgada", "esquiva": "esquiva"}
+NOMES_POSE = {"rapido": "golpe rápido: fisgada", "esquiva": "esquiva: se cobre com o rabo"}
 
 
 def draw(pose, col, expr=None):
     with vestido():
-        return C.draw(pose, col, expr)
+        if not pose.get("rabo_frente"):
+            return C.draw(pose, col, expr)
+        C.ESTILO.pop("rabo")                     # o rabo vai POR CIMA do corpo (o cobertor do tamanduá)
+        corpo = C.draw(pose, col, expr)
+        sq = pose.get("sq", 1.0)
+        sx, sy, lean = 1 / sq ** 0.5, sq ** 0.5, pose.get("lean", 0)
+        hip = (pose.get("dx", 0), -RIG["hip_h"] + pose.get("dy", 0))
+        Tf = lambda q: C.add(C.rot((q[0] * sx, q[1] * sy), lean), hip)  # noqa: E731
+        air = pose.get("air", 0)
+        cobre = f'<g transform="translate(0,{air})">{rabo(pose, Tf, col)}</g>'
+        fx = C.fx_draw(pose.get("fx", []), air)
+        return corpo[:len(corpo) - len(fx)] + cobre + fx if fx and corpo.endswith(fx) else corpo + cobre
 
 
 def cabeca(col, expr, x, y, k):
@@ -531,6 +544,8 @@ def teste():
     b.append(boneco(POSES["corre_contato"], C.PLAYER[1], 1170, 580, 3.0))
     b.append(boneco(POSES["pesado_golpe"], C.PLAYER[2], 1420, 580, 3.0))
     b.append(cabeca(C.PLAYER[3], "grito", 1500, 140, 2.4))
+    b.append(boneco(POSES["esquiva"], C.PLAYER[3], 1170, 300, 2.6))
+    b.append(boneco(POSES["pulo"], C.PLAYER[0], 1350, 300, 2.0))
     return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', _defs()), W, H
 
 
@@ -635,9 +650,103 @@ def roupas():
     return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', _defs()), W, H
 
 
+def prancha():
+    """Prancha de design do tamanduá topógrafo (roupa escolhida): python3 tamandua.py prancha → tamandua_prancha.png."""
+    from svg import doc
+    import ariranha as AR
+    W, H = 1920, 2085
+    lb, card, tb = C.label, C.card, C.text_block
+    az = "#2a4a58"
+    hb = lambda x, y, k: (f'<rect x="{x - 24 * k:.1f}" y="{y - 72 * k:.1f}" width="{48 * k:.1f}" height="{72 * k:.1f}" '  # noqa: E731
+                          f'fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="6 5"/>')
+    b = [f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>',
+         lb(W / 2, 62, "TAMANDUÁ-BANDEIRA — topógrafo (estilo C \"adesivo\")", 44),
+         lb(W / 2, 100, "O LONGO ALCANCE do elenco: focinho em tubo, picareta de cabo comprido nas 2 mãos. Mesmo esqueleto, "
+            "mesmos botões e mesma hitbox 48×72 da capivara.", 22, az, weight=500)]
+    # A. herói
+    b.append(card(30, 130, 700, 620))
+    b.append(lb(380, 172, "PARADO (apoiado na picareta)", 26, az))
+    gx, gy, k = 330, 700, 4.6
+    b.append(f'<path d="M60,{gy} H700" stroke="#7fb8c4" stroke-width="6" stroke-linecap="round"/>')
+    b.append(boneco(POSES["parado"], C.PLAYER[0], gx, gy, k))
+    top = gy - 92 * k
+    b.append(f'<path d="M680,{gy} V{top}" stroke="{INK}" stroke-width="3"/><path d="M668,{gy} h24 M668,{top} h24" '
+             f'stroke="{INK}" stroke-width="3"/>')
+    b.append(lb(660, top - 10, "≈ 92 px", 22, INK, "middle"))
+    # B. rostos
+    b.append(card(750, 130, 1140, 620))
+    b.append(lb(1320, 172, "ROSTOS (mesmo olhão da capivara; trocam com a ação)", 26, az))
+    exprs = [("normal", "normal"), ("piscar", "piscar"), ("esforco", "esforço"), ("susto", "susto"),
+             ("grito", "grito (a língua)"), ("apanha", "apanhou"), ("tonto", "tonto"), ("eliminado", "eliminado")]
+    for i, (e, nm) in enumerate(exprs):
+        x, y = 830 + (i % 4) * 270, 350 + (i // 4) * 265
+        b.append(cabeca(C.PLAYER[0], e, x, y, 3.0))
+        b.append(lb(x + 55, y + 88, nm, 24))
+    # C. poses
+    b.append(card(30, 770, 1860, 745))
+    b.append(lb(W / 2, 812, "POSES-CHAVE (base das animações)", 26, az))
+    rotulos = []
+    for i, (key, nm) in enumerate(C.POSE_NAMES):
+        cx, gy = 165 + (i % 5) * 375, 1150 + (i // 5) * 310
+        b.append(f'<path d="M{cx - 135},{gy} H{cx + 185}" stroke="#7fb8c4" stroke-width="5" stroke-linecap="round"/>')
+        b.append(boneco(POSES[key], C.PLAYER[0], cx, gy, 2.3))
+        rotulos.append(lb(cx + 25, gy + 36, NOMES_POSE.get(key, nm), 23))
+    b += rotulos                                     # por cima do arco do pesado
+    # D. 4 jogadores · lado a lado · tamanho de jogo
+    b.append(card(30, 1535, 640, 310))
+    b.append(lb(350, 1577, "4 JOGADORES (capacete, camisa e fita do cabo)", 24, az))
+    for i in range(4):
+        cx = 115 + i * 150
+        b.append(f'<path d="M{cx - 70},1805 H{cx + 80}" stroke="#7fb8c4" stroke-width="5" stroke-linecap="round"/>')
+        b.append(boneco(POSES["parado"], C.PLAYER[i], cx, 1805, 1.45))
+    b.append(card(690, 1535, 520, 310))
+    b.append(lb(950, 1577, "LADO A LADO (1,4×) · tracejado = hitbox", 24, az))
+    b.append('<path d="M710,1805 H1190" stroke="#7fb8c4" stroke-width="5" stroke-linecap="round"/>')
+    for x, d, nm in ((760, "capi", "capivara"), (870, "ari", "ariranha"), (980, "tatu", "tatu"), (1105, "tam", "tamanduá")):
+        if d == "capi":
+            b.append(T.capi(C.POSES["parado"], C.PLAYER[0], x, 1805, 1.4))
+        elif d == "ari":
+            b.append(T.ari(AR.POSES["parado"], C.PLAYER[2], x, 1805, 1.4))
+        elif d == "tatu":
+            b.append(T.boneco(T.POSES["parado"], C.PLAYER[1], x, 1805, 1.4))
+        else:
+            b.append(boneco(POSES["parado"], C.PLAYER[3], x, 1805, 1.4))
+        b.append(hb(x, 1805, 1.4))
+        b.append(lb(x, 1835, nm, 20, az))
+    b.append(card(1230, 1535, 660, 310))
+    b.append(lb(1560, 1577, "TAMANHO DE JOGO (1×): caixote 64 px", 24, az))
+    b.append('<rect x="1250" y="1755" width="620" height="60" fill="#d9c7a6"/>')
+    b.append(C.crate(1270, 1755))
+    b.append(T.capi(C.POSES["parado"], C.PLAYER[0], 1380, 1755, 1.0))
+    b.append(T.ari(AR.POSES["parado"], C.PLAYER[2], 1445, 1755, 1.0))
+    b.append(T.boneco(T.POSES["parado"], C.PLAYER[1], 1515, 1755, 1.0))
+    b.append(boneco(POSES["parado"], C.PLAYER[3], 1600, 1755, 1.0))
+    b.append(hb(1600, 1755, 1.0))
+    b.append(boneco(POSES["pesado_golpe"], C.PLAYER[3], 1720, 1755, 1.0))
+    b.append(boneco(POSES["esquiva"], C.PLAYER[0], 1835, 1755, 1.0))
+    # E. notas
+    b.append(card(30, 1865, 1860, 200))
+    b.append(lb(60, 1907, "TOPÓGRAFO (roupa escolhida)", 24, "#1d6b52", "start"))
+    b.append(tb(60, 1941, [
+        "• Focinho em tubo, faixa preta no ombro, braço claro com pulseira e garras, rabo-bandeira: lê \"tamanduá\" de longe.",
+        "• Capacete com faixa e óculos escuros; polo com gola, rádio e trena no cinto; calça cargo; botina de bico de aço.",
+        "• Picareta de cabo comprido (fita na cor): o alcance dele. O golpe rápido é a Fisgada, de longe.",
+        "• Esquiva própria (proposta): agacha e se cobre com o rabo-bandeira, como o tamanduá dorme, e escorrega para trás."], 19))
+    b.append(lb(1250, 1907, "AINDA EM ABERTO", 24, az, "start"))
+    b.append(tb(1250, 1941, [
+        "1. Esquiva \"se cobre com o rabo\": aprova?",
+        "2. Colete da ariranha igual ao da capivara:",
+        "    trocar a faixa para o arnês dela?",
+        "3. Nomes: a decidir."], 19))
+    return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', _defs()), W, H
+
+
 if __name__ == "__main__":
     from svg import queue, render_all
-    if "teste" in sys.argv[1:]:
+    if "prancha" in sys.argv[1:]:
+        svg, W, H = prancha()
+        queue(svg, f"{C.SRC}/tamandua_prancha.svg", f"{C.OUT}/tamandua_prancha.png", W, H, 1)
+    elif "teste" in sys.argv[1:]:
         svg, W, H = teste()
         t = os.environ.get("TAMANDUA_TESTE", "/tmp/tamandua_teste")
         queue(svg, t + ".svg", t + ".png", W, H, 1)
