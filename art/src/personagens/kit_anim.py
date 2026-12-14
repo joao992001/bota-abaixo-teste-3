@@ -782,7 +782,7 @@ def quadro_svg(cena, golpe_em, rastros, lento=False):
 
 def cartao_svg(cena, n):
     return doc(W, H, f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>'
-               f'<text x="120" y="360" font-family="Fredoka" font-size="40" fill="#2a4a58">KIT DA CAPIVARA · {n} de 4</text>'
+               f'<text x="120" y="360" font-family="Fredoka" font-size="40" fill="#2a4a58">KIT DA CAPI<tspan dx="3">V</tspan>ARA · {n} de 4</text>'
                f'<text x="120" y="460" font-family="Fredoka" font-size="96" fill="#2a1a2e">{cena.titulo}</text>'
                f'<text x="124" y="540" font-family="Fredoka" font-size="36" fill="#2a4a58">{cena.sub}</text>'
                f'<text x="124" y="630" font-family="Fredoka" font-size="30" fill="#2a4a58" opacity="0.8">'
@@ -796,7 +796,8 @@ def cenas():
     out.append(CenaKit("▼ TCHIBUM", "especial + baixo: mergulha, nada escondida (golpe não pega) e estoura para cima",
                        [L("Azul", "azul", -120, 1, 30), L("Rosa", "rosa", 120, -1, 30)],
                        [(12, "Azul", "especial", "baixo"), (24, "Rosa", "anda", -1), (30, "Rosa", "anda", 0),
-                        (34, "Rosa", "leve"), (49, "Azul", "solta")], 125, lento=(8, 92)))
+                        (34, "Rosa", "leve"), (49, "Azul", "solta"), (66, "Rosa", "anda", 1), (80, "Rosa", "anda", 0), (114, "Rosa", "anda", -1), (115, "Rosa", "anda", 0)],
+                       125, lento=(8, 92)))
     out.append(CenaKit("► REDEMOINHO", "especial + lado: gira deslizando na água; 2 batidas prendem e arrastam, a 3ª lança",
                        [L("Azul", "azul", -60, 1, 30), L("Rosa", "rosa", 30, -1, 30)],
                        [(12, "Azul", "especial", "frente")], 95, lento=(8, 70)))
