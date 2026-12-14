@@ -4,10 +4,12 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA e TATU-BOLA aprovados; TAMANDUÁ: vídeo entregue)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARENA DE TESTE do combate começou; TAMANDUÁ: vídeo entregue)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala do kit da capivara, você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
+
+**NOVO (2026-12-14): ARENA DE TESTE no jogo.** O usuário pediu os 4 bichos NO JOGO, num modo de teste isolado, feito do zero (mapa puro de 3 níveis, sem destruição/spells/engenhoca), para lapidar o combate. Plano e etapas: `docs/revisoes/arena_teste_combate.md`. Etapa 1 (prancha do mapa `art/out/cenarios/arena_teste_prancha.png`) entregue, aguarda aprovação; etapa 2 (esqueleto jogável em `game/arena/`) em andamento. O "Nada no jogo" abaixo vale para o jogo antigo.
 
 **Frente atual: COMBATE e ANIMAÇÃO dos bichos, só em VÍDEO** (capivara pronta; ariranha em design). O manual único dessa frente é
 `docs/manuais/combate_animacao.md`. Ele traz as regras do usuário, o checklist de entrega, o mapa de arquivos, os
@@ -105,6 +107,8 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - o nome da ariranha. Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
+**ÚLTIMO (2026-12-14): ARENA DE TESTE começou** — prancha do mapa "Laje de teste" (3 níveis) e plano em `arena_teste_combate.md`.
+
 **ÚLTIMO (2026-12-14): golpes do tamanduá APROVADOS ("Prossiga")**, com o cabo 52; prancha de design refeita com o cabo novo. Começa o vídeo.
 
 **Antes (2026-12-14): golpes do tamanduá definidos (proposta)** depois de o usuário aprovar a prancha e a esquiva. `golpes_tamandua.md` + `golpes_tamandua.png`. Nada no jogo.
