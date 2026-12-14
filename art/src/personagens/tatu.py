@@ -592,14 +592,14 @@ def roupas():
         if rec:
             b.append(lb(cx, 222, "★ recomendo", 20, "#1d6b52"))
         b.append(chao(x0 + 30, x0 + 450, 640))
-        b.append(boneco(POSES["parado"], C.PLAYER[0], cx - 30, 640, 4.4))
+        b.append(boneco(POSES["parado"], C.PLAYER[0], cx - 45, 640, 3.9))
         b.append(chao(x0 + 30, x0 + 450, 880))
         b.append(boneco(POSES["corre_contato"], C.PLAYER[0], x0 + 120, 880, 2.1))
         b.append(boneco(POSES["pesado_golpe"], C.PLAYER[0], x0 + 290, 880, 2.1))
         b.append(lb(cx, 912, "corre · pesado", 20, az, weight=500))
         b.append(chao(x0 + 30, x0 + 450, 1070))
         for j in range(4):
-            b.append(boneco(POSES["parado"], C.PLAYER[j], x0 + 70 + j * 110, 1070, 1.5))
+            b.append(boneco(POSES["parado"], C.PLAYER[j], x0 + 62 + j * 106, 1070, 1.35))
         b.append(lb(cx, 1100, "4 jogadores", 20, az, weight=500))
         b.append(f'<rect x="{x0 + 30}" y="1235" width="420" height="34" fill="#d9c7a6"/>')
         b.append(C.crate(x0 + 40, 1235))

@@ -29,8 +29,8 @@ documentos de `docs/revisoes/` apontados aqui.
       `roupas_ariranha.md`).
     - **Golpes da ariranha (8 da matriz + kit) definidos** (`docs/revisoes/golpes_ariranha.md`). O **vídeo
       demonstrativo APROVADO**: `ariranha_demo.mp4` (`ariranha_anim.py`).
-    - **Agora: o tatu-bola.** O usuário reprovou o CORPO ("meio bugado"); corpo v2 em `tatu_corpo.png` espera aprovação.
-      Depois: as 3 roupas da obra (`design_tatu.md`, `tatu_roupas.png`) e o colete.
+    - **Agora: o tatu-bola.** Corpo v2 aprovado (`tatu_corpo.png`). As 3 roupas da obra, já no corpo novo, esperam a
+      escolha, junto com o colete (`design_tatu.md`, `tatu_roupas.png`).
   - **fichas dos 4 golpes do kit** (o usuário aprovou em 2026-12-14);
   - continuam fora do jogo e fora do `golpes.json`.
   - A ordem do resto está no §7.

@@ -10,7 +10,7 @@ Este é o passo 1 do processo de cada bicho (`combate_animacao.md` §7): o desen
   mais baixo).
 - **Nada no jogo.**
 
-## 0. Corpo refeito (v2, 2026-12-14) — PROPOSTA, espera o usuário
+## 0. Corpo refeito (v2, 2026-12-14) — APROVADO ("Ficou bom, pode seguir com as roupas")
 **O usuário reprovou a composição do corpo, não a roupa:** "o visual dele tá tipo meio bugado… não tô falando de roupa…
 não tá muito coerente com o que a gente tá apresentando dos outros personagens".
 - Prancha antes × depois: `art/out/personagens/tatu_corpo.png` (`python3 tatu.py corpo`; o "antes" é a imagem guardada
@@ -30,8 +30,7 @@ não tá muito coerente com o que a gente tá apresentando dos outros personagen
   4. `hip_h` 19 (era 17), perna 10 + 9,5; joelheira menor e cinza;
   5. rabo mais curto, saindo de baixo da cúpula.
 - Testada e descartada: corpo de pelo em pera com o casco só nas costas (voltava a parecer mochila).
-- Hitbox, botões e esqueleto não mudaram. `tatu_roupas.png` ainda mostra o corpo v1; refazer depois que o corpo for
-  aprovado.
+- Hitbox, botões e esqueleto não mudaram. `tatu_roupas.png` foi refeita com o corpo v2.
 
 ## 1. O desenho (igual nas 3 roupas)
 | Parte | Tatu-bola | Por quê |
