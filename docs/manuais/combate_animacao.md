@@ -25,8 +25,8 @@ documentos de `docs/revisoes/` apontados aqui.
 - **Próximo:**
   - **elenco de 4 bichos** com estilos de jogo bem diferentes (proposta: `docs/revisoes/elenco_bichos.md`).
     - O usuário aprova **um bicho por vez**, começando pela ariranha.
-    - Prancha de design da ariranha entregue (`docs/revisoes/design_ariranha.md`). O usuário pediu outra roupa, **da
-      obra**: 3 opções em `docs/revisoes/roupas_ariranha.md`, esperando a escolha.
+    - Prancha de design da ariranha (`docs/revisoes/design_ariranha.md`) refeita com a roupa **da obra** escolhida:
+      **montadora de andaime** (`docs/revisoes/roupas_ariranha.md`). Espera a aprovação da prancha.
   - **fichas dos 4 golpes do kit** (o usuário aprovou em 2026-12-14);
   - continuam fora do jogo e fora do `golpes.json`.
   - A ordem do resto está no §7.
@@ -78,7 +78,7 @@ documentos de `docs/revisoes/` apontados aqui.
 | `especial.py` | Pranchas do especial e do kit | `python3 especial.py` · `… propostas` | `kit_capivara.png`, `especial_capivara.png` |
 | `kit_anim.py` | **Kit animado:** `CenaKit` estende a `Cena` (especiais, barrinha, SUPER) e reusa o desenho do piloto | `… log` · `… N t1,t2` (ticks soltos) · `… N` (uma cena) · sem argumento (as 4) | `kit_capivara.mp4`, `kit/*.png` |
 | `elenco.py` | Prancha do elenco: silhuetas, atributos, alcance e tempos dos 4 bichos | `python3 elenco.py` | `elenco_bichos.png` |
-| `ariranha.py` | **Ariranha:** formas, cores, bandana, 2 chaves, rabo e poses, no esqueleto da capivara (`with vestida()`); 3 roupas da obra (`ROUPAS`, `ROUPA[0]`) | `python3 ariranha.py` (prancha) · `… roupas` (3 roupas) | `ariranha_prancha.png`, `ariranha_roupas.png` |
+| `ariranha.py` | **Ariranha:** formas, cores, bandana, 2 chaves, rabo e poses, no esqueleto da capivara (`with vestida()`); roupa da obra escolhida: montadora de andaime (`ROUPAS`, `ROUPA[0]`) | `python3 ariranha.py` (prancha) · `… roupas` (3 roupas) | `ariranha_prancha.png`, `ariranha_roupas.png` |
 | `combate.py` | Versão antiga (24 quadros/s, antes da bíblia) | — | só histórico |
 
 Os números ficam em `data/golpes.json` (golpes básicos), `data/controller.json` (física e esquiva) e, **só por enquanto**,

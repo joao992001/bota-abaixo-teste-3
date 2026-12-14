@@ -1,4 +1,4 @@
-# Ariranha — prancha de design (proposta, 2026-12-14)
+# Ariranha — prancha de design (2026-12-14; roupa escolhida: montadora de andaime)
 
 O usuário escolheu **aprovar um bicho por vez, começando pela ariranha** ("Prefiro aprovar um por vez, vamos começar
 pela ariranha"). Este é o passo 1 do processo de cada bicho: a prancha de design, para aprovar **antes de animar**.
@@ -7,16 +7,19 @@ pela ariranha"). Este é o passo 1 do processo de cada bicho: a prancha de desig
 - Gerador: `art/src/personagens/ariranha.py` (`python3 ariranha.py`, a partir de `art/src/personagens/`)
 - Papel no elenco: **A RÁPIDA** (`elenco_bichos.md`: Força 2, Rapidez 5, Alcance 1, Peso 2, Mobilidade 5).
 - **Nada no jogo**, nem no `golpes.json`.
+- **Roupa escolhida pelo usuário: A · montadora de andaime** ("fica com a montadora de andaime"; opções em
+  `roupas_ariranha.md`). A prancha foi refeita com ela; a tabela abaixo já está atualizada.
 
 ## 1. O desenho proposto
 | Parte | Ariranha | Por quê |
 |---|---|---|
-| Corpo | comprido e fino, ~85 px (capivara ~92) | a menor e mais leve do elenco; silhueta oposta à do barril da capivara |
+| Corpo | comprido e fino, ~85 px sem o capacete, ~92 com ele (capivara ~92) | a menor e mais leve do elenco; silhueta oposta à do barril da capivara |
 | Cabeça | redonda e chata, focinho largo, nariz grande, bigodes | lê "ariranha" e não "capivara" de longe |
 | Pelo | chocolate escuro, **mancha creme na garganta** e no queixo | marca da ariranha de verdade (cada uma tem a sua) |
 | Rabo | de remo: grosso na base, largo no meio, fino na ponta | parado, ela se apoia nele (de pé como uma "sentinela") |
-| Cor do jogador | **bandana** com nó e 2 pontas que voam + colete curto da obra (2 faixas) + capa do cabo das chaves | a bandana mostra a velocidade; o colete é o uniforme da equipe |
-| Mãos e pés | luva da obra (igual à capivara); pé descalço de nadadora, com membrana | a luva faz as chaves lerem; o pé diferencia |
+| Profissão | **montadora de andaime**: capacete de altura (sem aba, respiros, jugular), cinto de segurança com o gancho do talabarte balançando nas costas | todo bicho é da obra; a rápida sobe, pendura e balança |
+| Cor do jogador | capacete + **bandana** por baixo (nó com 2 pontas que voam) + colete curto refletivo (2 faixas) + capa do cabo das chaves | o nó e o gancho mostram a velocidade |
+| Mãos e pés | luva da obra (igual à capivara); **botina** cor de couro | a luva faz as chaves lerem; a bota é da obra |
 | Arma | **2 chaves inglesas pequenas**, uma em cada mão; a boca aberta na ponta faz ler "chave" até no tamanho 1× | golpes curtos e rápidos |
 | Olhos e rostos | o mesmo olhão do design C; as mesmas 8 expressões; presinha no canto da boca | mesma família visual da capivara |
 
@@ -31,8 +34,8 @@ pela ariranha"). Este é o passo 1 do processo de cada bicho: a prancha de desig
 - **esquiva = deslize de barriga**.
 
 ## 2. Para o usuário decidir
-1. Bandana (proposta) ou capacete, como a capivara?
-2. Pé de nadadora (proposta) ou bota de obra?
+1. ~~Bandana ou capacete?~~ Resolvido com a roupa A: capacete de altura, com a bandana por baixo.
+2. ~~Pé de nadadora ou bota?~~ Resolvido: botina (regra da obra).
 3. Duas chaves inglesas: aprova?
 4. Nome: a decidir (como o da capivara).
 

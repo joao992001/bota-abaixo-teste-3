@@ -1,4 +1,7 @@
-# Ariranha — 3 roupas DA OBRA (proposta, 2026-12-14)
+# Ariranha — 3 roupas DA OBRA (2026-12-14) · ESCOLHIDA: A, montadora de andaime
+
+**Escolha do usuário:** "fica com a montadora de andaime". Ela é a roupa padrão do `ariranha.py` (`ROUPA = ["andaime"]`)
+e está na prancha de design (`ariranha_prancha.png`).
 
 **Pedido do usuário:** ele pediu para mexer um pouco no modelo base dos bichos. Outra conversa propôs 3 roupas
 (mecânica, mergulhadora, corredora), mas elas não tinham a ver com a obra. Ele respondeu: **"Todos os modelos básicos
@@ -6,7 +9,7 @@ dos personagens eles têm que ter esse contexto visual"** (de construção, de o
 GitHub; esta a substitui.
 
 - Prancha: `art/out/personagens/ariranha_roupas.png`.
-- Gerador: `python3 art/src/personagens/ariranha.py roupas` (sem argumento, sai a prancha de design de antes, idêntica).
+- Gerador: `python3 art/src/personagens/ariranha.py roupas` (sem argumento, sai a prancha de design).
 - **Nada no jogo.**
 
 ## Regra (vale para todos os bichos)
@@ -45,11 +48,11 @@ velocidade. E mantém a bandana de que o usuário gostou.
   - `corpo`: a roupa do tronco, recortada no tronco;
   - `tras`: o que fica atrás do tronco (o talabarte);
   - `estilo`: os ganchos `perna` e `pe` do `capivara.draw`.
-- Para escolher a roupa: `ROUPA[0] = "andaime" | "encanadora" | "soldadora"`. Com `None`, sai a prancha de design de antes.
+- Para escolher a roupa: `ROUPA[0] = "andaime" | "encanadora" | "soldadora"`. Com `None`, sai a 1ª proposta
+  (bandana + colete, pé de nadadora).
 - O gancho balança com o `ear` da pose: `head_svg` guarda o valor em `_EAR`, e o tronco o lê no mesmo desenho.
 - A máscara de solda é desenhada abaixada, cobrindo o rosto, e girada −104° no pino da carneira.
 
 ## Próximo
-Com a roupa escolhida:
-1. Refazer a prancha de design (`ariranha_prancha.png`) com ela.
+1. ~~Refazer a prancha de design com a roupa escolhida.~~ Feito (`ariranha_prancha.png`).
 2. Seguir o manual §7: definição dos 8 golpes e do kit → vídeo → fichas → números.

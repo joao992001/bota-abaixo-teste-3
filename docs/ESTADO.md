@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA: 3 roupas da OBRA)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA: montadora de andaime)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala do kit da capivara, você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -30,11 +30,11 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - Passo 1: a prancha de design no estilo C (`design_ariranha.md`, `ariranha_prancha.png`).
   - **Regra nova do usuário:** todo bicho é um trabalhador DA OBRA ("Todos os modelos básicos dos personagens eles têm
     que ter esse contexto visual"). Manual §1, regra 10.
-  - **Entregue, esperando a escolha:** 3 roupas da obra para a ariranha. A · montadora de andaime (recomendada),
-    B · encanadora, C · soldadora.
-    - Doc: `docs/revisoes/roupas_ariranha.md`. Prancha: `art/out/personagens/ariranha_roupas.png`.
-    - Gerador: `python3 art/src/personagens/ariranha.py roupas` (`ROUPAS`/`ROUPA[0]`; sem argumento = prancha antiga).
-  - Com a roupa escolhida: refazer a prancha de design com ela e seguir o manual §7: definição (8 golpes + kit, em ticks) → vídeo tick a tick contra a capivara
+  - **Roupa escolhida: montadora de andaime** (opções em `docs/revisoes/roupas_ariranha.md`, prancha
+    `ariranha_roupas.png`, gerador `ariranha.py roupas`).
+  - **Entregue, esperando aprovação:** a prancha de design refeita com ela (`art/out/personagens/ariranha_prancha.png`,
+    `python3 art/src/personagens/ariranha.py`). Ainda em aberto: as 2 chaves inglesas e o nome.
+  - Aprovada a prancha, siga o manual §7: definição (8 golpes + kit, em ticks) → vídeo tick a tick contra a capivara
     → fichas → números. Cada passo vai para aprovação.
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
@@ -44,11 +44,13 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - kit dos outros bichos (ideias: tatu, ariranha, tamanduá, lobo-guará);
   - engenhoca (em espera);
   - só no fim, o jogo.
-- **Decisões que esperam o usuário:** a roupa da ariranha (A, B ou C, em `roupas_ariranha.md`) e o resto do
-  `design_ariranha.md` §2. Histórico completo em `docs/decisoes.md`.
+- **Decisões que esperam o usuário:** a prancha de design da ariranha, com as 2 chaves e o nome
+  (`design_ariranha.md` §2). Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
-**ÚLTIMO (2026-12-14): 3 roupas DA OBRA para a ariranha** (`roupas_ariranha.md`, `ariranha_roupas.png`). Uma prancha anterior, de outra conversa, tinha roupas fora da obra (mecânica, mergulhadora, corredora) e nunca foi enviada ao GitHub. O usuário pediu contexto de obra em todos os bichos.
+**ÚLTIMO (2026-12-14): o usuário escolheu a MONTADORA DE ANDAIME** ("fica com a montadora de andaime"). Prancha de design refeita com ela; espera aprovação.
+
+**Antes (2026-12-14): 3 roupas DA OBRA para a ariranha** (`roupas_ariranha.md`, `ariranha_roupas.png`). Uma prancha anterior, de outra conversa, tinha roupas fora da obra (mecânica, mergulhadora, corredora) e nunca foi enviada ao GitHub. O usuário pediu contexto de obra em todos os bichos.
 
 **Antes (2026-12-14): proposta do ELENCO de 4 bichos entregue** (`elenco_bichos.md`, `elenco_bichos.png`). O usuário respondeu: aprovar um por vez, começando pela ariranha.
 

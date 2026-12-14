@@ -67,6 +67,7 @@
 - 2026-12-14 · Elenco: pelo menos 4 bichos, mesmo processo, estilos de jogo bem diferentes (rápido, longo alcance…), como no Brawlhalla — usuário. Proposta: capivara equilibrada, ariranha rápida, tamanduá longo alcance, tatu-bola pesado; 15 pontos em 5 atributos; mesma caixa de corpo — Claude (`elenco_bichos.md`, a escolher).
 - 2026-12-14 · Elenco: aprovar UM bicho por vez, começando pela ariranha — usuário. Prancha de design da ariranha no estilo C (bandana, colete, 2 chaves inglesas, rabo de remo, pé de nadadora, esquiva = deslize de barriga) — Claude (`design_ariranha.md`, proposta).
 - 2026-12-14 · Todo bicho é um trabalhador DA OBRA: "Todos os modelos básicos dos personagens eles têm que ter esse contexto visual" — usuário (as roupas de outra conversa, mecânica/mergulhadora/corredora, não serviam). 3 roupas da obra para a ariranha: A montadora de andaime (recomendada), B encanadora, C soldadora; bandana por baixo, 2 chaves, bota de obra — Claude (`roupas_ariranha.md`, a escolher).
+- 2026-12-14 · Ariranha: roupa A, montadora de andaime ("fica com a montadora de andaime") — usuário. Prancha de design refeita com ela; as 2 chaves e o nome continuam em aberto — Claude (`design_ariranha.md`).
 ## 2026-11-20 — Personalização dos robôs (Garagem)
 - Corpo neutro pintado pela Godot (qualquer cor) + padrão pintado com a 2ª cor + detalhes sem tinta (tela da TV, pescoço).
 - A cor do jogador deixa de ser a cor do corpo nos robôs da Garagem: identificação por setinha "P1" e cor no placar.

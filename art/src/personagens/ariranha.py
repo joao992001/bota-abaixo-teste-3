@@ -466,7 +466,7 @@ ROUPAS = {
     "soldadora": {"cabeca": _cab(mascara_solda), "corpo": macacao_avental,
                   "estilo": {"pe": botina, "perna": calca_macacao}},
 }
-ROUPA = [None]                                       # None = a prancha de design (bandana + colete, pé de nadadora)
+ROUPA = ["andaime"]                    # escolhida pelo usuário (2026-12-14); None = a 1ª proposta (bandana + colete, pé de nadadora)
 
 
 TROCA = {"TORSO": TORSO, "HEAD": HEAD, "RIG": RIG, "GRIPS": GRIPS, "FUR": FUR, "FUR_S": FUR_S, "FUR_D": FUR_D,
@@ -556,7 +556,7 @@ def prancha():
     hb = lambda x, y, k: (f'<rect x="{x - 24 * k:.1f}" y="{y - 72 * k:.1f}" width="{48 * k:.1f}" height="{72 * k:.1f}" '  # noqa: E731
                           f'fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="6 5"/>')
     b = [f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>',
-         lb(W / 2, 62, "ARIRANHA — prancha de design (proposta · estilo C \"adesivo\")", 44),
+         lb(W / 2, 62, "ARIRANHA — montadora de andaime (estilo C \"adesivo\")", 44),
          lb(W / 2, 100, "A RÁPIDA do elenco: pequena e comprida, duas chaves inglesas. Mesmo esqueleto, mesmos botões e "
             "mesma hitbox 48×72 da capivara.", 22, az, weight=500)]
     # A. herói
@@ -565,11 +565,11 @@ def prancha():
     gx, gy, k = 380, 700, 5.6
     b.append(f'<path d="M60,{gy} H700" stroke="#7fb8c4" stroke-width="6" stroke-linecap="round"/>')
     b.append(boneco(POSES["parado"], C.PLAYER[0], gx, gy, k))
-    top = gy - 85 * k
+    top = gy - 92 * k
     b.append(f'<path d="M660,{gy} V{top}" stroke="{INK}" stroke-width="3"/><path d="M648,{gy} h24 M648,{top} h24" '
              f'stroke="{INK}" stroke-width="3"/>')
-    b.append(lb(652, top - 14, "≈ 85 px", 22, INK, "middle"))
-    b.append(lb(652, top - 40, "capivara ≈ 92", 17, az, "middle", 500))
+    b.append(lb(652, top - 10, "≈ 92 px", 22, INK, "middle"))
+    b.append(lb(652, top - 36, "sem capacete 85", 16, az, "middle", 500))
     # B. rostos
     b.append(card(750, 130, 1140, 620))
     b.append(lb(1320, 172, "ROSTOS (mesmo olhão da capivara; trocam com a ação)", 26, az))
@@ -589,7 +589,7 @@ def prancha():
         b.append(lb(cx + 25, gy + 36, NOMES_POSE.get(key, nm), 23))
     # D. 4 jogadores · lado a lado · tamanho de jogo
     b.append(card(30, 1535, 640, 310))
-    b.append(lb(350, 1577, "4 JOGADORES (bandana, colete e cabo na cor)", 24, az))
+    b.append(lb(350, 1577, "4 JOGADORES (capacete, colete e cabo na cor)", 24, az))
     for i in range(4):
         cx = 115 + i * 152
         b.append(f'<path d="M{cx - 70},1805 H{cx + 80}" stroke="#7fb8c4" stroke-width="5" stroke-linecap="round"/>')
@@ -615,18 +615,16 @@ def prancha():
     b.append(boneco(POSES["esquiva"], C.PLAYER[2], 1790, 1755, 1.0))
     # E. notas
     b.append(card(30, 1865, 1860, 200))
-    b.append(lb(60, 1907, "PROPOSTA", 24, "#1d6b52", "start"))
+    b.append(lb(60, 1907, "MONTADORA DE ANDAIME (roupa escolhida)", 24, "#1d6b52", "start"))
     b.append(tb(60, 1941, [
         "• Corpo comprido e fino, cabeça redonda e chata, rabo de remo: lê \"ariranha\" de longe e não confunde com a capivara.",
-        "• Pelo chocolate com a mancha creme na garganta (cada ariranha de verdade tem a sua). Olhão, luva e colete da obra iguais.",
-        "• Bandana na cor do jogador com o nó voando (mostra a velocidade). Corre deitada, como bicho de rio.",
+        "• Capacete de altura com jugular; a bandana por baixo, com o nó voando. Colete refletivo, luva e botina da obra.",
+        "• Cinto de segurança: o gancho do talabarte balança nas costas (mostra a velocidade). Corre deitada, como bicho de rio.",
         "• Duas chaves inglesas pequenas (cabo na cor): golpes curtos e rápidos. Esquiva = deslize de barriga."], 19))
-    b.append(lb(1290, 1907, "PARA VOCÊ DECIDIR", 24, az, "start"))
+    b.append(lb(1290, 1907, "AINDA EM ABERTO", 24, az, "start"))
     b.append(tb(1290, 1941, [
-        "1. Bandana (proposta) ou capacete?",
-        "2. Pé de nadadora (proposta) ou bota de obra?",
-        "3. Duas chaves inglesas: aprova?",
-        "4. Nome: a decidir."], 19))
+        "1. Duas chaves inglesas: aprova?",
+        "2. Nome: a decidir."], 19))
     defs = rough(seed=8, scale=0.7, freq=0.08) + V.filtros(C.PLAYER) + (
         f'<style>@font-face{{font-family:"Fredoka";src:url(data:font/woff2;base64,{P.FONTE}) format("woff2");}}</style>')
     return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', defs), W, H
@@ -664,6 +662,7 @@ def roupas():
     from svg import doc
     import piloto as P
     W, H = 1920, 1745
+    salvo = ROUPA[0]
     lb, card, tb = C.label, C.card, C.text_block
     az = "#2a4a58"
     chao = lambda x0, x1, y, w=5: f'<path d="M{x0},{y} H{x1}" stroke="#7fb8c4" stroke-width="{w}" stroke-linecap="round"/>'  # noqa: E731
@@ -711,7 +710,7 @@ def roupas():
         b.append(boneco(POSES["corre_contato"], C.PLAYER[1], x0 + 380, 1235, 1.0))
         b.append(lb(cx, 1295, "tamanho de jogo (1×), ao lado da capivara", 18, az, weight=500))
         b.append(tb(x0 + 26, 1335, [n for n in notas if n], 18))
-    ROUPA[0] = None
+    ROUPA[0] = salvo
     b.append(card(30, 1525, 1860, 200))
     b.append(lb(60, 1567, "RECOMENDO A · MONTADORA DE ANDAIME", 24, "#1d6b52", "start"))
     b.append(tb(60, 1603, [
