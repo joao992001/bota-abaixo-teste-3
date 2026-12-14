@@ -29,9 +29,31 @@ const ROTEIRO := [
 		[300, 330, {"x": -1}], [360, 361, {"esquiva": true, "x": 1}], [420, 440, {"x": 1}]],
 ]
 
-static func entradas(t: int) -> Array[Dictionary]:
+## Demonstração dos golpes (etapa 4): -- --arena-demo=golpes. Quem entra, onde nasce e os botões.
+## "leve"/"pesado"/"esquiva"/"baixo" apertam no 1º tick do intervalo; "y" (-1 cima, 1 baixo) vale o intervalo todo.
+const GOLPES := {
+	"dur": 600,
+	"lutadores": [{"bicho": "capivara", "x": -260.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": -150.0, "face": -1, "dano": 30.0},
+		{"bicho": "capivara", "x": 172.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": 288.0, "face": -1, "dano": 60.0}],
+	"roteiro": [
+		[   # P1: Cutucão → Batida → Revés em P2; depois Rasteira → Gancho; depois erra a Marretada
+			[30, 31, {"leve": true}], [36, 37, {"leve": true}], [42, 43, {"leve": true}],
+			[130, 150, {"x": 1}], [170, 171, {"leve": true, "y": 1}], [176, 177, {"leve": true, "y": -1}],
+			[260, 261, {"pesado": true}]],
+		[   # P2: apanha; depois pune a Marretada errada de P1 com Cutucão → Batida → Emenda
+			[200, 230, {"x": -1}], [290, 291, {"leve": true}], [296, 297, {"leve": true}], [302, 303, {"pesado": true}]],
+		[   # P3 × P4: choque leve × leve, depois Roda no ar, depois Pilão
+			[40, 41, {"leve": true}], [150, 168, {"pulo": true}], [158, 159, {"leve": true}],
+			[330, 348, {"pulo": true}], [345, 346, {"pesado": true}]],
+		[	[40, 41, {"leve": true}], [420, 421, {"pesado": true}]],
+	],
+}
+
+static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for r in ROTEIRO:
+	for r in (cena["roteiro"] if not cena.is_empty() else ROTEIRO):
 		var e := {}
 		for item in r:
 			if t < int(item[0]) or t >= int(item[1]):
@@ -41,7 +63,7 @@ static func entradas(t: int) -> Array[Dictionary]:
 				if k == "pulo":
 					e["pulo"] = t == int(item[0])
 					e["pulo_seg"] = true
-				elif k == "esquiva" or k == "baixo":
+				elif k in ["esquiva", "baixo", "leve", "pesado"]:
 					if t == int(item[0]):
 						e[k] = true
 						if k == "baixo":

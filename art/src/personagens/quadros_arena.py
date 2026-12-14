@@ -115,6 +115,20 @@ def sequencias(bicho):
             reset(esq_t=t, **kw)
             seq.append(pl(f))
         out[nome] = seq
+    # quem apanha (etapa 4): preso no chão (tremendo: 2 quadros), travado (choque) e rodando (lançado: o jogo gira
+    # a imagem em volta de spin_c, como o "spin" do desenho)
+    out["apanha"] = []
+    for t in (0, 1):
+        reset(preso=10, estado="preso")
+        cena.t = t
+        out["apanha"].append(pl(f))
+    cena.t = 0
+    reset(travado=5, estado="travado")
+    out["travado"] = [pl(f)]
+    reset(semctrl=10, estado="lancado", y=-60.0, vx=100.0, vy=-100.0)
+    roda = dict(pl(f))
+    roda["spin"] = 0.0
+    out["roda"] = [roda]
     if bicho == "ariranha":                        # 2º e 3º pulo: cambalhota (14 ticks), na subida
         seq = []
         for u in range(14):
@@ -156,23 +170,43 @@ def gera(bicho):
             if k not in unicas:
                 unicas[k] = (f"q{len(unicas):02d}", p)
             mapa[est].append(unicas[k][0])
-    tmp = os.path.join(TMP, bicho)
+    prova = [unicas[json.dumps(seqs[e][0], sort_keys=True, default=str)][0] for e in ("parado", "corre")]
+    dest = os.path.join(OUT, bicho)
+    shutil.rmtree(dest, ignore_errors=True)
+    quadros, erro, fora = renderiza(bicho, {n: p for n, p in unicas.values()}, dest, prova)
+    spin_c = list(seqs["roda"][0].get("spin_c", (0, -38)))
+    man = {"escala": ESC, "passo_corre": passo, "spin_c": spin_c, "respira": RESPIRA, "esquiva_ticks": n_esq, "vys": VYS,
+           "quadros": quadros, "estados": mapa}
+    with open(f"{dest}/quadros.json", "w") as fh:
+        json.dump(man, fh)
+    print(f"{bicho}: {len(quadros)} imagens · passo da corrida {passo} px · corre {len(mapa['corre'])} quadros · "
+          f"conferência da cor: erro médio {max(erro):.2f}/255, {100 * fora[0] / max(1, fora[1]):.2f}% dos pixels "
+          f"com mais de 10/255", flush=True)
+
+
+def renderiza(bicho, poses, dest, prova=(), tag_tmp=""):
+    """Desenha cada pose ({nome: pose}) 2 vezes (cor branca e preta) e grava base + máscara em dest/. Devolve
+    ({nome: [x, y] do canto}, erros da conferência de cor, [pixels fora, pixels]). prova = nomes conferidos com a
+    cor de verdade."""
+    import numpy as np
+    from PIL import Image
+    import capivara as C
+    from svg import queue, render_all
+    tmp = os.path.join(TMP, bicho + tag_tmp)
     shutil.rmtree(tmp, ignore_errors=True)
     os.makedirs(tmp)
+    unicas = {k: (k, v) for k, v in poses.items()}
     for nome, p in unicas.values():
         for tag, col in (("b", BRANCO), ("p", PRETO)):
             svg, w, h = _svg(bicho, p, col)
             queue(svg, f"{tmp}/{nome}_{tag}.svg", f"{tmp}/{nome}_{tag}.png", w, h, 1)
-    prova = [unicas[json.dumps(seqs[e][0], sort_keys=True, default=str)][0] for e in ("parado", "corre")]
     for i, nome in enumerate(prova):                # conferência: cor de verdade × base + máscara × cor
         p = next(q for nm, q in unicas.values() if nm == nome)
         svg, w, h = _svg(bicho, p, C.PLAYER[i * 2])
         queue(svg, f"{tmp}/{nome}_cor.svg", f"{tmp}/{nome}_cor.png", w, h, 1)
     print(f"{bicho}: {len(unicas)} poses, renderizando…", flush=True)
     render_all()
-    dest = os.path.join(OUT, bicho)
-    shutil.rmtree(dest, ignore_errors=True)
-    os.makedirs(dest)
+    os.makedirs(dest, exist_ok=True)
     x0, y0 = CAIXA[0], CAIXA[1]
     quadros, erro, fora = {}, [], [0, 0]
     for nome, _p in unicas.values():
@@ -198,13 +232,7 @@ def gera(bicho):
             erro.append(float(e.mean()))
             fora[0] += int((e > 10).sum())
             fora[1] += int(vis.sum())
-    man = {"escala": ESC, "passo_corre": passo, "respira": RESPIRA, "esquiva_ticks": n_esq, "vys": VYS,
-           "quadros": quadros, "estados": mapa}
-    with open(f"{dest}/quadros.json", "w") as fh:
-        json.dump(man, fh)
-    print(f"{bicho}: {len(quadros)} imagens · passo da corrida {passo} px · corre {len(mapa['corre'])} quadros · "
-          f"conferência da cor: erro médio {max(erro):.2f}/255, {100 * fora[0] / max(1, fora[1]):.2f}% dos pixels "
-          f"com mais de 10/255", flush=True)
+    return quadros, erro or [0.0], fora
 
 
 if __name__ == "__main__":
@@ -217,8 +245,11 @@ if __name__ == "__main__":
         with open(os.path.join(OUT, bicho, "quadros.json")) as fh:
             todos[bicho] = json.load(fh)
         g = os.path.join(GAME, bicho)
-        shutil.rmtree(g, ignore_errors=True)
-        shutil.copytree(os.path.join(OUT, bicho), g, ignore=shutil.ignore_patterns("*.json"))
+        os.makedirs(g, exist_ok=True)
+        for f in os.listdir(g):                     # só os quadros de movimento (q*); os golpes (g*) ficam
+            if f.startswith("q") and f[1:3].isdigit():
+                os.remove(os.path.join(g, f))
+        shutil.copytree(os.path.join(OUT, bicho), g, ignore=shutil.ignore_patterns("*.json"), dirs_exist_ok=True)
     with open(DADOS, "w") as fh:
         json.dump({"nota": "Gerado por art/src/personagens/quadros_arena.py (não editar à mão): quadros de movimento "
                            "de cada bicho, tirados das poses dos vídeos aprovados. quadros = canto de cima à esquerda "

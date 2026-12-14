@@ -1,0 +1,178 @@
+class_name ArenaGolpes
+extends RefCounted
+## ARENA DE TESTE, etapa 4: os golpes. Porta das regras da simulação dos vídeos aprovados
+## (art/src/personagens/animatic.py: Cena.colisoes, choque, acerta; os outros bichos estendem a mesma cena).
+## Tudo é decidido com o estado do tick e aplicado junto: dois golpes no mesmo tick trocam.
+## Números: data/golpes.json (arremesso, proteção, choque) · data/controller.json (arremesso: sem controle) ·
+## data/bichos/<id>.json (golpes, entradas, regras) · linha do tempo: data/arena_teste/golpes_<id>.json.
+
+static var _linhas := {}
+static var registro: Array[String] = []     # eventos do combate ("t  texto"): autoteste e F1
+static var t := 0                           # tick do combate (sobe no fim de resolve)
+static var eventos: Array = []              # [t, "comeca", num, golpe] · [t, "acerta", num_a, num_b, nome, %]: autoteste
+
+static func linhas(bicho: String) -> Dictionary:
+	if not _linhas.has(bicho):
+		_linhas[bicho] = ArenaDados.ler("data/arena_teste/golpes_%s.json" % bicho)
+	return _linhas[bicho]
+
+static func recarrega() -> void:
+	_linhas.clear()
+
+static func registra(txt: String) -> void:
+	registro.append("t%4d %s" % [t, txt])
+	if registro.size() > 400:
+		registro.pop_front()
+
+static func gj() -> Dictionary:
+	return Data.golpes
+
+## Caixa do corpo (mundo): 48 × 72 a partir dos pés.
+static func corpo(f: ArenaLutador) -> Rect2:
+	return Rect2(f.position.x - 24.0, f.position.y - 72.0, 48.0, 72.0)
+
+static func toca(a: Rect2, b: Rect2) -> bool:
+	return a.position.x < b.end.x and b.position.x < a.end.x and a.position.y < b.end.y and b.position.y < a.end.y
+
+## Um tick de combate, depois que todos andaram (animatic.py: Cena.colisoes).
+static func resolve(lutadores: Array[ArenaLutador]) -> void:
+	var caixas := {}
+	for f in lutadores:
+		caixas[f] = f.caixas_mundo()
+	var golpe_de := {}
+	for f in lutadores:
+		golpe_de[f] = f.golpe
+	# 1) choque: as caixas de dois golpes se tocam
+	var chocou := {}
+	var presos := {}
+	for a in lutadores:
+		for b in lutadores:
+			if a == b or caixas[a].is_empty() or caixas[b].is_empty() or a.ja_acertou_algum(b):
+				continue
+			if not a.choca or not b.choca:
+				continue
+			var par := "%d-%d" % [mini(a.num, b.num), maxi(a.num, b.num)]
+			if chocou.has(par) or not _alguma(caixas[a], caixas[b]):
+				continue
+			chocou[par] = true
+			presos[a] = true
+			presos[b] = true
+			eventos.append([t, "choque", a.num, b.num])
+			choque(a, b)
+	# 2) caixa no corpo (cada grupo de caixas acerta cada um uma vez)
+	var esq0 := int(round((float(Data.ctrl["esquiva"]["duracao"]) - float(Data.ctrl["esquiva"]["protecao"])) * 60.0))
+	var acertos := []
+	for a in lutadores:
+		if presos.has(a) or caixas[a].is_empty():
+			continue
+		for b in lutadores:
+			if a == b:
+				continue
+			var cb := corpo(b)
+			for cx in caixas[a]:
+				var r: Rect2 = cx[0]
+				var grupo: String = cx[2]
+				if a.ja_acertou(b, grupo) or not toca(r, cb):
+					continue
+				a.marca_alvo(b, grupo)
+				if b.esq_t > esq0:
+					b.texto("esquivou!", Color("#2f7a4f"))
+					registra("%s esquivou de %s" % [b.nome_log(), a.numeros(cx[1]).get("nome", "?")])
+					break
+				var p := r.intersection(cb).get_center()
+				acertos.append([a, b, a.numeros(cx[1]), p])
+				break
+	for ac in acertos:
+		acerta(ac[0], ac[1], ac[2], ac[3], 1.0)
+	t += 1
+
+static func _alguma(xa: Array, xb: Array) -> bool:
+	for p in xa:
+		for q in xb:
+			if toca(p[0], q[0]):
+				return true
+	return false
+
+## Choque (animatic.py): leve × pesado → o pesado atropela pela metade; iguais → os dois travam e recuam.
+static func choque(a: ArenaLutador, b: ArenaLutador) -> void:
+	var pa: String = a.golpe_num().get("botao", "leve")
+	var pb: String = b.golpe_num().get("botao", "leve")
+	var meio := Vector2((a.position.x + b.position.x) / 2.0, minf(a.position.y, b.position.y) - 40.0)
+	var cc: Dictionary = gj()["choque"]
+	if pa != pb:
+		var forte := a if pa == "pesado" else b
+		var fraco := b if pa == "pesado" else a
+		forte.marca_alvo(fraco, "a")
+		registra("choque %s×%s: %s atropela" % [pa, pb, forte.nome_log()])
+		acerta(forte, fraco, forte.golpe_num(), meio, float(cc["misto"]["mult"]))
+		return
+	var k: Dictionary = cc["leve" if pa == "leve" else "pesado"]
+	for f in [a, b]:
+		f.congela = int(k["congela"])
+		f.para_golpe()
+		f.estado = "travado"
+		f.travado = int(k["travado"])
+		f.vx = -f.face * float(k["recuo"])
+		if k.get("paga_recarga", false):
+			f.cd_pesado = f.recarga_pesado()
+	a.fx_choque(meio, pa == "pesado")
+	registra("CHOQUE %s×%s entre %s e %s" % [pa, pb, a.nome_log(), b.nome_log()])
+
+## a acerta b com o golpe g (animatic.py: Cena.acerta). mult = choque misto.
+static func acerta(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vector2, mult: float) -> void:
+	var arr: Dictionary = gj()["arremesso"]
+	var pr: Dictionary = gj()["protecao"]
+	var ca: Dictionary = Data.ctrl["arremesso"]
+	a.acertou = true
+	if g.get("paira") != null and not a.no_chao:
+		a.paira = int(g["paira"])               # acertar a Roda segura você no ar junto com o alvo
+		a.vy = minf(a.vy, 0.0)
+	var st := int(g["congela"])
+	a.congela = maxi(a.congela, st)
+	b.congela = maxi(b.congela, st)
+	var sem_ctrl := b.preso > 0 or b.semctrl > 0 or b.estado in ["lancado", "preso"]
+	b.seq = b.seq + 1 if sem_ctrl else 1
+	if b.golpe != "" and b.golpe_num().get("botao") == "pesado" and b.gt <= int(b.golpe_num().get("prep", 0)):
+		b.texto("INTERROMPIDO!", Color("#c98a00"))
+		registra("%s: %s INTERROMPIDO" % [b.nome_log(), b.golpe_num().get("nome", "")])
+	b.para_golpe()
+	b.esq_t = 0
+	var dano := float(g["dano"]) * mult
+	b.dano += dano
+	var v := minf(float(g["forca"]) + b.dano * float(g["forca_por"]), float(arr["forca_max"])) * mult
+	v *= b.voa_mult()
+	var ang := deg_to_rad(float(g["angulo"]))
+	b.vx = a.face * v * cos(ang)
+	b.vy = -v * sin(ang)
+	var prot := b.seq >= int(pr["garantidos_max"])
+	b.preso = 0
+	b.semctrl = 0
+	var atordoa = g.get("atordoa")
+	if atordoa != null:
+		b.preso = int(pr["preso_depois"]) if prot else int(atordoa)
+		b.estado = "preso"
+	else:
+		var sc := minf(float(ca["sem_controle_base"]) + b.dano * float(ca["sem_controle_por"]), float(ca["sem_controle_max"]))
+		b.semctrl = int(pr["preso_depois"]) if prot else int(round(sc * 60.0))
+		b.estado = "lancado"
+		b.lancado = true
+		b.rec_t = 30
+		b.esq_ar = true                         # ser lançado devolve a esquiva aérea
+		b.quica = g["reacao"] == "cravado"
+	if prot:
+		b.esq_ar = true
+	if atordoa != null and b.no_chao and g["reacao"] == "encolhe":
+		b.vy = 0.0                              # encolhe no chão: desliza, não sai do chão
+	elif b.vy < 0.0 and b.no_chao:
+		b.position.y -= 0.5
+		b.no_chao = false
+	b.face = -a.face
+	b.hit_t = b.tick
+	b.anima_agora()
+	var pesado: bool = g.get("botao") == "pesado"
+	a.fx_acerto(b, ponto, g, dano, pesado)
+	registra("%s acerta %s em %s (%d%%, seq %d%s; %s)" % [a.nome_log(), g["nome"], b.nome_log(), int(round(b.dano)), b.seq,
+		", proteção" if prot else "", ("preso %d t" % b.preso) if b.preso > 0 else ("sem controle %d t" % b.semctrl)])
+	eventos.append([t, "acerta", a.num, b.num, String(g["nome"]), snappedf(b.dano, 0.01)])
+	a.barra = minf(1.0, a.barra + (0.2 if pesado else 0.1))
+	b.barra = minf(1.0, b.barra + 0.05)

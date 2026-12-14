@@ -30,6 +30,10 @@ static func roda(arena: Node) -> void:
 	var d := b.position.x - a.position.x
 	var alvo := a.largura_empurrao() + b.largura_empurrao()
 	ok(absf(d - alvo) < 1.0, "empurrão capivara × tamanduá", "distância %.1f (soma das larguras %.0f)" % [d, alvo])
+	# golpes (etapa 4): as rotas garantidas de cada vídeo aprovado, caso a caso, iguais às do Python
+	for id in ["capivara"]:
+		_rotas(arena, todos[0], todos[1], id)
+		_cenas(arena, todos, id)
 	arena.lutadores = todos
 	print("ARENA DE TESTE — autoteste do movimento")
 	for l in linhas:
@@ -137,3 +141,167 @@ static func _bicho(arena: Node, f: ArenaLutador, id: String) -> void:
 	_assenta(arena, f, Vector2(0, 0))
 	_roda(arena, 3, [{"esquiva": true, "x": 1}])
 	ok(f.quadro in est["esquiva"] and f.sprite.texture != null, nome + ": desenho esquiva", f.quadro)
+
+## Rotas garantidas (data/arena_teste/rotas_<bicho>.json, gerado por art/src/personagens/rotas_arena.py a partir da
+## simulação do vídeo aprovado): mesmos botões nos mesmos ticks; os começos e acertos (tick, golpe, %) têm de ser
+## iguais e os dois têm de terminar no mesmo lugar (±1 px). Andaimes e viga saem durante o teste (o vídeo é chão liso).
+static func _rotas(arena: Node, a: ArenaLutador, b: ArenaLutador, id: String) -> void:
+	var dados := ArenaDados.ler("data/arena_teste/rotas_%s.json" % id)
+	a.configura(id, 0, arena.ctrl)
+	b.configura(id, 1, arena.ctrl)
+	arena.lutadores = [a, b] as Array[ArenaLutador]
+	var atr: Array[Dictionary] = arena.mapa.atravessaveis
+	var vazio: Array[Dictionary] = []
+	arena.mapa.atravessaveis = vazio
+	var dur := int(dados["dur"])
+	var x0: float = (arena.mapa.solidos[0] as Rect2).position.x + 132.0     # longe da beirada da direita (quem voa a 150%)
+	for r in dados["rotas"]:
+		var iguais := 0
+		var pior := ""
+		for caso in r["casos"]:
+			var alt := float(r["alt"])
+			a.renasce(Vector2(x0, alt))
+			b.renasce(Vector2(x0 + float(caso["d"]), alt))
+			a.face = 1
+			b.face = -1
+			b.dano = float(caso["pct"])
+			for f in [a, b]:
+				f.protege = 0
+				f.no_chao = alt == 0.0
+				if r.get("pulos_ar") != null:
+					f.pulos_ar = int(r["pulos_ar"])
+			ArenaGolpes.t = 0
+			ArenaGolpes.eventos = []
+			var feitas := {}
+			var ent: Array[Dictionary] = [{}, {}]
+			for tt in dur:
+				for rb in r["roteiro"]:
+					var t0 := int(rb[0])
+					var k := "%d|%s|%s" % [t0, rb[2], rb[3]]
+					if t0 <= tt and tt < t0 + 8 and not feitas.has(k):
+						if a.tenta_golpe(String(rb[2]), "" if rb[3] == null else String(rb[3])):
+							feitas[k] = true
+							a.lancado = false
+				arena.tick(ent)
+			var reg := _eventos(["A", "B"])
+			var fim: Array = caso["fim"]
+			var perto := absf(a.position.x - x0 - float(fim[0])) <= 1.0 and absf(a.position.y - float(fim[1])) <= 1.0 and \
+				absf(b.position.x - x0 - float(fim[2])) <= 1.0 and absf(b.position.y - float(fim[3])) <= 1.0
+			if JSON.stringify(reg) == JSON.stringify(caso["reg"]) and perto:
+				iguais += 1
+			elif pior == "":
+				pior = "%d%% d=%d: godot %s fim (%.1f,%.1f)(%.1f,%.1f) · python %s fim %s" % [caso["pct"], caso["d"],
+					JSON.stringify(reg), a.position.x - x0, a.position.y, b.position.x - x0, b.position.y, JSON.stringify(caso["reg"]), fim]
+		ok(iguais == r["casos"].size(), "%s: rota %s igual ao vídeo" % [id, r["nome"]],
+			"%d/%d casos (distância × %%)%s" % [iguais, r["casos"].size(), "" if pior == "" else " · 1º diferente: " + pior])
+	arena.mapa.atravessaveis = atr
+
+static func _eventos(nomes: Array) -> Array:
+	var reg := []
+	for ev in ArenaGolpes.eventos:
+		if ev[1] == "comeca":
+			reg.append([float(ev[0]), "comeca", nomes[ev[2]], ev[3]])
+		elif ev[1] == "choque":
+			reg.append([float(ev[0]), "choque", nomes[ev[2]], nomes[ev[3]]])
+		else:
+			reg.append([float(ev[0]), "acerta", nomes[ev[2]], nomes[ev[3]], ev[4], ev[5]])
+	return reg
+
+## As cenas do vídeo aprovado, inteiras (marretada errada, pilão, choque, aríete, esquiva devolvida, festa a 3):
+## mesmos botões nos mesmos ticks; começos, choques e acertos iguais; posições a cada 10 ticks (±1 px).
+## Andar/virar seguem o roteiro como no vídeo; pulo e esquiva entram pelos botões do jogo.
+static func _cenas(arena: Node, todos: Array[ArenaLutador], id: String) -> void:
+	var dados := ArenaDados.ler("data/arena_teste/rotas_%s.json" % id)
+	var atr: Array[Dictionary] = arena.mapa.atravessaveis
+	var vazio: Array[Dictionary] = []
+	arena.mapa.atravessaveis = vazio
+	for c in dados.get("cenas", []):
+		var nomes := []
+		var fs: Array[ArenaLutador] = []
+		for i in c["lutadores"].size():
+			var li: Dictionary = c["lutadores"][i]
+			var f := todos[i]
+			f.configura(id, i, arena.ctrl)
+			f.renasce(Vector2(float(li["x"]), float(li["y"])))
+			f.face = int(li["face"])
+			f.dano = float(li["pct"])
+			f.protege = 0
+			f.no_chao = true
+			nomes.append(li["nome"])
+			fs.append(f)
+		arena.lutadores = fs
+		ArenaGolpes.t = 0
+		ArenaGolpes.eventos = []
+		var anda := {}
+		var segura := {}        # índice → ticks segurando PULAR
+		var feitas := {}
+		var pos_ok := true
+		var pos_det := ""
+		var ip := 0
+		for tt in int(c["dur"]):
+			var ent: Array[Dictionary] = []
+			for f in fs:
+				ent.append({"x": int(anda.get(f.num, 0))})
+			for rb in c["roteiro"]:
+				var t0 := int(rb[0])
+				var k := "%d|%s|%s|%s" % [t0, rb[1], rb[2], rb[3]]
+				if not (t0 <= tt and tt < t0 + 8) or feitas.has(k):
+					continue
+				var i: int = nomes.find(rb[1])
+				var f: ArenaLutador = fs[i]
+				var tipo := String(rb[2])
+				if tipo in ["leve", "pesado"]:
+					var tinha := f.golpe
+					var gt0 := f.gt
+					if f.tenta_golpe(tipo, "" if rb[3] == null else String(rb[3])):
+						feitas[k] = true
+						f.lancado = false
+						if f.golpe != tinha or f.gt != gt0:      # o roteiro do vídeo solta a direção ao começar um golpe
+							anda[f.num] = 0
+							ent[i]["x"] = 0
+					continue
+				if f.congela > 0 or f.travado > 0 or f.preso > 0 or f.semctrl > 0 or f.pouso > 0:
+					continue
+				feitas[k] = true
+				match tipo:
+					"anda":
+						anda[f.num] = int(rb[3])
+						ent[i]["x"] = int(rb[3])
+					"vira":
+						f.face = -f.face
+					"pulo":
+						ent[i]["pulo"] = true
+						segura[i] = int(rb[3]) if rb[3] != null else 10
+					"esquiva":
+						var d: Vector2 = {"tras": Vector2(-1, 0), "frente": Vector2(1, 0), "cima": Vector2(0, -1), "baixo": Vector2(0, 1),
+							"baixo-frente": Vector2(1, 1), "baixo-tras": Vector2(-1, 1), "cima-frente": Vector2(1, -1)}[String(rb[3])]
+						ent[i]["esquiva"] = true
+						ent[i]["x"] = int(d.x) * f.face
+						ent[i]["y"] = int(d.y)
+			var hold0 := []
+			for i in fs.size():
+				hold0.append(fs[i].pulo_hold)
+				if segura.get(i, 0) > 0:
+					ent[i]["pulo_seg"] = true
+			arena.tick(ent)
+			for i in fs.size():          # o vídeo segura PULAR por N ticks de subida, contados do tick em que pulou
+				if segura.get(i, 0) > 0 and fs[i].pulo_hold != hold0[i]:
+					segura[i] -= 1
+			if OS.get_environment("CENA_DBG") == String(c["nome"]).left(1):
+				var l := "t%d" % tt
+				for f in fs:
+					l += "  %.2f %.2f vx%.1f vy%.1f e%d %s%d" % [f.position.x, f.position.y, f.vx, f.vy, f.esq_t, f.golpe, f.gt]
+				print(l)
+			if (tt + 1) % 10 == 0 and ip < c["pos"].size() and pos_ok:
+				var q: Array = c["pos"][ip]
+				ip += 1
+				for i in fs.size():
+					var pp: Array = q[i + 1]
+					if absf(fs[i].position.x - float(pp[0])) > 1.0 or absf(fs[i].position.y - float(pp[1])) > 1.0:
+						pos_ok = false
+						pos_det = " · posição diferente no t%d: %s (%.1f,%.1f) × vídeo %s" % [q[0], nomes[i], fs[i].position.x, fs[i].position.y, pp]
+		var reg := _eventos(nomes)
+		var igual := JSON.stringify(reg) == JSON.stringify(c["reg"])
+		ok(igual and pos_ok, "%s: cena %s igual ao vídeo" % [id, c["nome"]], "%d eventos%s%s" % [reg.size(),
+			"" if igual else " · godot %s × vídeo %s" % [JSON.stringify(reg), JSON.stringify(c["reg"])], pos_det])
+	arena.mapa.atravessaveis = atr
