@@ -1,4 +1,4 @@
-# Ariranha — os golpes (definição, PROPOSTA, 2026-12-14)
+# Ariranha — os golpes (definição + vídeo demonstrativo, PROPOSTA, 2026-12-14)
 
 **Pedido do usuário:** "aprovo, pode começar a definir os golpes da ariranha" (a prancha de design, com as 2 chaves
 inglesas, foi aprovada). Este é o passo 2 do processo do bicho (manual `combate_animacao.md` §7): os 8 golpes da matriz
@@ -101,10 +101,61 @@ e o kit, em ticks.
   2 pulos no ar (rota 3), sem quebrar a proteção.
 - Os tempos do Beliscão (2/1/2/3, 2%) e da Chave dupla (16/3/4/7, 10%) são os do elenco.
 
-## 5. Próximo passo (manual §7)
-Com a definição aprovada:
-1. **Animar tick a tick no vídeo, contra a capivara.**
-   - Será uma cena nova, como a `CenaKit`, sem mexer em `animatic.py` nem em `piloto.py`.
-   - As 2 chaves usam o `tool2` do esqueleto.
-   - Garantias conferidas em todas as distâncias e porcentagens.
-2. Depois: fichas → números (`data/bichos/ariranha.json`) → só então o jogo, quando o usuário liberar.
+## 5. Vídeo demonstrativo (2026-12-14)
+**Pedido do usuário:** "É melhor um vídeo demonstrativo dele usando as habilidades." A ariranha (Azul) usa os 8 golpes
+e o kit contra capivaras, em 8 cenas. Cada cena passa em tempo real, depois em câmera lenta ×¼, depois em tempo real
+de novo.
+
+- Vídeo: `art/out/personagens/ariranha_demo.mp4`.
+- Gerador: `python3 art/src/personagens/ariranha_anim.py`. Ele estende a `CenaKit`, sem mexer em `animatic.py`, `piloto.py`
+  nem `kit_anim.py`. Comandos:
+  - `… log`: quem acerta o quê, em que tick;
+  - `… garantias`: a prova dos combos;
+  - `… N`: uma cena só;
+  - `… N t1,t2`: ticks soltos.
+- **As cenas:**
+  1. Beliscão → Beliscão → Catraca;
+  2. Beliscão → Beliscão → Arremate;
+  3. Rabada → Alavanca → 2 pulos no ar → Moinho → Prego;
+  4. Torpedo de longe → Tesourada no ar;
+  5. ▼ Berro contra 2 capivaras, uma de cada lado;
+  6. ► Zigue-zague;
+  7. ▲ Cambalhota dupla;
+  8. ★ O Bando. A capivara bate no preparo, e ela leva o dano sem parar ("NÃO PARA!").
+- **Tempos, dano e arremesso: todos iguais aos das tabelas §2 e §3.** O vídeo não mudou nenhum.
+
+**Garantias** (`garantias`: o 1º golpe acerta em todas as distâncias e de 0 a 150%, e o resto tem que entrar):
+
+| Rota | casos em que o 1º acerta | falhas |
+|---|---|---|
+| Beliscão → Beliscão → Catraca | 128 | 0 |
+| Beliscão → Beliscão → Arremate | 128 | 0 |
+| Rabada → Alavanca | 96 | 0 |
+| Moinho → Prego (rival no chão / no ar) | 352 / 352 | 0 / 0 |
+
+**O que o vídeo precisou acrescentar** (a definição deixava para o vídeo, ou o combo falhava sem isso):
+- **Passo à frente nos encadeados**, em px por tick. Ele para quando encosta no rival.
+  - Beliscão 1: 3 + 3.
+  - Beliscão 2: 4 + 5 + 4.
+  - Catraca: 4 + 5 + 4.
+  - Alavanca: 4 + 5 + 5. Com menos, a Rabada → Alavanca errava a 90 px.
+  - Chave dupla: 5 + 5 + 3, no fim do preparo.
+  - Arremate: 4 + 5 + 5 + 3.
+- **Prego avança 240 px/s** no preparo e no mergulho. Sem isso, o Moinho → Prego errava sempre: o rival voa para a
+  frente e o Prego descia atrás dele.
+- **Cambalhota dupla avança 150 px/s** e leva junto o rival preso na 1ª cambalhota. Sem isso, a 2ª errava.
+- **Torpedo:** desliza a 1000 px/s e freia 45 a cada tick; percorre cerca de 2 blocos.
+- **Rabada e Berro lançam para longe dela, dos dois lados.** Antes, quem estava atrás voava para cima dela.
+- **Distância mínima entre os corpos:** 90 px entre a ariranha e a capivara. Com menos, os rostos se sobrepunham.
+
+**Limites:**
+- As capivaras só apanham, não reagem.
+- Não há paredes, plataformas nem som.
+- A perseguição no ar depois da Alavanca é leitura, não combo garantido: a proteção (3 acertos) solta o rival, e a
+  cena mostra o jogador acertando a leitura.
+
+## 6. Próximo passo (manual §7)
+Aprovado o vídeo:
+1. Fichas dos golpes dela, uma por golpe, com um desenho por tick, como as do `coreografia.py`.
+2. Números em `data/bichos/ariranha.json`.
+3. Só então o jogo, quando o usuário liberar.

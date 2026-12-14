@@ -69,6 +69,7 @@
 - 2026-12-14 · Todo bicho é um trabalhador DA OBRA: "Todos os modelos básicos dos personagens eles têm que ter esse contexto visual" — usuário (as roupas de outra conversa, mecânica/mergulhadora/corredora, não serviam). 3 roupas da obra para a ariranha: A montadora de andaime (recomendada), B encanadora, C soldadora; bandana por baixo, 2 chaves, bota de obra — Claude (`roupas_ariranha.md`, a escolher).
 - 2026-12-14 · Ariranha: roupa A, montadora de andaime ("fica com a montadora de andaime") — usuário. Prancha de design refeita com ela; as 2 chaves e o nome continuam em aberto — Claude (`design_ariranha.md`).
 - 2026-12-14 · Prancha de design da ariranha APROVADA, com as 2 chaves inglesas ("aprovo, pode começar a definir os golpes da ariranha") — usuário. Golpes da ariranha: Beliscão→Beliscão→Catraca, Alavanca, Rabada, Torpedo, Moinho, Prego, Chave dupla/Arremate, Tesourada; kit ▼ Berro (no lugar do Escorregão, porque a esquiva já é deslize de barriga), ► Zigue-zague, ▲ Cambalhota dupla, ★ O Bando — Claude (`golpes_ariranha.md`, proposta).
+- 2026-12-14 · Golpes da ariranha mostrados em VÍDEO, não em prancha ("É melhor um vídeo demonstrativo dele usando as habilidades") — usuário. `ariranha_anim.py` (estende a `CenaKit`) → `ariranha_demo.mp4`, 8 cenas. Tempos iguais à definição; o vídeo acrescentou passos à frente, o avanço do Prego (240 px/s) e da Cambalhota (150 px/s, levando o preso) e o lançamento dos dois lados (Rabada, Berro). Garantias: 0 falhas — Claude.
 ## 2026-11-20 — Personalização dos robôs (Garagem)
 - Corpo neutro pintado pela Godot (qualquer cor) + padrão pintado com a 2ª cor + detalhes sem tinta (tela da TV, pescoço).
 - A cor do jogador deixa de ser a cor do corpo nos robôs da Garagem: identificação por setinha "P1" e cor no placar.
@@ -77,4 +78,3 @@
 ## 2026-11-20 — Interface cartoon (proposta B)
 - O usuário não quis temas novos nas arenas (desfeito); o pedido era refazer UI/HUD. Escolheu a proposta B (cartoon chapado).
 - Cartões dos jogadores foram para baixo da tela (o topo fica só com o título da rodada); somem para 35% quando um robô passa atrás.
-

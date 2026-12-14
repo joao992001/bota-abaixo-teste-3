@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA: definição dos golpes)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA: vídeo demonstrativo dos golpes)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala do kit da capivara, você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -33,14 +33,19 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - **Roupa escolhida: montadora de andaime** (opções em `docs/revisoes/roupas_ariranha.md`, prancha
     `ariranha_roupas.png`, gerador `ariranha.py roupas`).
   - **Prancha de design APROVADA** (`ariranha_prancha.png`, com as 2 chaves). Só o nome continua em aberto.
-  - **Entregue, esperando aprovação: a definição dos golpes** (8 da matriz + kit ▼ Berro · ► Zigue-zague ·
-    ▲ Cambalhota dupla · ★ O Bando).
+  - **Definição dos golpes:** 8 da matriz + kit ▼ Berro · ► Zigue-zague · ▲ Cambalhota dupla · ★ O Bando.
     - Doc: `docs/revisoes/golpes_ariranha.md`.
-    - Prancha: `art/out/personagens/golpes_ariranha.png`.
-    - Gerador: `SVG_TIMEOUT=240000 python3 art/src/personagens/golpes_ariranha.py`. A prancha é grande, por isso o
-      tempo maior.
-  - Aprovada a definição, siga o manual §7: definição (8 golpes + kit, em ticks) → vídeo tick a tick contra a capivara
-    → fichas → números. Cada passo vai para aprovação.
+    - Prancha: `art/out/personagens/golpes_ariranha.png`, gerada com
+      `SVG_TIMEOUT=240000 python3 art/src/personagens/golpes_ariranha.py`.
+    - O usuário pediu um vídeo no lugar da prancha: "É melhor um vídeo demonstrativo dele usando as habilidades."
+  - **Entregue, esperando aprovação: o VÍDEO DEMONSTRATIVO** `art/out/personagens/ariranha_demo.mp4`. São 8 cenas
+    contra capivaras, em tempo real e em câmera lenta.
+    - Gerador: `python3 art/src/personagens/ariranha_anim.py` (`log` · `garantias` · `N` · `N t1,t2`).
+    - Doc: `golpes_ariranha.md` §5. As 4 rotas garantidas dão 0 falhas.
+    - Os tempos são os da definição. O vídeo acrescentou passos à frente, o avanço do Prego e da Cambalhota, e o
+      lançamento dos dois lados.
+  - Aprovado o vídeo, siga o manual §7: fichas dos golpes dela → números (`data/bichos/ariranha.json`). Cada passo
+    vai para aprovação.
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
   (iguais ao `especial_capivara.md` §2). Entregue a prancha seguindo o checklist do manual, §2.
@@ -50,11 +55,14 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - engenhoca (em espera);
   - só no fim, o jogo.
 - **Decisões que esperam o usuário:**
-  - a definição dos golpes da ariranha (`golpes_ariranha.md`, inclusive o ▼ Berro no lugar do Escorregão);
+  - o vídeo e a definição dos golpes da ariranha (`ariranha_demo.mp4`, `golpes_ariranha.md`, inclusive o ▼ Berro no
+    lugar do Escorregão);
   - o nome dela. Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
-**ÚLTIMO (2026-12-14): golpes da ariranha definidos (proposta)** depois de o usuário aprovar a prancha de design ("aprovo, pode começar a definir os golpes da ariranha"). `golpes_ariranha.md` + `golpes_ariranha.png`. Nada no jogo.
+**ÚLTIMO (2026-12-14): vídeo demonstrativo da ariranha** ("É melhor um vídeo demonstrativo dele usando as habilidades"). `ariranha_anim.py` → `ariranha_demo.mp4`, 8 cenas; garantias com 0 falhas. Nada no jogo.
+
+**Antes (2026-12-14): golpes da ariranha definidos (proposta)** depois de o usuário aprovar a prancha de design ("aprovo, pode começar a definir os golpes da ariranha"). `golpes_ariranha.md` + `golpes_ariranha.png`. Nada no jogo.
 
 **Antes (2026-12-14): o usuário escolheu a MONTADORA DE ANDAIME** ("fica com a montadora de andaime"). Prancha de design refeita com ela; espera aprovação.
 

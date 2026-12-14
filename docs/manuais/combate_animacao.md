@@ -27,7 +27,8 @@ documentos de `docs/revisoes/` apontados aqui.
     - O usuário aprova **um bicho por vez**, começando pela ariranha.
     - Prancha de design da ariranha **aprovada** (montadora de andaime, 2 chaves; `design_ariranha.md`,
       `roupas_ariranha.md`).
-    - **Golpes da ariranha (8 da matriz + kit) entregues, esperando aprovação:** `docs/revisoes/golpes_ariranha.md`.
+    - **Golpes da ariranha (8 da matriz + kit) definidos** (`docs/revisoes/golpes_ariranha.md`). O **vídeo
+      demonstrativo** foi entregue e espera aprovação: `ariranha_demo.mp4` (`ariranha_anim.py`).
   - **fichas dos 4 golpes do kit** (o usuário aprovou em 2026-12-14);
   - continuam fora do jogo e fora do `golpes.json`.
   - A ordem do resto está no §7.
@@ -80,6 +81,7 @@ documentos de `docs/revisoes/` apontados aqui.
 | `kit_anim.py` | **Kit animado:** `CenaKit` estende a `Cena` (especiais, barrinha, SUPER) e reusa o desenho do piloto | `… log` · `… N t1,t2` (ticks soltos) · `… N` (uma cena) · sem argumento (as 4) | `kit_capivara.mp4`, `kit/*.png` |
 | `elenco.py` | Prancha do elenco: silhuetas, atributos, alcance e tempos dos 4 bichos | `python3 elenco.py` | `elenco_bichos.png` |
 | `golpes_ariranha.py` | **Golpes da ariranha:** 3 quadros por golpe (`pose(base, f=, b=)` põe as mãos pelo ombro, sem "não alcança") + linha do tempo por fase | `SVG_TIMEOUT=240000 python3 golpes_ariranha.py` · `… quadros` | `golpes_ariranha.png` |
+| `ariranha_anim.py` | **Vídeo da ariranha:** `CenaAri` estende a `CenaKit` (os 8 golpes, as 2 chaves, os 2 pulos no ar, o kit e o Bando) e veste a ariranha no desenho do piloto | `… log` · `… garantias` · `… N t1,t2` (ticks soltos) · `… N` (uma cena) · sem argumento (as 8) | `ariranha_demo.mp4`, `ariranha_demo/*.png` |
 | `ariranha.py` | **Ariranha:** formas, cores, bandana, 2 chaves, rabo e poses, no esqueleto da capivara (`with vestida()`); roupa da obra escolhida: montadora de andaime (`ROUPAS`, `ROUPA[0]`) | `python3 ariranha.py` (prancha) · `… roupas` (3 roupas) | `ariranha_prancha.png`, `ariranha_roupas.png` |
 | `combate.py` | Versão antiga (24 quadros/s, antes da bíblia) | — | só histórico |
 
