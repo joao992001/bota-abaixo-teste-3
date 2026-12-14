@@ -308,6 +308,10 @@ vibração, tremor, rastro, quem apanha treme, clarão, coice só no pesado, F6 
   em diante elas são regra da arena e não voltam ao valor do vídeo ao gerar de novo.
 - Grupo `regras` +3: uma janela nova só nos dados (esquiva do tatu na Estocada que acertou) cancela o golpe; errando,
   não cancela; sem a janela, não cancela.
+- **D1 aprovada** (usuário: "Sim, pode seguir com a recomendação"): o grupo `paridade` saiu. As 94 conferências
+  continuam no grupo `regras` (111 no total), mas rotas e cenas cobram só os acertos (quem em quem, golpe, %) e os
+  choques, na ordem; "igual ao vídeo ao pixel" aparece no detalhe, sem cobrar. Comando: `-- --arena-teste
+  [--grupo=regras|sensacao]`.
 
 ## 6. Ordem e dependências
 ```

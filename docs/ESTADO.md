@@ -16,6 +16,7 @@ o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bon
 - **J0 FEITA:** autoteste da arena em 2 grupos: `paridade` (os 94 de antes, 0 falhas) e `sensacao`
   (`game/arena/sensacao.gd`, 30 metas + 12 medidas; não derruba o teste). Números "hoje" no §5 do plano.
   Só a sensação: `godot --headless --path game --fixed-fps 60 res://arena/arena.tscn -- --arena-teste --grupo=sensacao` (5 s).
+  (Depois da D1 o grupo `paridade` virou parte do `regras`.)
   O lutador conta "aperto perdido" (F1 mostra "perdidos N de M" e o motivo).
 - **J1 FEITA (falta a resposta da D5):** `game/arena/impacto.gd` (som do pack `ba_*` com tom por jogador, vibração,
   tremor de tela + coice no pesado, desligável em OPÇÕES › tremor); quem apanha treme ±3 px na congelada; rastro do
@@ -25,9 +26,12 @@ o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bon
 - **J2 FEITA (falta a resposta da D1):** um só jeito de sair de um golpe: `regras_golpe.janelas` em cada bicho
   (padrao ← por_botao ← por_tipo ← golpes) e `lutador.gd: pode_cancelar(acao) / pode_agir(acao) / cancela_golpe()`;
   os `bicho_*.gd` perguntam ao lutador. Paridade 94/94, sensação idêntica à da J1, regras 17/17.
-- **Esperando o usuário:** D5 (perfil de congelada no F6; ele está jogando o executável da J1) e D1 (vídeos =
-  gabarito só de desenho; a paridade aposenta). Com cada "sim": uma linha em `docs/decisoes.md`; a D5 vai para
-  `hitstop.perfil`. Depois: J3 (pergunta a D3, depois a D4; os itens sem regra vão de qualquer jeito) → J4 … J10.
+- **D1 APROVADA:** a paridade ao pixel aposentou; autoteste = grupos `regras` (111, derruba; rotas e cenas cobram
+  quem acerta quem, ordem e %) e `sensacao` (medidas). `-- --arena-teste [--grupo=regras|sensacao]`.
+- **Esperando o usuário:** D5 (perfil de congelada no F6; ele está jogando o executável da J1). Com o "sim": uma
+  linha em `docs/decisoes.md` e o perfil em `hitstop.perfil`.
+- **Agora: J3** (itens sem regra: "recarregando" não come o aperto, ângulo do analógico 45°, toque curto; a espera
+  parada na congelada já veio na J1) → pergunta a D3, depois a D4 → J4 … J10.
   O tamanduá pode entrar agora que a J2 acabou (golpes dele com janelas desde o começo).
 
 **⚠ LEIA PRIMEIRO (2026-12-14): um CHAT PARALELO trabalhou aqui** (vídeo do tamanduá e arena de teste, etapas 1 e 2) e guardou outros trabalhos do usuário. Tudo está em `docs/RETOMADA_2026-12-14_chat_paralelo.md`: o que foi feito, o que não refazer, pendências e perguntas. O repositório `joao992001/bota-abaixo` não existe mais.

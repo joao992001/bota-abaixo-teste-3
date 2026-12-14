@@ -11,33 +11,26 @@ static func ok(cond: bool, nome: String, det: String) -> void:
 	if not cond:
 		falhas += 1
 
-## Grupos (plano_jogabilidade.md J0): "paridade" = as conferências com os vídeos e o movimento (derrubam o teste se
-## falharem) · "sensacao" = medidas do que o jogador sente contra as metas do plano (sensacao.gd; não derrubam).
-## "regras" = regras novas do plano que têm de valer (derrubam): canais do acerto (J1), perfis de congelada (F6).
-## -- --arena-teste [--grupo=paridade|regras|sensacao]   (sem --grupo: todos; RESULTADO = a paridade)
+## Grupos: "regras" = o que tem de valer (derruba o teste): movimento de cada bicho, as rotas e cenas dos vídeos
+## aprovados (quem acerta quem, em que ordem, com que %), canais do acerto (J1), perfis de congelada (F6), janelas (J2)
+## · "sensacao" = medidas do que o jogador sente contra as metas do plano (sensacao.gd; não derrubam).
+## D1 (2026-12-14, usuário: "Sim"): os vídeos são gabarito de desenho e de "como deve parecer", não de física; a
+## conferência ao pixel (antigo grupo "paridade", 94/94 até a J2) virou só informação no detalhe das rotas e cenas.
+## -- --arena-teste [--grupo=regras|sensacao]   (sem --grupo: os dois)
 static func roda(arena: Node) -> void:
 	var todos: Array[ArenaLutador] = arena.lutadores.duplicate()
 	var grupo := "todos"
 	for g in OS.get_cmdline_user_args():
 		if g.begins_with("--grupo="):
 			grupo = g.substr(8)
-	if grupo in ["todos", "paridade"]:
-		_paridade(arena, todos)
-	arena.lutadores = todos
-	if grupo in ["todos", "paridade"]:
-		print("ARENA DE TESTE — grupo PARIDADE (movimento + rotas e cenas iguais aos vídeos)")
-		for l in linhas:
-			print(l)
-	var falhas_p := falhas
-	var n_p := linhas.size()
 	if grupo in ["todos", "regras"]:
-		linhas = []
+		_movimento(arena, todos)
 		_regras(arena, todos)
 		arena.lutadores = todos
-		print("ARENA DE TESTE — grupo REGRAS (canais do acerto, perfis de congelada)")
+		print("ARENA DE TESTE — grupo REGRAS (movimento; rotas e cenas: quem acerta quem, em que ordem, com que %; " +
+			"impacto; F6; janelas)")
 		for l in linhas:
 			print(l)
-		print("REGRAS: %d falha(s) em %d verificações" % [falhas - falhas_p, linhas.size()])
 	if grupo in ["todos", "sensacao"]:
 		ArenaSensacao.roda(arena, todos)
 		arena.lutadores = todos
@@ -46,11 +39,11 @@ static func roda(arena: Node) -> void:
 			print(l)
 		print("SENSAÇÃO: %d de %d na meta (+ %d só medidas)" % [ArenaSensacao.na_meta, ArenaSensacao.com_meta,
 			ArenaSensacao.linhas.size() - ArenaSensacao.com_meta])
-	if grupo in ["todos", "paridade"]:
-		print("RESULTADO: %d falha(s) em %d verificações" % [falhas_p, n_p])
+	if grupo in ["todos", "regras"]:
+		print("RESULTADO: %d falha(s) em %d verificações" % [falhas, linhas.size()])
 	arena.get_tree().quit(1 if falhas else 0)
 
-static func _paridade(arena: Node, todos: Array[ArenaLutador]) -> void:
+static func _movimento(arena: Node, todos: Array[ArenaLutador]) -> void:
 	for id in ArenaDados.BICHOS:
 		var f: ArenaLutador = todos[0]
 		f.configura(id, 0, arena.ctrl)
@@ -68,7 +61,7 @@ static func _paridade(arena: Node, todos: Array[ArenaLutador]) -> void:
 	var d := b.position.x - a.position.x
 	var alvo := a.largura_empurrao() + b.largura_empurrao()
 	ok(absf(d - alvo) < 1.0, "empurrão capivara × tamanduá", "distância %.1f (soma das larguras %.0f)" % [d, alvo])
-	# golpes (etapa 4): as rotas garantidas de cada vídeo aprovado, caso a caso, iguais às do Python
+	# golpes (etapa 4): as rotas garantidas e as cenas de cada vídeo aprovado (D1: quem acerta quem, ordem e %)
 	for id in ["capivara", "tatu", "ariranha"]:
 		_rotas(arena, todos[0], todos[1], id)
 		_cenas(arena, todos, id)
@@ -175,8 +168,9 @@ static func _bicho(arena: Node, f: ArenaLutador, id: String) -> void:
 	ok(f.quadro in est["esquiva"] and f.sprite.texture != null, nome + ": desenho esquiva", f.quadro)
 
 ## Rotas garantidas (data/arena_teste/rotas_<bicho>.json, gerado por art/src/personagens/rotas_arena.py a partir da
-## simulação do vídeo aprovado): mesmos botões nos mesmos ticks; os começos e acertos (tick, golpe, %) têm de ser
-## iguais e os dois têm de terminar no mesmo lugar (±1 px). Andaimes e viga saem durante o teste (o vídeo é chão liso).
+## simulação do vídeo aprovado): mesmos botões nos mesmos ticks; quem acerta quem, em que ordem, com que golpe e com
+## que % (e os choques) têm de ser iguais (D1). Igual ao pixel (ticks e lugar do fim, ±1 px) só é contado, não cobra.
+## Andaimes e viga saem durante o teste (o vídeo é chão liso).
 static func _rotas(arena: Node, a: ArenaLutador, b: ArenaLutador, id: String) -> void:
 	var dados := ArenaDados.ler("data/arena_teste/rotas_%s.json" % id)
 	a.configura(id, 0, arena.ctrl)
@@ -189,6 +183,7 @@ static func _rotas(arena: Node, a: ArenaLutador, b: ArenaLutador, id: String) ->
 	var x0: float = (arena.mapa.solidos[0] as Rect2).position.x + 132.0     # longe da beirada da direita (quem voa a 150%)
 	for r in dados["rotas"]:
 		var iguais := 0
+		var pixel := 0
 		var pior := ""
 		var bs: Array = r.get("bichos", [id, id])
 		a.configura(bs[0], 0, arena.ctrl)
@@ -231,13 +226,26 @@ static func _rotas(arena: Node, a: ArenaLutador, b: ArenaLutador, id: String) ->
 			var perto := absf(a.position.x - x0 - float(fim[0])) <= 1.0 and absf(a.position.y - float(fim[1])) <= 1.0 and \
 				absf(b.position.x - x0 - float(fim[2])) <= 1.0 and absf(b.position.y - float(fim[3])) <= 1.0
 			if JSON.stringify(reg) == JSON.stringify(caso["reg"]) and perto:
+				pixel += 1
+			if JSON.stringify(_ordem(reg)) == JSON.stringify(_ordem(caso["reg"])):
 				iguais += 1
 			elif pior == "":
-				pior = "%d%% d=%d: godot %s fim (%.1f,%.1f)(%.1f,%.1f) · python %s fim %s" % [caso["pct"], caso["d"],
-					JSON.stringify(reg), a.position.x - x0, a.position.y, b.position.x - x0, b.position.y, JSON.stringify(caso["reg"]), fim]
-		ok(iguais == r["casos"].size(), "%s: rota %s igual ao vídeo" % [id, r["nome"]],
-			"%d/%d casos (distância × %%)%s" % [iguais, r["casos"].size(), "" if pior == "" else " · 1º diferente: " + pior])
+				pior = "%d%% d=%d: godot %s · vídeo %s" % [caso["pct"], caso["d"], JSON.stringify(_ordem(reg)),
+					JSON.stringify(_ordem(caso["reg"]))]
+		ok(iguais == r["casos"].size(), "%s: rota %s (quem acerta quem, ordem e %%)" % [id, r["nome"]],
+			"%d/%d casos (distância × %%) · igual ao vídeo ao pixel: %d%s" % [iguais, r["casos"].size(), pixel,
+			"" if pior == "" else " · 1º diferente: " + pior])
 	arena.mapa.atravessaveis = atr
+
+## D1: o que a regra cobra de uma rota ou cena — os acertos (quem em quem, golpe, %) e os choques, na ordem, sem tick.
+static func _ordem(reg: Array) -> Array:
+	var out := []
+	for ev in reg:
+		if ev[1] == "acerta":
+			out.append(["acerta", ev[2], ev[3], ev[4], snappedf(float(ev[5]), 0.01)])
+		elif ev[1] == "choque":
+			out.append(["choque", ev[2], ev[3]])
+	return out
 
 static func _eventos(nomes: Array) -> Array:
 	var reg := []
@@ -251,7 +259,8 @@ static func _eventos(nomes: Array) -> Array:
 	return reg
 
 ## As cenas do vídeo aprovado, inteiras (marretada errada, pilão, choque, aríete, esquiva devolvida, festa a 3):
-## mesmos botões nos mesmos ticks; começos, choques e acertos iguais; posições a cada 10 ticks (±1 px).
+## mesmos botões nos mesmos ticks; acertos (quem em quem, golpe, %) e choques na mesma ordem (D1). Ticks e posições
+## a cada 10 ticks (±1 px) iguais ao vídeo só são contados ("ao pixel"), não cobram.
 ## Andar/virar seguem o roteiro como no vídeo; pulo e esquiva entram pelos botões do jogo.
 static func _cenas(arena: Node, todos: Array[ArenaLutador], id: String) -> void:
 	var dados := ArenaDados.ler("data/arena_teste/rotas_%s.json" % id)
@@ -281,9 +290,11 @@ static func _cenas(arena: Node, todos: Array[ArenaLutador], id: String) -> void:
 						pos_ok = false
 						pos_det = " · posição diferente no t%d: %s (%.1f,%.1f) × vídeo %s" % [q[0], nomes[i], fs[i].position.x, fs[i].position.y, pp]
 		var reg := _eventos(nomes)
-		var igual := JSON.stringify(reg) == JSON.stringify(c["reg"])
-		ok(igual and pos_ok, "%s: cena %s igual ao vídeo" % [id, c["nome"]], "%d eventos%s%s" % [reg.size(),
-			"" if igual else " · godot %s × vídeo %s" % [JSON.stringify(reg), JSON.stringify(c["reg"])], pos_det])
+		var pixel := JSON.stringify(reg) == JSON.stringify(c["reg"]) and pos_ok
+		var igual := JSON.stringify(_ordem(reg)) == JSON.stringify(_ordem(c["reg"]))
+		ok(igual, "%s: cena %s (quem acerta quem, ordem e %%)" % [id, c["nome"]], "%d acertos/choques · ao pixel: %s%s" % [
+			_ordem(reg).size(), "sim" if pixel else "não" + pos_det,
+			"" if igual else " · godot %s × vídeo %s" % [JSON.stringify(_ordem(reg)), JSON.stringify(_ordem(c["reg"]))]])
 	arena.mapa.atravessaveis = atr
 
 # ---------------------------------------------------------------- grupo REGRAS
