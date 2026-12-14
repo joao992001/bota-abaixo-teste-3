@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (passagem de bastão: combate e animação em vídeo)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (proposta do ELENCO de 4 bichos)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` está atrás e
 só recebe com permissão do usuário. Se este texto não fala do kit da capivara, você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -23,7 +23,15 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - Definição: `docs/revisoes/especial_capivara.md`.
   - Gerador: `art/src/personagens/kit_anim.py`.
   - Formato do kit para todos os bichos: `docs/manuais/personagem.md` §5.
-- **Próximo passo exato:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
+- **AGORA (2026-12-14): proposta do ELENCO entregue, esperando a escolha do usuário.** Ele pediu "pelo menos 4"
+  bichos com 4 estilos de jogo bem diferentes ("como é no Brawlhalla"; "um mais rápido… um de longo alcance").
+  - Proposta: capivara equilibrada (a régua) · ariranha rápida · tamanduá de longo alcance · tatu-bola pesado.
+  - Mesmos botões e a mesma caixa de corpo; o orçamento é de 15 pontos em 5 atributos.
+  - Doc `docs/revisoes/elenco_bichos.md` (§6 = decisões dele); prancha `art/out/personagens/elenco_bichos.png`
+    (gerador `art/src/personagens/elenco.py`).
+  - Depois da escolha, cada bicho segue o processo do manual §7, a começar pela prancha de design do primeiro (sugerido:
+    a ariranha).
+- **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
   (iguais ao `especial_capivara.md` §2). Entregue a prancha seguindo o checklist do manual, §2.
 - **Depois, sem pressa e sempre perguntando:**
@@ -31,7 +39,7 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - kit dos outros bichos (ideias: tatu, ariranha, tamanduá, lobo-guará);
   - engenhoca (em espera);
   - só no fim, o jogo.
-- **Decisões que esperam o usuário:** nenhuma aberta além das acima. Histórico completo em `docs/decisoes.md`.
+- **Decisões que esperam o usuário:** o elenco (`elenco_bichos.md` §6). Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
 **ÚLTIMO (2026-12-14): os 4 golpes do kit animados tick a tick no vídeo** ("Perfeito podemos animar"). Vídeo `art/out/personagens/kit_capivara.mp4` (4 cenas: tempo real → lenta ¼ → tempo real); gerador `art/src/personagens/kit_anim.py` (estende a cena do animatic e o desenho do piloto sem mexer neles; `log` = só simula; `N t1,t2` = quadros soltos em `art/out/personagens/kit/`; cenas em paralelo no máximo 2, depois `ffmpeg concat`). Números em `ESP`/`GOLPE` dentro dele, iguais ao `especial_capivara.md` §2. Nada no jogo nem em `golpes.json`. **O usuário aprovou o vídeo ("FICOU MUITO BOM").** Formato do kit registrado em `docs/manuais/personagem.md` §5. **Próximo:** fichas dos 4 golpes; depois `golpes.json` + garantias (o jogo continua sem combate novo até o usuário liberar).

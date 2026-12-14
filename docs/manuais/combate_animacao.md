@@ -23,6 +23,8 @@ documentos de `docs/revisoes/` apontados aqui.
   | Kit da capivara: vídeo ("FICOU MUITO BOM") | — | `art/out/personagens/kit_capivara.mp4` |
 
 - **Próximo:**
+  - **elenco de 4 bichos** com estilos de jogo bem diferentes: a proposta está em `docs/revisoes/elenco_bichos.md`,
+    esperando a escolha do usuário;
   - **fichas dos 4 golpes do kit** (o usuário aprovou em 2026-12-14);
   - continuam fora do jogo e fora do `golpes.json`.
   - A ordem do resto está no §7.
@@ -69,6 +71,7 @@ documentos de `docs/revisoes/` apontados aqui.
 | `piloto.py` | Desenha a simulação com a capivara C: câmera, fundo, traços, efeitos, textos, HUD, câmera lenta | `python3 piloto.py` · `… 38,45` (ticks soltos) · `PILOTO_CENA=1..7` · `PILOTO_LOOK=atual` (desenho antigo) | `piloto_sequencia.mp4`, `piloto/*.png` |
 | `especial.py` | Pranchas do especial e do kit | `python3 especial.py` · `… propostas` | `kit_capivara.png`, `especial_capivara.png` |
 | `kit_anim.py` | **Kit animado:** `CenaKit` estende a `Cena` (especiais, barrinha, SUPER) e reusa o desenho do piloto | `… log` · `… N t1,t2` (ticks soltos) · `… N` (uma cena) · sem argumento (as 4) | `kit_capivara.mp4`, `kit/*.png` |
+| `elenco.py` | Prancha do elenco: silhuetas, atributos, alcance e tempos dos 4 bichos | `python3 elenco.py` | `elenco_bichos.png` |
 | `combate.py` | Versão antiga (24 quadros/s, antes da bíblia) | — | só histórico |
 
 Os números ficam em `data/golpes.json` (golpes básicos), `data/controller.json` (física e esquiva) e, **só por enquanto**,
