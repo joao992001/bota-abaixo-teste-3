@@ -99,7 +99,7 @@ def queue(svg, src_path, png_path, w, h, scale):
 
 def render_all():
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-    jobs = os.path.join(root, "art/out/.jobs.json")
+    jobs = os.environ.get("SVG_JOBS") or os.path.join(root, "art/out/.jobs.json")   # SVG_JOBS: renders em paralelo
     os.makedirs(os.path.dirname(jobs), exist_ok=True)
     with open(jobs, "w") as f:
         json.dump(_JOBS, f)

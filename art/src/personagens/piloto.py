@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import animatic as AN  # noqa: E402
 import atuacao as AT  # noqa: E402
 import capivara as C  # noqa: E402
+import visual as V  # noqa: E402
 from papel import rough  # noqa: E402
 from svg import doc, queue, render_all  # noqa: E402
 
@@ -33,6 +34,8 @@ TMP = os.environ.get("PILOTO_TMP", f"/tmp/claude-0/piloto_quadros_{CENA}")
 ATUA = os.environ.get("PILOTO_SEM_ATUACAO") != "1"   # camada de atuação (pés, molas, exagero, tremor); 1 = só a coreografia
 ROTULO = os.environ.get("PILOTO_ROTULO", "")          # texto grande no alto (vídeo de comparação)
 SAIDA = os.environ.get("PILOTO_SAIDA", "piloto_sequencia.mp4")
+LOOK = os.environ.get("PILOTO_LOOK", "atual")         # proposta de design (visual.py): atual, A, B ou C
+V.usa(LOOK)
 FONTE = base64.b64encode(open(os.path.join(C.ROOT, "game/assets/fonts/fredoka-700.woff2"), "rb").read()).decode()
 CREME, CREME_B = "#f6ecd6", "#c9b48f"
 
@@ -187,9 +190,51 @@ def tracos(cena, sh, rastros):
         pts = pts[len(pts) - m:]
         w = 20 * k * (1 - 0.5 * idade / (n + 1))     # da altura da cabeça da marreta: a área que ela varreu
         op = 0.92 * (1 - idade / (n + 2))
+        if LOOK != "atual":
+            b.append(rastro(pts, tr["cor"], w, op, k, idade))
+            continue
         b.append(f'<path d="{fita(pts, 0.6 * k, w)}" fill="{tr["cor"]}" opacity="{op:.2f}"/>'
                  f'<path d="{fita(pts, 0.2 * k, w * 0.42)}" fill="#fffaf0" opacity="{op * 0.9:.2f}"/>')
     return "".join(b)
+
+
+def rastro(pts, cor, w, op, k, idade):
+    """Rastro do golpe nas propostas de design (visual.py)."""
+    if LOOK == "A":      # fita de papel cheia na cor do jogador, miolo creme fino, 2 riscos de velocidade por fora
+        out = (f'<path d="{fita(pts, 0.6 * k, w * 1.05)}" fill="{cor}" opacity="{min(1, op * 1.1):.2f}"/>'
+               f'<path d="{fita(pts, 0.2 * k, w * 0.3)}" fill="{V.CREME}" opacity="{op:.2f}"/>')
+        for lado in (1, -1):
+            sub = pts[len(pts) // 3:]
+            if len(sub) > 2:
+                off = []
+                for i, (x, y) in enumerate(sub):
+                    a, b2 = sub[max(0, i - 1)], sub[min(len(sub) - 1, i + 1)]
+                    L = math.hypot(b2[0] - a[0], b2[1] - a[1]) or 1
+                    off.append((x - (b2[1] - a[1]) / L * lado * w * 0.85, y + (b2[0] - a[0]) / L * lado * w * 0.85))
+                out += (f'<path d="M{" L".join(f"{x:.1f},{y:.1f}" for x, y in off)}" stroke="{V.CREME}" fill="none" '
+                        f'stroke-width="{2.2 * k * 0.42:.1f}" stroke-linecap="round" opacity="{op * 0.8:.2f}"/>')
+        return out
+    if LOOK == "B":      # rastro de poeira: fita creme com beira na cor do jogador + bolinhas de poeira caindo do rabo
+        out = (f'<path d="{fita(pts, 0.8 * k, w * 1.1)}" fill="{cor}" opacity="{op * 0.85:.2f}"/>'
+               f'<path d="{fita(pts, 0.5 * k, w * 0.85)}" fill="#f1e4ca" opacity="{op:.2f}"/>')
+        rnd = random.Random(len(pts))
+        for i in range(0, max(1, len(pts) - 3), 3):
+            x, y = pts[i]
+            r = rnd.uniform(3, 6) * k * 0.42 * (1 + idade * 0.15)
+            out += (f'<circle cx="{x + rnd.uniform(-4, 4) * k * 0.4:.1f}" cy="{y + idade * 2.5 * k * 0.4:.1f}" r="{r:.1f}" '
+                    f'fill="#d9b58b" opacity="{op * 0.8:.2f}"/>')
+        return out
+    # C: borrão de desenho animado: 3 tiras paralelas na cor do jogador + miolo creme
+    out = f'<path d="{fita(pts, 0.4 * k, w * 0.38)}" fill="{V.CREME}" opacity="{op:.2f}"/>'
+    for lado, fr in ((1, 0.62), (-1, 0.62), (0, 0.0)):
+        off = []
+        for i, (x, y) in enumerate(pts):
+            a, b2 = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
+            L = math.hypot(b2[0] - a[0], b2[1] - a[1]) or 1
+            off.append((x - (b2[1] - a[1]) / L * lado * w * fr, y + (b2[0] - a[0]) / L * lado * w * fr))
+        if lado:
+            out += f'<path d="{fita(off[len(off) // 4:], 0.3 * k, w * 0.26)}" fill="{cor}" opacity="{op:.2f}"/>'
+    return out
 
 
 # ---------------------------------------------------------------- acerto: estrela, raios e lascas
@@ -198,6 +243,22 @@ def acertos(cena, sh, golpe_em):
     b = []
     for e in cena.fx:
         idade = cena.t - e["t"]
+        if LOOK != "atual" and e["tipo"] == "estrela":
+            pesado = e.get("s", 1.0) > 1.2 or e.get("golpe") == "Revés"
+            if 0 <= idade < V.vida_efeito(LOOK, pesado):
+                cx, cy = tela(cena, e["x"], e["y"], sh)
+                b.append(f'<g transform="translate({cx:.1f},{cy:.1f}) scale({k:.3f})">'
+                         f'{V.efeito(LOOK, pesado, idade, e.get("dir", 1), e.get("cor", "#ffffff"), e["t"], e.get("golpe", ""))}</g>')
+            continue
+        if LOOK == "B" and e["tipo"] == "poeira" and 0 <= idade < 18:       # poeira redonda marrom (ref1)
+            rnd = random.Random(e["t"] * 7)
+            for ox, r in ((-26, 7), (-13, 10), (0, 12), (13, 10), (26, 7)):
+                cx, cy = tela(cena, e["x"] + ox * e["s"] * (1 + idade / 9), -r * 0.6 - idade * 0.7, sh)
+                rr = r * e["s"] * k * (1 - idade / 22) * rnd.uniform(0.85, 1.15)
+                b.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{max(0, rr):.1f}" fill="#b98d62" opacity="{1 - idade / 18:.2f}"/>'
+                         f'<circle cx="{cx - rr * 0.2:.1f}" cy="{cy - rr * 0.25:.1f}" r="{max(0, rr * 0.72):.1f}" fill="#d9b58b" '
+                         f'opacity="{1 - idade / 18:.2f}"/>')
+            continue
         if e["tipo"] == "estrela" and 0 <= idade < 12:
             g = golpe_em.get(e["t"], "")
             big = 1.45 if g == "Revés" else 1.0
@@ -271,6 +332,14 @@ def lutadores(cena, sh):
             pose["face"] = "apanha"
             if idade_hit < 2:                              # encolhe 2 ticks
                 pose["_sx"], pose["_sy"] = 1.08, 0.88
+        if LOOK != "atual":                                # propostas de design: filtro de quem apanha / adesivo
+            if f.silhueta():
+                atac = min((g for g in cena.L if g is not f), key=lambda g: abs(g.x - f.x), default=f)
+                fil = V.vitima(LOOK, f.congela > 0 and idade_hit < 3, atac.cor)    # clarão só nos 3 primeiros ticks
+            else:
+                fil = "adesivo" if LOOK == "C" else None
+            b.append(corpo(pose, col, px, py, k, f.face, f' filter="url(#{fil})"' if fil else ""))
+            continue
         b.append(corpo(pose, col, px, py, k, f.face))
         if f.silhueta():
             branco = f.congela > 0                         # clarão branco na congelada; depois papel creme
@@ -331,7 +400,7 @@ def defs():
               f'<feFlood flood-color="{CREME_B}"/><feComposite in2="d" operator="in" result="borda"/>'
               f'<feFlood flood-color="{CREME}"/><feComposite in2="SourceAlpha" operator="in" result="miolo"/>'
               f'<feMerge><feMergeNode in="borda"/><feMergeNode in="miolo"/></feMerge></filter>'
-            + cores
+            + cores + (V.filtros(C.PLAYER) if LOOK != "atual" else "")
             + f'<style>@font-face{{font-family:"Fredoka";src:url(data:font/woff2;base64,{FONTE}) format("woff2");}}</style>')
 
 
@@ -376,10 +445,17 @@ def simula(sel=None):
         for ln in cena.log[n_log:]:
             if " acerta " in ln:
                 golpe_em[cena.t] = ln.split(" acerta ")[1].split(" em ")[0]
+                if LOOK != "atual":                    # propostas: o efeito sabe o golpe, a cor e o lado de quem bateu
+                    t_ln, quem = int(ln.split()[1]), ln.split()[2]
+                    atac = next(f for f in cena.L if f.nome == quem)
+                    for e in cena.fx:
+                        if e["tipo"] == "estrela" and e["t"] == t_ln:
+                            e["golpe"], e["cor"], e["dir"] = golpe_em[cena.t], atac.cor, atac.face
         for e in cena.fx:
             if e["t"] == cena.t and e["tipo"] == "estrela":
                 atac = min(cena.L, key=lambda f: abs(f.x - e["x"]) if not f.silhueta() else 9e9)
                 e["dir"] = atac.face
+                e["cor"] = atac.cor
         for f in cena.L:
             p0, s0 = antes[f.nome]
             if f.preso > p0 or f.semctrl > s0:

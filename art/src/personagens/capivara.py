@@ -33,6 +33,7 @@ CAST = "#4a2a18"                                        # sombra que uma peça j
 LIGHT = (2.2, -1.9)                                     # a luz vem da frente-de-cima: sombra atrás-embaixo
 STRIPE = "#f3efc8"
 _n = [0]
+ESTILO = {}       # design em teste (visual.py troca partes: olho, chapéu, colete, mão, pé, perna, marreta); vazio = a aprovada
 
 
 def S(d, fill, box, k=0.7, **kw):
@@ -211,6 +212,8 @@ def torso_svg(col, B=None):
         out += S(smooth(bel), BELLY, (7, -28, 24, 4), k=0.5)
     else:
         out += S(ellipse_d(15.5, -12, 7.5, 15), BELLY, (7, -28, 24, 4), k=0.5)
+    if "colete" in ESTILO:
+        return out + ESTILO["colete"](col, m, B) + "</g>"
     # colete: costas + lado, aberto na frente (mostra a barriga), barra curva, faixa refletiva acompanhando o corpo
     vest = m(VEST)
     out += vol(vest, col, shade(col, -0.2), off=(2.4, -2.0))
@@ -322,7 +325,7 @@ def head_svg(col, expr, ear=0.0, helmet_dy=0.0, look=(1.2, 0.3)):
     out = ""
     # orelha: sai por baixo da aba, atrás da cabeça
     ex, ey = EAR
-    out += (f'<g transform="translate({ex},{ey}) rotate({-62 + ear:.1f})">'
+    out += "" if ESTILO.get("sem_orelha") else (f'<g transform="translate({ex},{ey}) rotate({-62 + ear:.1f})">'
             + S(ellipse_d(0, -3.4, 4.4, 5.4), FUR_S, (-5, -10, 5, 3), k=0.45, dark=FUR_D)
             + f'<ellipse cx="0.9" cy="-3.2" rx="2.1" ry="3.2" fill="{shade(FUR_D, -0.3)}"/></g>')
     out += vol(HEAD, FUR, FUR_S, dark=FUR_D, off=(2.6, -2.4))
@@ -347,17 +350,20 @@ def head_svg(col, expr, ear=0.0, helmet_dy=0.0, look=(1.2, 0.3)):
             + f'<path d="M27.6,-8.8 q1.9,-0.8 3.2,0.7" stroke="#1f130d" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
             + f'<ellipse cx="26.8" cy="-10" rx="1.4" ry="0.7" fill="#8c6655" opacity="0.8"/>')
     out += "</g>"
-    out += f'<g clip-path="url(#{cid})"><g transform="translate({SNOUT_DX},0)">{mouth_svg(expr)}</g></g>' + eye_svg(expr, look)
-    # capacete de obra na cor do jogador (sombra chapada embaixo da cúpula, aba com volume)
-    hc, hcd = col, shade(col, -0.3)
-    dome = [(-17, -13), (-15, -22), (-6, -28.5), (6, -28.5), (15, -22), (18, -13), (0, -12)]
-    out += f'<g transform="translate(0,{helmet_dy:.2f}) rotate(-6 0 -14)">'
-    out += cast([(-19, -12.5), (8, -13.2), (26, -11.8), (26, -10.4), (8, -10.6), (-19, -10.4)], HEAD, off=(0, 0.6), op=0.16)
-    out += vol(dome, hc, shade(col, -0.16), dark=hcd, off=(2.2, -2.4))
-    out += S(smooth([(-19, -14.5), (8, -15.5), (24.5, -13.8), (25, -11.6), (8, -11.8), (-19, -11.5)]), hcd, (-20, -17, 28, -10), k=0.45)
-    out += f'<path d="M-1,-28 Q4,-21 3.5,-14" stroke="{shade(col, 0.3)}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
-    out += f'<path d="M8.5,-25.5 Q13,-22 14.5,-17" stroke="#ffffff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.55"/>'
-    out += "</g>"
+    out += f'<g clip-path="url(#{cid})"><g transform="translate({SNOUT_DX},0)">{mouth_svg(expr)}</g></g>'
+    out += ESTILO["olho"](expr, look) if "olho" in ESTILO else eye_svg(expr, look)
+    if "chapeu" in ESTILO:
+        out += ESTILO["chapeu"](col, helmet_dy, expr)
+    else:   # capacete de obra na cor do jogador (sombra chapada embaixo da cúpula, aba com volume)
+        hc, hcd = col, shade(col, -0.3)
+        dome = [(-17, -13), (-15, -22), (-6, -28.5), (6, -28.5), (15, -22), (18, -13), (0, -12)]
+        out += f'<g transform="translate(0,{helmet_dy:.2f}) rotate(-6 0 -14)">'
+        out += cast([(-19, -12.5), (8, -13.2), (26, -11.8), (26, -10.4), (8, -10.6), (-19, -10.4)], HEAD, off=(0, 0.6), op=0.16)
+        out += vol(dome, hc, shade(col, -0.16), dark=hcd, off=(2.2, -2.4))
+        out += S(smooth([(-19, -14.5), (8, -15.5), (24.5, -13.8), (25, -11.6), (8, -11.8), (-19, -11.5)]), hcd, (-20, -17, 28, -10), k=0.45)
+        out += f'<path d="M-1,-28 Q4,-21 3.5,-14" stroke="{shade(col, 0.3)}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+        out += f'<path d="M8.5,-25.5 Q13,-22 14.5,-17" stroke="#ffffff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.55"/>'
+        out += "</g>"
     if expr in ("segura", "preso", "negado"):    # gota de suor
         out += (f'<path d="M-15,-9 q-3.4,5 0,6.6 q3.4,-1.6 0,-6.6 Z" fill="#bfe9ff"/>'
                 f'<ellipse cx="-15.8" cy="-4.4" rx="0.7" ry="1.2" fill="#ffffff"/>')
@@ -368,9 +374,11 @@ def head_svg(col, expr, ear=0.0, helmet_dy=0.0, look=(1.2, 0.3)):
     return out
 
 
-def tool_svg():
+def tool_svg(col=None):
     """Marreta deitada: origem na pegada da frente, +x para a cabeça. Cabeça de ferro grossa, chanfrada, com as
     faces de bater escuras; cabo com fita na pegada (não pode ler como vassoura/rodo)."""
+    if "marreta" in ESTILO:
+        return ESTILO["marreta"](col)
     out = S("M-17,-2 H31 V2 H-17 Z", WOOD, (-18, -3, 32, 3), k=0.4, dark=WOOD_D)
     out += f'<path d="M-17,0.9 H30" stroke="{WOOD_D}" stroke-width="1.1" opacity="0.55"/>'
     out += f'<ellipse cx="-17" cy="0" rx="1.6" ry="2.4" fill="{WOOD_D}"/>'
@@ -394,6 +402,8 @@ GRIPS = [(0, 0), (-9, 0)]     # pegada da frente e de trás (no cabo)
 
 
 def paw(p, back=False, ang=0.0):
+    if "mao" in ESTILO:
+        return ESTILO["mao"](p, back, ang)
     r = RIG["hand_r"]
     col = PAW_B if back else PAW
     out = S(ellipse_d(p[0], p[1], r, r * 0.95), col, (p[0] - r - 1, p[1] - r - 1, p[0] + r + 1, p[1] + r + 1), k=0.4)
@@ -409,6 +419,8 @@ def paw(p, back=False, ang=0.0):
 
 
 def foot(p, ang, back=False):
+    if "pe" in ESTILO:
+        return ESTILO["pe"](p, ang, back)
     col = PAW_B if back else PAW
     # pé de capivara: dedos curtos (com membrana) na frente
     pts = [(-4.5, -5.5), (2, -6.2), (8, -4.6), (11, -1.6), (10.6, 0.6), (8.6, -0.2), (6.8, 0.7), (4.6, -0.2), (2.6, 0.7),
@@ -441,6 +453,7 @@ def draw(pose, col, expr=None):
         knee, end = ik(hp, ankle, la, lb, lambda q: q[0] * 1.0)
         col_leg, sh_leg = (FUR_B, FUR_BS) if side == "b" else (FUR, FUR_S)
         parts["leg_" + side] = (tube(hp, knee, end, lw0, lw1, col_leg, sh_leg)
+                                + (ESTILO["perna"](hp, knee, end, col, side) if "perna" in ESTILO else "")
                                 + foot(add(end, rot((0, 3.5), fa)), fa, side == "b"))
         parts["legpts_" + side] = tube_pts(hp, knee, end, lw0, lw1)
     om = pose.get("ombro") or (0, 0)          # ombro avança/recolhe/sobe (no tronco); o de trás vai 60%
@@ -473,8 +486,8 @@ def draw(pose, col, expr=None):
     hw = [add(rot(q, hang), (hcx, hcy)) for q in HEAD]
     torso += (cast(hw, tw, off=(-1.0, 2.6), op=0.3) + cast(parts["armpts_f"], tw, closed_d=poly_d)
               + cast(parts["legpts_f"], tw, off=(-1.2, 1.4), op=0.22, closed_d=poly_d))
-    tool = (f'<g transform="translate({G[0]:.2f},{G[1]:.2f}) rotate({A:.2f}) scale({tsx:.3f},1)">{tool_svg()}</g>'
-            if tsx != 1.0 else f'<g transform="translate({G[0]:.2f},{G[1]:.2f}) rotate({A:.2f})">{tool_svg()}</g>')
+    tool = (f'<g transform="translate({G[0]:.2f},{G[1]:.2f}) rotate({A:.2f}) scale({tsx:.3f},1)">{tool_svg(col)}</g>'
+            if tsx != 1.0 else f'<g transform="translate({G[0]:.2f},{G[1]:.2f}) rotate({A:.2f})">{tool_svg(col)}</g>')
     ghosts = "".join(
         f'<g transform="translate({gx:.2f},{gy:.2f}) rotate({ga:.2f})" opacity="{op:.2f}">'
         f'<rect x="-6" y="-1.8" width="38" height="3.6" fill="#ffffff"/><rect x="29" y="-13" width="16" height="26" rx="2" fill="#ffffff"/></g>'

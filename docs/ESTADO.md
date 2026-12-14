@@ -4,7 +4,9 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (piloto, refino 4 entregue: todos os golpes, 7 cenas)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (DESIGN: 3 propostas de capivara/marreta/acerto entregues)
+**ÚLTIMO (2026-12-14): o usuário aprovou animação e movimentos ("não tenho como contestar"); o que falta é ESTILO no desenho da capivara, da marreta e do efeito do acerto.** Entregue a proposta: `docs/revisoes/design_capivara.md` + prancha `art/out/personagens/design_capivara.png` + mesma luta nas 4 versões `design_em_cena.png` e `design_4looks.mp4` (gerador `art/src/personagens/visual.py`; `PILOTO_LOOK=A|B|C` no `piloto.py`; ganchos vazios = capivara aprovada idêntica). Propostas: **A Peão** (papel e giz, capacete pequeno, olho calmo, luva/bota; marreta de aço com faixa na cor; estouro de papel), **B Beira-rio** (óculos na testa, jardineira; marreta de pedra; poeira redonda), **C Adesivo** (borda creme de adesivo, olhão, capacete com orelhas; marretão listrado; balão de quadrinho). **Próximo:** o usuário escolhe (pode misturar) → aplicar o escolhido no piloto inteiro (7 cenas) e na prancha da capivara; se a marreta crescer, aumentar a caixa em `golpes.json` e rodar garantias + `--so=combate2`. "Quem apanha" e rastro mudam a bíblia §7/§8: só com o OK dele. Renders em paralelo: `SVG_JOBS=<arquivo>` (svg.py).
+
 **AGORA (2026-12-14, mudou): nada de combate no jogo por enquanto.** O usuário quer refinar o combate e as ANIMAÇÕES
 no vídeo, com a capivara desenhada, antes de qualquer coisa no jogo. Em andamento: **piloto da sequência** (Cutucão →
 Batida → Revés) com a capivara aprovada → `art/src/personagens/piloto.py`. O Laboratório voltou a abrir com o combate
