@@ -6,6 +6,7 @@ extends RefCounted
 ##   data/controller.json         física comum (gravidade, aceleração, esquiva) — a mesma dos vídeos aprovados
 ##   data/golpes_quadros.json     caixa de empurrão (empurra_vel)
 ##   data/modos.json              pulo no ar (recuperacao.pulo_duplo)
+##   data/arena_teste/quadros.json quadros de movimento de cada bicho (gerado por art/src/personagens/quadros_arena.py)
 
 const BICHOS := ["capivara", "ariranha", "tatu", "tamandua"]
 const CORES := [Color("#2f8ff0"), Color("#5fd35f"), Color("#ff6fb5"), Color("#ffd23f")]
@@ -35,3 +36,11 @@ static func pulo_ar_mult() -> float:
 	if _pulo_ar < 0.0:
 		_pulo_ar = float(ler("data/modos.json").get("recuperacao", {}).get("pulo_duplo", 0.82))
 	return _pulo_ar
+
+static var _quadros := {}
+
+## Quadros de movimento do bicho (parado, corre, ar, pouso, esquivas; ariranha: salto), tirados dos vídeos aprovados.
+static func quadros(id: String) -> Dictionary:
+	if _quadros.is_empty():
+		_quadros = ler("data/arena_teste/quadros.json")
+	return _quadros.get(id, {})

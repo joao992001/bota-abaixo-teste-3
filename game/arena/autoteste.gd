@@ -124,3 +124,16 @@ static func _bicho(arena: Node, f: ArenaLutador, id: String) -> void:
 	var x0 := f.position.x
 	_roda(arena, 14, [{"esquiva": true, "x": 1}])
 	ok(f.position.x - x0 > 64.0, nome + ": esquiva ►", "andou %.0f px" % (f.position.x - x0))
+	# 9. desenho (etapa 3): o quadro de cada estado sai da lista certa de data/arena_teste/quadros.json
+	var est: Dictionary = ArenaDados.quadros(f.bicho)["estados"]
+	_assenta(arena, f, Vector2(0, 0))
+	_roda(arena, 30, [{}])
+	ok(f.quadro in est["parado"] and f.sprite.texture != null, nome + ": desenho parado", f.quadro)
+	_roda(arena, 30, [{"x": 1}])
+	ok(f.quadro in est["corre"] and f.sprite.texture != null, nome + ": desenho corre", f.quadro)
+	_assenta(arena, f, Vector2(0, 0))
+	_roda(arena, 6, [{"pulo": true, "pulo_seg": true}])
+	ok(f.quadro in est["ar"] and f.sprite.texture != null, nome + ": desenho no ar", f.quadro)
+	_assenta(arena, f, Vector2(0, 0))
+	_roda(arena, 3, [{"esquiva": true, "x": 1}])
+	ok(f.quadro in est["esquiva"] and f.sprite.texture != null, nome + ": desenho esquiva", f.quadro)

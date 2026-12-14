@@ -18,6 +18,8 @@ var _f1 := false
 var autoteste := false
 var _foto := ""      # --arena-foto=caminho.png: tira uma captura depois de 90 quadros e sai (conferência)
 var _quadros := 0
+var demo := false     # --arena-demo: os botões vêm do roteiro de demo.gd (vídeo de demonstração)
+var demo_log := false
 
 func _ready() -> void:
 	ctrl = ArenaDados.ctrl()
@@ -44,6 +46,8 @@ func _ready() -> void:
 	camada.add_child(hud)
 	_camera(true)
 	autoteste = "--arena-teste" in OS.get_cmdline_user_args()
+	demo_log = "--arena-demo-log" in OS.get_cmdline_user_args()
+	demo = demo_log or "--arena-demo" in OS.get_cmdline_user_args()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--arena-foto="):
 			_foto = a.substr(13)
@@ -64,6 +68,17 @@ func _ready() -> void:
 
 func _physics_process(_dt: float) -> void:
 	if autoteste:
+		return
+	if demo:
+		tick(ArenaDemo.entradas(_quadros))
+		if demo_log and _quadros % 10 == 0:
+			var l := "t%03d" % _quadros
+			for f in lutadores:
+				l += "  %s (%.0f,%.0f)%s %s" % [f.bicho.left(4), f.position.x, f.position.y, "c" if f.no_chao else "a", f.quadro]
+			print(l)
+		_quadros += 1
+		if _quadros >= ArenaDemo.DUR:
+			get_tree().quit()
 		return
 	if _foto != "":
 		_quadros += 1

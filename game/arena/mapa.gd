@@ -1,8 +1,7 @@
 class_name ArenaMapa
 extends Node2D
 ## Mapa puro da arena de teste: laje sólida + plataformas atravessáveis (sobe por baixo, desce com ▼).
-## Desenho provisório em formas chapadas nas cores da prancha (art/out/cenarios/arena_teste_prancha.png) até a
-## prancha ser aprovada; depois entram as camadas desenhadas (arena_teste.py camadas).
+## Desenho: as camadas da prancha aprovada (art/out/cenarios/arena_teste_prancha.png); as colisões vêm do mapa.json.
 
 var solidos: Array[Rect2] = []
 var atravessaveis: Array[Dictionary] = []   # {x0, x1, y, tipo}
@@ -25,8 +24,16 @@ func carrega(m: Dictionary) -> void:
 	cam = m.get("camera", {})
 	queue_redraw()
 
+## Etapa 3 (prancha aprovada): as 2 camadas desenhadas (art/src/cenarios/arena_teste.py camadas → assets/arena/), em px
+## de jogo a partir do canto de cima à esquerda do retângulo de nocaute. Sem elas, as formas provisórias abaixo.
 func _draw() -> void:
 	draw_rect(ko.grow(2000.0), Color("#a9e4ec"))
+	var fundo := Data.tex("arena/fundo")
+	var desenho := Data.tex("arena/mapa")
+	if fundo != null and desenho != null:
+		draw_texture(fundo, ko.position)
+		draw_texture(desenho, ko.position)
+		return
 	for s in solidos:
 		for k in 5:   # pilares do prédio (só enfeite), espalhados pela laje
 			var px := s.position.x + 64.0 + k * (s.size.x - 168.0) / 4.0

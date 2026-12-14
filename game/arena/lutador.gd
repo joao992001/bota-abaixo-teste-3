@@ -54,6 +54,10 @@ var dano := 0.0             # % de dano (sobe com os golpes, etapa 4)
 var recarga := {"baixo": 0, "lado": 0, "cima": 0}       # ticks que faltam para cada especial (etapa 4)
 var recarga_total := {"baixo": 1, "lado": 1, "cima": 1}
 var barra := 0.0            # barrinha do SUPER, 0..1 (etapa 4)
+var sprite: Sprite2D        # o desenho do bicho (etapa 3): quadros dos vídeos, cor do jogador pelo shader
+var quadro := ""            # quadro mostrado agora (nome em data/arena_teste/quadros.json)
+var dist := 0.0             # distância corrida (escolhe o quadro da corrida, como nos vídeos)
+var salto_t := 99           # ticks desde o último pulo no ar (cambalhota da ariranha)
 
 func recarga_frac(k: String) -> float:
 	return 1.0 - float(recarga.get(k, 0)) / maxf(1.0, float(recarga_total.get(k, 1)))
@@ -65,6 +69,10 @@ func configura(id: String, n: int, ctrl: Dictionary) -> void:
 	corpo = ArenaDados.corpo(id)
 	c = ctrl
 	pulos_ar = int(corpo.get("pulos_no_ar", 1))
+	dist = 0.0
+	if sprite != null:
+		(sprite.material as ShaderMaterial).set_shader_parameter("cor", Data.COLORS[num % Data.COLORS.size()])
+	_anima()
 	queue_redraw()
 
 func corrida() -> float:
@@ -87,10 +95,13 @@ func renasce(p: Vector2) -> void:
 	pulo_hold = 0
 	pulos_ar = int(corpo.get("pulos_no_ar", 1))
 	esq_ar = true
+	salto_t = 99
+	_anima()
 
 ## Um tick. `e` = {x, y (-1 cima / 1 baixo), pulo (apertou), pulo_seg (segurando), esquiva (apertou), baixo (apertou ▼)}
 func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 	tick += 1
+	salto_t += 1
 	for a in ["esq_cd", "pouso", "desce_t", "protege", "buf_pulo", "buf_esq"]:
 		set(a, maxi(0, int(get(a)) - 1))
 	coyote = maxi(0, coyote - 1)
@@ -128,6 +139,7 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		elif pulos_ar > 0:
 			pulo_v = pulo_vel() * ArenaDados.pulo_ar_mult()
 			pulos_ar -= 1
+			salto_t = 0
 		else:
 			pulo_v = 0.0
 		if pulo_v > 0.0:
@@ -170,6 +182,7 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 	var queda: float = float(c["fast_max_fall"]) if (ey > 0 and not no_chao and vy > 0.0 and esq_t == 0) else float(c["max_fall"])
 	vy = minf(vy + float(c["gravity"]) * g_mult * DT, queda)
 	_move(mapa)
+	_anima()
 	queue_redraw()
 
 func _move(mapa: ArenaMapa) -> void:
@@ -224,12 +237,73 @@ func _move(mapa: ArenaMapa) -> void:
 func fora(mapa: ArenaMapa) -> bool:
 	return not mapa.ko.has_point(position)
 
+# ---------------------------------------------------------------- desenho (etapa 3)
+## Escolhe o quadro do bicho como a pose_livre dos vídeos aprovados: esquiva (chão para a frente, chão para trás, no
+## ar) → pouso → no ar (pela velocidade vertical; ariranha: cambalhota nos pulos no ar) → corre (pela distância
+## andada) → parado (respirando). Os quadros e números vêm de data/arena_teste/quadros.json.
+func _anima() -> void:
+	var q := ArenaDados.quadros(bicho)
+	if q.is_empty():
+		if sprite != null:
+			sprite.visible = false
+		return
+	if sprite == null:
+		sprite = Sprite2D.new()
+		sprite.centered = false
+		sprite.show_behind_parent = true          # rótulo e caixas (F1) por cima do desenho
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://arena/bicho.gdshader")
+		mat.set_shader_parameter("cor", Data.COLORS[num % Data.COLORS.size()])
+		sprite.material = mat
+		add_child(sprite)
+	var est: Dictionary = q["estados"]
+	var nome := ""
+	if esq_t > 0:
+		var lista: Array = est["esquiva_ar"] if not no_chao else (est["esquiva_tras"] if esq_dir * face < 0.0 else est["esquiva"])
+		nome = lista[clampi(int(q["esquiva_ticks"]) - 1 - esq_t, 0, lista.size() - 1)]
+	elif pouso > 0:
+		nome = est["pouso"][0]
+	elif not no_chao:
+		var salto: Array = est.get("salto", [])
+		if salto_t < salto.size():
+			nome = salto[salto_t]
+		else:
+			var vys: Array = q["vys"]
+			var k := 0
+			for i in vys.size():
+				if absf(float(vys[i]) - vy) < absf(float(vys[k]) - vy):
+					k = i
+			nome = est["ar"][k]
+	elif absf(vx) > 60.0:
+		dist += absf(vx) * DT
+		var c: Array = est["corre"]
+		nome = c[int(dist / float(q["passo_corre"])) % c.size()]
+	else:
+		var p: Array = est["parado"]
+		var r := int(q["respira"])
+		nome = p[int(float(tick % r) * p.size() / r)]
+	quadro = nome
+	var esc := float(q["escala"])
+	var o: Array = q["quadros"][nome]
+	sprite.texture = Data.tex("arena/bichos/%s/%s" % [bicho, nome])
+	(sprite.material as ShaderMaterial).set_shader_parameter("mascara", Data.tex("arena/bichos/%s/%s_m" % [bicho, nome]))
+	sprite.offset = Vector2(float(o[0]), float(o[1])) * esc
+	sprite.scale = Vector2(float(face) / esc, 1.0 / esc)
+	sprite.visible = not (protege > 0 and (tick / 4) % 2 == 0)
+
 # ---------------------------------------------------------------- desenho provisório (forma simples, etapa 2)
 const PELO := {"capivara": Color("#9a6a3e"), "ariranha": Color("#6b4630"), "tatu": Color("#b08a5e"), "tamandua": Color("#8c8a86")}
 const LETRA := {"capivara": "CAPI", "ariranha": "ARI", "tatu": "TATU", "tamandua": "TAMA"}
 
 func _draw() -> void:
 	if protege > 0 and (tick / 4) % 2 == 0:
+		return
+	var f := Kit.font()
+	if sprite != null and sprite.texture != null:            # etapa 3: o desenho é o sprite; aqui só P1..P4 e F1
+		var tag := "P%d" % (num + 1)
+		draw_string_outline(f, Vector2(-40, -104), tag, HORIZONTAL_ALIGNMENT_CENTER, 80, 22, 7, Color("#fffaf0"))
+		draw_string(f, Vector2(-40, -104), tag, HORIZONTAL_ALIGNMENT_CENTER, 80, 22, Data.COLORS[num % Data.COLORS.size()].darkened(0.25))
+		_debug(f)
 		return
 	var a := 0.45 if esq_t > 0 else 1.0
 	var sq := 1.0
@@ -245,10 +319,12 @@ func _draw() -> void:
 	draw_circle(Vector2(face * w * 0.22, -h * 0.8), 5.0, Color("#fffaf0", a))   # olho: para onde olha
 	draw_circle(Vector2(face * w * 0.26, -h * 0.8), 2.6, Color("#2a1a2e", a))
 	draw_rect(Rect2(face * w / 2.0 - (8.0 if face < 0 else 0.0), -h * 0.72, 8.0, 10.0), Color(pelo.darkened(0.25), a))
-	var f := Kit.font()
 	var nome: String = LETRA.get(bicho, bicho)
 	draw_string_outline(f, Vector2(-60, -h - 12), nome, HORIZONTAL_ALIGNMENT_CENTER, 120, 20, 6, Color("#fffaf0"))
 	draw_string(f, Vector2(-60, -h - 12), nome, HORIZONTAL_ALIGNMENT_CENTER, 120, 20, cor.darkened(0.35))
+	_debug(f)
+
+func _debug(f: Font) -> void:
 	if debug:
 		draw_rect(Rect2(-LARG / 2.0, -ALT, LARG, ALT), Color(1, 0, 0, 0.9), false, 2.0)
 		var lw := largura_empurrao()

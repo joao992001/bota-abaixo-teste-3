@@ -24,7 +24,19 @@ arte nova (adesivo). O jogo antigo fica como está. Objetivo: **lapidar o combat
 2. **Esqueleto jogável** *(feito, 0 falhas em 37 verificações do autoteste)* — modo novo no menu; mapa (laje sólida, 2 andaimes e viga atravessáveis, descer com ▼);
    4 bichos andando, pulando (1 pulo no ar; ariranha 2), caindo, nocaute e volta; câmera que enquadra todos. Formas simples
    até o mapa ser aprovado.
-3. **Arte no jogo** — camadas do mapa (`arena_teste.py camadas`) e quadros de movimento dos 4 bichos (parado, corre, pulo, queda, pouso).
+3. **Arte no jogo** *(feita; prancha 2 aprovada: "Sim aprovo prossiga")* — camadas do mapa e quadros de movimento dos 4 bichos.
+   - Mapa: `python3 art/src/cenarios/arena_teste.py camadas` → `art/out/cenarios/arena_teste/{fundo,mapa}.png`, copiadas
+     para `game/assets/arena/`; `mapa.gd` desenha as 2 camadas no canto do retângulo de nocaute (colisões do `mapa.json`).
+   - Bichos: `python3 art/src/personagens/quadros_arena.py` (≈1 min) → `game/assets/arena/bichos/<bicho>/` e
+     `data/arena_teste/quadros.json`. As poses saem da `pose_livre` dos vídeos aprovados (nada redesenhado): parado
+     (respiração da atuação, 6 quadros em 46 ticks), corre (ciclo e passo do vídeo), no ar (10 amostras de velocidade),
+     pouso, esquiva (chão ►, chão ◄, ar; tatu = bola que rola), ariranha: cambalhota dos pulos no ar.
+   - **Cor do jogador na hora:** cada pose é desenhada com a cor preta (base) e branca; máscara = branca − preta;
+     `bicho.gdshader` pinta base + máscara × cor. O gerador confere com as cores de verdade (erro médio < 0,4/255).
+     O giz é sorteado por contador: `quadros_arena.py` zera o contador por pose para as 2 cores saírem iguais.
+   - `lutador.gd` escolhe o quadro como a `pose_livre` (esquiva → pouso → ar → corre → parado); rótulo P1–P4 em cima.
+   - Vídeo do jogo de verdade: `art/out/arena/arena_etapa3.mp4` (roteiro de botões em `game/arena/demo.gd`; gravar com
+     `game/override.cfg` temporário de 1920×1080 e `--write-movie`, ver o topo de `demo.gd`).
 4. **Combate** — golpes leves/pesados/aéreos e esquiva de cada bicho, com acerto, empurrão, porcentagem e lançamento; depois o kit (▼ ► ▲ ★).
 5. **Ferramentas de lapidar** — mostrar caixas de acerto, câmera lenta, boneco de treino, trocar de bicho na hora, ler números de novo sem reiniciar.
 
@@ -44,5 +56,6 @@ Pulo ≈ 3,9 blocos (tatu ≈ 3,5): todos sobem um nível com 1 pulo. Nocaute: s
 ## Como testar
 - Jogar: menu principal → ARENA DE TESTE. Quem aperta PULAR entra num boneco; START troca de bicho.
 - Autoteste (sem tela): `godot --headless --path game --fixed-fps 60 res://arena/arena.tscn -- --arena-teste`
-  → corrida, altura do pulo, sobe no andaime, ▼ desce, andaime → viga, pulos no ar, nocaute e volta, esquiva (×4 bichos) e empurrão.
+  → corrida, altura do pulo, sobe no andaime, ▼ desce, andaime → viga, pulos no ar, nocaute e volta, esquiva, quadro
+  de cada estado (×4 bichos) e empurrão: **0 falhas em 53**.
 - Captura: `xvfb-run -a godot --path game res://arena/arena.tscn -- --arena-foto=saida.png [--debug]`.

@@ -62,8 +62,8 @@ def cidade():
     """Silhuetas longe: fábricas de telhado serrilhado e prédios em obra, numa linha bem abaixo da laje."""
     out, base = [], 330
     rnd = random.Random(7)
-    x = -1500
-    while x < 1500:
+    x = -2000
+    while x < 2000:
         w, h = rnd.uniform(150, 260), rnd.uniform(160, 330)
         if rnd.random() < 0.55:                           # fábrica
             n = 3
@@ -84,7 +84,7 @@ def cidade():
                 out.append(f'<rect x="{r(x + 8)}" y="{r(base - h + j * 46)}" width="{r(w * 0.8 - 16)}" height="5" '
                            f'fill="{LONGE2}"/>')
         x += w + rnd.uniform(20, 90)
-    out.append(f'<rect x="-1600" y="{base}" width="3200" height="900" fill="{LONGE}"/>')
+    out.append(f'<rect x="-2100" y="{base}" width="4200" height="900" fill="{LONGE}"/>')
     return "".join(out)
 
 
@@ -111,7 +111,7 @@ def guindaste_longe():
 
 
 def fundo():
-    return ceu(-1600, -1300, 3200, 2400) + nuvens() + guindaste_longe() + cidade()
+    return ceu(-2100, -1400, 4200, 2600) + nuvens() + guindaste_longe() + cidade()   # cobre o retângulo de nocaute
 
 
 # ---------------------------------------------------------------- nível 1: a laje do prédio (sólida)
