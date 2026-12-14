@@ -5,8 +5,13 @@
 arte nova (adesivo). O jogo antigo fica como está. Objetivo: **lapidar o combate**; depois decidir o que aproveitar do antigo.
 
 ## Regras desta frente
-- **Isolado:** modo novo `ARENA DE TESTE` em `game/arena/`. Não usa `robot.gd`, `canteiro`, peças, itens nem `.lvl`.
-  Do antigo só entra a camada de entrada (`PlayerInput`, quem é qual controle) e a fonte. Nada do antigo é apagado.
+- **Isolado:** modo novo `ARENA DE TESTE` em `game/arena/` (menu principal → ARENA DE TESTE). Não usa `robot.gd`,
+  `canteiro`, peças, itens nem `.lvl`. Nada do antigo é apagado.
+- **Pode reaproveitar do antigo (usuário, 2026-12-14):** o HUD (adaptado, com as barras de habilidade), os mesmos
+  botões do controle com funções novas e o resto que servir, no jeito de laboratório. **Fica de fora por enquanto:**
+  spells, modificação de mapa, destruição de mapa e os mapas antigos.
+- **Botões:** PULAR = pulo · LEVE (hammer) · PESADO (heavy) · ESQUIVA (dodge) · ESPECIAL (item, era a engenhoca) +
+  direção · START = trocar de bicho (só na arena) · VOLTAR = sai · F1 = caixas e números.
 - **Números em `data/`:** mapa em `data/arena_teste/mapa.json`; corpo e golpes de cada bicho em `data/bichos/<id>.json`
   (o tatu já tem; capivara, ariranha e tamanduá ganham o seu, tirados dos números aprovados nos vídeos).
 - **Mesma simulação dos vídeos:** o lutador da Godot roda por tick (60/s) com as mesmas regras do `animatic.py`/`kit_anim.py`
@@ -16,7 +21,7 @@ arte nova (adesivo). O jogo antigo fica como está. Objetivo: **lapidar o combat
 
 ## Etapas (cada uma: commit + push + o que o usuário vê)
 1. **Prancha do mapa** — `art/src/cenarios/arena_teste.py` → `art/out/cenarios/arena_teste_prancha.png`. *Entregue; aguarda aprovação.*
-2. **Esqueleto jogável** — modo novo no menu; mapa (laje sólida, 2 andaimes e viga atravessáveis, descer com ▼);
+2. **Esqueleto jogável** *(feito, 0 falhas em 37 verificações do autoteste)* — modo novo no menu; mapa (laje sólida, 2 andaimes e viga atravessáveis, descer com ▼);
    4 bichos andando, pulando (1 pulo no ar; ariranha 2), caindo, nocaute e volta; câmera que enquadra todos. Formas simples
    até o mapa ser aprovado.
 3. **Arte no jogo** — camadas do mapa (`arena_teste.py camadas`) e quadros de movimento dos 4 bichos (parado, corre, pulo, queda, pouso).
@@ -31,3 +36,9 @@ arte nova (adesivo). O jogo antigo fica como está. Objetivo: **lapidar o combat
 | 3 | viga pendurada na grua | atravessável | 6 blocos | 6 blocos acima |
 
 Pulo ≈ 3,9 blocos (tatu ≈ 3,5): todos sobem um nível com 1 pulo. Nocaute: sair do retângulo `ko`.
+
+## Como testar
+- Jogar: menu principal → ARENA DE TESTE. Quem aperta PULAR entra num boneco; START troca de bicho.
+- Autoteste (sem tela): `godot --headless --path game --fixed-fps 60 res://arena/arena.tscn -- --arena-teste`
+  → corrida, altura do pulo, sobe no andaime, ▼ desce, andaime → viga, pulos no ar, nocaute e volta, esquiva (×4 bichos) e empurrão.
+- Captura: `xvfb-run -a godot --path game res://arena/arena.tscn -- --arena-foto=saida.png [--debug]`.

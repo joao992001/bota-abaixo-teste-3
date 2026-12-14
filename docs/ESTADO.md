@@ -9,7 +9,7 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 permissão do usuário, a cada vez. Se este texto não fala do kit da capivara, você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**NOVO (2026-12-14): ARENA DE TESTE no jogo.** O usuário pediu os 4 bichos NO JOGO, num modo de teste isolado, feito do zero (mapa puro de 3 níveis, sem destruição/spells/engenhoca), para lapidar o combate. Plano e etapas: `docs/revisoes/arena_teste_combate.md`. Etapa 1 (prancha do mapa `art/out/cenarios/arena_teste_prancha.png`) entregue, aguarda aprovação; etapa 2 (esqueleto jogável em `game/arena/`) em andamento. O "Nada no jogo" abaixo vale para o jogo antigo.
+**NOVO (2026-12-14): ARENA DE TESTE no jogo.** O usuário pediu os 4 bichos NO JOGO, num modo de teste isolado, feito do zero (mapa puro de 3 níveis, sem destruição/spells/engenhoca), para lapidar o combate. Plano e etapas: `docs/revisoes/arena_teste_combate.md`. Etapa 1 (prancha do mapa `art/out/cenarios/arena_teste_prancha.png`) entregue, aguarda aprovação; etapa 2 (esqueleto jogável em `game/arena/`, menu → ARENA DE TESTE) FEITA: 4 bichos andando, pulando, esquivando, andaime/viga atravessáveis, nocaute, HUD do jogo adaptado (especiais ▼►▲ + barrinha do SUPER). Autoteste 0 falhas. Próxima: etapa 3 (arte) após aprovar a prancha, e etapa 4 (golpes). O "Nada no jogo" abaixo vale para o jogo antigo.
 
 **Frente atual: COMBATE e ANIMAÇÃO dos bichos, só em VÍDEO** (capivara pronta; ariranha em design). O manual único dessa frente é
 `docs/manuais/combate_animacao.md`. Ele traz as regras do usuário, o checklist de entrega, o mapa de arquivos, os
@@ -107,7 +107,7 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - o nome da ariranha. Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
-**ÚLTIMO (2026-12-14): ARENA DE TESTE começou** — prancha do mapa "Laje de teste" (3 níveis) e plano em `arena_teste_combate.md`.
+**ÚLTIMO (2026-12-14): ARENA DE TESTE etapa 2 feita** (esqueleto jogável, autoteste 0 falhas). **Antes: ARENA DE TESTE começou** — prancha do mapa "Laje de teste" (3 níveis) e plano em `arena_teste_combate.md`.
 
 **ÚLTIMO (2026-12-14): golpes do tamanduá APROVADOS ("Prossiga")**, com o cabo 52; prancha de design refeita com o cabo novo. Começa o vídeo.
 

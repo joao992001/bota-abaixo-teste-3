@@ -1,11 +1,13 @@
 {
  "nota": "Números do TATU-BOLA (2026-12-14), iguais ao vídeo aprovado tatu_demo.mp4 e às fichas (art/src/personagens/tatu_anim.py e fichas_tatu.py; doc docs/revisoes/golpes_tatu.md). Mesmo formato do data/golpes.json: tempos em ticks de 1/60 s; força = forca + %×forca_por. Caixas em px relativos à pegada do bicho virado para a direita (x à frente, y para baixo, 0 = chão). caixa_ponta = [distância ao longo da britadeira, raio]. passo = {tick do golpe: px à frente}. NADA NO JOGO: o jogo só lê este arquivo quando o usuário liberar. No kit, 'peso' diz se o acerto conta como leve ou pesado (armadura e barrinha), não o botão: o kit é ESPECIAL + direção e o Terremoto é leve + pesado com a barrinha cheia. A recarga do pesado (66 t) vale para os 3 pesados.",
  "corpo": {
+  "nome": "Tatu-bola",
   "largura_empurrao": 48.0,
   "corrida_max": 480.0,
   "pulo_mult": 0.92,
   "pulos_no_ar": 1,
   "voa_menos": 0.8,
+  "voa_mult": 0.8,
   "esquiva": "vira bola e rola",
   "armadura": "nos golpes marcados, o leve do rival dá dano mas não o para nem empurra"
  },

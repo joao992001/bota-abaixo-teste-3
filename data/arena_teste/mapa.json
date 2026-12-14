@@ -3,14 +3,71 @@
   "nome": "LAJE DE TESTE",
   "bloco": 64,
   "solidos": [
-    {"id": "laje", "x0": -576, "x1": 576, "y": 0, "esp": 48}
+    {
+      "id": "laje",
+      "x0": -576,
+      "x1": 576,
+      "y": 0,
+      "esp": 48
+    }
   ],
   "atravessaveis": [
-    {"id": "andaime_esq", "tipo": "andaime", "x0": -512, "x1": -256, "y": -192},
-    {"id": "andaime_dir", "tipo": "andaime", "x0": 256, "x1": 512, "y": -192},
-    {"id": "viga", "tipo": "viga", "x0": -192, "x1": 192, "y": -384}
+    {
+      "id": "andaime_esq",
+      "tipo": "andaime",
+      "x0": -512,
+      "x1": -256,
+      "y": -192
+    },
+    {
+      "id": "andaime_dir",
+      "tipo": "andaime",
+      "x0": 256,
+      "x1": 512,
+      "y": -192
+    },
+    {
+      "id": "viga",
+      "tipo": "viga",
+      "x0": -192,
+      "x1": 192,
+      "y": -384
+    }
   ],
-  "spawns": [[-416, 0], [416, 0], [-160, 0], [160, 0]],
-  "ko": {"esq": -1408, "dir": 1408, "cima": -1152, "baixo": 704},
-  "camera": {"zoom_min": 0.85, "zoom_max": 1.35, "margem": 320, "centro_y": -170}
+  "spawns": [
+    [
+      -416,
+      0
+    ],
+    [
+      416,
+      0
+    ],
+    [
+      -160,
+      0
+    ],
+    [
+      160,
+      0
+    ]
+  ],
+  "ko": {
+    "esq": -1408,
+    "dir": 1408,
+    "cima": -1152,
+    "baixo": 704
+  },
+  "camera": {
+    "zoom_min": 0.8,
+    "zoom_max": 1.2,
+    "margem": 160,
+    "sempre_ve": [
+      -640,
+      -440,
+      640,
+      80
+    ],
+    "nota_camera": "sempre_ve = retângulo [x0,y0,x1,y1] que a câmera nunca corta (laje, andaimes, viga e o gancho); depois enquadra quem estiver fora dele."
+  }
 }

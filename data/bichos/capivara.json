@@ -1,0 +1,12 @@
+{
+  "nota": "Corpo do bicho para a ARENA DE TESTE (2026-12-14). Golpes entram na etapa 4. Fonte: capivara: kit e golpes aprovados em data/golpes.json + especial_capivara.md; corpo = régua do elenco (elenco_bichos.md)",
+  "corpo": {
+    "nome": "Capivara",
+    "largura_empurrao": 44.0,
+    "corrida_max": 576.0,
+    "pulo_mult": 1.0,
+    "pulos_no_ar": 1,
+    "voa_mult": 1.0,
+    "esquiva": "padrão (esquiva aprovada da capivara)"
+  }
+}

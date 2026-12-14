@@ -1,0 +1,12 @@
+{
+  "nota": "Corpo do bicho para a ARENA DE TESTE (2026-12-14). Golpes entram na etapa 4. Fonte: ariranha_anim.py (RUN_ARI, PULOS_AR, VOA_MAIS, LARG), aprovado no vídeo ariranha_demo.mp4",
+  "corpo": {
+    "nome": "Ariranha",
+    "largura_empurrao": 46.0,
+    "corrida_max": 704.0,
+    "pulo_mult": 1.0,
+    "pulos_no_ar": 2,
+    "voa_mult": 1.15,
+    "esquiva": "padrão"
+  }
+}

@@ -6,7 +6,7 @@ const Kit := preload("res://ui/kit.gd")
 const Obra := preload("res://ui/obra.gd")
 const RobotVis := preload("res://player/robot_visual.gd")
 
-const MENU_ITEMS := ["JOGAR", "LABORATÓRIO", "COMO JOGAR", "OPÇÕES", "SAIR"]
+const MENU_ITEMS := ["JOGAR", "LABORATÓRIO", "COMO JOGAR", "OPÇÕES", "ARENA DE TESTE", "SAIR"]
 const PAUSE_ITEMS := ["CONTINUAR", "REINICIAR PARTIDA", "MENU PRINCIPAL"]
 const STAR_GOALS := [3, 5, 7]
 
@@ -69,7 +69,10 @@ func update(dt: float) -> void:
 					1: main.lab.start(_who_confirmed())
 					2: main.state = S.HOWTO
 					3: main.state = S.OPTIONS
-					4: main.get_tree().quit()
+					4:   # combate novo, modo isolado (game/arena/, docs/revisoes/arena_teste_combate.md)
+						ArenaDados.primeiro_dev = _who_confirmed()
+						main.get_tree().change_scene_to_file("res://arena/arena.tscn")
+					5: main.get_tree().quit()
 		S.MODES:
 			var modes: Array = main.demo.cfg["modos"]
 			mode_sel = posmod(mode_sel + move_h(), modes.size())
