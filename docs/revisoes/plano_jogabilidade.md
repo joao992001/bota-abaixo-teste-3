@@ -80,7 +80,7 @@ Proposta:
 
 | # | Pergunta | Minha recomendação | Etapa |
 |---|---|---|---|
-| D1 | Os vídeos são gabarito de física ou só de desenho? | **De desenho e de "como deve parecer".** A física é da arena. O teste de paridade (94 conferências) vale até o fim da J2 e depois vira teste de regras: quem acerta quem, em que ordem, com que %. Não confere mais a posição ao pixel. | J0, J2 |
+| D1 | Os vídeos são gabarito de física ou só de desenho? | **De desenho e de "como deve parecer".** A física é da arena. O teste de paridade (94 conferências) vale até o fim da J2 e depois vira teste de regras: quem acerta quem, em que ordem, com que %. Não confere mais a posição ao pixel. | J2 (no fim) |
 | D2 | Os corpos se atravessam? | **Sim, sempre.** Só no chão, com os dois parados e um em cima do outro, eles se afastam devagar (1 px/tick) para um não esconder o outro. O passo do golpe não para mais no rival. | J4 |
 | D3 | SUPER: folga ou botão próprio? | **Folga de 4 ticks, em qualquer ordem, sem botão novo.** O leve sai na hora. Se o pesado chega a tempo (barra cheia, leve ainda no preparo), o leve vira SUPER. Nenhum atraso no leve. | J3 |
 | D4 | Virar no aperto? | **Sim.** Segurar para trás + golpe vira o bicho e bate para o novo lado (no chão). É ler ao pé da letra a bíblia §1, "a direção na hora do botão". No ar, não vira (golpe para trás no ar fica para depois). | J3 |
@@ -98,7 +98,7 @@ Toda etapa termina assim:
 3. commit;
 4. relatório curto com 1 pergunta.
 
-### J0: medir antes de mexer (pequena; precisa da D1)
+### J0: medir antes de mexer (pequena; não precisa de decisão)
 - **Objetivo:** ter números de "hoje" para comparar e um teste que mede sensação, não só igualdade com o vídeo.
 - **Muda:**
   - `autoteste.gd` ganha o grupo `sensacao`. As 94 conferências de hoje ficam no grupo `paridade`.
@@ -280,9 +280,9 @@ Toda etapa termina assim:
 ## 6. Ordem e dependências
 ```
 J0 medir ─ J1 impacto ─ J2 um só sistema ─ J3 entrada ─ J4 corpos ─ J5 ritmo ─ J6 choque ─ J7 encadear ─ J8 caixa ─ J9 animação ─ J10 playtest
-(D1)        (D5 no F6)   (paridade 94/94)   (D3, D4)    (D2)        (D6, D7)   (D8)        (D9)
+—           (D5 no F6)   (D1 no fim)        (D3, D4)    (D2)        (D6, D7)   (D8)        (D9)
 ```
-- **J0 e J1 não mexem em regra:** podem começar assim que a D1 for respondida.
+- **J0 e J1 não mexem em regra:** começam já, sem decisão. A D1 só é perguntada no fim da J2.
 - **O tamanduá** espera a J2, para nascer já no sistema único (senão é o 4º motor a refazer).
 - **O jogo principal (Derruba)** não muda neste plano. A arena é o laboratório: o que for aprovado aqui vira outro plano
   para `robot.gd`.
@@ -314,3 +314,64 @@ J0 medir ─ J1 impacto ─ J2 um só sistema ─ J3 entrada ─ J4 corpos ─ J
   mostra e estão marcados com a fonte.
 - Não achei fonte escrita para "corpos que se atravessam" no Brawlhalla e no Rivals.
 - A busca não confirmou a fórmula exata do Smash Ultimate. Usei só o exemplo de 15% e o teto.
+
+## 9. Prompt para o chat que executa (copiar e colar)
+```
+Você vai EXECUTAR o plano de jogabilidade da arena de teste do Bota-Abaixo, etapa por etapa.
+
+PREPARO (antes de tudo)
+1. Ramo de trabalho: claude/brave-planck-brqeyk (espelho: claude/dreamy-franklin-lu4is0).
+   git fetch origin && git checkout claude/brave-planck-brqeyk && git pull --ff-only.
+   Outros chats usam o mesmo ramo: dê fetch antes de começar e antes de cada push.
+2. Leia, nesta ordem: CLAUDE.md; docs/COMO_TRABALHAR.md; o "▶ Retomar aqui" de docs/ESTADO.md;
+   docs/revisoes/plano_jogabilidade.md INTEIRO (é o seu roteiro); docs/revisoes/relatorio_jogabilidade_arena.md;
+   docs/revisoes/biblia_combate.md §1–§7. Carregue a skill controle-do-robo (e audio na J1).
+3. Godot 4.7.1 está em /usr/local/bin/godot. Numa máquina nova, rode antes:
+   godot --headless --path game --import   (sem isso dá "Could not find type ArenaLutador").
+   Linha de base: godot --headless --path game --fixed-fps 60 res://arena/arena.tscn -- --arena-teste
+   → tem que dar 94/94 PASS. Se não der, pare e me conte antes de mexer.
+
+REGRAS DO USUÁRIO (valem o tempo todo)
+- "Não mude uma linha do plano aprovado sem me perguntar." O plano só está aprovado nas partes que não mudam regra
+  (J0, J1 e a refatoração J2). As decisões D1–D9 (§3 do plano) mudam regra: pergunte CADA UMA na etapa dela,
+  uma pergunta por relatório, com a recomendação do plano. Sem "sim", não implemente aquela regra.
+- Só a arena de teste (game/arena/, data/ e o que o plano cita). Não mexa no jogo antigo nem no Derruba.
+  O tamanduá espera a J2 terminar.
+- Números ficam em data/ (controller.json, golpes.json, bichos/*.json), nunca fixos no código.
+- Controle responsivo vem antes de animação. Nada de IA de imagem/áudio. Sons novos só com tools/sfxforge.py.
+- Não diga que funciona sem rodar. Se gravar vídeo ou captura, abra e olhe os quadros antes de mandar, e não mande
+  vídeo que pareça igual ao anterior.
+- Relatório ao usuário: português simples, até 15 linhas, terminando com UMA pergunta. Ele fala por voz.
+- Sem PR. Não crie ferramenta antes de precisar.
+
+ORDEM DE EXECUÇÃO (detalhes de cada etapa no §4 do plano)
+- J0 medir: grupo "sensacao" no autoteste (os 8 casos do §4), grupo "paridade" com os 94 de hoje, registro de
+  "aperto perdido" no F1. Preencha a coluna "hoje" da tabela do §5 com números medidos pelo jogo. Commit.
+- J1 impacto (só soma, a paridade fica 94/94): som, quem apanha treme, tremor de tela + coice no pesado (desligável),
+  vibração, rastro do golpe, clarão, F6 troca 3 perfis de congelada (atual 2/6 · média 4/9 · forte 5/12, em
+  controller.json). Exporte o executável (tools/exportar.sh) para o usuário jogar.
+  → PERGUNTA ao usuário: qual perfil de congelada ficou melhor (D5)?
+- J2 sistema único de golpe: fase_atual/acertou_atual/pode_cancelar(acao) no lutador.gd + janelas em
+  regras_golpe.janelas; os 3 bicho_*.gd perguntam ao lutador. PROVA: paridade 94/94 antes e depois.
+  → PERGUNTA: D1 (aposentar a paridade e ficar com testes de regras).
+- J3 entrada → pergunte D3 (SUPER com folga) e depois D4 (virar no aperto), uma de cada vez. Os itens que não mudam
+  regra (buffer parado na congelada, "recarregando" não gasta aperto, ângulo do analógico, toque curto) já podem ir.
+- J4 corpos (D2) · J5 ritmo (D6, D7; a finta já está aprovada) · J6 choque (D8) · J7 encadear no erro (D9) ·
+  J8 caixa por pose · J9 animação · J10 playtest (skill playtest).
+
+FIM DE CADA ETAPA
+1. teste só da parte mexida (a bateria completa da arena 1x no fim da etapa);
+2. confira com F1 (caixas), F2 (câmera lenta) e F3 (boneco);
+3. atualize a tabela do §5 com o número novo e o "▶ Retomar aqui" de docs/ESTADO.md (onde parou e o próximo passo);
+4. uma linha em docs/decisoes.md para cada decisão que o usuário tomar;
+5. antes do commit: git checkout -- art/out/.jobs.json art/src/__pycache__/  (png/mp4 em art/out: git add -f);
+6. commit terminando com:
+   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+   Claude-Session: <o link da SUA sessão>
+7. git push origin claude/brave-planck-brqeyk
+   git push origin claude/brave-planck-brqeyk:claude/dreamy-franklin-lu4is0
+8. relatório curto + 1 pergunta.
+
+COMECE AGORA pela J0 e siga para a J1 sem esperar. A primeira pergunta ao usuário só vem no fim da J1 (perfil de
+congelada).
+```
