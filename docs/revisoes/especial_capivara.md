@@ -1,51 +1,73 @@
-# Especial da capivara — PROPOSTA (2026-12-14)
+# Kit da capivara — especiais + SUPER (definição, 2026-12-14)
 
-Pedido do usuário: cada bicho tem uma **barrinha que enche durante a luta**; cheia, solta um golpe que **só aquele bicho
-tem**. Ele é usado várias vezes por luta, como o Super do Brawl Stars. Cada bicho tem um tipo diferente de interação.
+**Decidido pelo usuário (2026-12-14):**
+- **Botão ESPECIAL + direção = golpes que só aquele bicho tem.**
+  - Para a capivara: ▼ baixo = Tchibum, ► lado = "sai girando, deslizando na água", ▲ cima = o jato d'água.
+- **O Marretão é o especial da barrinha** (o SUPER).
+- **O Ofurô sai,** porque todas as direções já têm golpe.
+- **A ENGENHOCA** (o item da caixa, que usava o botão de especial) é da versão anterior: **fica em espera** e decide depois.
 
-Prancha: `art/out/personagens/especial_capivara.png` (gerador `art/src/personagens/especial.py`, design C).
-É só proposta: nada vai para o jogo nem para `data/golpes.json` antes da escolha. Os números abaixo são de partida.
+Prancha: `art/out/personagens/kit_capivara.png` (`python3 art/src/personagens/especial.py`).
+Prancha das 3 propostas de antes: `especial_capivara.png` (`... especial.py propostas`).
 
-## 1. A barrinha (igual para todos os bichos)
-- **Como enche:** dando golpe (leve +10%, pesado +20%) e um pouco apanhando (+5%). Assim quem está perdendo também
-  chega lá. Não enche sozinha com o tempo.
-- **Meta:** 2 a 4 especiais por luta para cada jogador. O número exato sai jogando, no Laboratório.
-- **Cheia:** fica amarela, brilha e toca um "plim". Fica embaixo da setinha P1–P4, então todo mundo vê quem tem
-  especial pronto (caos legível).
-- **Botão:** leve + pesado juntos (X+Y no controle, F+R no teclado). Não precisa de botão novo e não mexe na
-  ENGENHOCA, que continua no botão de especial.
-  - Alternativa: um botão novo no ombro (RB). Ponto contra: o teclado dividido fica com uma tecla a mais.
-- **Quando zera:** não zera quando o bicho cai; usar o especial esvazia tudo.
-- **Nome que o jogador vê:** a decidir. "Especial" já é o nome do botão da engenhoca; sugestão: SUPER.
+Números de partida, em ticks de 1/60 s. Eles vão para `data/golpes.json` só quando o combate puder mudar; até lá,
+ficam no vídeo. Nada disto está no jogo.
 
-## 2. Três opções para a capivara (escolher 1)
+## 1. Controles
 
-| | Tipo | O que faz | Como escapar |
-|---|---|---|---|
-| **A · TCHIBUM!** (mergulho) — **recomendo** | surpresa / chegar perto | Pula de cabeça numa poça que aparece no chão e nada escondida até 40 t. Fica de fora só olho, orelha e capacete, como capivara de verdade. Nenhum golpe pega nesse tempo. Ao soltar o botão, estoura para cima com a marreta e joga quem está em cima para o alto. No ar, mergulha na diagonal até o chão. | A poça tem a cor do jogador: é só pular fora. Depois do estouro, 20 t parada. Perigo do cenário pega. |
-| **B · OFURÔ** (calmaria) | defesa / contra-ataque | Senta numa tina de água quente, com laranjinha na cabeça, e fica parada até 50 t. Quem bater na tina quica longe (BOING!) e fica preso. Enquanto isso, desamassa −8%. | Não bater: esperar. A tina não protege de cenário nem de engenhoca. |
-| **C · MARRETÃO** (marreta gigante) | área / força bruta | A cabeça da marreta incha 2,4× por 24 t, e o chão mostra com listras onde vai cair. Uma pancada enorme na frente: lança longe e quebra blocos. | Sair da área listrada. Quem errar fica 40 t parada, e quem desviou pune. |
+|  | pulo | leve | pesado | esquiva | **ESPECIAL + direção** | **SUPER** (barrinha cheia) |
+|---|---|---|---|---|---|---|
+| controle | A | X | Y | RB | LB | X+Y |
+| teclado P1 | Espaço | F | R | Shift | G | F+R |
+| teclado P2 | L | K | I | O | J | K+I |
 
-**Por que a A:**
-- Dá à capivara o que ela não tem: chegar de surpresa. Hoje ela é pesada e de perto.
-- É o jeito do bicho: a capivara nada com só os olhos e o nariz de fora.
-- O contrajogo é visível.
-- Não repete nenhum golpe que já existe.
+Sem direção = para a frente (regra da bíblia §1), então sai o Redemoinho.
 
-**Por que não as outras:**
-- B tem muito a cara da capivara, mas contra-ataque com 4 jogadores vira "todo mundo ignora a capivara por 1 s".
-- C parece "um golpe maior", e o Terremoto (fase 2 da bíblia) já ocupa a área no chão.
+## 2. Os golpes
 
-## 3. Cada bicho, um tipo diferente (só ideias, para mostrar o sistema)
-- tatu (britadeira): vira bola e quica pelo mapa;
-- ariranha (chave): chama a família, e 2 ariranhas pequenas atravessam a tela;
-- tamanduá (pá): a língua puxa um rival para perto (agarrão);
-- lobo-guará (picareta): salto gigante e cai cravando.
+| Golpe | Entrada | prep | ativo | volta | dano | arremesso | recarga | papel |
+|---|---|---|---|---|---|---|---|---|
+| **▼ Tchibum** | especial ▼ | 10 (pula e mergulha) | escondida enquanto segura, até 40, anda 5 px/t; estouro 4 | 20 | 8% | 85° médio-forte (para cima) | 240 (4 s) | chegar de surpresa por baixo |
+| **► Redemoinho** | especial ► ou sem direção | 6 | 24, gira deslizando 10 px/t (~4 blocos); batidas no t 0, 8 e 16 | 14 (escorrega) | 2 + 2 + 4% | as 2 primeiras prendem (atordoa 10, arrasta junto); a 3ª lança 30° médio | 150 (2,5 s) | atravessar; voltar ao mapa pelo lado |
+| **▲ Gêiser** | especial ▲ | 5 (poça borbulha) | jato 6 (acerta) + sobe 12 a ~18 px/t (~3,5 blocos) | cai livre; pode atacar e esquivar | 6% | 80° médio | 180 (3 s) | subir; voltar ao mapa |
+| **★ Marretão** (SUPER) | leve + pesado juntos, barrinha cheia | 24 (incha; o chão mostra a área) | 4: área de 3 blocos à frente | 40 (parada) | 18% | 45° forte | gasta a barrinha toda | área, força bruta; quebra os blocos da área |
 
-Se a capivara ficar com o mergulho, nenhum outro bicho mergulha. Cada um se decide quando chegar a vez dele.
+**Regras dos especiais (golpes do bicho):**
+- Não usam a barrinha. Cada um tem **recarga própria** e um ícone no HUD que fica apagado enquanto recarrega.
+- **Tchibum:**
+  - Escondida, golpe e pisão de bicho não pegam; o cenário pega (fogo, TNT, buraco).
+  - A poça não passa de parede nem sai da borda da plataforma.
+  - No ar, desce de cabeça na diagonal até o chão e entra na poça.
+- **Redemoinho:**
+  - No ar, vai reto para o lado, sem cair durante o giro.
+  - Se bater de frente com uma marreta, faz CLANG e o giro acaba (§6 da bíblia).
+- **No ar, 1 especial por pulo** (Redemoinho ou Gêiser). Volta ao pousar, como a esquiva aérea.
+- Valem as proteções da bíblia §5: no máximo 3 acertos garantidos, e ser lançado devolve a esquiva aérea.
 
-## 4. Depois da escolha (plano, sem começar)
-1. Pôr o especial escolhido no animatic com tempos por tick, em `golpes.json`, quando o combate puder mudar.
-2. Fazer um vídeo antes × depois numa cena do piloto.
-3. Rodar as garantias de combo.
-4. Só então levar para o jogo, junto com a fatia vertical (E2), com a OK do usuário.
+**Regras do SUPER (Marretão):**
+- **A barrinha enche:**
+  - dando golpe: leve +10%, pesado +20%;
+  - acertando especial: +10% por uso;
+  - apanhando: +5%.
+- Não enche com o tempo e não zera quando o bicho cai.
+- Cheia, fica amarela, brilha e toca "plim". Fica embaixo da setinha P1–P4, então todo mundo vê.
+- **No preparo do Marretão, levar golpe não para o golpe** (ela leva o dano). Sem isso, gastar a barrinha e perder o
+  golpe seria frustrante. A saída de quem está perto é sair da área listrada.
+- Por enquanto só no chão.
+- A meta é 2 a 4 Marretões por luta para cada jogador; o número certo sai jogando.
+
+## 3. Os outros bichos (só para mostrar o sistema)
+Cada bicho terá 3 especiais por direção e 1 SUPER do seu jeito. Ninguém repete a "água" da capivara. Ideias de antes:
+- tatu: bola que quica;
+- ariranha: a família atravessa a tela;
+- tamanduá: a língua puxa um rival;
+- lobo-guará: salto gigante.
+
+## 4. Próximo passo (aguarda OK)
+1. Animar os 4 golpes tick a tick no vídeo, do mesmo jeito dos golpes do piloto, começando pelo Tchibum.
+2. Fazer as fichas com os números acima.
+3. Depois de aprovados no vídeo, levá-los a `golpes.json` e rodar as garantias.
+
+## Histórico
+- 2026-12-14, proposta 1: barrinha + 3 opções de especial único (A Tchibum, B Ofurô, C Marretão).
+- O usuário reorganizou: as opções A e C ficam, B sai, entram o golpe de lado e o Gêiser.

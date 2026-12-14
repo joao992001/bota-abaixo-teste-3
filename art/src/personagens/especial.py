@@ -3,7 +3,8 @@
 Design C ("adesivo"). Cada opção em 3 quadros (preparo · ativo · resultado). Só proposta: nada disto vai para o jogo
 nem para data/golpes.json antes da escolha do usuário.
 
-    python3 art/src/personagens/especial.py      → art/out/personagens/especial_capivara.png
+    python3 art/src/personagens/especial.py            → art/out/personagens/kit_capivara.png (kit escolhido)
+    python3 art/src/personagens/especial.py propostas  → art/out/personagens/especial_capivara.png (3 propostas)
 """
 import math
 import os
@@ -426,8 +427,253 @@ def prancha():
     return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>', defs), W, H
 
 
+# ================================================================ KIT (2026-12-14, pedido do usuário)
+# Botão ESPECIAL + direção = golpes da capivara (com recarga, sem barrinha); barrinha cheia = SUPER Marretão.
+def lamina(x0, x1, seed=1):
+    """Lâmina d'água no chão (onde ela desliza)."""
+    rnd = random.Random(seed)
+    top = " ".join(f"L{x:.0f},{-2.5 - rnd.uniform(0, 2.2):.1f}" for x in range(int(x0) + 6, int(x1), 8))
+    return (f'<path d="M{x0},2 L{x0 + 4},-1.5 {top} L{x1},-1 L{x1},2 Z" fill="{AGUA}" opacity="0.95"/>'
+            f'<path d="M{x0 + 10},-1.2 H{x1 - 10}" stroke="{AGUA_L}" stroke-width="1.2" stroke-dasharray="7 6"/>')
+
+
+def redemoinho_arcos(cx, cy, frente):
+    """Anéis d'água em volta do corpo: metade de trás (antes do boneco) ou da frente (depois)."""
+    o = ""
+    for i, (dy, rx, ry, w) in enumerate(((-10, 36, 8, 4.0), (-34, 40, 9, 3.4), (-58, 34, 8, 2.8))):
+        sweep = "0,1" if frente else "0,0"
+        y = cy + dy
+        o += (f'<path d="M{cx - rx},{y} A{rx},{ry} 0 {sweep} {cx + rx},{y}" stroke="{AGUA if frente else AGUA_D}" '
+              f'stroke-width="{w}" fill="none" stroke-linecap="round" opacity="{0.95 if frente else 0.6}"/>')
+    return o
+
+
+GIRA_PREP = {"lean": 18, "sq": 0.86, "dy": 5, "tool": (20, -34, -8), "feet": [(-12, 0, 0), (13, 0, 0)], "face": "brilho",
+             "ear": 18}
+GIRA = {"lean": 8, "sq": 0.94, "dy": 2, "tool": (22, -40, 0), "feet": [(-10, 0, 10), (12, 0, -6)], "face": "grito", "ear": -26,
+        "ghosts": [(-22, -42, 180, 0.55), (-6, -36, 140, 0.3), (8, -52, 40, 0.3)]}
+FREIA = {"lean": -14, "sq": 0.9, "dy": 3, "tool": (14, -30, 30), "feet": [(-8, 0, 0), (19, 0, -12)], "face": "satisfeito",
+         "ear": 24}
+PRESO = dict(C.POSES["parado"], lean=-16, face="apanha", ear=26)
+GEI_PREP = dict(C.POSES["pouso"], face="forca", ear=-24, fx=[])
+GEI_SOBE = {"air": -118, "sq": 1.16, "lean": 0, "tool": (2, -58, -92), "tool_back": True, "feet": [(-5, 0, 14), (5, 0, -12)],
+            "face": "grito", "ear": -30, "look": (0.5, -1.8)}
+GEI_POUSO = dict(C.POSES["pouso"], face="satisfeito", fx=[])
+
+
+def redemoinho_1():
+    o = chao(-110, 110) + lamina(-40, 40, 2)
+    o += gotas(0, 0, 9, 10, 26, -170, -10, 21)
+    o += bon(GIRA_PREP, AZUL, -30, 0)
+    o += seta(10, -92, 80, -92, AZUL, 3.2)
+    o += txt(45, -100, "vai girar para cá", 10, TITULO)
+    return o
+
+
+def redemoinho_2():
+    o = chao(-110, 110) + lamina(-110, 10, 3)
+    o += gotas(8, -4, 8, 8, 22, -160, -100, 8)
+    o += linhas_vel([(-100, -30, -70, -30), (-104, -50, -78, -50), (-96, -70, -76, -70)], INK, 0.45, 1.8)
+    o += redemoinho_arcos(-42, 0, False)
+    o += bon(GIRA, AZUL, -42, 0)
+    o += redemoinho_arcos(-42, 0, True)
+    o += bon(PRESO, ROSA, 66, 0, fil="preso_borda", flip=True)
+    o += balao(28, -104, "TUM! TUM!", 18, AZUL, seed=5, estrela=False, k_txt=0.38)
+    return o
+
+
+def redemoinho_3():
+    o = chao(-110, 110) + lamina(-110, -10, 4)
+    o += gotas(-6, -2, 10, 8, 24, -120, -40, 13)
+    o += bon(FREIA, AZUL, -36, 0)
+    o += bon(RIVAL_VOA, ROSA, 70, -86, fil="preso_borda", flip=True, gira=-34)
+    o += linhas_vel([(36, -40, 50, -56), (46, -30, 62, -46)], INK, 0.5)
+    o += balao(36, -112, "PLAFT!", 15, AZUL, seed=3, k_txt=0.42)
+    return o
+
+
+def coluna(x, topo, larg=15):
+    return (f'<path d="M{x - larg - 5},2 Q{x - larg},{topo * 0.5:.0f} {x - larg * 0.7:.1f},{topo} Q{x},{topo - 9} '
+            f'{x + larg * 0.7:.1f},{topo} Q{x + larg},{topo * 0.5:.0f} {x + larg + 5},2 Z" fill="{AGUA}" opacity="0.93"/>'
+            f'<path d="M{x - 5},{topo + 8} Q{x - 7},{topo * 0.5:.0f} {x - 4},-2" stroke="{AGUA_L}" stroke-width="3" fill="none" '
+            f'stroke-linecap="round"/>')
+
+
+def geiser_1():
+    o = chao(-110, 110) + poca(-10, 30, AZUL)
+    o += "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{AGUA_D}" stroke-width="1.4"/>'
+                 for x, y, r in ((-34, -10, 2.6), (-28, -22, 2.0), (16, -12, 2.4), (24, -26, 1.8), (-4, -6, 1.6)))
+    o += bon(GEI_PREP, AZUL, -10, 0)
+    o += seta(54, -20, 54, -110, AZUL, 3.2)
+    o += txt(-10, 30, "a poça borbulha", 10, TITULO)
+    return o
+
+
+def geiser_2():
+    o = chao(-110, 110) + poca(-30, 30, AZUL)
+    o += coluna(-30, -116)
+    o += gotas(-30, -116, 12, 10, 30, -170, -10, 17)
+    o += bon(GEI_SOBE, AZUL, -30, 0)
+    o += bon(RIVAL_VOA, ROSA, 56, -64, fil="preso_borda", flip=True, gira=-20)
+    o += balao(16, -30, "XUÁ!", 14, AZUL, seed=6, k_txt=0.55)
+    return o
+
+
+def geiser_3():
+    o = chao(-110, 110) + poca(-62, 18, AZUL)
+    o += gotas(-62, -40, 12, 6, 40, 40, 140, 19)
+    o += (f'<rect x="6" y="-130" width="104" height="12" rx="3" fill="{C.WOOD}"/>'
+          f'<rect x="6" y="-121" width="104" height="3" fill="{C.WOOD_D}"/>')
+    o += '<path d="M-60,-20 Q-40,-200 40,-134" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" fill="none"/>'
+    o += bon(GEI_POUSO, AZUL, 52, -130)
+    o += txt(-30, 30, "volta para cima do mapa", 10, TITULO)
+    return o
+
+
+def tempo(x, y, segs, k=4.0):
+    """Linha do tempo em ticks: [(nome, ticks, cor)]."""
+    o, cx, baixo = "", x, False
+    for nome, t, cor in segs:
+        w = t * k
+        baixo = (not baixo) if w < 50 else False
+        o += f'<rect x="{cx:.0f}" y="{y}" width="{w:.0f}" height="26" fill="{cor}"/>'
+        o += f'<path d="M{cx:.0f},{y} v26" stroke="#ffffff" stroke-width="2"/>'
+        if w > 30:
+            o += C.label(cx + w / 2, y + 19, f"{t}", 17, "#ffffff" if cor in (VERM, AGUA_D, CINZA) else INK)
+        o += C.label(cx + w / 2, y + (66 if baixo else 48), nome, 15, TITULO)
+        cx += w
+    return o
+
+
+PREP_C, VERM, CINZA = "#f2c84b", "#d4504f", "#8a8f98"
+
+
+def chip(x, y, tecla, acao, cor="#ffffff", w=None):
+    w = w or 40 + 13 * len(tecla)
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="44" rx="22" fill="{cor}"/>'
+            + C.label(x + w / 2, y + 30, tecla, 22) + C.label(x + w / 2, y + 72, acao, 18, TITULO))
+
+
+def prancha_kit():
+    from papel import rough
+    from svg import doc
+    import piloto as P
+    V.usa("C")
+    lb, card, tb = C.label, C.card, C.text_block
+    W = 1920
+    CH = 560
+    y0 = 520
+    H = y0 + 4 * (CH + 20) + 10
+    titulo = lb(W / 2, 62, "KIT DA CAPI<tspan dx=\"5\">V</tspan>ARA — golpes especiais (proposta)", 44)   # Fredoka cola "IV" (lê "N")
+    b = [f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>',
+         lb(W / 2, 100, "Botão ESPECIAL + direção = os 3 golpes que só a capivara tem (com recarga). Barrinha cheia = "
+            "SUPER Marretão.", 22, TITULO, weight=500)]
+
+    # --- controles
+    b.append(card(30, 130, 1860, 370))
+    b.append(lb(60, 172, "CONTROLES", 26, TITULO, "start"))
+    cols = [("pulo", "A", "Espaço", "L"), ("leve", "X", "F", "K"), ("pesado", "Y", "R", "I"), ("esquiva", "RB", "Shift", "O"),
+            ("ESPECIAL|+ direção", "LB", "G", "J"), ("SUPER|barra cheia", "X+Y", "F+R", "K+I")]
+    b.append(lb(60, 236, "controle", 20, TITULO, "start") + lb(60, 286, "teclado P1", 20, TITULO, "start")
+             + lb(60, 336, "teclado P2", 20, TITULO, "start"))
+    for i, (acao, j, t1, t2) in enumerate(cols):
+        cx = 290 + i * 160
+        dest = i >= 4
+        if dest:
+            l1, l2 = acao.split("|")
+            b.append(lb(cx, 180, l1, 19, "#1d6b52") + lb(cx, 202, l2, 15, "#1d6b52", weight=500))
+        else:
+            b.append(lb(cx, 200, acao, 19, INK))
+        for r, v in enumerate((j, t1, t2)):
+            w = 30 + 14 * len(v)
+            b.append(f'<rect x="{cx - w / 2}" y="{212 + r * 50}" width="{w}" height="36" rx="18" '
+                     f'fill="{"#ffffff" if not dest else "#fff3c4"}"/>' + lb(cx, 237 + r * 50, v, 20))
+    b.append(tb(60, 400, ["Sem direção = para a frente (igual à bíblia): sai o Redemoinho.",
+                          "A ENGENHOCA (item da caixa) fica EM ESPERA; decide depois."], 19))
+    # rosa das direções
+    hx, hy = 1460, 330
+    b.append(f'<g transform="translate({hx},{hy}) scale(2.2)" filter="url(#adesivo)">{C.head_svg(AZUL, "brilho")}</g>')
+    b.append(seta(hx + 20, hy - 76, hx + 20, hy - 140, AZUL, 5) + lb(hx + 20, hy - 150, "▲ GÊISER", 24))
+    b.append(seta(hx + 20, hy + 64, hx + 20, hy + 120, AZUL, 5) + lb(hx + 20, hy + 150, "▼ TCHIBUM", 24))
+    b.append(seta(hx + 100, hy, hx + 180, hy, AZUL, 5) + lb(hx + 196, hy + 8, "► REDEMOINHO", 24, INK, "start"))
+    b.append(f'<rect x="{hx + 104}" y="{hy + 66}" width="300" height="48" rx="24" fill="{OURO}"/>'
+             + lb(hx + 254, hy + 98, "★ barra cheia: MARRETÃO", 21))
+
+    VA = AGUA_D
+    golpes = [
+        ("▼ TCHIBUM", "especial + baixo", [
+            "Pula de cabeça numa poça e nada escondida",
+            "enquanto segura o botão (até 40 t). Golpe",
+            "não pega nela; o cenário pega. Soltou:",
+            "estoura para cima e lança quem está em cima.",
+            "No ar: desce de cabeça até o chão.",
+            "8% · lança para cima (85°) · recarga 4 s",
+            "<tspan fill=\"#1d6b52\">Escapar: a poça tem a cor do jogador.</tspan>"],
+         [("prep", 10, PREP_C), ("escondida (até 40)", 40, VA), ("", 4, VERM), ("volta", 20, CINZA)],
+         [(tchibum_1, "1 · pula e mergulha"), (tchibum_2, "2 · nada escondida"), (tchibum_3, "3 · TCHIBUM! para cima")]),
+        ("► REDEMOINHO", "especial + lado (ou sem direção)", [
+            "Sai girando com a marreta para fora,",
+            "deslizando numa lâmina d'água (~4 blocos).",
+            "3 batidas: as 2 primeiras prendem e arrastam,",
+            "a 3ª lança. No ar: vai reto para o lado sem",
+            "cair (volta ao mapa), 1 vez por pulo.",
+            "2 + 2 + 4% · lança 30° · recarga 2,5 s",
+            "<tspan fill=\"#1d6b52\">Escapar: pular por cima ou esquivar.</tspan>"],
+         [("prep", 6, PREP_C), ("gira: 3 batidas", 24, VERM), ("volta", 14, CINZA)],
+         [(redemoinho_1, "1 · agacha na água"), (redemoinho_2, "2 · gira deslizando"), (redemoinho_3, "3 · PLAFT! e freia")]),
+        ("▲ GÊISER", "especial + cima", [
+            "Um jato d'água sai do chão e a leva para o",
+            "alto (~3,5 blocos). O jato lança para cima",
+            "quem estiver do lado. Lá em cima pode atacar",
+            "e esquivar, mas não repete especial até pousar.",
+            "Serve para subir e voltar ao mapa.",
+            "6% · lança 80° · recarga 3 s",
+            "<tspan fill=\"#1d6b52\">Escapar: sair de perto da poça que borbulha.</tspan>"],
+         [("prep", 5, PREP_C), ("jato", 6, VERM), ("sobe", 12, VA), ("cai livre (pode atacar)", 26, "#c9d3da")],
+         [(geiser_1, "1 · borbulha"), (geiser_2, "2 · XUÁ! sobe no jato"), (geiser_3, "3 · pousa lá em cima")]),
+        ("★ MARRETÃO", "SUPER · barrinha cheia · leve + pesado juntos", [
+            "A marreta incha e o chão mostra onde cai.",
+            "Não para se levar golpe (leva o dano).",
+            "Pancada enorme 3 blocos à frente: lança",
+            "longe e quebra os blocos da área.",
+            "Gasta a barrinha toda.",
+            "18% · lança 45° forte · 40 t parada depois",
+            "<tspan fill=\"#1d6b52\">Escapar: sair da área listrada e punir.</tspan>"],
+         [("incha", 24, PREP_C), ("", 4, VERM), ("volta (parada)", 40, CINZA)],
+         [(marretao_1, "1 · incha e mira"), (marretao_2, "2 · KABUM!"), (marretao_3, "3 · cansada: punir")]),
+    ]
+    for i, (nome, entrada, linhas, segs, quadros) in enumerate(golpes):
+        y = y0 + i * (CH + 20)
+        b.append(card(30, y, 1860, CH))
+        if i == 3:
+            b.append(f'<rect x="30" y="{y}" width="1860" height="{CH}" rx="22" fill="none" stroke="{OURO}" stroke-width="6"/>')
+        b.append(lb(60, y + 52, nome, 34, INK, "start"))
+        b.append(lb(60, y + 86, entrada, 20, "#1d6b52", "start"))
+        b.append(tb(60, y + 130, linhas, 20, INK, 1.48))
+        b.append(lb(60, y + 400, "tempo (ticks de 1/60 s)", 16, TITULO, "start", 500))
+        b.append(tempo(60, y + 412, segs, 5.6 if sum(t for _, t, _ in segs) < 60 else 4.0))
+        for j, (fn, legenda) in enumerate(quadros):
+            fx = 650 + j * 412
+            b.append(f'<rect x="{fx}" y="{y + 16}" width="396" height="{CH - 32}" rx="16" fill="#ffffff" opacity="0.45"/>')
+            gx, gy = fx + 198, y + 438
+            b.append(f'<g clip-path="url(#k{i}{j})"><g transform="translate({gx},{gy}) scale(1.75)">{fn()}</g></g>')
+            b.append(f'<clipPath id="k{i}{j}"><rect x="{fx}" y="{y + 16}" width="396" height="{CH - 32}" rx="16"/></clipPath>')
+            b.append(lb(fx + 198, y + CH - 34, legenda, 21))
+
+    V.usa("atual")
+    clips = ('<clipPath id="sob_agua" clipPathUnits="userSpaceOnUse"><rect x="-300" y="-300" width="600" height="299.2"/></clipPath>'
+             '<clipPath id="na_tina" clipPathUnits="userSpaceOnUse"><rect x="-300" y="-300" width="600" height="272"/></clipPath>')
+    defs = rough(seed=8, scale=0.7, freq=0.08) + V.filtros(C.PLAYER) + clips + (
+        f'<style>@font-face{{font-family:"Fredoka";src:url(data:font/woff2;base64,{P.FONTE}) format("woff2");}}</style>')
+    return doc(W, H, f'<g filter="url(#rough)">{"".join(b)}</g>{titulo}', defs), W, H
+
+
 if __name__ == "__main__":
     from svg import queue, render_all
-    svg, W, H = prancha()
-    queue(svg, f"{C.SRC}/especial.svg", f"{C.OUT}/especial_capivara.png", W, H, 1)
+    if "propostas" in sys.argv:
+        svg, W, H = prancha()
+        queue(svg, f"{C.SRC}/especial.svg", f"{C.OUT}/especial_capivara.png", W, H, 1)
+    else:
+        svg, W, H = prancha_kit()
+        queue(svg, f"{C.SRC}/kit.svg", f"{C.OUT}/kit_capivara.png", W, H, 1)
     print("prancha:", render_all())

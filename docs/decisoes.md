@@ -60,6 +60,7 @@
 - 2026-12-14 · Design: animação aprovada pelo usuário; falta estilo no desenho. Feitas 3 propostas (A Peão, B Beira-rio, C Adesivo) de capivara + marreta + acerto, sem mexer em pose/tempo; a escolher — usuário ("o que falta é o design").
 - 2026-12-14 · Design C "adesivo" escolhido: borda creme de adesivo, olhão, capacete com orelhas, marretão listrado; acerto em balão de quadrinho, quem apanha em tinta 3 t; vira o desenho oficial da capivara e o padrão do piloto (bíblia §7/§8 anotadas) — usuário ("com certeza o C, amei a ideia").
 - 2026-12-14 · Especial por bicho: barrinha que enche durante a luta e solta um golpe único do bicho, várias vezes por luta (estilo Super do Brawl Stars), tipo diferente para cada bicho — usuário. Proposta da capivara: A Tchibum (recomendada), B Ofurô, C Marretão; botão sugerido leve+pesado juntos — Claude (a escolher).
+- 2026-12-14 · Kit do bicho: botão ESPECIAL + direção = golpes próprios (capivara: ▼ Tchibum, ► sai girando deslizando na água, ▲ jato d'água); Marretão = SUPER da barrinha; Ofurô sai; engenhoca em espera, decide depois — usuário. Nomes (Redemoinho, Gêiser), tempos, recargas e SUPER com leve+pesado juntos — Claude (proposta).
 ## 2026-11-20 — Personalização dos robôs (Garagem)
 - Corpo neutro pintado pela Godot (qualquer cor) + padrão pintado com a 2ª cor + detalhes sem tinta (tela da TV, pescoço).
 - A cor do jogador deixa de ser a cor do corpo nos robôs da Garagem: identificação por setinha "P1" e cor no placar.

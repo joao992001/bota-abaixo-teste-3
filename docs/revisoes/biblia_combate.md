@@ -31,6 +31,8 @@ A direção segurada **na hora do botão** escolhe o golpe. Sem direção = para
 
 Na fase 1, cada casa da fase 2 usa o golpe indicado depois da seta.
 
+> **2026-12-14 — kit do bicho (decidido pelo usuário):** além de leve e pesado, o botão **ESPECIAL + direção** solta os golpes que só aquele bicho tem (capivara: ▼ Tchibum, ► Redemoinho / sem direção, ▲ Gêiser), cada um com recarga. **Barrinha cheia + leve e pesado juntos = SUPER** (capivara: Marretão). A ENGENHOCA, que usava o botão de especial, fica em espera. Números e regras: `especial_capivara.md`.
+
 ## 2. As 4 fases de todo golpe
 - **preparo** (antecipação):
   - O golpe sai no tick do botão.
