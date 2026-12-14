@@ -30,7 +30,7 @@ documentos de `docs/revisoes/` apontados aqui.
     - **Golpes da ariranha (8 da matriz + kit) definidos** (`docs/revisoes/golpes_ariranha.md`). O **vídeo
       demonstrativo APROVADO**: `ariranha_demo.mp4` (`ariranha_anim.py`).
     - **Agora: o tatu-bola.** Corpo v2, roupa tuneleiro e prancha de design aprovados (`tatu_prancha.png`). Definição dos
-      golpes (`golpes_tatu.md`, `golpes_tatu.png`) espera aprovação; depois, o vídeo.
+      golpes aprovada (`golpes_tatu.md`); vídeo `tatu_demo.mp4` (`tatu_anim.py`) espera aprovação.
   - **fichas dos 4 golpes do kit** (o usuário aprovou em 2026-12-14);
   - continuam fora do jogo e fora do `golpes.json`.
   - A ordem do resto está no §7.
@@ -87,6 +87,7 @@ documentos de `docs/revisoes/` apontados aqui.
 | `ariranha.py` | **Ariranha:** formas, cores, bandana, 2 chaves, rabo e poses, no esqueleto da capivara (`with vestida()`); roupa da obra escolhida: montadora de andaime (`ROUPAS`, `ROUPA[0]`) | `python3 ariranha.py` (prancha) · `… roupas` (3 roupas) | `ariranha_prancha.png`, `ariranha_roupas.png` |
 | `tatu.py` | **Tatu-bola (proposta):** casco, escudinho, rabo blindado, britadeira em T e 3 roupas da obra, no esqueleto da capivara (`with vestido()`); `ROUPA[0]` escolhe a profissão | `python3 tatu.py prancha` · `… roupas` · `… corpo` (antes × depois do corpo v2) · `… teste` (folha rápida) | `tatu_prancha.png`, `tatu_roupas.png`, `tatu_corpo.png` |
 | `golpes_tatu.py` | **Golpes do tatu:** 1 quadro por golpe (o acerto) + linha do tempo; reusa o `golpes_ariranha.py` | `SVG_TIMEOUT=240000 python3 golpes_tatu.py` · `… quadros` | `golpes_tatu.png` |
+| `tatu_anim.py` | **Vídeo do tatu:** `CenaTatu` estende a `CenaKit` (os 8 golpes + Arrombo, armadura contra leves, esquiva em bola, o kit e o Terremoto) e veste o tatu (ou desenha a bola) no desenho do piloto. Renders em paralelo: `SVG_JOBS=<arquivo próprio>` | `… log [1,2]` · `… garantias` · `… N t1,t2` · `… N` · sem argumento (as 10) | `tatu_demo.mp4`, `tatu_demo/*.png` |
 | `combate.py` | Versão antiga (24 quadros/s, antes da bíblia) | — | só histórico |
 
 Os números ficam em `data/golpes.json` (golpes básicos), `data/controller.json` (física e esquiva) e, **só por enquanto**,

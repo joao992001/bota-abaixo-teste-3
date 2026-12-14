@@ -1,4 +1,4 @@
-# Tatu-bola — os golpes (definição, PROPOSTA, 2026-12-14)
+# Tatu-bola — os golpes (definição APROVADA, 2026-12-14; vídeo em §5)
 
 **Pedido do usuário:** "Aprovo, pode seguir com os golpes". A prancha de design do tuneleiro e a esquiva "vira bola e
 rola" foram aprovadas. Este é o passo 2 do processo do bicho (manual `combate_animacao.md` §7): os 8 golpes da matriz e
@@ -67,6 +67,30 @@ o kit, em ticks.
 - Britadeira tripla 30/8/4/12 · 18% com armadura no preparo: igual ao elenco. O kit segue as ideias do elenco (Bola de
   canhão, Boliche, Britadeira-foguete, Terremoto).
 
-## 5. Próximo passo (manual §7)
-Aprovada a definição: o vídeo demonstrativo tick a tick (modelo: `ariranha_anim.py`, que estende a `CenaKit`), com as
-garantias dos combos. Depois as fichas e os números.
+## 5. O vídeo demonstrativo (2026-12-14, espera aprovação)
+**Pedido do usuário:** "Aprovo" (a definição acima). Vídeo: `art/out/personagens/tatu_demo.mp4`, 10 cenas contra
+capivaras, cada uma em tempo real, em câmera lenta ¼ e em tempo real de novo.
+
+- Gerador: `python3 art/src/personagens/tatu_anim.py` (`log` = só os eventos · `garantias` · `N` = só a cena N ·
+  `N t1,t2` = ticks soltos em PNG). Subclasse da `CenaKit`, como o `ariranha_anim.py`; os números moram em `MOV`,
+  `EXTRA` e `KIT` até as fichas.
+- Cenas: 1 Estocada → Tranco · 2 Estocada → Arrombo · 3 Tremor → Fura-teto → pula → Rodada → Galochada · 4 Trombada
+  com armadura (o Cutucão do rival não o para) · 5 Britadeira tripla com armadura no preparo · 6 esquiva em bola por
+  baixo da Marretada → Bate-estaca · 7 ▼ Bola de canhão (a bola em um, a onda no outro) · 8 ► Boliche (derruba os
+  dois) · 9 ▲ Britadeira-foguete (2 presos subindo junto, o 3º lança) · 10 ★ Terremoto (quem pula escapa da onda).
+- **Garantias** (distância de 92 a 160 px × 0 a 150%, o jogador perfeito): Estocada → Tranco 0 falhas · Estocada →
+  Arrombo 0 falhas · Tremor → Fura-teto 0 falhas.
+
+### O que o vídeo mudou nos números (tempos e danos da tabela continuam os mesmos)
+| O quê | Antes | Agora | Por quê |
+|---|---|---|---|
+| Estocada: empurrão | 200 + 0,4 | **120 + 0,25** | empurrava o rival para longe do Tranco e do Arrombo |
+| 1ª batida (Britadeira tripla e Arrombo) | 150 + 0,3 | **60 + 0,1** (prende) | a 2ª batida não alcançava |
+| Tremor: alcance | "1 bloco de cada lado" | da ponta até **94 px à frente** e 34 atrás | no limite de 1 bloco o Fura-teto não alcançava |
+| Fura-teto | sobe reto | **sobe na diagonal para a frente** + passo de 26 px | pega quem o Tremor levantou |
+| **Terremoto: ondas** | a cada 12 t | **a cada 20 t** (ativo 42) | com 12 t um pulo só escapava das 3 ondas; com 20 t é preciso pular de novo |
+| Bola de canhão / Bate-estaca | — | quem levou a queda **não leva a onda** | 1 acerto por alvo |
+| Pulo | "mais baixo" | 92% da velocidade da capivara (~85% da altura) | |
+
+## 6. Próximo passo (manual §7)
+Aprovado o vídeo: as fichas dos golpes do tatu e os números (`data/bichos/tatu.json`).

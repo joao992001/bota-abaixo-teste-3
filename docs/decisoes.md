@@ -78,6 +78,7 @@
 - 2026-12-14 · "Quero mais detalhes na composição" = roupas mais ricas (escolhido entre 4 leituras) — usuário. As 3 roupas ganharam peças da obra (bolso, lápis, crachá, cinto de ferramentas, bateria e cabo da lanterna, squeeze, toalhinha, remendos, piche, cadarço) — Claude (`design_tatu.md` §2).
 - 2026-12-14 · Roupa do tatu: **B · tuneleiro** ("B") — usuário. Prancha de design com as 10 poses entregue; esquiva própria proposta = vira bola e rola; altura com capacete ≈ 97 px (proposta, espera aprovação) — Claude (`tatu_prancha.png`, `design_tatu.md` §3a).
 - 2026-12-14 · Prancha de design do tatu e esquiva "vira bola e rola" APROVADAS ("Aprovo, pode seguir com os golpes") — usuário. Definição dos golpes proposta: sequência de 2 (Estocada → Tranco), armadura contra leves, kit Bola de canhão / Boliche / Britadeira-foguete / Terremoto — Claude (`golpes_tatu.md`).
+- 2026-12-14 · Definição dos golpes do tatu APROVADA ("Aprovo") — usuário. Vídeo demonstrativo `tatu_demo.mp4` (10 cenas, 3 rotas garantidas com 0 falhas) entregue; o vídeo trocou o Terremoto para ondas a cada 20 t (com 12 um pulo só escapava das 3) e ajustou empurrões e alcances (`golpes_tatu.md` §5) — Claude.
 ## 2026-11-20 — Personalização dos robôs (Garagem)
 - Corpo neutro pintado pela Godot (qualquer cor) + padrão pintado com a 2ª cor + detalhes sem tinta (tela da TV, pescoço).
 - A cor do jogador deixa de ser a cor do corpo nos robôs da Garagem: identificação por setinha "P1" e cor no placar.
