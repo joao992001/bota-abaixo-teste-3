@@ -58,6 +58,11 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - só no fim, o jogo.
 - **Decisões que esperam o usuário:**
   - a roupa do tatu-bola (`tatu_roupas.png`);
+  - **o colete (pergunte junto com a roupa do tatu).** O usuário não quer um bicho com "literalmente o mesmo visual"
+    do outro, e citou o colete da capivara. Mesmo assim, a ariranha ficou com o colete de 2 faixas igual ao da capivara,
+    e o demolidor do tatu também tem colete listrado. Mostre isso e pergunte se ele quer trocar o colete por outra peça
+    refletiva própria de cada bicho (faixa no cinto, no capacete, na calça ou no suspensório). Não mude nada sem a
+    resposta dele;
   - o nome da ariranha. Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
