@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA: vídeo demonstrativo dos golpes)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA aprovada; TATU-BOLA: roupas)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala do kit da capivara, você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -38,14 +38,16 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
     - Prancha: `art/out/personagens/golpes_ariranha.png`, gerada com
       `SVG_TIMEOUT=240000 python3 art/src/personagens/golpes_ariranha.py`.
     - O usuário pediu um vídeo no lugar da prancha: "É melhor um vídeo demonstrativo dele usando as habilidades."
-  - **Entregue, esperando aprovação: o VÍDEO DEMONSTRATIVO** `art/out/personagens/ariranha_demo.mp4`. São 8 cenas
-    contra capivaras, em tempo real e em câmera lenta.
+  - **VÍDEO DEMONSTRATIVO APROVADO** ("Eu gostei bastante. Acho que a gente já pode prosseguir pro próximo"):
+    `art/out/personagens/ariranha_demo.mp4`, 8 cenas contra capivaras, em tempo real e em câmera lenta.
     - Gerador: `python3 art/src/personagens/ariranha_anim.py` (`log` · `garantias` · `N` · `N t1,t2`).
     - Doc: `golpes_ariranha.md` §5. As 4 rotas garantidas dão 0 falhas.
     - Os tempos são os da definição. O vídeo acrescentou passos à frente, o avanço do Prego e da Cambalhota, e o
       lançamento dos dois lados.
-  - Aprovado o vídeo, siga o manual §7: fichas dos golpes dela → números (`data/bichos/ariranha.json`). Cada passo
-    vai para aprovação.
+  - **Na fila da ariranha (sem pressa):** fichas dos golpes dela → números (`data/bichos/ariranha.json`).
+- **AGORA: o 3º bicho, o TATU-BOLA (o pesado, com britadeira).** É a ordem do `elenco_bichos.md` §5: ariranha → tatu →
+  tamanduá. Passo 1, igual ao da ariranha: as 3 roupas da obra para o usuário escolher, no esqueleto da capivara
+  (`tatu.py`, `docs/revisoes/design_tatu.md`, prancha `tatu_roupas.png`).
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
   (iguais ao `especial_capivara.md` §2). Entregue a prancha seguindo o checklist do manual, §2.
@@ -55,9 +57,8 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - engenhoca (em espera);
   - só no fim, o jogo.
 - **Decisões que esperam o usuário:**
-  - o vídeo e a definição dos golpes da ariranha (`ariranha_demo.mp4`, `golpes_ariranha.md`, inclusive o ▼ Berro no
-    lugar do Escorregão);
-  - o nome dela. Histórico completo em `docs/decisoes.md`.
+  - a roupa do tatu-bola (`tatu_roupas.png`);
+  - o nome da ariranha. Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
 **ÚLTIMO (2026-12-14): vídeo demonstrativo da ariranha** ("É melhor um vídeo demonstrativo dele usando as habilidades"). `ariranha_anim.py` → `ariranha_demo.mp4`, 8 cenas; garantias com 0 falhas. Nada no jogo.

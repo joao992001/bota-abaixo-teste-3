@@ -1,0 +1,58 @@
+# Tatu-bola — 3 roupas DA OBRA (PROPOSTA, 2026-12-14)
+
+**Pedido do usuário:** com a ariranha aprovada ("Eu gostei bastante. Acho que a gente já pode prosseguir pro
+próximo"), o próximo bicho é o **tatu-bola**, pela ordem do `elenco_bichos.md` §5 (ariranha → tatu → tamanduá).
+Este é o passo 1 do processo de cada bicho (`combate_animacao.md` §7): o desenho, para aprovar **antes de animar**.
+
+- Prancha: `art/out/personagens/tatu_roupas.png`.
+- Gerador: `python3 art/src/personagens/tatu.py roupas`. Com `teste`, sai uma folha rápida, sem textos.
+- Papel no elenco: **O PESADO**. Força 5, Rapidez 1, Alcance 3, Peso 5 (voa −20%), Mobilidade 1 (7,5 blocos/s, pulo
+  mais baixo).
+- **Nada no jogo.**
+
+## 1. O desenho (igual nas 3 roupas)
+| Parte | Tatu-bola | Por quê |
+|---|---|---|
+| Corpo | redondo e baixo: ~86 px com o capacete (capivara e ariranha ~92), o mais largo até agora | a silhueta de cúpula é o oposto da ariranha comprida |
+| Casco | ocre de verdade, nunca na cor do jogador: escudo do ombro com rosetas, **3 cintas** que dobram, escudo do quadril, borda serrilhada | o tatu-bola tem 3 cintas; o casco é o que faz ler "tatu" de longe |
+| Cabeça | cone, de focinho comprido e fino; **escudinho ocre** na testa, descendo pelo focinho; orelha curta em pé | o escudinho repete o casco na cabeça |
+| Rabo | curto e blindado, com anéis | marca do tatu-bola |
+| Arma | **britadeira em T**: as 2 mãos na barra, motor de aço com faixa de aviso amarela e preta, ponteira comprida | a ponteira e a faixa leem "britadeira" até no 1× |
+| Cor do jogador | capacete, roupa da frente e **manoplas** (e um anel) da britadeira | o casco e o motor ficam neutros, para o tatu e a britadeira lerem |
+| Mãos e pés | luva da obra (a mesma dos outros), bota de obra grande | é da obra; a bota grande dá peso |
+| Olhos e rostos | o mesmo olhão do design C e as mesmas expressões | mesma família visual |
+
+## 2. As 3 roupas
+| | A · Demolidor (recomendo) | B · Tuneleiro | C · Asfalteiro |
+|---|---|---|---|
+| Cabeça | capacete com aba, **abafador de ouvido** amarelo e óculos de proteção levantados na aba | capacete de mineiro com a lanterna grande; a orelha aparece por baixo da aba | capacete com o **pano de nuca** na cor do jogador (balança atrás, como as orelhas da capivara) |
+| Tronco | colete refletivo pela frente (2 faixas); a alça passa por cima do casco | macacão pela frente (zíper, bolso), cinto refletivo | suspensório refletivo em X por cima da barriga e do casco, cinto com fivela |
+| Pernas e pés | joelheira · botina de bico de aço | perna do macacão (faixa na canela) · galocha preta | calça de brim com faixa · botina |
+| Por quê | é o dono da britadeira: abafador e óculos dizem "britadeira" | tatu cava: abre o túnel da obra | enrola e rola como o rolo do asfalto (combina com o kit de casco) |
+
+**Recomendo A.**
+- É a profissão da arma dele.
+- O abafador é uma peça nova no elenco: nem a capivara nem a ariranha usam.
+- O casco fica todo à mostra.
+
+Dá para misturar peças entre as opções, por exemplo o capacete de A com o suspensório de C.
+
+## 3. Como foi feito
+- **Mesmo esqueleto da capivara, como a ariranha.** O `with vestido():` troca, dentro do `capivara.py`:
+  - as formas (`TORSO`, `HEAD`, `RIG`, `GRIPS`) e as cores;
+  - as funções `head_svg`, `torso_svg` e `tool_svg`;
+  - os ganchos `ESTILO`: mão, pé, perna e rabo.
+
+  Fora do `with`, volta a ser a capivara. Use `tatu.draw(pose, cor)`.
+- **Pernas curtas** (`hip_h` 17; a capivara tem 22) e corpo mais largo. Hitbox e botões iguais aos dos outros.
+- **Britadeira em T:** `GRIPS = [(0, −5,2), (0, 5,2)]`. As 2 pegadas ficam na barra, uma de cada lado do eixo. A
+  origem é o meio da barra, e +x aponta para a ponteira. Parado, ela fica em pé na frente dele (ângulo 90°).
+- **Roupas:** `ROUPAS[nome]` traz `cabeca`, `corpo`, `estilo` e `sem_orelha`. Para escolher: `ROUPA[0] = "demolidor" |
+  "tuneleiro" | "asfalteiro"`.
+- Por enquanto só há 3 poses: parado, corre e pesado. As outras 7 entram na prancha de design, depois da escolha.
+
+## 4. Próximo
+1. Com a roupa escolhida, a prancha de design com as 10 poses (como `ariranha_prancha.png`).
+2. Depois, a ordem do manual §7: definição dos 8 golpes e do kit (ideias: ▼ Bola de canhão, ► Boliche,
+   ▲ Britadeira-foguete, ★ Terremoto) → vídeo → fichas → números.
+3. Nome: a decidir, como o dos outros.
