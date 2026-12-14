@@ -1,0 +1,395 @@
+"""Piloto visual do combate (2026-12-14): a cena 1 do animatic — Azul cutuca, Rosa esquiva atravessando e pune com
+Cutucão → Batida → Revés — desenhada com a CAPIVARA aprovada (papel e giz), 1 desenho por tick, nos tempos reais.
+
+A luta é a MESMA simulação do animatic (regras de data/golpes.json, tick a tick); só o desenho muda. Efeitos seguem a
+bíblia (§7 reações, §8 efeitos): traço de papel com borda na cor do jogador, estrela no acerto (Revés: maior + lascas),
+clarão branco na congelada, silhueta creme enquanto preso, encolhe 2 ticks, rastro na cor do jogador quando voa.
+
+Uso: python3 art/src/personagens/piloto.py        → art/out/personagens/piloto_sequencia.mp4
+     python3 art/src/personagens/piloto.py 38,45  → só esses ticks em PNG (conferir), em art/out/personagens/piloto/
+"""
+import base64
+import math
+import os
+import random
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import animatic as AN  # noqa: E402
+import capivara as C  # noqa: E402
+from papel import rough  # noqa: E402
+from svg import doc, queue, render_all  # noqa: E402
+
+W, H = 1920, 1080
+KS = W / AN.W                      # o animatic pensa em 1280×720
+GJ = AN.GJ
+TMP = "/tmp/claude-0/piloto_quadros"
+FONTE = base64.b64encode(open(os.path.join(C.ROOT, "game/assets/fonts/fredoka-700.woff2"), "rb").read()).decode()
+CREME, CREME_B = "#f6ecd6", "#c9b48f"
+
+
+CHAO = 930                          # linha do chão na tela
+K_MAX = 4.0                         # capivara com ~420 px de altura quando os dois estão perto
+
+
+def camera(cena, cam):
+    """Câmera do piloto (mais perto que a do animatic): enquadra os dois, sobe quando alguém voa, afasta se espalham."""
+    xs, ys = [f.x for f in cena.L], [f.y for f in cena.L]
+    x0, x1 = min(xs) - 110, max(xs) + 110
+    topo = min(ys) - 130                               # capacete + marreta erguida
+    k = min(K_MAX, W * 0.8 / (x1 - x0), (CHAO - 150) / max(1.0, -topo))
+    alvo = {"cx": (x0 + x1) / 2, "k": k, "cy": min(0.0, topo + (CHAO - 150) / k)}
+    a = 1.0 if not cam else 0.16
+    for c in alvo:
+        cam[c] = cam.get(c, alvo[c]) + (alvo[c] - cam.get(c, alvo[c])) * a
+    cena.cam = dict(cam)
+
+
+def tela(cena, x, y, sh=(0, 0)):
+    k = escala(cena)
+    return (W / 2 + (x - cena.cam["cx"]) * k + sh[0], CHAO + (y - cena.cam["cy"]) * k + sh[1])
+
+
+def escala(cena):
+    return cena.cam["k"]
+
+
+# ---------------------------------------------------------------- cenário (canteiro: céu, fábricas ao fundo, laje)
+FABRICAS = [(-900, 260, 190), (-560, 200, 150), (-260, 300, 230), (120, 220, 170), (420, 280, 210), (760, 230, 160),
+            (1060, 300, 220)]
+NUVENS = [(-700, -380, 1.0), (-150, -430, 0.8), (380, -400, 1.2), (900, -420, 0.9)]
+
+
+def fundo(cena, sh):
+    k = escala(cena)
+    gy = tela(cena, 0, 0, sh)[1]
+    b = [f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>']
+    for nx, ny, s in NUVENS:                                    # nuvens (paralaxe 0,15)
+        x = W / 2 + (nx - cena.cam["cx"] * 0.15) * k * 0.6
+        y = gy + ny * k * 0.6
+        for ox, oy, r in ((-38, 4, 26), (0, -6, 34), (40, 4, 24)):
+            b.append(f'<ellipse cx="{x + ox * s * k * 0.6:.1f}" cy="{y + oy * s * k * 0.6:.1f}" rx="{r * s * k * 0.75:.1f}" '
+                     f'ry="{r * s * k * 0.5:.1f}" fill="#ffffff" opacity="0.85"/>')
+    for fx, fw, fh in FABRICAS:                                  # fábricas de telhado serrilhado (paralaxe 0,35)
+        x0 = W / 2 + (fx - cena.cam["cx"] * 0.35) * k * 0.55
+        w, h = fw * k * 0.55, fh * k * 0.55
+        base = gy - 4
+        n = 3
+        pts = [(x0, base), (x0, base - h)]
+        for i in range(n):
+            xa = x0 + w * i / n
+            pts += [(xa + w / n, base - h - w / n * 0.45), (xa + w / n, base - h)]
+        pts += [(x0 + w, base)]
+        b.append('<polygon points="' + " ".join(f"{px:.1f},{py:.1f}" for px, py in pts) + '" fill="#8fd2db"/>')
+        b.append(f'<rect x="{x0 + w * 0.72:.1f}" y="{base - h - w * 0.55:.1f}" width="{w * 0.09:.1f}" height="{w * 0.4:.1f}" fill="#8fd2db"/>')
+    # laje do canteiro: borda creme, concreto com juntas a cada 64, tracinhos de giz e rebites
+    b.append(f'<rect x="-20" y="{gy:.1f}" width="{W + 40}" height="{H - gy + 20:.1f}" fill="#d8c6a2"/>')
+    b.append(f'<rect x="-20" y="{gy - 3:.1f}" width="{W + 40}" height="{9 * k:.1f}" fill="#efe4cd"/>')
+    x0w = cena.cam["cx"] - W / 2 / k - 64
+    bx = math.floor(x0w / 64) * 64
+    while bx < cena.cam["cx"] + W / 2 / k + 64:
+        px = tela(cena, bx, 0, sh)[0]
+        rnd = random.Random(int(bx))
+        b.append(f'<rect x="{px - 1.5:.1f}" y="{gy + 9 * k:.1f}" width="3" height="{30 * k:.1f}" fill="#bfa982"/>')
+        for _ in range(4):
+            hx, hy = px + rnd.uniform(6, 56) * k, gy + rnd.uniform(14, 46) * k
+            b.append(f'<rect x="{hx:.1f}" y="{hy:.1f}" width="{rnd.uniform(5, 12) * k:.1f}" height="{1.6 * k:.1f}" '
+                     f'rx="1" fill="#c8b48e"/>')
+        b.append(f'<circle cx="{px + 32 * k:.1f}" cy="{gy + 18 * k:.1f}" r="{2.2 * k:.1f}" fill="#a88f68"/>')
+        bx += 64
+    return "".join(b)
+
+
+# ---------------------------------------------------------------- traço do golpe (bíblia §8)
+def junta_tracos(cena, rastros):
+    """Depois de cada tick: o caminho da cabeça da marreta (do último tick do preparo ao fim do ativo) vira UM traço por
+    golpe, em coordenadas do mundo (fica onde a marreta passou, mesmo que o lutador dê o passo)."""
+    for f in cena.L:
+        if f.golpe != getattr(f, "_gg", None) or f.gt < getattr(f, "_ggt", 0):
+            f._gid = getattr(f, "_gid", 0) + 1          # golpe novo (ou o mesmo de novo): traço novo
+        f._gg, f._ggt = f.golpe, f.gt
+        if not f.golpe or f.congela:
+            continue
+        g = AN.G[f.golpe]
+        t = f.gt - 1
+        prep, at = g["prep"], g["ativo"]
+        if t < 1 or not (prep - 1 <= t <= prep + at - 1):
+            continue
+        fr, _, _ = AN.golpe_dados(f.golpe, f.erro)
+        chave = (f.nome, f._gid)
+        tr = rastros.setdefault(chave, {"pts": [], "cor": f.cor, "fim": cena.t})
+        for i in range(1 if tr["pts"] else 0, 7):
+            c = AN.CO.juntas(AN.CO.lerp(fr[t - 1], fr[t], i / 6))["ferro_c"]
+            tr["pts"].append((f.x + f.face * c[0], f.y + c[1]))
+        tr["fim"] = cena.t
+
+
+def fita(pts, w0, w1):
+    """Polígono de uma fita que engrossa do rabo (w0) à ponta (w1)."""
+    if len(pts) < 2:
+        return ""
+    esq, dir_ = [], []
+    n = len(pts)
+    for i, (x, y) in enumerate(pts):
+        a = pts[max(0, i - 1)]
+        b = pts[min(n - 1, i + 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1.0
+        nx, ny = -dy / L, dx / L
+        w = (w0 + (w1 - w0) * i / (n - 1)) / 2
+        esq.append((x + nx * w, y + ny * w))
+        dir_.append((x - nx * w, y - ny * w))
+    pol = esq + dir_[::-1]
+    return "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pol) + "Z"
+
+
+def tracos(cena, sh, rastros):
+    k = escala(cena)
+    n = GJ["rastro_ticks"]
+    b = []
+    for tr in rastros.values():
+        idade = cena.t - tr["fim"]
+        if not 0 <= idade <= n:
+            continue
+        if sum(math.dist(a, b) for a, b in zip(tr["pts"], tr["pts"][1:])) < 30:
+            continue                                   # traço curto demais vira "bolinha": não desenha
+        pts = [tela(cena, x, y, sh) for x, y in tr["pts"]]
+        m = max(2, int(len(pts) * min(1.0, 1 - idade / (n + 1) + 0.15)))   # o rabo some primeiro
+        pts = pts[len(pts) - m:]
+        w = 26 * k * 0.42 * (1 - 0.55 * idade / (n + 1))
+        op = 0.95 * (1 - idade / (n + 2))
+        b.append(f'<path d="{fita(pts, w * 0.15 + 8 * k * 0.42, w + 8 * k * 0.42)}" fill="{tr["cor"]}" opacity="{op:.2f}"/>'
+                 f'<path d="{fita(pts, w * 0.15, w)}" fill="#fffaf0" opacity="{op:.2f}"/>')
+    return "".join(b)
+
+
+# ---------------------------------------------------------------- acerto: estrela, raios e lascas
+def acertos(cena, sh, golpe_em):
+    k = escala(cena)
+    b = []
+    for e in cena.fx:
+        idade = cena.t - e["t"]
+        if e["tipo"] == "estrela" and 0 <= idade < 12:
+            g = golpe_em.get(e["t"], "")
+            big = 1.45 if g == "Revés" else 1.0
+            cx, cy = tela(cena, e["x"], e["y"], sh)
+            r = (24 + 8 * min(idade, 2) - 3.5 * max(0, idade - 2)) * big * k * 0.34
+            if r > 2:
+                pts = []
+                for i in range(16):
+                    rr = r if i % 2 == 0 else r * 0.42
+                    a = math.radians(i * 22.5 - 90 + idade * 4)
+                    pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr))
+                op = 1.0 if idade < 6 else (12 - idade) / 6
+                b.append(f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}" fill="#ffe27a" '
+                         f'stroke="#fffaf0" stroke-width="{4 * k * 0.42:.1f}" stroke-linejoin="round" opacity="{op:.2f}"/>')
+                b.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * 0.36:.1f}" fill="#ffffff" opacity="{op:.2f}"/>')
+            for i in range(8):                               # raios que abrem
+                a = math.radians(i * 45 + 22)
+                r0, r1 = (26 + idade * 9) * big * k * 0.42, (40 + idade * 12) * big * k * 0.42
+                b.append(f'<path d="M{cx + math.cos(a) * r0:.1f},{cy + math.sin(a) * r0:.1f} L{cx + math.cos(a) * r1:.1f},'
+                         f'{cy + math.sin(a) * r1:.1f}" stroke="#ffffff" stroke-width="{4 * k * 0.42 * (1 - idade / 12):.1f}" '
+                         f'stroke-linecap="round" opacity="{1 - idade / 12:.2f}"/>')
+            if g == "Revés":                                  # lascas de papel voando
+                rnd = random.Random(e["t"])
+                for i in range(6):
+                    vx, vy = rnd.uniform(-1, 1) * 9 + 6 * e.get("dir", 1), rnd.uniform(-11, -4)
+                    px, py = cx + vx * idade * k * 0.42, cy + (vy * idade + 0.9 * idade * idade) * k * 0.42
+                    s = rnd.uniform(5, 9) * k * 0.42
+                    b.append(f'<rect x="{px:.1f}" y="{py:.1f}" width="{s:.1f}" height="{s * 0.6:.1f}" rx="1" '
+                             f'fill="{rnd.choice(["#fffaf0", "#ffe27a", "#f6ecd6"])}" '
+                             f'transform="rotate({rnd.uniform(0, 360) + idade * 40:.0f} {px:.1f} {py:.1f})" '
+                             f'opacity="{max(0, 1 - idade / 12):.2f}"/>')
+        if e["tipo"] == "poeira" and 0 <= idade < 16:
+            for ox, r in ((-26, 7), (-12, 10), (0, 12), (13, 10), (27, 7)):
+                cx, cy = tela(cena, e["x"] + ox * e["s"] * (1 + idade / 10), -r * 0.6 - idade * 0.6, sh)
+                rr = r * e["s"] * k * (1 - idade / 20)
+                b.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{max(0, rr):.1f}" fill="#efe6d4" '
+                         f'opacity="{0.92 * (1 - idade / 16):.2f}"/>')
+    return "".join(b)
+
+
+# ---------------------------------------------------------------- personagens
+def corpo(pose, col, px, py, k, face, extra=""):
+    p = dict(pose)
+    sx = p.pop("_sx", 1.0)
+    sy = p.pop("_sy", 1.0)
+    return (f'<g transform="translate({px:.1f},{py:.1f}) scale({k * face * sx:.3f},{k * sy:.3f})"{extra}>'
+            f'{C.draw(p, col)}</g>')
+
+
+def lutadores(cena, sh):
+    k = escala(cena)
+    b = []
+    for f in sorted(cena.L, key=lambda f: 0 if f.silhueta() else 1):     # quem apanha atrás, quem bate na frente
+        col = f.cor
+        # rastro na cor do jogador quando voa rápido (3 cópias sumindo)
+        for j, op in ((3, 0.12), (2, 0.22), (1, 0.34)):
+            if len(f.rastro) > j * 3:
+                x, y, p = f.rastro[j * 3]
+                px, py = tela(cena, x, y, sh)
+                b.append(f'<g opacity="{op}" filter="url(#cor_{col[1:]})">{corpo(p, col, px, py, k, f.face)}</g>')
+        px, py = tela(cena, f.x, f.y, sh)
+        if f.y < -4:                                       # sombra no chão
+            gx, gy = tela(cena, f.x, 0, sh)
+            rr = max(10, 26 + f.y * 0.08) * k
+            b.append(f'<ellipse cx="{gx:.1f}" cy="{gy:.1f}" rx="{rr:.1f}" ry="{5 * k:.1f}" fill="#2a1a2e" opacity="0.16"/>')
+        pose = dict(f.pose)
+        idade_hit = cena.t - getattr(f, "_hit_t", -99)
+        if f.silhueta():
+            pose["face"] = "apanha"
+            if idade_hit < 2:                              # encolhe 2 ticks
+                pose["_sx"], pose["_sy"] = 1.08, 0.88
+        b.append(corpo(pose, col, px, py, k, f.face))
+        if f.silhueta():
+            branco = f.congela > 0                         # clarão branco na congelada; depois papel creme
+            b.append(corpo(pose, col, px, py, k, f.face, f' filter="url(#{"branco" if branco else "creme"})" '
+                                                     f'opacity="{0.95 if branco else 0.86}"'))
+    return "".join(b)
+
+
+def textos(cena, sh):
+    k = escala(cena)
+    b = []
+    ultimo_pct = max((t["t"] for t in cena.textos if "%" in t["txt"] and t["t"] <= cena.t), default=-1)
+    for t in cena.textos:
+        idade = cena.t - t["t"]
+        if "%" in t["txt"] and t["t"] < ultimo_pct:
+            continue                                   # o acerto novo substitui o número anterior
+        if 0 <= idade < 18:
+            cx, cy = tela(cena, t["x"], t["y"] - 24 - idade * 2.4, sh)
+            sz = (30 if "%" in t["txt"] else 24) * k * 0.42 * (1.25 if idade < 3 else 1.0)
+            op = min(1.0, (18 - idade) / 6)
+            b.append(f'<text x="{cx:.1f}" y="{cy:.1f}" text-anchor="middle" font-family="Fredoka" font-size="{sz:.1f}" '
+                     f'fill="{t["cor"] if t["cor"] != "#262320" else "#2a1a2e"}" stroke="#fffaf0" stroke-width="{6 * k * 0.42:.1f}" '
+                     f'paint-order="stroke" stroke-linejoin="round" opacity="{op:.2f}">{t["txt"]}</text>')
+    return "".join(b)
+
+
+def hud(cena, lento):
+    b = []
+    x = 40
+    for f in cena.L:
+        b.append(f'<rect x="{x}" y="{H - 78}" width="250" height="50" rx="14" fill="#2a1a2e" opacity="0.82"/>'
+                 f'<circle cx="{x + 28}" cy="{H - 53}" r="13" fill="{f.cor}"/>'
+                 f'<text x="{x + 52}" y="{H - 43}" font-family="Fredoka" font-size="26" fill="#fffaf0">{f.nome}</text>'
+                 f'<text x="{x + 232}" y="{H - 43}" text-anchor="end" font-family="Fredoka" font-size="28" '
+                 f'fill="{f.cor}">{f.pct:.0f}%</text>')
+        x += 270
+    b.append(f'<text x="{W - 40}" y="{H - 44}" text-anchor="end" font-family="Fredoka" font-size="24" fill="#2a1a2e" '
+             f'opacity="0.7">tick {cena.t} · {cena.t / 60:.2f} s</text>')
+    if lento:
+        b.append(f'<text x="{W - 40}" y="64" text-anchor="end" font-family="Fredoka" font-size="44" fill="#d9433b" '
+                 f'stroke="#fffaf0" stroke-width="8" paint-order="stroke">CÂMERA LENTA ¼</text>')
+    else:
+        b.append(f'<text x="{W - 40}" y="64" text-anchor="end" font-family="Fredoka" font-size="36" fill="#2a1a2e" '
+                 f'stroke="#fffaf0" stroke-width="7" paint-order="stroke" opacity="0.8">TEMPO REAL</text>')
+    return "".join(b)
+
+
+def defs():
+    cores = "".join(f'<filter id="cor_{c[1:]}"><feFlood flood-color="{c}"/><feComposite in2="SourceAlpha" operator="in"/></filter>'
+                    for c in C.PLAYER)
+    return (rough(seed=8, scale=1.4, freq=0.05)
+            + '<filter id="branco"><feFlood flood-color="#ffffff"/><feComposite in2="SourceAlpha" operator="in"/></filter>'
+            + f'<filter id="creme" x="-10%" y="-10%" width="120%" height="120%">'
+              f'<feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/>'
+              f'<feFlood flood-color="{CREME_B}"/><feComposite in2="d" operator="in" result="borda"/>'
+              f'<feFlood flood-color="{CREME}"/><feComposite in2="SourceAlpha" operator="in" result="miolo"/>'
+              f'<feMerge><feMergeNode in="borda"/><feMergeNode in="miolo"/></feMerge></filter>'
+            + cores
+            + f'<style>@font-face{{font-family:"Fredoka";src:url(data:font/woff2;base64,{FONTE}) format("woff2");}}</style>')
+
+
+def quadro_svg(cena, golpe_em, rastros, lento=False):
+    sh = (((cena.tremor % 2) * 2 - 1) * cena.tremor * 1.4, 0) if cena.tremor else (0, 0)
+    mundo = fundo(cena, sh) + tracos(cena, sh, rastros) + lutadores(cena, sh) + acertos(cena, sh, golpe_em)
+    return doc(W, H, f'<g filter="url(#rough)">{mundo}</g>{textos(cena, sh)}{hud(cena, lento)}', defs())
+
+
+def cartao_svg(cena):
+    return doc(W, H, f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>'
+               f'<text x="120" y="430" font-family="Fredoka" font-size="84" fill="#2a1a2e">PILOTO · {cena.titulo[4:].upper()}</text>'
+               f'<text x="124" y="510" font-family="Fredoka" font-size="36" fill="#2a4a58">{cena.sub}</text>'
+               f'<text x="124" y="600" font-family="Fredoka" font-size="30" fill="#2a4a58" opacity="0.8">'
+               f'capivara desenhada · 1 desenho por tick · tempos reais (60 por segundo) · depois em câmera lenta ¼</text>',
+               defs())
+
+
+# ---------------------------------------------------------------- simulação → quadros
+def simula(sel=None):
+    """Roda a cena 1 tick a tick e põe cada quadro na fila (tempo real e, nos ticks do trecho lento, a versão ¼)."""
+    cena = AN.cenas()[0]
+    cena.tracos = []
+    for f in cena.L:
+        f._sil = False
+    golpe_em = {}
+    rastros = {}
+    cam = {}
+    feitos = {}
+    os.makedirs(TMP, exist_ok=True)
+    a, b = cena.lento
+    while cena.t < cena.dur:
+        antes = {f.nome: (f.preso, f.semctrl) for f in cena.L}
+        n_log = len(cena.log)
+        cena.passo()
+        camera(cena, cam)
+        junta_tracos(cena, rastros)
+        for ln in cena.log[n_log:]:
+            if " acerta " in ln:
+                golpe_em[cena.t] = ln.split(" acerta ")[1].split(" em ")[0]
+        for e in cena.fx:
+            if e["t"] == cena.t and e["tipo"] == "estrela":
+                atac = min(cena.L, key=lambda f: abs(f.x - e["x"]) if not f.silhueta() else 9e9)
+                e["dir"] = atac.face
+        for f in cena.L:
+            p0, s0 = antes[f.nome]
+            if f.preso > p0 or f.semctrl > s0:
+                f._hit_t = cena.t
+        if sel and cena.t not in sel:
+            continue
+        for lento in ((False, True) if a <= cena.t < b and not sel else (False,)):
+            nome = f"{cena.t:04d}{'l' if lento else ''}"
+            queue(quadro_svg(cena, golpe_em, rastros, lento), f"{TMP}/{nome}.svg", f"{TMP}/{nome}.png", W, H, 1)
+            feitos[nome] = f"{TMP}/{nome}.png"
+    queue(cartao_svg(AN.cenas()[0]), f"{TMP}/cartao.svg", f"{TMP}/cartao.png", W, H, 1)
+    feitos["cartao"] = f"{TMP}/cartao.png"
+    render_all()
+    return cena, feitos
+
+
+def video():
+    shutil.rmtree(TMP, ignore_errors=True)
+    cena, q = simula()
+    a, b = cena.lento
+    reais = [q[f"{t:04d}"] for t in range(1, cena.dur + 1)]
+    lentos = [q[f"{t:04d}l"] for t in range(max(a, 1), b)]
+    seq = [q["cartao"]] * 100 + reais + [reais[-1]] * 30
+    for p in lentos:
+        seq += [p] * 4
+    seq += [lentos[-1]] * 40 + reais + [reais[-1]] * 40
+    lst = os.path.join(TMP, "lista")
+    os.makedirs(lst)
+    for j, p in enumerate(seq):
+        os.link(p, os.path.join(lst, f"{j:06d}.png"))
+    saida = os.path.join(C.OUT, "piloto_sequencia.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "60", "-i", os.path.join(lst, "%06d.png"),
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", saida], check=True)
+    print(saida, f"{len(seq) / 60:.1f} s")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        sel = {int(x) for x in sys.argv[1].split(",")}
+        shutil.rmtree(TMP, ignore_errors=True)
+        _, q = simula(sel)
+        d = os.path.join(C.OUT, "piloto")
+        os.makedirs(d, exist_ok=True)
+        for nome, p in q.items():
+            shutil.copy(p, os.path.join(d, f"{nome}.png"))
+        print(d, sorted(q))
+    else:
+        video()
