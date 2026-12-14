@@ -13,7 +13,8 @@ const { chromium } = require('playwright');
     await page.setViewportSize({ width: j.w, height: j.h });
     const svg = fs.readFileSync(j.svg, 'utf8');
     await page.setContent(`<html><body style="margin:0;background:transparent">${svg}</body></html>`);
-    await page.screenshot({ path: j.png, omitBackground: true, clip: { x: 0, y: 0, width: j.w, height: j.h } });
+    await page.screenshot({ path: j.png, omitBackground: true, clip: { x: 0, y: 0, width: j.w, height: j.h },
+                            timeout: Number(process.env.SVG_TIMEOUT || 30000) });  // pranchas grandes: SVG_TIMEOUT=180000
   }
   await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });

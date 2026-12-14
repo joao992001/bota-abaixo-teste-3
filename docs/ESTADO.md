@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA: montadora de andaime)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA: definição dos golpes)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala do kit da capivara, você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -32,9 +32,14 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
     que ter esse contexto visual"). Manual §1, regra 10.
   - **Roupa escolhida: montadora de andaime** (opções em `docs/revisoes/roupas_ariranha.md`, prancha
     `ariranha_roupas.png`, gerador `ariranha.py roupas`).
-  - **Entregue, esperando aprovação:** a prancha de design refeita com ela (`art/out/personagens/ariranha_prancha.png`,
-    `python3 art/src/personagens/ariranha.py`). Ainda em aberto: as 2 chaves inglesas e o nome.
-  - Aprovada a prancha, siga o manual §7: definição (8 golpes + kit, em ticks) → vídeo tick a tick contra a capivara
+  - **Prancha de design APROVADA** (`ariranha_prancha.png`, com as 2 chaves). Só o nome continua em aberto.
+  - **Entregue, esperando aprovação: a definição dos golpes** (8 da matriz + kit ▼ Berro · ► Zigue-zague ·
+    ▲ Cambalhota dupla · ★ O Bando).
+    - Doc: `docs/revisoes/golpes_ariranha.md`.
+    - Prancha: `art/out/personagens/golpes_ariranha.png`.
+    - Gerador: `SVG_TIMEOUT=240000 python3 art/src/personagens/golpes_ariranha.py`. A prancha é grande, por isso o
+      tempo maior.
+  - Aprovada a definição, siga o manual §7: definição (8 golpes + kit, em ticks) → vídeo tick a tick contra a capivara
     → fichas → números. Cada passo vai para aprovação.
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
@@ -44,11 +49,14 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - kit dos outros bichos (ideias: tatu, ariranha, tamanduá, lobo-guará);
   - engenhoca (em espera);
   - só no fim, o jogo.
-- **Decisões que esperam o usuário:** a prancha de design da ariranha, com as 2 chaves e o nome
-  (`design_ariranha.md` §2). Histórico completo em `docs/decisoes.md`.
+- **Decisões que esperam o usuário:**
+  - a definição dos golpes da ariranha (`golpes_ariranha.md`, inclusive o ▼ Berro no lugar do Escorregão);
+  - o nome dela. Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
-**ÚLTIMO (2026-12-14): o usuário escolheu a MONTADORA DE ANDAIME** ("fica com a montadora de andaime"). Prancha de design refeita com ela; espera aprovação.
+**ÚLTIMO (2026-12-14): golpes da ariranha definidos (proposta)** depois de o usuário aprovar a prancha de design ("aprovo, pode começar a definir os golpes da ariranha"). `golpes_ariranha.md` + `golpes_ariranha.png`. Nada no jogo.
+
+**Antes (2026-12-14): o usuário escolheu a MONTADORA DE ANDAIME** ("fica com a montadora de andaime"). Prancha de design refeita com ela; espera aprovação.
 
 **Antes (2026-12-14): 3 roupas DA OBRA para a ariranha** (`roupas_ariranha.md`, `ariranha_roupas.png`). Uma prancha anterior, de outra conversa, tinha roupas fora da obra (mecânica, mergulhadora, corredora) e nunca foi enviada ao GitHub. O usuário pediu contexto de obra em todos os bichos.
 

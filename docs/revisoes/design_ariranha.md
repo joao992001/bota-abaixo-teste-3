@@ -36,7 +36,7 @@ pela ariranha"). Este é o passo 1 do processo de cada bicho: a prancha de desig
 ## 2. Para o usuário decidir
 1. ~~Bandana ou capacete?~~ Resolvido com a roupa A: capacete de altura, com a bandana por baixo.
 2. ~~Pé de nadadora ou bota?~~ Resolvido: botina (regra da obra).
-3. Duas chaves inglesas: aprova?
+3. ~~Duas chaves inglesas: aprova?~~ Aprovadas.
 4. Nome: a decidir (como o da capivara).
 
 ## 3. Como foi feito (para a próxima conversa)
@@ -58,6 +58,9 @@ pela ariranha"). Este é o passo 1 do processo de cada bicho: a prancha de desig
   deslize, os pés ficam para trás com o ângulo ~170°, sola para cima.
 
 ## 4. Próximo passo
+**Prancha aprovada pelo usuário (2026-12-14), com as 2 chaves inglesas** ("aprovo, pode começar a definir os golpes da
+ariranha"). Definição dos golpes: `golpes_ariranha.md`.
+
 Com a prancha aprovada:
 1. Definir a ariranha: os 8 golpes da matriz e o kit (ideias: ▼ Escorregão de barriga, ► Zigue-zague, ▲ Cambalhota
    dupla, ★ O Bando), com tempos em ticks.
