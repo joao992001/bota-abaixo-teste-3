@@ -173,6 +173,8 @@ func _empurra() -> void:
 		for j in range(i + 1, lutadores.size()):
 			var a := lutadores[i]
 			var b := lutadores[j]
+			if a.esp.get("atravessa", false) or b.esp.get("atravessa", false):
+				continue
 			if not (a.no_chao and b.no_chao) or a.esq_t > 0 or b.esq_t > 0 or a.congela > 0 or b.congela > 0 \
 					or absf(a.position.y - b.position.y) > 1.0:
 				continue

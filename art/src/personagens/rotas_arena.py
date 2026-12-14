@@ -28,6 +28,11 @@ def _registra(Cena, G):
             Cena.comeca(s, f, g)
             s.reg.append([s.t, "comeca", f.nome, g])
 
+        if hasattr(Cena, "comeca_tat"):
+            def comeca_tat(s, f, nome):
+                Cena.comeca_tat(s, f, nome)
+                s.reg.append([s.t, "comeca", f.nome, nome])
+
         def acerta(s, a, b, g, ponto, mult=1.0):
             Cena.acerta(s, a, b, g, ponto, mult)
             s.reg.append([s.t, "acerta", a.nome, b.nome, g["nome"], round(b.pct, 2)])
@@ -76,12 +81,36 @@ def capivara():
     return out
 
 
+def tatu():
+    """Rotas garantidas do tatu (tatu_anim.py: garantias): o jogador perfeito aperta o próximo botão a cada tick até ele
+    entrar (CenaFila); distâncias da soma das larguras a 160, % de 0 a 150."""
+    import tatu_anim as TA
+    CenaR = _registra(TA.CenaFila, None)
+    out = []
+    for nome, fila, espera in TA.ROTAS:
+        casos = []
+        for pct in range(0, 151, 10):
+            d0 = int(TA.par(TA.L_("a", "azul", 0, 1, 0, "tatu"), TA.L_("b", "rosa", 0, 1)))
+            for d in range(d0, 161, 2):
+                a = TA.L_("Azul", "azul", 0, 1, 0, "tatu")
+                r = TA.L_("Rosa", "rosa", d, -1, pct)
+                c = CenaR("t", "", [a, r], [], 90, fila=fila)
+                c.reg = []
+                c.roda()
+                casos.append({"pct": pct, "d": d, "reg": c.reg,
+                              "fim": [round(a.x, 2), round(a.y, 2), round(r.x, 2), round(r.y, 2)]})
+        out.append({"nome": nome, "alt": 0, "fila": [list(x) + [None] * (2 - len(x)) for x in fila],
+                    "bichos": ["tatu", "capivara"], "casos": casos})
+    return out
+
+
 def cenas(mod, Cena, lista):
     """As cenas do vídeo aprovado, inteiras: quem está onde, o roteiro de botões e o que aconteceu."""
     CenaR = _registra(Cena, None)
     out = []
     for c in lista:
-        ini = [{"nome": f.nome, "x": f.x, "y": f.y, "face": f.face, "pct": f.pct} for f in c.L]
+        ini = [{"nome": f.nome, "x": f.x, "y": f.y, "face": f.face, "pct": f.pct,
+                "bicho": getattr(f, "bicho", "capivara"), "barra": getattr(f, "barra", 0.0) / 100.0} for f in c.L]
         c.__class__ = CenaR
         c.reg = []
         quadros = []
@@ -98,9 +127,13 @@ def cenas(mod, Cena, lista):
 if __name__ == "__main__":
     bicho = sys.argv[1]
     rotas = globals()[bicho]()
+    DUR_ = DUR
     if bicho == "capivara":
         import animatic as AN
         extra = cenas(AN, AN.Cena, AN.cenas())
+    elif bicho == "tatu":
+        import tatu_anim as TA
+        extra = cenas(TA, TA.CenaTatu, TA.cenas())
     dest = os.path.join(ROOT, "data/arena_teste/rotas_%s.json" % bicho)
     with open(dest, "w") as fh:
         json.dump({"nota": "Gerado por art/src/personagens/rotas_arena.py: rotas garantidas do vídeo aprovado, caso a caso "

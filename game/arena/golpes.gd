@@ -82,6 +82,28 @@ static func resolve(lutadores: Array[ArenaLutador]) -> void:
 				var p := r.intersection(cb).get_center()
 				acertos.append([a, b, a.numeros(cx[1]), p])
 				break
+	# 3) golpes próprios (tatu & cia, kit): cada grupo de caixas acerta cada um uma vez (tatu_anim.py: colisoes)
+	for a in lutadores:
+		if a.esp.is_empty() or a.esp_hbs.is_empty() or a.congela > 0:
+			continue
+		for b in lutadores:
+			if a == b:
+				continue
+			var cb := corpo(b)
+			for cx in a.esp_hbs:
+				var r: Rect2 = cx[0]
+				var grupo: String = cx[2]
+				if not a.esp["alvos_g"].has(grupo):
+					a.esp["alvos_g"][grupo] = {}
+				var feitos: Dictionary = a.esp["alvos_g"][grupo]
+				if feitos.has(b.num) or not toca(r, cb):
+					continue
+				feitos[b.num] = true
+				if b.esq_t > esq0:
+					b.texto("esquivou!", Color("#2f7a4f"))
+					break
+				acertos.append([a, b, a.numeros(cx[1]), r.intersection(cb).get_center()])
+				break
 	for ac in acertos:
 		acerta(ac[0], ac[1], ac[2], ac[3], 1.0)
 	t += 1
@@ -119,7 +141,27 @@ static func choque(a: ArenaLutador, b: ArenaLutador) -> void:
 	registra("CHOQUE %s×%s entre %s e %s" % [pa, pb, a.nome_log(), b.nome_log()])
 
 ## a acerta b com o golpe g (animatic.py: Cena.acerta). mult = choque misto.
+const ESPECIAIS_RIVAIS := ["Tchibum", "Redemoinho", "Redemoinho!", "Gêiser", "Marretão"]
+
 static func acerta(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vector2, mult: float) -> void:
+	var leve: bool = g["botao"] == "leve" and not g["nome"] in ESPECIAIS_RIVAIS
+	if not b.esp.is_empty() and b.esp.get("armadura", false) and leve:    # ARMADURA: o leve não para nem empurra
+		var dn := float(g["dano"]) * mult
+		b.dano += dn
+		a.acertou = true
+		a.congela = maxi(a.congela, int(g["congela"]))
+		b.congela = maxi(b.congela, 2)
+		a.fx_acerto(b, ponto, g, dn, false)
+		b.texto("ARMADURA!", Color("#c98a00"))
+		registra("%s acerta %s em %s (%d%%) — armadura: não para" % [a.nome_log(), g["nome"], b.nome_log(), int(round(b.dano))])
+		eventos.append([t, "acerta", a.num, b.num, String(g["nome"]), snappedf(b.dano, 0.01)])
+		a.barra = minf(1.0, a.barra + 0.1)
+		b.barra = minf(1.0, b.barra + 0.05)
+		return
+	if not b.esp.is_empty():
+		b.texto("INTERROMPIDO!", Color("#c98a00"))
+		registra("%s: golpe INTERROMPIDO" % b.nome_log())
+		b.fim_esp()
 	var arr: Dictionary = gj()["arremesso"]
 	var pr: Dictionary = gj()["protecao"]
 	var ca: Dictionary = Data.ctrl["arremesso"]
@@ -139,8 +181,7 @@ static func acerta(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vecto
 	b.esq_t = 0
 	var dano := float(g["dano"]) * mult
 	b.dano += dano
-	var v := minf(float(g["forca"]) + b.dano * float(g["forca_por"]), float(arr["forca_max"])) * mult
-	v *= b.voa_mult()
+	var v := minf((float(g["forca"]) + b.dano * float(g["forca_por"])) * b.voa_mult(), float(arr["forca_max"])) * mult
 	var ang := deg_to_rad(float(g["angulo"]))
 	b.vx = a.face * v * cos(ang)
 	b.vy = -v * sin(ang)
@@ -171,6 +212,8 @@ static func acerta(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vecto
 	b.anima_agora()
 	var pesado: bool = g.get("botao") == "pesado"
 	a.fx_acerto(b, ponto, g, dano, pesado)
+	if not a.esp.is_empty() and a.motor != null:
+		a.motor.acertou(a, b, g)
 	registra("%s acerta %s em %s (%d%%, seq %d%s; %s)" % [a.nome_log(), g["nome"], b.nome_log(), int(round(b.dano)), b.seq,
 		", proteção" if prot else "", ("preso %d t" % b.preso) if b.preso > 0 else ("sem controle %d t" % b.semctrl)])
 	eventos.append([t, "acerta", a.num, b.num, String(g["nome"]), snappedf(b.dano, 0.01)])

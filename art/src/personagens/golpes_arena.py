@@ -124,11 +124,122 @@ def capivara():
     return poses, golpes, num, entradas, regras
 
 
-BICHOS = {"capivara": capivara}
+# ---------------------------------------------------------------- os outros bichos (golpes próprios, "esp")
+def _numeros(g):
+    e = {k: g.get(k) for k in NUMEROS}
+    for k in ("paira", "volta_erro", "pulo_cancela", "grande", "ar", "armadura_prep"):
+        if g.get(k) is not None:
+            e[k] = g[k]
+    return e
+
+
+def tatu():
+    """O tatu-bola (tatu_anim.py, CenaTatu._tat e o kit): a LÓGICA de cada golpe foi portada à mão para a Godot
+    (game/arena/bicho_tatu.gd, linha a linha); daqui saem os desenhos (por tick ou por trilha) e as caixas de cada tick,
+    calculadas da pose exatamente como no vídeo (caixas_britadeira da pose e da meia-pose anterior)."""
+    import tatu_anim as TA
+    import kit_anim as KA
+    import coreografia as CO
+    poses, golpes, trilhas = {}, {}, {}
+
+    def nome_pose(p):
+        p = dict(p)
+        for k in ("fx", "fx_b"):
+            p.pop(k, None)
+        q = _chave(p)
+        poses.setdefault(q, p)
+        return q
+
+    def caixas(f_pose, ant, acerta, chave, grupo):
+        cx = TA.caixas_britadeira(f_pose, acerta) + TA.caixas_britadeira(CO.lerp(ant, f_pose, 0.5), acerta)
+        return [[_r(r[0]), _r(r[1]), _r(r[2]), _r(r[3]), chave, grupo] for r in cx]
+
+    for nome, g in TA.MOV.items():
+        if nome == "bate_estaca":
+            continue
+        def linha(erro):
+            keys = g["chaves_erro"] if erro and "chaves_erro" in g else g["chaves"]
+            out, ant = [], None
+            for t in range(TA.total(g, erro)):
+                p = KA.chaves(keys, t)
+                fase = TA.fase_de(g, t, erro)
+                tk = {"q": nome_pose(p), "f": fase, "dx": _r(g.get("passo", {}).get(t, 0.0)), "hb": []}
+                u = t - g["prep"]
+                a0 = ant or p
+                if "batidas" in g:
+                    for i, (u0, gk) in enumerate(g["batidas"]):
+                        if u0 <= u < u0 + 2 and fase == "ativo":
+                            tk["hb"] = caixas(p, a0, g["acerta"], gk, "b%d" % i)
+                elif fase == "ativo":
+                    if "caixa" in g:
+                        tk["hb"] = [[_r(r[0]), _r(r[1]), _r(r[2]), _r(r[3]), nome, "a"] for r in g["caixa"]]
+                    else:
+                        tk["hb"] = caixas(p, a0, g["acerta"], nome, "a")
+                out.append(tk)
+                ant = p
+            return out
+        d = {"ticks": linha(False)}
+        if g.get("volta_erro"):
+            d["erro"] = {"em": g["prep"] + g["ativo"], "ticks": linha(True)}
+        golpes[nome] = d
+    g = TA.MOV["bate_estaca"]
+    trilhas["bate_prep"] = [nome_pose(KA.chaves(g["chaves"], t)) for t in range(g["prep"] + 1)]
+    for nm, keys in (("galo_pouso", TA.GALO_POUSO), ("bate_pouso", TA.BATE_POUSO), ("bate_pouso_erro", TA.BATE_POUSO_ERRO),
+                     ("desenrola", TA.DESENROLA), ("fog_prep", TA.FOG_PREP), ("ter_prep", TA.TER_PREP),
+                     ("ter_fim", TA.TER_FIM)):
+        trilhas[nm] = [nome_pose(KA.chaves(keys, t)) for t in range(keys[-1][0] + 1)]
+    trilhas["ter_bate"] = [nome_pose(KA.chaves(TA.TER_BATE, v)) for v in range(TA.ONDA_CADA)]
+    trilhas["fog_quique"] = [nome_pose(p) for p in TA.FOG_QUIQUE]
+    for prep in (8, 4):
+        lst = []
+        for t in range(prep):
+            q = t / max(1, prep - 1)
+            p = CO.lerp(TA.Q("pulo", sq=0.9, tool=(14, -40, 60), face="forca"), TA.BOLA(giro=-60), q)
+            p["giro"] = 0.0
+            lst.append(nome_pose(p))
+        trilhas["bola_prep%d" % prep] = lst
+    lst = []
+    k = TA.KIT["boliche"]["prep"]
+    for t in range(k):
+        q = t / (k - 1)
+        p = CO.lerp(TA.Q(lean=24, sq=0.88, dy=4, head=-16, tool=(12, -36, 120), face="brilho",
+                         feet=[(-12, 0, 0), (11, 0, 0)]), TA.BOLA(), q)
+        p["giro"] = 0.0
+        lst.append(nome_pose(p))
+    trilhas["boliche_prep"] = lst
+    trilhas["bola"] = [nome_pose(TA.BOLA(giro=0.0))]
+    # números
+    num = {}
+    for tipo, dic in (("mov", TA.MOV), ("extra", TA.EXTRA), ("kit", TA.KIT)):
+        for k, v in dic.items():
+            num[k] = dict(_numeros(v), tipo=tipo, prep=v["prep"], ativo=v["ativo"], segura=v["segura"], volta=v["volta"])
+            if v.get("encadeia"):
+                num[k]["encadeia"] = dict(v["encadeia"])
+    esp = {"recarga": dict(TA.RECARGA), "queda_vel": TA.QUEDA_VEL, "bola_pulo": TA.BOLA_PULO,
+           "boliche_vel": TA.BOLICHE_VEL, "fog_alt": list(TA.FOG_ALT), "fog_vx": TA.FOG_VX, "onda_cada": TA.ONDA_CADA,
+           "voa_menos": TA.VOA_MENOS, "caixa_bola": [-24, -46, 24, 4], "onda_bola": [-96, -16, 96, 2],
+           "caixa_boliche": [-22, -44, 24, 2], "caixa_foguete": [-6, -84, 76, 16],
+           "onda_bate": [-64 + 22, -16, 64 + 22, 2], "caixa_bate": [list(r) for r in TA.MOV["bate_estaca"]["caixa"]],
+           # números escritos direto no código do vídeo (CenaTatu._tat, _m_bate, _k_foguete, _k_terremoto, comeca_tat)
+           "rodada_vy": 0.35, "paira_freio": 0.5, "galochada_vx": 150.0, "galochada_vy": 820.0, "rodada_g": 0.5,
+           "trombada_v0": 760.0, "trombada_freio": 30.0, "trombada_volta_div": 4.0, "bate_freio_prep": 0.8,
+           "fog_quique_ticks": 10, "fog_sai_vy": -80.0, "terremoto_largura": 2000.0,
+           "nota": "tatu_anim.py: números do kit e da física dos golpes (a lógica está em game/arena/bicho_tatu.gd)"}
+    regras = {"motor": "tatu", "esp": esp, "giros": [20.0, 7.0, 12.0],
+              "nota": "golpes próprios (esp): encadeia só na segura de um golpe que acertou; pulo cancela os que têm "
+                      "pulo_cancela, na segura ou volta; esquiva não cancela"}
+    entradas = {"chao": {"leve": "estocada", "leve_cima": "fura_teto", "leve_baixo": "tremor", "pesado": "britadeira"},
+                "ar": {"leve": "rodada", "leve_baixo": "galochada", "leve_cima": "rodada", "pesado": "bate_estaca"},
+                "correndo": "trombada",
+                "especial": {"baixo": "bola", "cima": "foguete", "": "boliche"}}
+    return poses, golpes, num, entradas, regras, trilhas
+
+
+BICHOS = {"capivara": capivara, "tatu": tatu}
 
 
 def gera(bicho, imagens=True):
-    poses, golpes, num, entradas, regras = BICHOS[bicho]()
+    poses, golpes, num, entradas, regras, trilhas = BICHOS[bicho]()
     nomes = {}
     for i, k in enumerate(poses):
         nomes[k] = f"g{i:03d}"
@@ -136,6 +247,7 @@ def gera(bicho, imagens=True):
         for lst in [d["ticks"]] + ([d["erro"]["ticks"]] if "erro" in d else []):
             for tk in lst:
                 tk["q"] = nomes[tk["q"]]
+    trilhas = {k: [nomes[q] for q in v] for k, v in trilhas.items()}
     print(f"{bicho}: {len(golpes)} golpes, {len(poses)} desenhos")
     quadros = None
     dest = os.path.join(OUT, bicho)
@@ -163,10 +275,10 @@ def gera(bicho, imagens=True):
                            "de cima à esquerda em px de jogo, imagens em 'escala'×); hb = caixas de acerto [x0, y0, x1, "
                            "y1, golpe, grupo] em px a partir dos pés, olhando para a direita; dx = passo à frente; f = "
                            "fase; vy/g/dy/cai = física do golpe naquele tick.",
-                   "escala": QA.ESC, "quadros": quadros, "golpes": golpes}, fh, ensure_ascii=False)
+                   "escala": QA.ESC, "quadros": quadros, "golpes": golpes, "trilhas": trilhas}, fh, ensure_ascii=False)
     p = os.path.join(ROOT, "data/bichos", f"{bicho}.json")
     d = json.load(open(p))
-    d["golpes"] = num
+    d["golpes" if bicho == "capivara" else "golpes_arena"] = num     # tatu & cia: "golpes"/"kit" = fichas dos vídeos
     d["entradas"] = entradas
     d["regras_golpe"] = regras
     with open(p, "w") as fh:

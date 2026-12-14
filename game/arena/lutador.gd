@@ -85,6 +85,16 @@ var golpes := {}            # números (data/bichos/<id>.json → golpes)
 var entradas := {}
 var regras := {}
 var arena_ref: Node = null  # para textos e efeitos na tela
+# ---- golpes próprios (tatu, ariranha, tamanduá e o kit): a lógica de cada um em bicho_<id>.gd ("esp" dos vídeos)
+var esp := {}               # golpe próprio em andamento ({} = nenhum): golpe, t, fase, acertou, erro, alvos_g, ...
+var esp_hbs: Array = []     # caixas deste tick, já no mundo: [Rect2, golpe, grupo]
+var esp_ar := true          # especial no ar (um por pulo)
+var cd := {}                # recargas próprias (pesado, kit), em ticks
+var motor: Script = null    # bicho_<id>.gd (null = capivara: linha do tempo de golpes.gd)
+var giros := [24.0, 8.0, 14.0]   # giro de quem voa: rápido, devagar, lançado (pose_livre de cada vídeo)
+var _mapa: ArenaMapa
+var _bola := {}             # desenho de bola girando (tatu): {giro, sx, sy}
+var _uid := 0
 var _gq := ""               # quadro do golpe neste tick
 var _gl: Array = []         # linha do tempo em uso
 
@@ -103,6 +113,15 @@ func configura(id: String, n: int, ctrl: Dictionary) -> void:
 	golpes = d.get("golpes", {})
 	entradas = d.get("entradas", {})
 	regras = d.get("regras_golpe", {})
+	golpes = d.get("golpes_arena", golpes)
+	motor = null
+	if regras.get("motor", "") != "":
+		motor = load("res://arena/bicho_%s.gd" % regras["motor"])
+	giros = regras.get("giros", [24.0, 8.0, 14.0])
+	cd = {}
+	for k in regras.get("esp", {}).get("recarga", {}):
+		cd[k] = 0
+	esp = {}
 	para_golpe()
 	estado = "livre"
 	if sprite != null:
@@ -128,6 +147,12 @@ func renasce(p: Vector2) -> void:
 	vy = 0.0
 	esq_t = 0
 	para_golpe()
+	esp = {}
+	esp_hbs = []
+	_bola = {}
+	for k in cd:
+		cd[k] = 0
+	esp_ar = true
 	pend = []
 	alvos = {}
 	estado = "livre"
@@ -158,6 +183,7 @@ func renasce(p: Vector2) -> void:
 ## leve (apertou), pesado (apertou)}. Ordem da simulação dos vídeos (animatic.py): primeiro os botões (tenta), depois o
 ## tick (atualiza); os acertos são resolvidos pela arena depois que todos andaram.
 func passo(e: Dictionary, mapa: ArenaMapa) -> void:
+	_mapa = mapa
 	tick += 1
 	salto_t += 1
 	for a in ["desce_t", "protege", "buf_pulo", "buf_esq"]:
@@ -173,28 +199,34 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 	for p in pend:
 		p[2] -= 1
 	pend = pend.filter(func(p): return p[2] > 0)
-	if e.get("leve", false):
+	if e.get("leve", false) and e.get("pesado", false):
+		pend.append(["super", "", BUFFER])          # leve + pesado juntos = SUPER
+	elif e.get("leve", false):
 		pend.append(["leve", dir, BUFFER])
-	if e.get("pesado", false):
+	elif e.get("pesado", false):
 		pend.append(["pesado", dir, BUFFER])
+	if e.get("especial", false):
+		pend.append(["especial", dir, BUFFER])
 	# ---- botões (tenta): cada aperto fica BUFFER ticks tentando, um independente do outro (roteiro dos vídeos)
 	var feitos := []
 	for p in pend:
 		if tenta_golpe(p[0], p[1]):
 			feitos.append(p)
-			lancado = false
+			if p[0] in ["leve", "pesado"]:
+				lancado = false
 	for p in feitos:
 		pend.erase(p)
 	var pode := congela == 0 and travado == 0 and preso == 0 and semctrl == 0 and pouso == 0
 	# ▼ em cima de andaime/viga: desce atravessando
-	if e.get("baixo", false) and no_chao and sobre >= 0 and esq_t == 0 and golpe == "" and congela == 0 and \
+	if e.get("baixo", false) and no_chao and sobre >= 0 and esq_t == 0 and golpe == "" and esp.is_empty() and congela == 0 and \
 			travado == 0 and preso == 0 and semctrl == 0:
 		desce_t = DESCE
 		desce_de = sobre
 		no_chao = false
 		position.y += 2.0
 	# esquiva (direção segurada na hora; sem direção = no lugar); cancela golpe que pode encadear
-	if buf_esq > 0 and pode and esq_cd == 0 and (no_chao or esq_ar) and ((golpe == "" and livre()) or pode_encadear()):
+	if buf_esq > 0 and pode and esq_cd == 0 and esp.is_empty() and (no_chao or esq_ar) and \
+			((golpe == "" and livre()) or pode_encadear()):
 		var d := Vector2(ex, ey)
 		if d.length() > 0.0:
 			d = d.normalized()
@@ -212,7 +244,10 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 	# pulo (no chão, na beirada pelo coyote, ou no ar enquanto houver pulos); cancela golpe que acertou
 	var pode_pular: bool = (golpe == "" and livre()) or pode_encadear() or (golpe != "" and acertou and fase() == "segura" and
 		(regras.get("pulo_cancela_qualquer", false) or golpe_num().get("pulo_cancela", false)))
-	if buf_pulo > 0 and pode and pode_pular:
+	if buf_pulo > 0 and pode and not esp.is_empty() and motor.pulo_cancela(self):
+		fim_esp()                         # golpe próprio que pode ser cancelado pelo pulo (acertou, segura/volta)
+		pode_pular = livre()
+	if buf_pulo > 0 and pode and pode_pular and esp.is_empty():
 		if no_chao or coyote > 0:
 			pulo_v = pulo_vel()
 		elif pulos_ar > 0:
@@ -230,6 +265,24 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 			coyote = 0          # no_chao só muda ao andar (_move): neste tick ainda acelera como no chão (animatic.py)
 			buf_pulo = 0
 	# ---- o tick (atualiza)
+	for k in cd:
+		cd[k] = maxi(0, int(cd[k]) - 1)
+	if no_chao and esp.is_empty():
+		esp_ar = true
+	if not esp.is_empty():                # golpe próprio: só a lógica dele anda (kit_anim.py: CenaKit.atualiza)
+		if congela > 0:
+			congela -= 1
+		else:
+			esp_hbs = []
+			var e0 := esp
+			motor.tick(self, e0)
+			if not esp.is_empty() and esp["uid"] == e0["uid"]:
+				e0["t"] += 1
+			if no_chao:
+				pulos_ar = int(corpo.get("pulos_no_ar", 1))
+		_anima()
+		queue_redraw()
+		return
 	if congela > 0:                       # congelada: nada anda (nem os contadores)
 		congela -= 1
 		_anima()
@@ -330,9 +383,9 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 	_move(mapa)
 	if golpe == "" and congela == 0:      # o giro de quem foi lançado (pose_livre dos vídeos)
 		if travado == 0 and silhueta() and not (no_chao and estado == "preso"):
-			giro = fmod(giro + (24.0 if Vector2(vx, vy).length() > 700.0 else 8.0), 360.0)
+			giro = fmod(giro + (float(giros[0]) if Vector2(vx, vy).length() > 700.0 else float(giros[1])), 360.0)
 		elif travado == 0 and not silhueta() and lancado and not no_chao and Vector2(vx, vy).length() > 300.0:
-			giro = fmod(giro + 14.0, 360.0)
+			giro = fmod(giro + float(giros[2]), 360.0)
 	_anima()
 	queue_redraw()
 
@@ -376,12 +429,10 @@ func _move(mapa: ArenaMapa) -> void:
 				no_chao = true
 				sobre = i
 				break
-	if no_chao and not estava and quica and vy_antes > 300.0:     # cravado: quica no chão
+	if no_chao and quica and vy_antes > 300.0:     # cravado: quica no chão (mesmo se já estava no chão)
 		var arr: Dictionary = Data.golpes["arremesso"]
 		vy = -maxf(float(arr["quique_min"]), float(arr["quique_mult"]) * vy_antes)
-		position.y -= 0.5
-		no_chao = false
-		quica = false
+		quica = false          # fica no chão neste tick (como no vídeo: o empurrão ainda vale), sobe no próximo
 		semctrl = maxi(semctrl, int(round(-vy / (float(c["gravity"]) * float(arr["gravidade_mult"])) * 60.0)))
 		estado = "lancado"
 		lancado = true
@@ -455,6 +506,10 @@ func resolve(botao: String, dir: String) -> String:
 	return String(tab.get(chave, tab.get(botao, "")))
 
 func tenta_golpe(botao: String, dir: String) -> bool:
+	if motor != null:
+		return motor.tenta(self, botao, dir)
+	if botao in ["especial", "super"]:
+		return false                      # kit da capivara: etapa 4c
 	if congela > 0 or travado > 0 or preso > 0 or semctrl > 0 or pouso > 0:
 		return false
 	var g := resolve(botao, dir)
@@ -524,6 +579,47 @@ func caixas_mundo() -> Array:
 func ja_acertou(b: ArenaLutador, grupo: String) -> bool:
 	return alvos.get(grupo, {}).has(b.num)
 
+# ---- golpes próprios (esp)
+func comeca_esp(nome: String, extra := {}) -> void:
+	_uid += 1
+	esp = {"uid": _uid, "golpe": nome, "t": 0, "fase": "prep", "acertou": false, "erro": false, "no_ar": not no_chao,
+		"alvos_g": {}, "pouso_t": -1, "arrasta": {}, "armadura": false, "atravessa": false}
+	esp.merge(extra, true)
+	esp_hbs = []
+	golpe = ""
+	estado = "esp"
+	ArenaGolpes.registra("%s: %s" % [nome_log(), golpes.get(nome, {}).get("nome", nome)])
+	ArenaGolpes.eventos.append([ArenaGolpes.t, "comeca", num, nome])
+
+func fim_esp() -> void:
+	esp = {}
+	esp_hbs = []
+	_bola = {}
+	estado = "livre"
+	if no_chao:
+		vx = 0.0
+
+## Física simples dos golpes próprios (tatu_anim.py: fisica): gravidade × g, teto de queda, anda e pousa.
+func fisica(g_mult := 1.0, vmax := -1.0) -> void:
+	vy = minf(vy + float(c["gravity"]) * g_mult * DT, vmax if vmax > 0.0 else float(c["max_fall"]))
+	_move(_mapa)
+
+## Mostra o desenho de uma trilha (data/arena_teste/golpes_<id>.json → trilhas) no índice i (preso no último).
+func mostra(trilha: String, i: int) -> void:
+	var tr: Array = ArenaGolpes.linhas(bicho)["trilhas"][trilha]
+	_gq = tr[clampi(i, 0, tr.size() - 1)]
+	_bola = {}
+
+func mostra_bola(giro_b: float, sx := 1.0, sy := 1.0) -> void:
+	mostra("bola", 0)
+	_bola = {"giro": giro_b, "sx": sx, "sy": sy}
+
+## Caixa local [x0, y0, x1, y1] (olhando para a direita, a partir dos pés) → mundo.
+func ret_mundo(r: Array) -> Rect2:
+	var x0: float = position.x + float(r[0]) if face > 0 else position.x - float(r[2])
+	var x1: float = position.x + float(r[2]) if face > 0 else position.x - float(r[0])
+	return Rect2(x0, position.y + float(r[1]), x1 - x0, float(r[3]) - float(r[1]))
+
 func ja_acertou_algum(b: ArenaLutador) -> bool:
 	for gr in alvos:
 		if alvos[gr].has(b.num):
@@ -582,7 +678,7 @@ func _anima() -> void:
 	var o: Array = []
 	var esc := float(q["escala"])
 	var spin := 0.0
-	if golpe != "" and _gq != "":
+	if (golpe != "" or not esp.is_empty()) and _gq != "":
 		var gl := ArenaGolpes.linhas(bicho)
 		nome = _gq
 		o = gl["quadros"][nome]
@@ -637,7 +733,14 @@ func _anima() -> void:
 	mat.set_shader_parameter("efeito", efeito)
 	var sq := Vector2(1.08, 0.88) if (silhueta() and idade < 2) else Vector2.ONE
 	var off := Vector2(float(o[0]), float(o[1]))
-	if spin != 0.0 or nome in est.get("roda", []):
+	if not _bola.is_empty() and not esp.is_empty():       # bola girando no centro do desenho (tatu)
+		var tam := sprite.texture.get_size() / esc
+		var cc := off + tam / 2.0
+		sprite.position = Vector2(face * cc.x, cc.y)
+		sprite.offset = -tam / 2.0 * esc
+		sprite.rotation = deg_to_rad(face * float(_bola["giro"]))
+		sq = Vector2(float(_bola["sx"]), float(_bola["sy"]))
+	elif spin != 0.0 or nome in est.get("roda", []):
 		var sc: Array = q.get("spin_c", [0, -44])
 		var cc := Vector2(float(sc[0]), float(sc[1]))
 		sprite.position = Vector2(face * cc.x, cc.y)

@@ -31,7 +31,7 @@ static func roda(arena: Node) -> void:
 	var alvo := a.largura_empurrao() + b.largura_empurrao()
 	ok(absf(d - alvo) < 1.0, "empurrão capivara × tamanduá", "distância %.1f (soma das larguras %.0f)" % [d, alvo])
 	# golpes (etapa 4): as rotas garantidas de cada vídeo aprovado, caso a caso, iguais às do Python
-	for id in ["capivara"]:
+	for id in ["capivara", "tatu"]:
 		_rotas(arena, todos[0], todos[1], id)
 		_cenas(arena, todos, id)
 	arena.lutadores = todos
@@ -158,6 +158,10 @@ static func _rotas(arena: Node, a: ArenaLutador, b: ArenaLutador, id: String) ->
 	for r in dados["rotas"]:
 		var iguais := 0
 		var pior := ""
+		var bs: Array = r.get("bichos", [id, id])
+		a.configura(bs[0], 0, arena.ctrl)
+		b.configura(bs[1], 1, arena.ctrl)
+		var nomes := ["Azul", "Rosa"] if r.has("fila") else ["A", "B"]
 		for caso in r["casos"]:
 			var alt := float(r["alt"])
 			a.renasce(Vector2(x0, alt))
@@ -173,9 +177,15 @@ static func _rotas(arena: Node, a: ArenaLutador, b: ArenaLutador, id: String) ->
 			ArenaGolpes.t = 0
 			ArenaGolpes.eventos = []
 			var feitas := {}
+			var fila: Array = r.get("fila", []).duplicate()
 			var ent: Array[Dictionary] = [{}, {}]
 			for tt in dur:
-				for rb in r["roteiro"]:
+				if not fila.is_empty():          # o jogador perfeito: o próximo botão a cada tick até entrar
+					if a.tenta_golpe(String(fila[0][0]), "" if fila[0][1] == null else String(fila[0][1])):
+						if fila[0][0] in ["leve", "pesado"]:
+							a.lancado = false
+						fila.pop_front()
+				for rb in r.get("roteiro", []):
 					var t0 := int(rb[0])
 					var k := "%d|%s|%s" % [t0, rb[2], rb[3]]
 					if t0 <= tt and tt < t0 + 8 and not feitas.has(k):
@@ -183,7 +193,7 @@ static func _rotas(arena: Node, a: ArenaLutador, b: ArenaLutador, id: String) ->
 							feitas[k] = true
 							a.lancado = false
 				arena.tick(ent)
-			var reg := _eventos(["A", "B"])
+			var reg := _eventos(nomes)
 			var fim: Array = caso["fim"]
 			var perto := absf(a.position.x - x0 - float(fim[0])) <= 1.0 and absf(a.position.y - float(fim[1])) <= 1.0 and \
 				absf(b.position.x - x0 - float(fim[2])) <= 1.0 and absf(b.position.y - float(fim[3])) <= 1.0
@@ -221,10 +231,11 @@ static func _cenas(arena: Node, todos: Array[ArenaLutador], id: String) -> void:
 		for i in c["lutadores"].size():
 			var li: Dictionary = c["lutadores"][i]
 			var f := todos[i]
-			f.configura(id, i, arena.ctrl)
+			f.configura(String(li.get("bicho", id)), i, arena.ctrl)
 			f.renasce(Vector2(float(li["x"]), float(li["y"])))
 			f.face = int(li["face"])
 			f.dano = float(li["pct"])
+			f.barra = float(li.get("barra", 0.0))
 			f.protege = 0
 			f.no_chao = true
 			nomes.append(li["nome"])
@@ -250,13 +261,16 @@ static func _cenas(arena: Node, todos: Array[ArenaLutador], id: String) -> void:
 				var i: int = nomes.find(rb[1])
 				var f: ArenaLutador = fs[i]
 				var tipo := String(rb[2])
-				if tipo in ["leve", "pesado"]:
+				if tipo in ["leve", "pesado", "especial", "super"]:
 					var tinha := f.golpe
 					var gt0 := f.gt
-					if f.tenta_golpe(tipo, "" if rb[3] == null else String(rb[3])):
+					var uid0: int = f.esp.get("uid", -1)
+					var dr := "" if rb[3] == null or String(rb[3]) == "frente" else String(rb[3])
+					if f.tenta_golpe(tipo, dr):
 						feitas[k] = true
-						f.lancado = false
-						if f.golpe != tinha or f.gt != gt0:      # o roteiro do vídeo solta a direção ao começar um golpe
+						if tipo in ["leve", "pesado"]:
+							f.lancado = false
+						if f.golpe != tinha or f.gt != gt0 or f.esp.get("uid", -1) != uid0:      # o roteiro do vídeo solta a direção ao começar um golpe
 							anda[f.num] = 0
 							ent[i]["x"] = 0
 					continue

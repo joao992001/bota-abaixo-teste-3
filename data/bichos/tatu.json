@@ -1,556 +1,1034 @@
 {
- "nota": "Números do TATU-BOLA (2026-12-14), iguais ao vídeo aprovado tatu_demo.mp4 e às fichas (art/src/personagens/tatu_anim.py e fichas_tatu.py; doc docs/revisoes/golpes_tatu.md). Mesmo formato do data/golpes.json: tempos em ticks de 1/60 s; força = forca + %×forca_por. Caixas em px relativos à pegada do bicho virado para a direita (x à frente, y para baixo, 0 = chão). caixa_ponta = [distância ao longo da britadeira, raio]. passo = {tick do golpe: px à frente}. NADA NO JOGO: o jogo só lê este arquivo quando o usuário liberar. No kit, 'peso' diz se o acerto conta como leve ou pesado (armadura e barrinha), não o botão: o kit é ESPECIAL + direção e o Terremoto é leve + pesado com a barrinha cheia. A recarga do pesado (66 t) vale para os 3 pesados.",
- "corpo": {
-  "nome": "Tatu-bola",
-  "largura_empurrao": 48.0,
-  "corrida_max": 480.0,
-  "pulo_mult": 0.92,
-  "pulos_no_ar": 1,
-  "voa_menos": 0.8,
-  "voa_mult": 0.8,
-  "esquiva": "vira bola e rola",
-  "armadura": "nos golpes marcados, o leve do rival dá dano mas não o para nem empurra"
- },
- "golpes": {
-  "estocada": {
-   "nome": "Estocada",
-   "botao": "leve",
-   "onde": "chao",
-   "dir": "frente",
-   "prep": 7,
-   "ativo": 3,
-   "segura": 2,
-   "volta": 10,
-   "congela": 2,
-   "atordoa": 20,
-   "dano": 6,
-   "angulo": 10,
-   "forca": 120,
-   "forca_por": 0.25,
-   "reacao": "encolhe",
-   "encadeia": [
-    "tranco",
-    "arrombo"
-   ],
-   "papel": "abre a sequência",
-   "passo": {
-    "6": 4,
-    "7": 5,
-    "8": 4
-   },
-   "caixa_ponta": [
-    [
-     41.6,
-     13
-    ],
-    [
-     30,
-     10
-    ]
-   ]
+  "nota": "Números do TATU-BOLA (2026-12-14), iguais ao vídeo aprovado tatu_demo.mp4 e às fichas (art/src/personagens/tatu_anim.py e fichas_tatu.py; doc docs/revisoes/golpes_tatu.md). Mesmo formato do data/golpes.json: tempos em ticks de 1/60 s; força = forca + %×forca_por. Caixas em px relativos à pegada do bicho virado para a direita (x à frente, y para baixo, 0 = chão). caixa_ponta = [distância ao longo da britadeira, raio]. passo = {tick do golpe: px à frente}. NADA NO JOGO: o jogo só lê este arquivo quando o usuário liberar. No kit, 'peso' diz se o acerto conta como leve ou pesado (armadura e barrinha), não o botão: o kit é ESPECIAL + direção e o Terremoto é leve + pesado com a barrinha cheia. A recarga do pesado (66 t) vale para os 3 pesados.",
+  "corpo": {
+    "nome": "Tatu-bola",
+    "largura_empurrao": 48.0,
+    "corrida_max": 480.0,
+    "pulo_mult": 0.92,
+    "pulos_no_ar": 1,
+    "voa_menos": 0.8,
+    "voa_mult": 0.8,
+    "esquiva": "vira bola e rola",
+    "armadura": "nos golpes marcados, o leve do rival dá dano mas não o para nem empurra"
   },
-  "tranco": {
-   "nome": "Tranco",
-   "botao": "leve",
-   "onde": "chao",
-   "dir": "frente",
-   "vem_de": "estocada",
-   "prep": 6,
-   "ativo": 3,
-   "segura": 3,
-   "volta": 12,
-   "congela": 3,
-   "atordoa": null,
-   "dano": 7,
-   "angulo": 35,
-   "forca": 750,
-   "forca_por": 8.0,
-   "reacao": "lancado",
-   "encadeia": [],
-   "papel": "fecha a sequência e lança",
-   "passo": {
-    "4": 4,
-    "5": 6,
-    "6": 6,
-    "7": 4
-   },
-   "caixa_ponta": [
-    [
-     15.0,
-     14
-    ],
-    [
-     28,
-     14
-    ],
-    [
-     41.6,
-     14
-    ]
-   ]
-  },
-  "arrombo": {
-   "nome": "Arrombo",
-   "botao": "pesado",
-   "onde": "chao",
-   "dir": "frente",
-   "vem_de": "estocada",
-   "prep": 12,
-   "ativo": 5,
-   "segura": 4,
-   "volta": 12,
-   "volta_erro": 34,
-   "encadeia": [],
-   "papel": "fecha o combo com o pesado (20%)",
-   "passo": {
-    "10": 6,
-    "11": 6,
-    "12": 5,
-    "13": 4,
-    "15": 5,
-    "16": 4
-   },
-   "caixa_ponta": [
-    [
-     41.6,
-     14
-    ],
-    [
-     28,
-     12
-    ]
-   ],
-   "batidas": [
-    {
-     "tick_do_ativo": 0,
-     "nome": "Britadeira",
-     "congela": 3,
-     "atordoa": 14,
-     "dano": 6,
-     "angulo": 10,
-     "forca": 60,
-     "forca_por": 0.1,
-     "reacao": "encolhe"
+  "golpes": {
+    "estocada": {
+      "nome": "Estocada",
+      "botao": "leve",
+      "onde": "chao",
+      "dir": "frente",
+      "prep": 7,
+      "ativo": 3,
+      "segura": 2,
+      "volta": 10,
+      "congela": 2,
+      "atordoa": 20,
+      "dano": 6,
+      "angulo": 10,
+      "forca": 120,
+      "forca_por": 0.25,
+      "reacao": "encolhe",
+      "encadeia": [
+        "tranco",
+        "arrombo"
+      ],
+      "papel": "abre a sequência",
+      "passo": {
+        "6": 4,
+        "7": 5,
+        "8": 4
+      },
+      "caixa_ponta": [
+        [
+          41.6,
+          13
+        ],
+        [
+          30,
+          10
+        ]
+      ]
     },
-    {
-     "tick_do_ativo": 3,
-     "nome": "Arrombo",
-     "congela": 6,
-     "atordoa": null,
-     "dano": 8,
-     "angulo": 45,
-     "forca": 1100,
-     "forca_por": 12.0,
-     "reacao": "lancado"
+    "tranco": {
+      "nome": "Tranco",
+      "botao": "leve",
+      "onde": "chao",
+      "dir": "frente",
+      "vem_de": "estocada",
+      "prep": 6,
+      "ativo": 3,
+      "segura": 3,
+      "volta": 12,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 7,
+      "angulo": 35,
+      "forca": 750,
+      "forca_por": 8.0,
+      "reacao": "lancado",
+      "encadeia": [],
+      "papel": "fecha a sequência e lança",
+      "passo": {
+        "4": 4,
+        "5": 6,
+        "6": 6,
+        "7": 4
+      },
+      "caixa_ponta": [
+        [
+          15.0,
+          14
+        ],
+        [
+          28,
+          14
+        ],
+        [
+          41.6,
+          14
+        ]
+      ]
+    },
+    "arrombo": {
+      "nome": "Arrombo",
+      "botao": "pesado",
+      "onde": "chao",
+      "dir": "frente",
+      "vem_de": "estocada",
+      "prep": 12,
+      "ativo": 5,
+      "segura": 4,
+      "volta": 12,
+      "volta_erro": 34,
+      "encadeia": [],
+      "papel": "fecha o combo com o pesado (20%)",
+      "passo": {
+        "10": 6,
+        "11": 6,
+        "12": 5,
+        "13": 4,
+        "15": 5,
+        "16": 4
+      },
+      "caixa_ponta": [
+        [
+          41.6,
+          14
+        ],
+        [
+          28,
+          12
+        ]
+      ],
+      "batidas": [
+        {
+          "tick_do_ativo": 0,
+          "nome": "Britadeira",
+          "congela": 3,
+          "atordoa": 14,
+          "dano": 6,
+          "angulo": 10,
+          "forca": 60,
+          "forca_por": 0.1,
+          "reacao": "encolhe"
+        },
+        {
+          "tick_do_ativo": 3,
+          "nome": "Arrombo",
+          "congela": 6,
+          "atordoa": null,
+          "dano": 8,
+          "angulo": 45,
+          "forca": 1100,
+          "forca_por": 12.0,
+          "reacao": "lancado"
+        }
+      ],
+      "recarga": 66
+    },
+    "fura_teto": {
+      "nome": "Fura-teto",
+      "botao": "leve",
+      "onde": "chao",
+      "dir": "cima",
+      "prep": 6,
+      "ativo": 4,
+      "segura": 2,
+      "volta": 10,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 7,
+      "angulo": 85,
+      "forca": 800,
+      "forca_por": 7.0,
+      "reacao": "lancado",
+      "encadeia": [],
+      "papel": "anti-aéreo",
+      "passo": {
+        "3": 4,
+        "4": 6,
+        "5": 6,
+        "6": 6,
+        "7": 4
+      },
+      "caixa_ponta": [
+        [
+          41.6,
+          16
+        ],
+        [
+          26,
+          14
+        ]
+      ],
+      "pulo_cancela": true
+    },
+    "tremor": {
+      "nome": "Tremor",
+      "botao": "leve",
+      "onde": "chao",
+      "dir": "baixo",
+      "prep": 6,
+      "ativo": 3,
+      "segura": 2,
+      "volta": 10,
+      "congela": 3,
+      "atordoa": 16,
+      "dano": 5,
+      "angulo": 85,
+      "forca": 450,
+      "forca_por": 2.0,
+      "reacao": "levantado",
+      "encadeia": [
+        "fura_teto"
+      ],
+      "papel": "levanta quem está no chão perto",
+      "caixa": [
+        [
+          -34,
+          -18,
+          94,
+          2
+        ]
+      ]
+    },
+    "trombada": {
+      "nome": "Trombada",
+      "botao": "leve",
+      "onde": "correndo",
+      "dir": "frente",
+      "prep": 5,
+      "ativo": 8,
+      "segura": 0,
+      "volta": 15,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 7,
+      "angulo": 20,
+      "forca": 850,
+      "forca_por": 9.0,
+      "reacao": "lancado",
+      "encadeia": [],
+      "papel": "entrar com armadura",
+      "caixa": [
+        [
+          -4,
+          -64,
+          72,
+          2
+        ]
+      ],
+      "armadura": "ativo"
+    },
+    "rodada": {
+      "nome": "Rodada",
+      "botao": "leve",
+      "onde": "ar",
+      "dir": "frente",
+      "prep": 4,
+      "ativo": 4,
+      "segura": 2,
+      "volta": 8,
+      "congela": 2,
+      "atordoa": 12,
+      "dano": 6,
+      "angulo": 55,
+      "forca": 300,
+      "forca_por": 0.8,
+      "reacao": "encolhe",
+      "encadeia": [
+        "galochada"
+      ],
+      "papel": "a troca no ar",
+      "caixa_ponta": [
+        [
+          41.6,
+          14
+        ],
+        [
+          24,
+          12
+        ]
+      ],
+      "pulo_cancela": true,
+      "no_ar": true,
+      "paira": 10
+    },
+    "galochada": {
+      "nome": "Galochada",
+      "botao": "leve",
+      "onde": "ar",
+      "dir": "baixo",
+      "prep": 5,
+      "ativo": 5,
+      "segura": 2,
+      "volta": 9,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 7,
+      "angulo": -70,
+      "forca": 650,
+      "forca_por": 6.0,
+      "reacao": "cravado",
+      "encadeia": [],
+      "papel": "crava e faz quicar",
+      "caixa": [
+        [
+          -16,
+          -18,
+          26,
+          6
+        ]
+      ],
+      "no_ar": true
+    },
+    "britadeira": {
+      "nome": "Britadeira tripla",
+      "botao": "pesado",
+      "onde": "chao",
+      "dir": "frente",
+      "prep": 30,
+      "ativo": 8,
+      "segura": 4,
+      "volta": 12,
+      "volta_erro": 34,
+      "encadeia": [],
+      "papel": "o POW dele (18%)",
+      "passo": {
+        "29": 6,
+        "30": 5,
+        "33": 3,
+        "36": 3
+      },
+      "caixa_ponta": [
+        [
+          41.6,
+          14
+        ],
+        [
+          28,
+          12
+        ]
+      ],
+      "armadura": "preparo",
+      "batidas": [
+        {
+          "tick_do_ativo": 0,
+          "nome": "Britadeira",
+          "congela": 3,
+          "atordoa": 14,
+          "dano": 5,
+          "angulo": 10,
+          "forca": 60,
+          "forca_por": 0.1,
+          "reacao": "encolhe"
+        },
+        {
+          "tick_do_ativo": 3,
+          "nome": "Britadeira",
+          "congela": 3,
+          "atordoa": 14,
+          "dano": 5,
+          "angulo": 10,
+          "forca": 60,
+          "forca_por": 0.1,
+          "reacao": "encolhe"
+        },
+        {
+          "tick_do_ativo": 6,
+          "nome": "Britadeira tripla",
+          "congela": 6,
+          "atordoa": null,
+          "dano": 8,
+          "angulo": 45,
+          "forca": 1150,
+          "forca_por": 13.0,
+          "reacao": "lancado"
+        }
+      ],
+      "recarga": 66
+    },
+    "bate_estaca": {
+      "nome": "Bate-estaca",
+      "botao": "pesado",
+      "onde": "ar",
+      "dir": "baixo",
+      "prep": 8,
+      "ativo": 30,
+      "segura": 0,
+      "volta": 18,
+      "volta_erro": 26,
+      "congela": 6,
+      "atordoa": null,
+      "dano": 16,
+      "angulo": -70,
+      "forca": 1050,
+      "forca_por": 10.0,
+      "reacao": "cravado",
+      "encadeia": [],
+      "papel": "o pesado no ar; quebra caixote",
+      "caixa": [
+        [
+          -14,
+          -40,
+          34,
+          14
+        ]
+      ],
+      "no_ar": true,
+      "queda_vel": 1100.0,
+      "onda": {
+        "ticks": 3,
+        "caixa": [
+          -42,
+          -16,
+          86,
+          2
+        ],
+        "quem_levou_a_queda_nao_leva": true,
+        "congela": 3,
+        "atordoa": null,
+        "dano": 4,
+        "angulo": 80,
+        "forca": 520,
+        "forca_por": 3.0,
+        "reacao": "levantado"
+      },
+      "recarga": 66
     }
-   ],
-   "recarga": 66
   },
-  "fura_teto": {
-   "nome": "Fura-teto",
-   "botao": "leve",
-   "onde": "chao",
-   "dir": "cima",
-   "prep": 6,
-   "ativo": 4,
-   "segura": 2,
-   "volta": 10,
-   "congela": 3,
-   "atordoa": null,
-   "dano": 7,
-   "angulo": 85,
-   "forca": 800,
-   "forca_por": 7.0,
-   "reacao": "lancado",
-   "encadeia": [],
-   "papel": "anti-aéreo",
-   "passo": {
-    "3": 4,
-    "4": 6,
-    "5": 6,
-    "6": 6,
-    "7": 4
-   },
-   "caixa_ponta": [
-    [
-     41.6,
-     16
-    ],
-    [
-     26,
-     14
-    ]
-   ],
-   "pulo_cancela": true
-  },
-  "tremor": {
-   "nome": "Tremor",
-   "botao": "leve",
-   "onde": "chao",
-   "dir": "baixo",
-   "prep": 6,
-   "ativo": 3,
-   "segura": 2,
-   "volta": 10,
-   "congela": 3,
-   "atordoa": 16,
-   "dano": 5,
-   "angulo": 85,
-   "forca": 450,
-   "forca_por": 2.0,
-   "reacao": "levantado",
-   "encadeia": [
-    "fura_teto"
-   ],
-   "papel": "levanta quem está no chão perto",
-   "caixa": [
-    [
-     -34,
-     -18,
-     94,
-     2
-    ]
-   ]
-  },
-  "trombada": {
-   "nome": "Trombada",
-   "botao": "leve",
-   "onde": "correndo",
-   "dir": "frente",
-   "prep": 5,
-   "ativo": 8,
-   "segura": 0,
-   "volta": 15,
-   "congela": 3,
-   "atordoa": null,
-   "dano": 7,
-   "angulo": 20,
-   "forca": 850,
-   "forca_por": 9.0,
-   "reacao": "lancado",
-   "encadeia": [],
-   "papel": "entrar com armadura",
-   "caixa": [
-    [
-     -4,
-     -64,
-     72,
-     2
-    ]
-   ],
-   "armadura": "ativo"
-  },
-  "rodada": {
-   "nome": "Rodada",
-   "botao": "leve",
-   "onde": "ar",
-   "dir": "frente",
-   "prep": 4,
-   "ativo": 4,
-   "segura": 2,
-   "volta": 8,
-   "congela": 2,
-   "atordoa": 12,
-   "dano": 6,
-   "angulo": 55,
-   "forca": 300,
-   "forca_por": 0.8,
-   "reacao": "encolhe",
-   "encadeia": [
-    "galochada"
-   ],
-   "papel": "a troca no ar",
-   "caixa_ponta": [
-    [
-     41.6,
-     14
-    ],
-    [
-     24,
-     12
-    ]
-   ],
-   "pulo_cancela": true,
-   "no_ar": true,
-   "paira": 10
-  },
-  "galochada": {
-   "nome": "Galochada",
-   "botao": "leve",
-   "onde": "ar",
-   "dir": "baixo",
-   "prep": 5,
-   "ativo": 5,
-   "segura": 2,
-   "volta": 9,
-   "congela": 3,
-   "atordoa": null,
-   "dano": 7,
-   "angulo": -70,
-   "forca": 650,
-   "forca_por": 6.0,
-   "reacao": "cravado",
-   "encadeia": [],
-   "papel": "crava e faz quicar",
-   "caixa": [
-    [
-     -16,
-     -18,
-     26,
-     6
-    ]
-   ],
-   "no_ar": true
-  },
-  "britadeira": {
-   "nome": "Britadeira tripla",
-   "botao": "pesado",
-   "onde": "chao",
-   "dir": "frente",
-   "prep": 30,
-   "ativo": 8,
-   "segura": 4,
-   "volta": 12,
-   "volta_erro": 34,
-   "encadeia": [],
-   "papel": "o POW dele (18%)",
-   "passo": {
-    "29": 6,
-    "30": 5,
-    "33": 3,
-    "36": 3
-   },
-   "caixa_ponta": [
-    [
-     41.6,
-     14
-    ],
-    [
-     28,
-     12
-    ]
-   ],
-   "armadura": "preparo",
-   "batidas": [
-    {
-     "tick_do_ativo": 0,
-     "nome": "Britadeira",
-     "congela": 3,
-     "atordoa": 14,
-     "dano": 5,
-     "angulo": 10,
-     "forca": 60,
-     "forca_por": 0.1,
-     "reacao": "encolhe"
+  "kit": {
+    "bola": {
+      "nome": "Bola de canhão",
+      "peso": "pesado",
+      "prep": 8,
+      "ativo": 20,
+      "segura": 0,
+      "volta": 14,
+      "congela": 5,
+      "atordoa": null,
+      "dano": 8,
+      "angulo": -80,
+      "forca": 900,
+      "forca_por": 8.0,
+      "reacao": "cravado",
+      "dir": "baixo",
+      "recarga": 240,
+      "no_chao_pula": -600.0,
+      "queda_vel": 1100.0,
+      "onda": {
+        "ticks": 3,
+        "alcance_px": 96,
+        "quem_levou_a_queda_nao_leva": true,
+        "nome": "Bola de canhão (onda)",
+        "congela": 3,
+        "atordoa": null,
+        "dano": 4,
+        "angulo": 80,
+        "forca": 520,
+        "forca_por": 3.0,
+        "reacao": "levantado"
+      },
+      "papel": "cai em cima; a onda pega do lado"
     },
-    {
-     "tick_do_ativo": 3,
-     "nome": "Britadeira",
-     "congela": 3,
-     "atordoa": 14,
-     "dano": 5,
-     "angulo": 10,
-     "forca": 60,
-     "forca_por": 0.1,
-     "reacao": "encolhe"
+    "boliche": {
+      "nome": "Boliche",
+      "peso": "leve",
+      "prep": 6,
+      "ativo": 24,
+      "segura": 0,
+      "volta": 14,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 6,
+      "angulo": 25,
+      "forca": 800,
+      "forca_por": 7.0,
+      "reacao": "lancado",
+      "dir": "frente (ou sem direção)",
+      "recarga": 180,
+      "vel_px_tick": 13.4,
+      "caixa": [
+        -22,
+        -44,
+        24,
+        2
+      ],
+      "atravessa": true,
+      "armadura": "ativo",
+      "papel": "atravessa e derruba a fila"
     },
-    {
-     "tick_do_ativo": 6,
-     "nome": "Britadeira tripla",
-     "congela": 6,
-     "atordoa": null,
-     "dano": 8,
-     "angulo": 45,
-     "forca": 1150,
-     "forca_por": 13.0,
-     "reacao": "lancado"
+    "foguete": {
+      "nome": "Britadeira-foguete",
+      "peso": "leve",
+      "prep": 4,
+      "ativo": 30,
+      "segura": 0,
+      "volta": 0,
+      "congela": 2,
+      "atordoa": 14,
+      "dano": 3,
+      "angulo": 80,
+      "forca": 300,
+      "forca_por": 1.0,
+      "reacao": "levantado",
+      "dir": "cima",
+      "recarga": 180,
+      "quiques": 3,
+      "ticks_por_quique": 10,
+      "altura_px": [
+        0.0,
+        -84.0,
+        -160.0,
+        -224.0
+      ],
+      "vx": 90.0,
+      "caixa": [
+        -6,
+        -84,
+        76,
+        16
+      ],
+      "caixa_ticks_por_quique": 4,
+      "arrasta_nos_2_primeiros": true,
+      "terceiro_quique": {
+        "congela": 4,
+        "atordoa": null,
+        "dano": 5,
+        "angulo": 80,
+        "forca": 850,
+        "forca_por": 9.0,
+        "reacao": "lancado"
+      },
+      "papel": "a volta ao mapa"
+    },
+    "terremoto": {
+      "nome": "Terremoto",
+      "peso": "leve",
+      "prep": 24,
+      "ativo": 42,
+      "segura": 0,
+      "volta": 30,
+      "congela": 2,
+      "atordoa": 14,
+      "dano": 3,
+      "angulo": 85,
+      "forca": 60,
+      "forca_por": 0.2,
+      "reacao": "encolhe",
+      "super": "barrinha cheia · leve + pesado",
+      "armadura": "preparo",
+      "ondas": 3,
+      "onda_cada": 20,
+      "alcance": "a tela toda, só quem está no chão",
+      "terceira_onda": {
+        "congela": 6,
+        "atordoa": null,
+        "dano": 8,
+        "angulo": 80,
+        "forca": 1000,
+        "forca_por": 12.0,
+        "reacao": "lancado"
+      },
+      "papel": "a tela toda, só no chão"
     }
-   ],
-   "recarga": 66
   },
-  "bate_estaca": {
-   "nome": "Bate-estaca",
-   "botao": "pesado",
-   "onde": "ar",
-   "dir": "baixo",
-   "prep": 8,
-   "ativo": 30,
-   "segura": 0,
-   "volta": 18,
-   "volta_erro": 26,
-   "congela": 6,
-   "atordoa": null,
-   "dano": 16,
-   "angulo": -70,
-   "forca": 1050,
-   "forca_por": 10.0,
-   "reacao": "cravado",
-   "encadeia": [],
-   "papel": "o pesado no ar; quebra caixote",
-   "caixa": [
-    [
-     -14,
-     -40,
-     34,
-     14
-    ]
-   ],
-   "no_ar": true,
-   "queda_vel": 1100.0,
-   "onda": {
-    "ticks": 3,
-    "caixa": [
-     -42,
-     -16,
-     86,
-     2
+  "golpes_arena": {
+    "estocada": {
+      "nome": "Estocada",
+      "botao": "leve",
+      "prep": 7,
+      "ativo": 3,
+      "segura": 2,
+      "volta": 10,
+      "congela": 2,
+      "atordoa": 20,
+      "dano": 6,
+      "angulo": 10,
+      "forca": 120,
+      "forca_por": 0.25,
+      "reacao": "encolhe",
+      "tipo": "mov",
+      "encadeia": {
+        "estocada": "tranco",
+        "britadeira": "arrombo"
+      }
+    },
+    "tranco": {
+      "nome": "Tranco",
+      "botao": "leve",
+      "prep": 6,
+      "ativo": 3,
+      "segura": 3,
+      "volta": 12,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 7,
+      "angulo": 35,
+      "forca": 750,
+      "forca_por": 8.0,
+      "reacao": "lancado",
+      "grande": true,
+      "tipo": "mov"
+    },
+    "fura_teto": {
+      "nome": "Fura-teto",
+      "botao": "leve",
+      "prep": 6,
+      "ativo": 4,
+      "segura": 2,
+      "volta": 10,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 7,
+      "angulo": 85,
+      "forca": 800,
+      "forca_por": 7.0,
+      "reacao": "lancado",
+      "pulo_cancela": true,
+      "grande": true,
+      "tipo": "mov"
+    },
+    "tremor": {
+      "nome": "Tremor",
+      "botao": "leve",
+      "prep": 6,
+      "ativo": 3,
+      "segura": 2,
+      "volta": 10,
+      "congela": 3,
+      "atordoa": 16,
+      "dano": 5,
+      "angulo": 85,
+      "forca": 450,
+      "forca_por": 2.0,
+      "reacao": "levanta",
+      "tipo": "mov",
+      "encadeia": {
+        "fura_teto": "fura_teto"
+      }
+    },
+    "trombada": {
+      "nome": "Trombada",
+      "botao": "leve",
+      "prep": 5,
+      "ativo": 8,
+      "segura": 0,
+      "volta": 15,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 7,
+      "angulo": 20,
+      "forca": 850,
+      "forca_por": 9.0,
+      "reacao": "lancado",
+      "grande": true,
+      "tipo": "mov"
+    },
+    "rodada": {
+      "nome": "Rodada",
+      "botao": "leve",
+      "prep": 4,
+      "ativo": 4,
+      "segura": 2,
+      "volta": 8,
+      "congela": 2,
+      "atordoa": 12,
+      "dano": 6,
+      "angulo": 55,
+      "forca": 300,
+      "forca_por": 0.8,
+      "reacao": "encolhe",
+      "paira": 10,
+      "pulo_cancela": true,
+      "ar": true,
+      "tipo": "mov",
+      "encadeia": {
+        "galochada": "galochada"
+      }
+    },
+    "galochada": {
+      "nome": "Galochada",
+      "botao": "leve",
+      "prep": 5,
+      "ativo": 5,
+      "segura": 2,
+      "volta": 9,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 7,
+      "angulo": -70,
+      "forca": 650,
+      "forca_por": 6.0,
+      "reacao": "cravado",
+      "grande": true,
+      "ar": true,
+      "tipo": "mov"
+    },
+    "britadeira": {
+      "nome": "Britadeira tripla",
+      "botao": "pesado",
+      "prep": 30,
+      "ativo": 8,
+      "segura": 4,
+      "volta": 12,
+      "congela": 3,
+      "atordoa": 14,
+      "dano": 5,
+      "angulo": 10,
+      "forca": 150,
+      "forca_por": 0.3,
+      "reacao": "encolhe",
+      "volta_erro": 34,
+      "armadura_prep": true,
+      "tipo": "mov"
+    },
+    "arrombo": {
+      "nome": "Arrombo",
+      "botao": "pesado",
+      "prep": 12,
+      "ativo": 5,
+      "segura": 4,
+      "volta": 12,
+      "congela": 3,
+      "atordoa": 14,
+      "dano": 6,
+      "angulo": 10,
+      "forca": 150,
+      "forca_por": 0.3,
+      "reacao": "encolhe",
+      "volta_erro": 34,
+      "tipo": "mov"
+    },
+    "bate_estaca": {
+      "nome": "Bate-estaca",
+      "botao": "pesado",
+      "prep": 8,
+      "ativo": 30,
+      "segura": 0,
+      "volta": 18,
+      "congela": 6,
+      "atordoa": null,
+      "dano": 16,
+      "angulo": -70,
+      "forca": 1050,
+      "forca_por": 10.0,
+      "reacao": "cravado",
+      "volta_erro": 26,
+      "ar": true,
+      "tipo": "mov"
+    },
+    "brit1": {
+      "nome": "Britadeira",
+      "botao": "pesado",
+      "prep": 0,
+      "ativo": 0,
+      "segura": 0,
+      "volta": 0,
+      "congela": 3,
+      "atordoa": 14,
+      "dano": 5,
+      "angulo": 10,
+      "forca": 60,
+      "forca_por": 0.1,
+      "reacao": "encolhe",
+      "tipo": "extra"
+    },
+    "brit3": {
+      "nome": "Britadeira tripla",
+      "botao": "pesado",
+      "prep": 0,
+      "ativo": 0,
+      "segura": 0,
+      "volta": 0,
+      "congela": 6,
+      "atordoa": null,
+      "dano": 8,
+      "angulo": 45,
+      "forca": 1150,
+      "forca_por": 13.0,
+      "reacao": "lancado",
+      "tipo": "extra"
+    },
+    "arr1": {
+      "nome": "Britadeira",
+      "botao": "pesado",
+      "prep": 0,
+      "ativo": 0,
+      "segura": 0,
+      "volta": 0,
+      "congela": 3,
+      "atordoa": 14,
+      "dano": 6,
+      "angulo": 10,
+      "forca": 60,
+      "forca_por": 0.1,
+      "reacao": "encolhe",
+      "tipo": "extra"
+    },
+    "arr2": {
+      "nome": "Arrombo",
+      "botao": "pesado",
+      "prep": 0,
+      "ativo": 0,
+      "segura": 0,
+      "volta": 0,
+      "congela": 6,
+      "atordoa": null,
+      "dano": 8,
+      "angulo": 45,
+      "forca": 1100,
+      "forca_por": 12.0,
+      "reacao": "lancado",
+      "tipo": "extra"
+    },
+    "bate_onda": {
+      "nome": "Bate-estaca (onda)",
+      "botao": "pesado",
+      "prep": 0,
+      "ativo": 0,
+      "segura": 0,
+      "volta": 0,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 4,
+      "angulo": 80,
+      "forca": 520,
+      "forca_por": 3.0,
+      "reacao": "levanta",
+      "tipo": "extra"
+    },
+    "bola": {
+      "nome": "Bola de canhão",
+      "botao": "pesado",
+      "prep": 8,
+      "ativo": 20,
+      "segura": 0,
+      "volta": 14,
+      "congela": 5,
+      "atordoa": null,
+      "dano": 8,
+      "angulo": -80,
+      "forca": 900,
+      "forca_por": 8.0,
+      "reacao": "cravado",
+      "tipo": "kit"
+    },
+    "bola_onda": {
+      "nome": "Bola de canhão (onda)",
+      "botao": "pesado",
+      "prep": 0,
+      "ativo": 0,
+      "segura": 0,
+      "volta": 0,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 4,
+      "angulo": 80,
+      "forca": 520,
+      "forca_por": 3.0,
+      "reacao": "levanta",
+      "tipo": "kit"
+    },
+    "boliche": {
+      "nome": "Boliche",
+      "botao": "leve",
+      "prep": 6,
+      "ativo": 24,
+      "segura": 0,
+      "volta": 14,
+      "congela": 3,
+      "atordoa": null,
+      "dano": 6,
+      "angulo": 25,
+      "forca": 800,
+      "forca_por": 7.0,
+      "reacao": "lancado",
+      "tipo": "kit"
+    },
+    "foguete": {
+      "nome": "Britadeira-foguete",
+      "botao": "leve",
+      "prep": 4,
+      "ativo": 30,
+      "segura": 0,
+      "volta": 0,
+      "congela": 2,
+      "atordoa": 14,
+      "dano": 3,
+      "angulo": 80,
+      "forca": 300,
+      "forca_por": 1.0,
+      "reacao": "levanta",
+      "tipo": "kit"
+    },
+    "foguete3": {
+      "nome": "Britadeira-foguete!",
+      "botao": "pesado",
+      "prep": 0,
+      "ativo": 0,
+      "segura": 0,
+      "volta": 0,
+      "congela": 4,
+      "atordoa": null,
+      "dano": 5,
+      "angulo": 80,
+      "forca": 850,
+      "forca_por": 9.0,
+      "reacao": "lancado",
+      "tipo": "kit"
+    },
+    "terremoto": {
+      "nome": "Terremoto",
+      "botao": "leve",
+      "prep": 24,
+      "ativo": 42,
+      "segura": 0,
+      "volta": 30,
+      "congela": 2,
+      "atordoa": 14,
+      "dano": 3,
+      "angulo": 85,
+      "forca": 60,
+      "forca_por": 0.2,
+      "reacao": "encolhe",
+      "tipo": "kit"
+    },
+    "terremoto3": {
+      "nome": "Terremoto!",
+      "botao": "pesado",
+      "prep": 0,
+      "ativo": 0,
+      "segura": 0,
+      "volta": 0,
+      "congela": 6,
+      "atordoa": null,
+      "dano": 8,
+      "angulo": 80,
+      "forca": 1000,
+      "forca_por": 12.0,
+      "reacao": "lancado",
+      "tipo": "kit"
+    }
+  },
+  "entradas": {
+    "chao": {
+      "leve": "estocada",
+      "leve_cima": "fura_teto",
+      "leve_baixo": "tremor",
+      "pesado": "britadeira"
+    },
+    "ar": {
+      "leve": "rodada",
+      "leve_baixo": "galochada",
+      "leve_cima": "rodada",
+      "pesado": "bate_estaca"
+    },
+    "correndo": "trombada",
+    "especial": {
+      "baixo": "bola",
+      "cima": "foguete",
+      "": "boliche"
+    }
+  },
+  "regras_golpe": {
+    "motor": "tatu",
+    "esp": {
+      "recarga": {
+        "bola": 240,
+        "boliche": 180,
+        "foguete": 180,
+        "pesado": 66
+      },
+      "queda_vel": 1100.0,
+      "bola_pulo": -600.0,
+      "boliche_vel": 13.4,
+      "fog_alt": [
+        0.0,
+        -84.0,
+        -160.0,
+        -224.0
+      ],
+      "fog_vx": 90.0,
+      "onda_cada": 20,
+      "voa_menos": 0.8,
+      "caixa_bola": [
+        -24,
+        -46,
+        24,
+        4
+      ],
+      "onda_bola": [
+        -96,
+        -16,
+        96,
+        2
+      ],
+      "caixa_boliche": [
+        -22,
+        -44,
+        24,
+        2
+      ],
+      "caixa_foguete": [
+        -6,
+        -84,
+        76,
+        16
+      ],
+      "onda_bate": [
+        -42,
+        -16,
+        86,
+        2
+      ],
+      "caixa_bate": [
+        [
+          -14,
+          -40,
+          34,
+          14
+        ]
+      ],
+      "rodada_vy": 0.35,
+      "paira_freio": 0.5,
+      "galochada_vx": 150.0,
+      "galochada_vy": 820.0,
+      "rodada_g": 0.5,
+      "trombada_v0": 760.0,
+      "trombada_freio": 30.0,
+      "trombada_volta_div": 4.0,
+      "bate_freio_prep": 0.8,
+      "fog_quique_ticks": 10,
+      "fog_sai_vy": -80.0,
+      "terremoto_largura": 2000.0,
+      "nota": "tatu_anim.py: números do kit e da física dos golpes (a lógica está em game/arena/bicho_tatu.gd)"
+    },
+    "giros": [
+      20.0,
+      7.0,
+      12.0
     ],
-    "quem_levou_a_queda_nao_leva": true,
-    "congela": 3,
-    "atordoa": null,
-    "dano": 4,
-    "angulo": 80,
-    "forca": 520,
-    "forca_por": 3.0,
-    "reacao": "levantado"
-   },
-   "recarga": 66
+    "nota": "golpes próprios (esp): encadeia só na segura de um golpe que acertou; pulo cancela os que têm pulo_cancela, na segura ou volta; esquiva não cancela"
   }
- },
- "kit": {
-  "bola": {
-   "nome": "Bola de canhão",
-   "peso": "pesado",
-   "prep": 8,
-   "ativo": 20,
-   "segura": 0,
-   "volta": 14,
-   "congela": 5,
-   "atordoa": null,
-   "dano": 8,
-   "angulo": -80,
-   "forca": 900,
-   "forca_por": 8.0,
-   "reacao": "cravado",
-   "dir": "baixo",
-   "recarga": 240,
-   "no_chao_pula": -600.0,
-   "queda_vel": 1100.0,
-   "onda": {
-    "ticks": 3,
-    "alcance_px": 96,
-    "quem_levou_a_queda_nao_leva": true,
-    "nome": "Bola de canhão (onda)",
-    "congela": 3,
-    "atordoa": null,
-    "dano": 4,
-    "angulo": 80,
-    "forca": 520,
-    "forca_por": 3.0,
-    "reacao": "levantado"
-   },
-   "papel": "cai em cima; a onda pega do lado"
-  },
-  "boliche": {
-   "nome": "Boliche",
-   "peso": "leve",
-   "prep": 6,
-   "ativo": 24,
-   "segura": 0,
-   "volta": 14,
-   "congela": 3,
-   "atordoa": null,
-   "dano": 6,
-   "angulo": 25,
-   "forca": 800,
-   "forca_por": 7.0,
-   "reacao": "lancado",
-   "dir": "frente (ou sem direção)",
-   "recarga": 180,
-   "vel_px_tick": 13.4,
-   "caixa": [
-    -22,
-    -44,
-    24,
-    2
-   ],
-   "atravessa": true,
-   "armadura": "ativo",
-   "papel": "atravessa e derruba a fila"
-  },
-  "foguete": {
-   "nome": "Britadeira-foguete",
-   "peso": "leve",
-   "prep": 4,
-   "ativo": 30,
-   "segura": 0,
-   "volta": 0,
-   "congela": 2,
-   "atordoa": 14,
-   "dano": 3,
-   "angulo": 80,
-   "forca": 300,
-   "forca_por": 1.0,
-   "reacao": "levantado",
-   "dir": "cima",
-   "recarga": 180,
-   "quiques": 3,
-   "ticks_por_quique": 10,
-   "altura_px": [
-    0.0,
-    -84.0,
-    -160.0,
-    -224.0
-   ],
-   "vx": 90.0,
-   "caixa": [
-    -6,
-    -84,
-    76,
-    16
-   ],
-   "caixa_ticks_por_quique": 4,
-   "arrasta_nos_2_primeiros": true,
-   "terceiro_quique": {
-    "congela": 4,
-    "atordoa": null,
-    "dano": 5,
-    "angulo": 80,
-    "forca": 850,
-    "forca_por": 9.0,
-    "reacao": "lancado"
-   },
-   "papel": "a volta ao mapa"
-  },
-  "terremoto": {
-   "nome": "Terremoto",
-   "peso": "leve",
-   "prep": 24,
-   "ativo": 42,
-   "segura": 0,
-   "volta": 30,
-   "congela": 2,
-   "atordoa": 14,
-   "dano": 3,
-   "angulo": 85,
-   "forca": 60,
-   "forca_por": 0.2,
-   "reacao": "encolhe",
-   "super": "barrinha cheia · leve + pesado",
-   "armadura": "preparo",
-   "ondas": 3,
-   "onda_cada": 20,
-   "alcance": "a tela toda, só quem está no chão",
-   "terceira_onda": {
-    "congela": 6,
-    "atordoa": null,
-    "dano": 8,
-    "angulo": 80,
-    "forca": 1000,
-    "forca_por": 12.0,
-    "reacao": "lancado"
-   },
-   "papel": "a tela toda, só no chão"
-  }
- }
 }
