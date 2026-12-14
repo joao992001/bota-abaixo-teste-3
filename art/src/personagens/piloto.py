@@ -19,6 +19,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import animatic as AN  # noqa: E402
+import atuacao as AT  # noqa: E402
 import capivara as C  # noqa: E402
 from papel import rough  # noqa: E402
 from svg import doc, queue, render_all  # noqa: E402
@@ -27,6 +28,9 @@ W, H = 1920, 1080
 KS = W / AN.W                      # o animatic pensa em 1280×720
 GJ = AN.GJ
 TMP = "/tmp/claude-0/piloto_quadros"
+ATUA = os.environ.get("PILOTO_SEM_ATUACAO") != "1"   # camada de atuação (pés, molas, exagero, tremor); 1 = só a coreografia
+ROTULO = os.environ.get("PILOTO_ROTULO", "")          # texto grande no alto (vídeo de comparação)
+SAIDA = os.environ.get("PILOTO_SAIDA", "piloto_sequencia.mp4")
 FONTE = base64.b64encode(open(os.path.join(C.ROOT, "game/assets/fonts/fredoka-700.woff2"), "rb").read()).decode()
 CREME, CREME_B = "#f6ecd6", "#c9b48f"
 
@@ -240,7 +244,7 @@ def lutadores(cena, sh):
             gx, gy = tela(cena, f.x, 0, sh)
             rr = max(10, 26 + f.y * 0.08) * k
             b.append(f'<ellipse cx="{gx:.1f}" cy="{gy:.1f}" rx="{rr:.1f}" ry="{5 * k:.1f}" fill="#2a1a2e" opacity="0.16"/>')
-        pose = dict(f.pose)
+        pose = dict(getattr(f, "pose_vis", None) or f.pose)
         idade_hit = cena.t - getattr(f, "_hit_t", -99)
         if f.silhueta():
             pose["face"] = "apanha"
@@ -284,6 +288,9 @@ def hud(cena, lento):
         x += 270
     b.append(f'<text x="{W - 40}" y="{H - 44}" text-anchor="end" font-family="Fredoka" font-size="24" fill="#2a1a2e" '
              f'opacity="0.7">tick {cena.t} · {cena.t / 60:.2f} s</text>')
+    if ROTULO:
+        b.append(f'<text x="40" y="78" font-family="Fredoka" font-size="64" fill="#2a1a2e" '
+                 f'stroke="#fffaf0" stroke-width="10" paint-order="stroke">{ROTULO}</text>')
     if lento:
         b.append(f'<text x="{W - 40}" y="64" text-anchor="end" font-family="Fredoka" font-size="44" fill="#d9433b" '
                  f'stroke="#fffaf0" stroke-width="8" paint-order="stroke">CÂMERA LENTA ¼</text>')
@@ -339,6 +346,8 @@ def simula(sel=None):
         antes = {f.nome: (f.preso, f.semctrl) for f in cena.L}
         n_log = len(cena.log)
         cena.passo()
+        if ATUA:
+            AT.atua(cena)
         camera(cena, cam)
         junta_tracos(cena, rastros)
         for ln in cena.log[n_log:]:
@@ -378,7 +387,7 @@ def video():
     os.makedirs(lst)
     for j, p in enumerate(seq):
         os.link(p, os.path.join(lst, f"{j:06d}.png"))
-    saida = os.path.join(C.OUT, "piloto_sequencia.mp4")
+    saida = os.path.join(C.OUT, SAIDA) if not os.path.isabs(SAIDA) else SAIDA
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "60", "-i", os.path.join(lst, "%06d.png"),
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", saida], check=True)
     print(saida, f"{len(seq) / 60:.1f} s")

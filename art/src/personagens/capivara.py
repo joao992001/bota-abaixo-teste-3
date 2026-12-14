@@ -173,22 +173,62 @@ RIG = {
 VEST = [(-20, -26.5), (-6, -29.5), (6.5, -28.8), (8.6, -22), (8.4, -16), (9.8, -8.6), (2, -6.2), (-8, -6.4), (-20, -8.5)]
 
 
-def torso_svg(col):
+def curva_fn(ang):
+    """Dobra do tronco na cintura: o peito gira sobre o quadril (ang > 0 = curva para a frente, < 0 = arqueia para
+    trás). Pontos no tronco (origem no quadril); do quadril até ~7 px não muda, do peito para cima gira inteiro."""
+    if not ang:
+        return None
+    piv = (0.0, -9.0)
+
+    def B(p):
+        w = min(1.0, max(0.0, (-p[1] - 7) / 18))
+        w = w * w * (3 - 2 * w)
+        if w <= 0:
+            return p
+        return add(rot((p[0] - piv[0], p[1] - piv[1]), ang * w), piv)
+    return B
+
+
+def _qpts(p0, c, p1, n=8):
+    return [((1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * c[0] + u * u * p1[0],
+             (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * c[1] + u * u * p1[1]) for u in (i / n for i in range(n + 1))]
+
+
+def _linha(pts, fechada=False):
+    return "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + ("Z" if fechada else "")
+
+
+def torso_svg(col, B=None):
     _n[0] += 1
     cid = f"tc{_n[0]}"
-    out = vol(TORSO, FUR, FUR_S, dark=FUR_D, off=(2.6, -2.2))
-    out += f'<clipPath id="{cid}"><path d="{smooth(TORSO)}"/></clipPath><g clip-path="url(#{cid})">'
+    m = (lambda pts: [B(q) for q in pts]) if B else (lambda pts: pts)
+    torso = m(TORSO)
+    out = vol(torso, FUR, FUR_S, dark=FUR_D, off=(2.6, -2.2))
+    out += f'<clipPath id="{cid}"><path d="{smooth(torso)}"/></clipPath><g clip-path="url(#{cid})">'
     # barriga clara só na frente
-    out += S(ellipse_d(15.5, -12, 7.5, 15), BELLY, (7, -28, 24, 4), k=0.5)
+    if B:
+        bel = m([(15.5 + 7.5 * math.cos(a), -12 + 15 * math.sin(a)) for a in (i * math.pi / 10 for i in range(20))])
+        out += S(smooth(bel), BELLY, (7, -28, 24, 4), k=0.5)
+    else:
+        out += S(ellipse_d(15.5, -12, 7.5, 15), BELLY, (7, -28, 24, 4), k=0.5)
     # colete: costas + lado, aberto na frente (mostra a barriga), barra curva, faixa refletiva acompanhando o corpo
-    out += vol(VEST, col, shade(col, -0.2), off=(2.4, -2.0))
+    vest = m(VEST)
+    out += vol(vest, col, shade(col, -0.2), off=(2.4, -2.0))
     _n[0] += 1
     vc = f"vv{_n[0]}"
-    out += (f'<clipPath id="{vc}"><path d="{smooth(VEST)}"/></clipPath><g clip-path="url(#{vc})">'
-            f'<path d="M-22,-16.4 Q-6,-14.8 12,-15.6 L12,-12.4 Q-6,-11.4 -22,-13 Z" fill="{STRIPE}" opacity="0.95"/>'
-            f'<path d="M-22,-9.6 Q-3,-6.2 12,-9.4" stroke="{shade(col, -0.4)}" stroke-width="1.5" fill="none"/></g>')
+    if B:
+        faixa = _linha(m(_qpts((-22, -16.4), (-6, -14.8), (12, -15.6)) + _qpts((12, -12.4), (-6, -11.4), (-22, -13))), True)
+        barra = _linha(m(_qpts((-22, -9.6), (-3, -6.2), (12, -9.4))))
+        debrum = _linha(m(_qpts((6.7, -28.4), (8.9, -24), (8.4, -16)) + [(9.6, -8.8)]))
+    else:
+        faixa = "M-22,-16.4 Q-6,-14.8 12,-15.6 L12,-12.4 Q-6,-11.4 -22,-13 Z"
+        barra = "M-22,-9.6 Q-3,-6.2 12,-9.4"
+        debrum = "M6.7,-28.4 Q8.9,-24 8.4,-16 L9.6,-8.8"
+    out += (f'<clipPath id="{vc}"><path d="{smooth(vest)}"/></clipPath><g clip-path="url(#{vc})">'
+            f'<path d="{faixa}" fill="{STRIPE}" opacity="0.95"/>'
+            f'<path d="{barra}" stroke="{shade(col, -0.4)}" stroke-width="1.5" fill="none"/></g>')
     # debrum da frente (borda do colete)
-    out += (f'<path d="M6.7,-28.4 Q8.9,-24 8.4,-16 L9.6,-8.8" stroke="{shade(col, -0.42)}" stroke-width="1.4" '
+    out += (f'<path d="{debrum}" stroke="{shade(col, -0.42)}" stroke-width="1.4" '
             f'fill="none" stroke-linecap="round"/></g>')
     return out
 
@@ -384,7 +424,9 @@ def draw(pose, col, expr=None):
     sx, sy = 1 / sq ** 0.5, sq ** 0.5
     lean = pose.get("lean", 0)
     hip = (pose.get("dx", 0), -RIG["hip_h"] + pose.get("dy", 0))
-    T = lambda p: add(rot((p[0] * sx, p[1] * sy), lean), hip)  # noqa: E731
+    B = curva_fn(pose.get("curva", 0))
+    Bp = B or (lambda p: p)  # noqa: E731
+    T = lambda p: add(rot((Bp(p)[0] * sx, Bp(p)[1] * sy), lean), hip)  # noqa: E731
     e = expr or pose.get("face", "normal")
     G, A = pose["tool"][:2], pose["tool"][2]
     grips = [add(G, rot(g, A)) for g in GRIPS]
@@ -414,12 +456,12 @@ def draw(pose, col, expr=None):
         if reach > a + b + 0.5:
             print(f"  aviso: mão {side} não alcança a pegada ({reach:.1f} > {a + b})")
     neck = T(RIG["neck"])
-    hang = lean + pose.get("head", 0)
+    hang = lean + pose.get("curva", 0) + pose.get("head", 0)
     hcx, hcy = add(neck, rot(RIG["head_c"], hang))
     head = (f'<g transform="translate({hcx:.2f},{hcy:.2f}) rotate({hang:.2f})">'
             + head_svg(col, e, pose.get("ear", 0), pose.get("helmet_dy", 0), pose.get("look", (1.2, 0.3))) + "</g>")
     torso = (f'<g transform="translate({hip[0]:.2f},{hip[1]:.2f}) rotate({lean:.2f}) scale({sx:.3f},{sy:.3f})">'
-             + torso_svg(col) + "</g>")
+             + torso_svg(col, B) + "</g>")
     # recorte de papel: a peça da frente joga sombra no tronco (separa braço, perna e cabeça do corpo)
     tw = [T(q) for q in TORSO]
     hw = [add(rot(q, hang), (hcx, hcy)) for q in HEAD]

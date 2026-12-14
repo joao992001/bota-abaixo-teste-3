@@ -52,6 +52,7 @@
 - 2026-12-14 · Combate C3: força por % do Cutucão e da Batida 1,0 → 0,3 e passo da Batida 30 → 33 px (a prova estrita mostrou a rota de longe falhando ≥ 50%); combate novo só no Laboratório até a calibragem — Claude, pelo método §2a (corrige o número, não o desenho).
 - 2026-12-14 · Combate: **nada entra no jogo agora** — refinar o combate e principalmente as ANIMAÇÕES no vídeo, com o visual de verdade, antes de pôr no jogo ("pode começar pelo piloto da sequência") — usuário. O Laboratório volta a abrir com o combate antigo; o código da C3 fica guardado (linha COMBATE do painel liga). Próximo: piloto Cutucão → Batida → Revés com a capivara desenhada.
 - 2026-12-14 · Piloto: direção visual aprovada ("pode corrigir a sobreposição e o traço") — usuário. Distância de corpo 40 → 88 px + caixa de empurrão no chão (4 px/tick); quem apanha entra na pose de apanhar no tick do acerto; traço só na fase ativa — Claude (prova das 4 rotas passa até 92 px).
+- 2026-12-14 · Piloto: "os bonecos parecem muito duros", falta articulação e fluidez — usuário. Diagnóstico: faltava atuação, não quadros (60/s já). Feito: dobra do tronco na cintura + camada de atuação por cima da coreografia (pés plantados, molas, exagero, tremor), só no corpo, sem mexer em marreta nem tempos — Claude.
 ## 2026-11-20 — Personalização dos robôs (Garagem)
 - Corpo neutro pintado pela Godot (qualquer cor) + padrão pintado com a 2ª cor + detalhes sem tinta (tela da TV, pescoço).
 - A cor do jogador deixa de ser a cor do corpo nos robôs da Garagem: identificação por setinha "P1" e cor no placar.

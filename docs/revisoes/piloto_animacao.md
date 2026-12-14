@@ -56,6 +56,43 @@ O usuário aprovou a direção e pediu para corrigir a sobreposição e o traço
 
 **Falta no jogo (quando o combate entrar):** o `robot.gd` já lê `encosta_px`, mas ainda não tem a caixa de empurrão.
 
+## Refino 2 (2026-12-14): articulação ("os bonecos parecem muito duros")
+**Diagnóstico** (tira de 24 ticks seguidos da Rosa):
+- A coreografia da C2 foi feita para acertar o tempo com o boneco-palito: cada golpe tem ~6 poses-chave e o resto é interpolação mecânica.
+- Em 24 ticks havia só ~10 poses diferentes.
+- **Os pés nunca davam passo:** patinavam quando o golpe avançava, e o pé da frente pulava 10 px num tick.
+- **O corpo era um bloco que só inclinava.**
+- Cabeça, orelhas e capacete andavam colados no corpo.
+- Não faltavam quadros (já são 60 por segundo), faltava atuação em cada quadro.
+
+**O que mudou:**
+1. **O tronco dobra na cintura** (`capivara.py`, chave `curva`): o peito arqueia para trás ou curva por cima do quadril, e braços e cabeça vão junto. Com `curva` 0 o desenho é idêntico ao aprovado.
+2. **Camada de atuação** (`atuacao.py`), por cima da coreografia e só no corpo. Não mexe na marreta nem nos tempos, então caixas de acerto e combos não mudam.
+   - **Pés plantados no chão,** que dão passo em arco. Dentro do golpe o pé mira 2 ticks à frente, para pousar junto com o acerto. Quando as pernas abrem, o quadril desce.
+   - **Preparo mais carregado e acerto mais comprometido** (`EXAGERO` por golpe):
+     - na Batida, arqueia para trás com a marreta no alto e curva por cima no impacto;
+     - a pose do acerto cai exata no tick do acerto.
+   - **Molas:**
+     - depois do acerto o corpo passa do ponto e volta;
+     - o peito atrasa do quadril;
+     - a cabeça atrasa do tronco e do passo;
+     - orelhas e capacete sacodem.
+   - **Na congelada** tudo para e quem apanha treme. Quem apanha também arqueia para trás com o tranco.
+   - **Respiração na guarda.**
+
+**Comparação:** `art/out/personagens/piloto_antes_depois.mp4`, com o antes à esquerda e o depois à direita, na mesma luta e no mesmo tick.
+
+**Refazer:**
+- `python3 art/src/personagens/piloto.py` gera o vídeo com atuação.
+- Com `PILOTO_SEM_ATUACAO=1`, gera só a coreografia.
+
+**Falta no jogo (quando o combate entrar):** a camada de atuação e a dobra da cintura precisam existir também no visual da Godot.
+
+**Ainda é limite:**
+- os golpes continuam com as poses-chave da C2; a atuação só melhora o corpo entre elas;
+- a marreta ainda vai do alto ao acerto em 1 tick, com o traço fazendo a passagem;
+- na câmera lenta ¼ cada tick aparece 4 vezes, porque é o que o jogo mostra.
+
 ## O que ainda quero refinar (honesto)
 - **No impacto, o focinho de quem bate ainda encosta em quem apanha.** É contato, não fusão.
 - **A estrela do Revés** nasce baixa, perto do pé, porque fica no ponto de contato da caixa.
