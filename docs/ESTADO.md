@@ -5,7 +5,12 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
 ## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (C3 entregue)
-**AGORA (2026-12-14): C3 ENTREGUE, esperando o usuário jogar.** C2 aprovada → combate novo no jogo, em greybox, só no
+**AGORA (2026-12-14, mudou): nada de combate no jogo por enquanto.** O usuário quer refinar o combate e as ANIMAÇÕES
+no vídeo, com a capivara desenhada, antes de qualquer coisa no jogo. Em andamento: **piloto da sequência** (Cutucão →
+Batida → Revés) com a capivara aprovada → `art/src/personagens/piloto.py`. O Laboratório voltou a abrir com o combate
+antigo; a C3 abaixo fica guardada (linha COMBATE do painel liga).
+
+**C3 (guardada):** C2 aprovada → combate novo no jogo, em greybox, só no
 Laboratório: `docs/revisoes/combate_c3.md` (como jogar, o que foi feito, limites) + vídeo `art/out/personagens/combate_c3.mp4`.
 - Regras: `player/robot.gd` (estado `golpe`/`gt`, funções `_g_*`) + `modes/combate.gd` (acertos no fim do tick).
 - Dados: `data/golpes.json` + `data/golpes_quadros.json` (← `coreografia.py dados`).

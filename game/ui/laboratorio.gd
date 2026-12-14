@@ -69,7 +69,7 @@ func start(dev: String) -> void:
 	god = false
 	slow_i = 0
 	sel = 0
-	main.combate_v2 = true    # o Laboratório já abre com o combate novo (C3); a chave volta ao antigo
+	main.combate_v2 = false   # combate novo (C3) guardado: abre com o antigo até a animação ser aprovada (usuário, 2026-12-14); a linha COMBATE do painel liga
 	main.ver_caixas = false
 	rever = false
 	hist.clear()

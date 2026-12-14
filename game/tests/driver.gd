@@ -1202,7 +1202,14 @@ func lab_test() -> void:
 	lab.dummy_i = 0
 	# REVER (combate novo): abre pelo painel no último tick, ◄ volta um, PULAR sai; enquanto revê, a tela é a do
 	# Laboratório (não a PAUSA do jogo)
-	await frames(10)
+	check(not main.combate_v2, "o Laboratório abre com o combate antigo (o novo fica guardado até a animação ser aprovada)")
+	await tap("v0", "start")
+	lab.sel = lab.rows().find("combate")
+	await tap("v0", "jump")
+	check(main.combate_v2, "painel: COMBATE liga o combate novo")
+	if lab.open:
+		await tap("v0", "start")
+	await frames(20)
 	await tap("v0", "start")
 	lab.sel = lab.rows().find("rever")
 	await tap("v0", "jump")
