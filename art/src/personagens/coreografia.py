@@ -116,7 +116,8 @@ CHAVES = {
 ERRO_MARRETADA = [(28, K.HV_PRESO, "out", "S"), (33, dict(K.HV_PRESO, dy=6), "io"), (38, K.HV_PUXA1, "io"),
                   (43, K.HV_PUXA2, "io"), (47, K.HV_PUXA1, "io"), (52, K.HV_SOLTA, "out"), (57, CAMBALEIA, "io"),
                   (64, GUARDA_380, "io", "V")]
-G_ENCOSTA = 40           # o passo de um golpe para a esta distância (px) do rival à frente
+G_ENCOSTA = 88           # corpo a corpo (px): o passo de um golpe para a esta distância do rival à frente, e a caixa de empurrão afasta quem está mais perto (no chão)
+EMPURRA_VEL = 4.0        # caixa de empurrão: px por tick (somando os dois)
 PILAO_QUEDA = 8          # ticks de queda usados na ficha (cair de ~200 px a 1500 px/s)
 
 # deslocamento da raiz por tick (px; + = para a frente / para baixo), além da física
@@ -588,7 +589,7 @@ def exporta_jogo():
     out = {"nota": "GERADO por art/src/personagens/coreografia.py (python3 … coreografia.py dados). Não editar: "
                    "os números ficam em data/golpes.json. Coordenadas corpo-local: x para a frente, y para baixo, "
                    "0 = chão sob o robô; 1 unidade = 1 px.",
-           "partes": PARTES, "encosta_px": G_ENCOSTA, "pilao_queda": PILAO_QUEDA, "spin_c": list(SPIN_C),
+           "partes": PARTES, "encosta_px": G_ENCOSTA, "empurra_vel": EMPURRA_VEL, "pilao_queda": PILAO_QUEDA, "spin_c": list(SPIN_C),
            "golpes": {}, "livres": {}}
     for nm in ORDEM:
         for erro in ((False, True) if nm == "marretada" else (False,)):

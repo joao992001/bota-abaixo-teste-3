@@ -23,6 +23,7 @@ Outros modos: `animatic.py log` (só o registro de cada cena) e `animatic.py tra
    - Agora os golpes encadeados **dão um passo** (`avanco`): Batida 30 px, Revés 20, Emenda 28, Gancho 13, Meteoro 22.
    - **C3:** a prova estrita mostrou que de longe ainda errava a partir de 50%. Batida passou a **33 px**, e a força por % do Cutucão e da Batida caiu de 1,0 para **0,3** (`combate_c3.md`).
    - O passo **para encostado** no rival (40 px): ninguém atravessa ninguém.
+   - **Piloto (2026-12-14):** 40 → **88 px** + caixa de empurrão, porque a capivara desenhada é mais larga que o corpo de teste (`piloto_animacao.md`). A prova estrita passa até 92 px.
 4. **Roda → Meteoro falhava:**
    - o alvo escorregava para longe;
    - quem bateu caía mais rápido que o alvo e ficava embaixo dele.
@@ -50,7 +51,7 @@ Cada "x/y" quer dizer: de y distâncias em que o 1º golpe acerta, em x a rota i
 
 ## Limites (honestidade)
 - **Simulação simplificada:**
-  - sem paredes, plataformas e empurrão entre corpos;
+  - sem paredes nem plataformas (o empurrão entre corpos entrou no piloto, 2026-12-14);
   - pulo sem meia-gravidade no topo;
   - sem som.
 - **Bonecos:** usam o esqueleto da capivara, com cores planas. Não é a arte final (C4).

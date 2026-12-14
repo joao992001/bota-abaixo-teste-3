@@ -4,14 +4,16 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (C3 entregue)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (piloto, refino 1)
 **AGORA (2026-12-14, mudou): nada de combate no jogo por enquanto.** O usuário quer refinar o combate e as ANIMAÇÕES
 no vídeo, com a capivara desenhada, antes de qualquer coisa no jogo. Em andamento: **piloto da sequência** (Cutucão →
 Batida → Revés) com a capivara aprovada → `art/src/personagens/piloto.py`. O Laboratório voltou a abrir com o combate
 antigo; a C3 abaixo fica guardada (linha COMBATE do painel liga). **Piloto ENTREGUE (proposta):**
 `docs/revisoes/piloto_animacao.md` + `art/out/personagens/piloto_sequencia.mp4` (gerador `piloto.py`, ~2 min).
-Próximo: o que o usuário apontar; na lista do Claude: os dois se sobrepõem (passo para a 40 px, mas a capivara é
-mais larga que o corpo de teste), começo do traço, estrela do Revés baixa, cenário simples.
+**Refino 1 feito** (usuário aprovou a direção): sobreposição (caixa de empurrão + passo para a 88 px + pose de
+"apanhando" no tick do acerto) e traço (só a fase ativa, aparece no impacto, "swoosh"). Detalhes no `piloto_animacao.md`.
+Próximo: o que o usuário apontar; na lista do Claude: estrela do Revés baixa, cenário simples, som. Depois: os outros
+golpes e as 7 cenas no mesmo padrão. Ao pôr no jogo: o `robot.gd` ainda não tem a caixa de empurrão.
 
 **C3 (guardada):** C2 aprovada → combate novo no jogo, em greybox, só no
 Laboratório: `docs/revisoes/combate_c3.md` (como jogar, o que foi feito, limites) + vídeo `art/out/personagens/combate_c3.mp4`.

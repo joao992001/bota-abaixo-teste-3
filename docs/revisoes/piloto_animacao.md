@@ -31,12 +31,33 @@ visual de verdade. **Proposta para aprovação.**
 4. **Câmera:** mais perto (a capivara com ~420 px), sobe quando alguém voa.
 5. **Cenário do canteiro:** céu, fábricas ao fundo com paralaxe, laje com juntas.
 
-## O que eu vi e ainda quero refinar (honesto)
-- **Os dois se sobrepõem demais na sequência.**
-  - O passo do golpe para a 40 px do rival, distância medida no corpo de teste (48 px de largura).
-  - A capivara desenhada é mais larga que isso, então a Rosa cobre metade do Azul nos acertos.
-  - Proposta: o passo parar mais longe, ou quem apanha deslizar mais. É um número em `golpes.json`; a prova dos combos roda de novo.
-- **O começo do traço da Batida e do Revés** aparece como um risco atrás da cabeça, no último tick do preparo.
+## Refino 1 (2026-12-14): sobreposição e traço
+O usuário aprovou a direção e pediu para corrigir a sobreposição e o traço.
+
+**Sobreposição.** Tinha três causas:
+1. **Nada separava os corpos.** Depois da esquiva, a Rosa terminava a 44 px do Azul e atacava dali.
+   - Agora há uma **caixa de empurrão**, como nos jogos de luta: no chão, quem fica mais perto que a distância de corpo é afastado até 4 px por tick, metade para cada um.
+   - Ela não age na esquiva, que continua atravessando, nem na congelada.
+2. **O passo do golpe parava a 40 px.** Agora para a **88 px**, a largura da capivara desenhada.
+   - É o mesmo número da caixa de empurrão: `G_ENCOSTA`, exportado como `encosta_px` e `empurra_vel`.
+3. **Quem apanhava ficava a congelada inteira na pose de antes,** já virada para o atacante, com a marreta por cima da Rosa. Agora ele já entra na pose de "apanhando" no tick do acerto.
+
+**Traço.**
+- Começa no 1º tick ativo, e não no preparo.
+- Aparece já no impacto e fica parado durante a congelada.
+- Virou um "swoosh" da altura da cabeça da marreta: grosso na marreta, afinando até uma ponta. Antes era uma fita fina que parecia um risco solto.
+- Não passa por baixo do chão.
+
+**Conferido:**
+- a prova estrita das 4 rotas passa no animatic, com limite em 92 px;
+- `--so=combate2` passou na Godot, com 0 falhas;
+- as 7 cenas têm os mesmos golpes e acertos de antes; só a esquiva da cena da Roda mudou 1 tick;
+- os quadros foram vistos no mp4.
+
+**Falta no jogo (quando o combate entrar):** o `robot.gd` já lê `encosta_px`, mas ainda não tem a caixa de empurrão.
+
+## O que ainda quero refinar (honesto)
+- **No impacto, o focinho de quem bate ainda encosta em quem apanha.** É contato, não fusão.
 - **A estrela do Revés** nasce baixa, perto do pé, porque fica no ponto de contato da caixa.
 - **O cenário ainda é simples:** fábricas chapadas, sem as máquinas do canteiro.
 - **Sem som.**

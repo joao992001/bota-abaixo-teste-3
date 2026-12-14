@@ -216,6 +216,21 @@ class Cena:
             return True
         return False
 
+    def empurra(s):
+        """Caixa de empurrão: no chão, dois lutadores mais perto que G_ENCOSTA se afastam aos poucos
+        (até EMPURRA_VEL px por tick, metade para cada). Não age na esquiva (ela atravessa) nem na congelada."""
+        for i, a in enumerate(s.L):
+            for b in s.L[i + 1:]:
+                if not (a.no_chao() and b.no_chao()) or a.esq_t > 0 or b.esq_t > 0 or a.congela or b.congela:
+                    continue
+                d = b.x - a.x
+                falta = CO.G_ENCOSTA - abs(d)
+                if falta > 0:
+                    m = min(falta, CO.EMPURRA_VEL) / 2
+                    sg = (1 if d > 0 else -1) if d else -a.face
+                    a.x -= sg * m
+                    b.x += sg * m
+
     def passo_livre(s, f, dx):
         """O passo do golpe para encostado no rival (não atravessa quem está na frente, como uma caixa de empurrão)."""
         for o in s.L:
@@ -255,6 +270,7 @@ class Cena:
                     s.feitas = getattr(s, "feitas", set()) | {chave}
         for f in s.L:
             s.atualiza(f)
+        s.empurra()
         s.colisoes()
         s.camera()
         s.t += 1
@@ -532,6 +548,7 @@ class Cena:
         elif b.vy < 0 and b.y >= 0:
             b.y = -0.5
         b.face = -a.face
+        b.pose = s.pose_livre(b)              # já na pose de quem apanha (a congelada não atualiza a pose)
         pesado = g["botao"] == "pesado"
         s.fx.append({"tipo": "estrela", "t": s.t, "x": ponto[0], "y": ponto[1], "s": 1.8 if pesado else 1.0,
                      "vida": 6 if pesado else 4})

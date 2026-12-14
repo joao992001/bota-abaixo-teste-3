@@ -105,26 +105,29 @@ def fundo(cena, sh):
 
 # ---------------------------------------------------------------- traço do golpe (bíblia §8)
 def junta_tracos(cena, rastros):
-    """Depois de cada tick: o caminho da cabeça da marreta (do último tick do preparo ao fim do ativo) vira UM traço por
+    """Depois de cada tick: o caminho da cabeça da marreta (só a fase ativa, já no tick do acerto) vira UM traço por
     golpe, em coordenadas do mundo (fica onde a marreta passou, mesmo que o lutador dê o passo)."""
     for f in cena.L:
         if f.golpe != getattr(f, "_gg", None) or f.gt < getattr(f, "_ggt", 0):
             f._gid = getattr(f, "_gid", 0) + 1          # golpe novo (ou o mesmo de novo): traço novo
         f._gg, f._ggt = f.golpe, f.gt
-        if not f.golpe or f.congela:
+        if not f.golpe:
             continue
         g = AN.G[f.golpe]
         t = f.gt - 1
         prep, at = g["prep"], g["ativo"]
-        if t < 1 or not (prep - 1 <= t <= prep + at - 1):
-            continue
-        fr, _, _ = AN.golpe_dados(f.golpe, f.erro)
         chave = (f.nome, f._gid)
-        tr = rastros.setdefault(chave, {"pts": [], "cor": f.cor, "fim": cena.t})
+        if t < 1 or not (prep <= t <= prep + at - 1):   # só o golpe (do 1º tick ativo ao fim do ativo), não o preparo
+            continue
+        tr = rastros.setdefault(chave, {"pts": [], "cor": f.cor, "fim": cena.t, "ult": -1})
+        tr["fim"] = cena.t                             # na congelada do acerto o traço fica parado, sem sumir
+        if tr["ult"] == t:
+            continue                                   # este quadro já entrou (a congelada repete o quadro)
+        tr["ult"] = t
+        fr, _, _ = AN.golpe_dados(f.golpe, f.erro)
         for i in range(1 if tr["pts"] else 0, 7):
             c = AN.CO.juntas(AN.CO.lerp(fr[t - 1], fr[t], i / 6))["ferro_c"]
-            tr["pts"].append((f.x + f.face * c[0], f.y + c[1]))
-        tr["fim"] = cena.t
+            tr["pts"].append((f.x + f.face * c[0], f.y + min(c[1], -3)))   # não passa por baixo do chão
 
 
 def fita(pts, w0, w1):
@@ -159,10 +162,10 @@ def tracos(cena, sh, rastros):
         pts = [tela(cena, x, y, sh) for x, y in tr["pts"]]
         m = max(2, int(len(pts) * min(1.0, 1 - idade / (n + 1) + 0.15)))   # o rabo some primeiro
         pts = pts[len(pts) - m:]
-        w = 26 * k * 0.42 * (1 - 0.55 * idade / (n + 1))
-        op = 0.95 * (1 - idade / (n + 2))
-        b.append(f'<path d="{fita(pts, w * 0.15 + 8 * k * 0.42, w + 8 * k * 0.42)}" fill="{tr["cor"]}" opacity="{op:.2f}"/>'
-                 f'<path d="{fita(pts, w * 0.15, w)}" fill="#fffaf0" opacity="{op:.2f}"/>')
+        w = 20 * k * (1 - 0.5 * idade / (n + 1))     # da altura da cabeça da marreta: a área que ela varreu
+        op = 0.92 * (1 - idade / (n + 2))
+        b.append(f'<path d="{fita(pts, 0.6 * k, w)}" fill="{tr["cor"]}" opacity="{op:.2f}"/>'
+                 f'<path d="{fita(pts, 0.2 * k, w * 0.42)}" fill="#fffaf0" opacity="{op * 0.9:.2f}"/>')
     return "".join(b)
 
 
