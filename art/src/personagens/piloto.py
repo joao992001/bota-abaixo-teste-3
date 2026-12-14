@@ -7,6 +7,7 @@ clarão branco na congelada, silhueta creme enquanto preso, encolhe 2 ticks, ras
 
 Uso: python3 art/src/personagens/piloto.py        → art/out/personagens/piloto_sequencia.mp4
      python3 art/src/personagens/piloto.py 38,45  → só esses ticks em PNG (conferir), em art/out/personagens/piloto/
+     PILOTO_CENA=3 python3 ...                    → outra das 7 cenas do animatic (padrão 1)
 """
 import base64
 import math
@@ -27,7 +28,8 @@ from svg import doc, queue, render_all  # noqa: E402
 W, H = 1920, 1080
 KS = W / AN.W                      # o animatic pensa em 1280×720
 GJ = AN.GJ
-TMP = "/tmp/claude-0/piloto_quadros"
+CENA = int(os.environ.get("PILOTO_CENA", "1"))       # qual das 7 cenas do animatic
+TMP = os.environ.get("PILOTO_TMP", f"/tmp/claude-0/piloto_quadros_{CENA}")
 ATUA = os.environ.get("PILOTO_SEM_ATUACAO") != "1"   # camada de atuação (pés, molas, exagero, tremor); 1 = só a coreografia
 ROTULO = os.environ.get("PILOTO_ROTULO", "")          # texto grande no alto (vídeo de comparação)
 SAIDA = os.environ.get("PILOTO_SAIDA", "piloto_sequencia.mp4")
@@ -40,15 +42,32 @@ K_MAX = 4.0                         # capivara com ~420 px de altura quando os d
 
 
 def camera(cena, cam):
-    """Câmera do piloto (mais perto que a do animatic): enquadra os dois, sobe quando alguém voa, afasta se espalham."""
+    """Câmera do piloto (mais perto que a do animatic): enquadra os lutadores e afasta se espalham. Quando todos estão
+    no alto, sobe junto e o chão sai da tela (refino 4: antes ficava presa ao chão e eles viravam pontinhos no ar)."""
     xs, ys = [f.x for f in cena.L], [f.y for f in cena.L]
     x0, x1 = min(xs) - 110, max(xs) + 110
-    topo = min(ys) - 130                               # capacete + marreta erguida
-    k = min(K_MAX, W * 0.8 / (x1 - x0), (CHAO - 150) / max(1.0, -topo))
-    alvo = {"cx": (x0 + x1) / 2, "k": k, "cy": min(0.0, topo + (CHAO - 150) / k)}
+    sobe = min(min(0.0, f.vy) * AN.DT * 6 for f in cena.L)    # quem sobe rápido: olha 6 ticks à frente
+    topo = min(ys) + sobe - 130                        # capacete + marreta erguida
+    base = max(ys) + 30                                # pés de quem está mais baixo
+    k = min(K_MAX, W * 0.8 / (x1 - x0), (CHAO - 150) / max(1.0, base - topo))
+    teto = topo + (CHAO - 150) / k                     # câmera mais alta que ainda mostra o topo
+    cy = min(0.0, (base + teto) / 2 + 60)              # centra; o chão fica até todos subirem ~150
+    alvo = {"cx": (x0 + x1) / 2, "k": k, "cy": cy}
     a = 1.0 if not cam else 0.16
     for c in alvo:
         cam[c] = cam.get(c, alvo[c]) + (alvo[c] - cam.get(c, alvo[c])) * a
+    # garantia: a suavização atrasa quando alguém sobe rápido; ninguém sai da tela (cabeça a 40 px do topo)
+    t0, b0, e0, d0 = min(ys) - 120, max(ys) + 10, min(xs) - 70, max(xs) + 70
+    cam["k"] = min(cam["k"], (H - 140) / max(1.0, b0 - t0), (W - 120) / max(1.0, d0 - e0))
+    k = cam["k"]
+    if CHAO + (t0 - cam["cy"]) * k < 40:
+        cam["cy"] = t0 - (40 - CHAO) / k
+    if CHAO + (b0 - cam["cy"]) * k > H - 100:
+        cam["cy"] = b0 - (H - 100 - CHAO) / k
+    if W / 2 + (e0 - cam["cx"]) * k < 60:
+        cam["cx"] = e0 - (60 - W / 2) / k
+    if W / 2 + (d0 - cam["cx"]) * k > W - 60:
+        cam["cx"] = d0 - (W - 60 - W / 2) / k
     cena.cam = dict(cam)
 
 
@@ -73,7 +92,7 @@ def fundo(cena, sh):
     b = [f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>']
     for nx, ny, s in NUVENS:                                    # nuvens (paralaxe 0,15)
         x = W / 2 + (nx - cena.cam["cx"] * 0.15) * k * 0.6
-        y = gy + ny * k * 0.6
+        y = CHAO - cena.cam["cy"] * k * 0.25 + sh[1] + ny * k * 0.6
         for ox, oy, r in ((-38, 4, 26), (0, -6, 34), (40, 4, 24)):
             b.append(f'<ellipse cx="{x + ox * s * k * 0.6:.1f}" cy="{y + oy * s * k * 0.6:.1f}" rx="{r * s * k * 0.75:.1f}" '
                      f'ry="{r * s * k * 0.5:.1f}" fill="#ffffff" opacity="0.85"/>')
@@ -323,8 +342,10 @@ def quadro_svg(cena, golpe_em, rastros, lento=False):
 
 
 def cartao_svg(cena):
+    titulo = f"PILOTO · {cena.titulo[4:].upper()}"
+    tam = min(84, 1680 / (0.6 * len(titulo)))          # título longo encolhe para caber
     return doc(W, H, f'<rect width="{W}" height="{H}" fill="#a9e4ec"/>'
-               f'<text x="120" y="430" font-family="Fredoka" font-size="84" fill="#2a1a2e">PILOTO · {cena.titulo[4:].upper()}</text>'
+               f'<text x="120" y="430" font-family="Fredoka" font-size="{tam:.0f}" fill="#2a1a2e">{titulo}</text>'
                f'<text x="124" y="510" font-family="Fredoka" font-size="36" fill="#2a4a58">{cena.sub}</text>'
                f'<text x="124" y="600" font-family="Fredoka" font-size="30" fill="#2a4a58" opacity="0.8">'
                f'capivara desenhada · 1 desenho por tick · tempos reais (60 por segundo) · depois em câmera lenta ¼</text>',
@@ -333,8 +354,8 @@ def cartao_svg(cena):
 
 # ---------------------------------------------------------------- simulação → quadros
 def simula(sel=None):
-    """Roda a cena 1 tick a tick e põe cada quadro na fila (tempo real e, nos ticks do trecho lento, a versão ¼)."""
-    cena = AN.cenas()[0]
+    """Roda a cena tick a tick e põe cada quadro na fila (tempo real e, nos ticks dos trechos lentos, a versão ¼)."""
+    cena = AN.cenas()[CENA - 1]
     cena.tracos = []
     for f in cena.L:
         f._sil = False
@@ -343,7 +364,7 @@ def simula(sel=None):
     cam = {}
     feitos = {}
     os.makedirs(TMP, exist_ok=True)
-    a, b = cena.lento
+    faixas = lentas(cena)
     while cena.t < cena.dur:
         antes = {f.nome: (f.preso, f.semctrl) for f in cena.L}
         n_log = len(cena.log)
@@ -365,26 +386,32 @@ def simula(sel=None):
                 f._hit_t = cena.t
         if sel and cena.t not in sel:
             continue
-        for lento in ((False, True) if a <= cena.t < b and not sel else (False,)):
+        for lento in ((False, True) if any(a <= cena.t < b for a, b in faixas) and not sel else (False,)):
             nome = f"{cena.t:04d}{'l' if lento else ''}"
             queue(quadro_svg(cena, golpe_em, rastros, lento), f"{TMP}/{nome}.svg", f"{TMP}/{nome}.png", W, H, 1)
             feitos[nome] = f"{TMP}/{nome}.png"
-    queue(cartao_svg(AN.cenas()[0]), f"{TMP}/cartao.svg", f"{TMP}/cartao.png", W, H, 1)
+    queue(cartao_svg(AN.cenas()[CENA - 1]), f"{TMP}/cartao.svg", f"{TMP}/cartao.png", W, H, 1)
     feitos["cartao"] = f"{TMP}/cartao.png"
     render_all()
     return cena, feitos
 
 
+def lentas(cena):
+    """Trechos em câmera lenta da cena: (a, b) ou lista de (a, b)."""
+    return [tuple(x) for x in cena.lento] if isinstance(cena.lento, list) else [tuple(cena.lento)]
+
+
 def video():
     shutil.rmtree(TMP, ignore_errors=True)
     cena, q = simula()
-    a, b = cena.lento
     reais = [q[f"{t:04d}"] for t in range(1, cena.dur + 1)]
-    lentos = [q[f"{t:04d}l"] for t in range(max(a, 1), b)]
     seq = [q["cartao"]] * 100 + reais + [reais[-1]] * 30
-    for p in lentos:
-        seq += [p] * 4
-    seq += [lentos[-1]] * 40 + reais + [reais[-1]] * 40
+    for i, (a, b) in enumerate(lentas(cena)):
+        lentos = [q[f"{t:04d}l"] for t in range(max(a, 1), b)]
+        for p in lentos:
+            seq += [p] * 4
+        seq += [lentos[-1]] * (40 if i == len(lentas(cena)) - 1 else 20)
+    seq += reais + [reais[-1]] * 40
     lst = os.path.join(TMP, "lista")
     os.makedirs(lst)
     for j, p in enumerate(seq):

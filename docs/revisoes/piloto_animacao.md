@@ -137,6 +137,52 @@ Prancha nova: `piloto_animacao/diagnostico_refino3.png`.
 - no meio do giro a cabeça da marreta, vista de ponta, vira uma faixa fina (o desenho só encurta, não mostra a face);
 - os outros golpes ainda usam a coreografia da C2 com a atuação do refino 2.
 
+## Refino 4 (2026-12-14): todos os golpes e as 7 cenas
+Pedido: "Sim, pode seguir para os outros golpes".
+
+**O que mudou:** os outros 8 golpes também têm um desenho por tick (`coreografia.py`, listas `NOVAS` e `PESADOS`,
+montadas por `_desenho`), com a mesma receita do refino 3 (antecipação, quadril → peito → cabeça, esticado no golpe,
+passa do ponto e assenta):
+- **Gancho:** agacha enrolado; o quadril sobe antes do peito e da cabeça; estica no golpe e passa do ponto arqueado;
+  no ar encolhe as pernas, estica para pousar e amassa no chão.
+- **Rasteira:** sobe antes de descer; enrola; deita comprido na varrida e a cabeça chega por último; levanta o tronco
+  primeiro.
+- **Aríete:** encolhe para trás com a marreta na barriga; o quadril mergulha; corre quicando; freia arqueado e a
+  cabeça passa do ponto para a frente.
+- **Roda:** vira bola, estica no golpe, encolhe girando, abre as pernas e assenta no ar.
+- **Meteoro:** estica para cima com as pernas encolhidas; o quadril vira antes do peito; crava com as pernas esticadas
+  e passa do ponto enrolado.
+- **Marretada e Emenda:** agacha fundo; a marreta sobe por último e passa do ponto; na SEGURA a marreta balança no
+  alto, os joelhos cedem com o peso, a cabeça treme e o corpo arqueia cada vez mais; no PÁ o quadril vai na frente
+  esticado e o corpo amassa passando do ponto.
+- **Erro da Marretada:** geme preso; agacha antes de cada puxão; puxa arqueando; solta de uma vez, cai para trás e
+  cambaleia.
+- **Pilão:** sobe encolhendo as pernas, passa do ponto e assenta; arqueia cada vez mais no brilho; despenca esticado
+  com orelha e capacete batendo no vento; amassa ao pousar e quica.
+
+**Proteção:** onde o desenho novo não diz a marreta, vale a da C2; e nos ticks de acerto (e enquanto a marreta está
+presa no chão) a marreta é SEMPRE a da C2 (`quadros()` recoloca). A camada de atuação trata todos os golpes como no
+refino 3 (sem exagero nem molas no tronco; congelada viva; quadro esticado). `piloto.py` faz qualquer cena
+(`PILOTO_CENA=1..7`).
+
+**Câmera do piloto:** antes ficava presa ao chão; quando os dois subiam (Roda → Meteoro, perseguição no ar) eles viravam
+pontinhos. Agora, quando todos estão no alto, a câmera sobe junto (o chão sai da tela, as nuvens ficam), olha 6 ticks à
+frente de quem sobe rápido e nunca deixa cabeça ou pé sair do quadro. Vale igual no antes e no depois da comparação.
+
+**O que NÃO mudou:** tempos, caixas e passo idênticos em `golpes_quadros.json` (só `quadros` mudou);
+`animatic.py garantias` (4 rotas, todas as distâncias e %) e `--so=combate2` na Godot OK.
+
+**Comparação:** `art/out/personagens/piloto_7cenas_antes_depois.mp4` (72 s) — cenas 2 a 7, antes (refino 3: só os 3
+golpes da cena 1 desenhados) em cima × depois embaixo, mesma luta, mesmo tick e mesma câmera. A cena 1 não muda (Azul
+só usa o Cutucão). Onde mais aparece: preparo da Rasteira e do Gancho (agacha enrolado), Roda virando bola, Meteoro
+esticando para cima, o PÁ da Marretada e o choque pesado × pesado (amassa mais), a segura com a marreta bamba,
+os puxões do erro, o Aríete correndo quicando.
+
+**Ainda é limite:**
+- quando um voa alto e o outro fica no chão, a câmera ainda afasta para caber os dois (cenas 4 e 6);
+- o Pilão vira a marreta de trás para a frente num tick só (218°), como na C2;
+- em tempo real a diferença é menor que na câmera lenta; o ganho maior está nos preparos e nos amassos.
+
 ## O que ainda quero refinar (honesto)
 - **No impacto, o focinho de quem bate ainda encosta em quem apanha.** É contato, não fusão.
 - **A estrela do Revés** nasce baixa, perto do pé, porque fica no ponto de contato da caixa.
@@ -144,7 +190,6 @@ Prancha nova: `piloto_animacao/diagnostico_refino3.png`.
 - **Sem som.**
 
 ## Próximo passo
-O usuário aprova a direção do refino 3 ou aponta o que mudar. Depois:
-1. refinar esta cena até ficar perfeita;
-2. os outros golpes e as 7 cenas, no mesmo padrão;
-3. só então, o jogo.
+O usuário aprova o refino 4 (todos os golpes, 7 cenas) ou aponta o que mudar. Depois:
+1. refinar as cenas até ficarem perfeitas (lista acima);
+2. só então, o jogo (levar a coreografia desenhada e a atuação para a Godot).

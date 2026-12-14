@@ -290,10 +290,10 @@ def fase_do_tick(nome, t, erro=False):
 GIRO_LONGO = {("pilao", 8)}    # giros de propósito maiores que meia-volta (o Pilão desce pela frente)
 
 
-def chaves(nome, erro=False):
-    ks = CHAVES[nome]
+def chaves(nome, erro=False, fonte=None):
+    ks = (fonte or CHAVES)[nome]
     if erro and nome == "marretada":
-        ks = [k for k in ks if k[0] <= 27] + ERRO_MARRETADA
+        ks = [k for k in ks if k[0] <= 27] + (ERRO_MARRETADA if fonte is not None else ERRO_NOVO)
     # ângulo da marreta contínuo: cada chave gira pelo caminho mais curto a partir da anterior
     out, prev = [], None
     for k in ks:
@@ -332,9 +332,38 @@ def lerp(a, b, t):
     return A.lerp_pose(a, b, t)
 
 
-def quadros(nome, erro=False, inicio=None):
+def criticos(nome, erro=False):
+    """Ticks cuja pose vira caixa de acerto (cada tick ativo e o anterior, pela passagem do meio)."""
+    out, g = set(), G[nome]
+    for t in range(total(nome, erro)):
+        if fase_do_tick(nome, t, erro) != "ativo":
+            continue
+        if nome == "pilao" and t >= g["prep"] + PILAO_QUEDA:
+            continue
+        out.add(t)
+        if t > 0 and not (nome == "pilao" and t > g["prep"]):
+            out.add(t - 1)
+    return out
+
+
+MARRETA = ("tool", "tool_sx", "air", "spin", "spin_c", "flip")      # o que entra na caixa de acerto (juntas → ferro)
+
+
+def quadros(nome, erro=False, inicio=None, fonte=None):
     """Uma pose por tick (0 .. total-1) + a pose de chegada (guarda)."""
-    ks = list(chaves(nome, erro))
+    out = _quadros(nome, erro, inicio, fonte)
+    if fonte is None and nome in CHAVES_C2 and CHAVES_C2[nome] is not CHAVES[nome]:
+        velho = _quadros(nome, erro, inicio, CHAVES_C2)              # desenho novo, marreta da C2 nos ticks de acerto
+        presa = set(range(28, 52)) if erro and nome == "marretada" else set()   # a marreta presa no chão
+        for t in criticos(nome, erro) | presa:
+            for k in MARRETA:
+                if k in velho[t]:
+                    out[t][k] = velho[t][k]
+    return out
+
+
+def _quadros(nome, erro=False, inicio=None, fonte=None):
+    ks = list(chaves(nome, erro, fonte))
     if inicio is not None:
         ks[0] = (-1, inicio, "")
     out = []
@@ -354,6 +383,285 @@ def quadros(nome, erro=False, inicio=None):
             amp = 0.5 + 0.9 * (t - a) / max(1, b - a)
             out[t]["dx"] = out[t].get("dx", 0) + (amp if t % 2 else -amp)
     return out
+
+
+# ---------------------------------------------------------------- refino 3, todos os golpes (2026-12-14): um desenho por tick
+# Mesmo método do Cutucão/Batida/Revés: chave em cada tick do preparo, do ativo e da segura; antecipação com arco;
+# quadril sai na frente, peito e cabeça depois; esticado no acerto; passa do ponto e assenta. Onde a chave tem
+# tool=None, a marreta (e air/spin) é a da C2 naquele tick; e quadros() SEMPRE recoloca a marreta da C2 nos ticks
+# de acerto (criticos), então caixas e combos não mudam mesmo se uma chave nova errar a marreta.
+CHAVES_C2 = dict(CHAVES)
+
+
+def _desenho(nome, keys, fim, letras):
+    """keys = [(tick, pose)] → chaves; completa a marreta da C2 onde tool=None; fim = (tick, pose)."""
+    velho = _quadros(nome, fonte=CHAVES_C2)
+    out = [(-1, CHAVES_C2[nome][0][1], "")]
+    for t, p in keys:
+        p = dict(p)
+        if p.get("tool") is None:
+            for k in MARRETA + ("tool_back",):
+                if k in velho[t] and p.get(k) is None:
+                    p[k] = velho[t][k]
+        out.append((t, p, "io", letras.get(t, "")))
+    out.append((fim[0], fim[1], "io", "V"))
+    return out
+
+
+_N = None
+PE_AR = [(-8, -7, 10), (8, -9, -10)]
+NOVAS = {
+    # Gancho — agacha enrolado, o quadril sobe primeiro (peito e cabeça ficam), estica no golpe e passa do ponto
+    # arqueado; no ar encolhe as pernas, estica para pousar e amassa
+    "gancho": _desenho("gancho", [
+        (0, _q(14, 1, 5, 0.9, 8, 14, (17, -28, 50), [(-12, 0, 2), (14, 0, 0)], ear=10, ombro=(2, 2), pescoco=(1, 1))),
+        (1, _q(22, 2, 9, 0.8, 16, 22, (18, -23, 62), [(-13, 0, 0), (15, 0, 0)], ear=20, ombro=(3, 3), pescoco=(2, 2))),
+        (2, _q(24, 2, 10, 0.77, 20, 24, (18, -22, 66), [(-13, 0, 0), (15, 0, 0)], ear=24, ombro=(3, 3), pescoco=(2, 2))),
+        (3, _q(10, 1, 4, 0.96, 24, 18, _N, [(-12, 0, 0), (14, 0, -4)], ear=22, ombro=(2, 1), pescoco=(1, 1))),
+        (4, _q(-4, 0, -3, 1.2, 4, -14, _N, [(-9, -2, 16), (12, 0, -6)], "grito", -22, ombro=(3, -4), pescoco=(1, -2))),
+        (5, _q(-14, 0, 0, 1.26, -8, -34, _N, [(-7, -5, 28), (6, -2, 18)], "grito", -34, helmet_dy=-4, ombro=(0, -5),
+               pescoco=(0, -3), look=(0.6, -1.8))),
+        (6, _q(-16, 0, 0, 1.2, -14, -40, _N, [(-6, -7, 32), (6, -3, 20)], "grito", -24, helmet_dy=-3, ombro=(0, -4),
+               look=(0.6, -1.8))),
+        (7, _q(-12, 0, 0, 1.06, -8, -28, (-8, -61, -124), [(-5, -10, 30), (8, -8, 20)], ear=-6, air=-15, tool_back=True)),
+        (8, _q(-8, 0, 0, 0.94, 4, -14, (-8, -60, -124), [(-3, -15, 25), (9, -13, 15)], ear=8, air=-13, tool_back=True)),
+        (9, _q(-6, 0, 0, 0.92, 8, -8, (-7, -60, -123), [(-4, -15, 20), (9, -13, 10)], ear=14, air=-10, tool_back=True)),
+        (10, _q(-2, 0, 0, 1.06, 2, -4, (-6, -58, -122), [(-9, -3, 8), (10, -1, 4)], ear=18, air=-6, tool_back=True)),
+        (11, _q(0, 0, 0, 1.12, 0, 0, (-4, -55, -120), [(-10, 0, 2), (11, 0, 0)], ear=22, air=-2, tool_back=True)),
+        (12, _q(12, 0, 8, 0.76, 12, 12, (0, -48, -116), [(-12, 0, 0), (13, 0, 0)], ear=-18, helmet_dy=3, tool_back=True)),
+        (13, _q(5, 0, 2, 1.06, 2, 4, (2, -50, -104), [(-11, 0, 0), (12, 0, 0)], ear=-8, tool_back=True)),
+        (14, _q(7, 0, 1, 0.97, 2, 9, (5, -46, -78), [(-11, 0, 1), (12, 0, 0)], ear=4, tool_back=True)),
+        (15, _q(8, 0, 1, 1.02, -1, 9, (9, -42, -45), [(-10, 0, 2), (12, 0, 0)], "normal", 4)),
+        (16, _q(9, 0, 0, 0.99, 0, 9, (13, -39, -10), [(-10, 0, 4), (12, 0, 0)], "normal", 0)),
+    ], (18, GUARDA), {3: "A", 4: "C", 7: "S"}),
+    # Rasteira — sobe antes de descer, a marreta vai para trás rente ao chão, enrola; o quadril dispara, o corpo deita
+    # comprido na varrida e a cabeça chega por último; levanta o tronco primeiro e passa do ponto
+    "rasteira": _desenho("rasteira", [
+        (0, _q(-6, -1, -2, 1.08, -6, -8, (2, -30, 110), [(-11, 0, 2), (11, 0, 0)], ear=8, tool_back=True)),
+        (1, _q(-8, -3, 8, 0.82, -14, -4, (-7, -21, 170), [(-14, 0, 0), (11, 0, 0)], ear=18, tool_back=True,
+               ombro=(-4, 1))),
+        (2, _q(2, 0, 11, 0.78, -24, -6, _N, [(-15, 0, 4), (15, 0, 0)], ear=24, ombro=(-5, 1), pescoco=(-2, 1))),
+        (3, _q(40, 8, 10, 0.72, 2, 8, _N, [(-17, 0, 12), (26, 0, -8)], "grito", -26, ombro=(7, 2), pescoco=(4, 1))),
+        (4, _q(42, 8, 10, 0.74, 12, 22, _N, [(-17, 0, 12), (26, 0, -8)], "grito", -14, ombro=(6, 2), pescoco=(3, 1))),
+        (5, _q(40, 7, 10, 0.78, 14, 26, _N, [(-17, 0, 12), (25, 0, -8)], "grito", -2, ombro=(5, 1))),
+        (6, _q(35, 6, 9, 0.84, 10, 22, (30, -14, 15), [(-16, 0, 10), (23, 0, -6)], ear=10, ombro=(3, 1))),
+        (7, _q(32, 5, 8, 0.88, 6, 18, (30, -14, 15), [(-15, 0, 10), (22, 0, -6)], ear=8)),
+        (9, _q(22, 3, 5, 0.94, -8, 6, (27, -19, 16), [(-13, 0, 8), (19, 0, -4)], ear=4)),
+        (11, _q(11, 1, 1, 1.04, -4, 6, (21, -28, 18), [(-11, 0, 6), (15, 0, -2)], "normal", 2)),
+        (13, _q(8, 0, 0, 0.99, 1, 9, (17, -34, 19), [(-10, 0, 5), (12, 0, 0)], "normal", 0)),
+    ], (15, GUARDA), {2: "A", 3: "C", 6: "S"}),
+    # Aríete — encolhe para trás com a marreta na barriga, o quadril mergulha (peito fica), estica comprido e corre
+    # quicando; freia arqueado para trás e a cabeça passa do ponto para a frente
+    "ariete": _desenho("ariete", [
+        (0, _q(10, -2, 3, 0.92, -10, 0, (19, -33, -30), [(-14, -2, 29), (13, 0, -8)], ear=-8, ombro=(-3, 0))),
+        (1, _q(4, -4, 6, 0.84, -18, -10, (18, -31, -14), [(-15, -2, 30), (11, 0, -5)], ear=-14, ombro=(-2, 0))),
+        (2, _q(26, 2, 4, 0.9, -20, -6, _N, [(-15, -2, 30), (14, 0, -5)], ear=-20, ombro=(-4, 0))),
+        (3, _q(38, 8, 2, 0.84, 4, 16, _N, [(-21, -2, 44), (17, 0, -10)], "grito", -36, ombro=(6, 1), pescoco=(3, 0))),
+        (4, _q(36, 7, -1, 0.98, 8, 22, _N, [(-19, -2, 40), (16, 0, -10)], "grito", -26, ombro=(5, 1), pescoco=(2, 0))),
+        (5, _q(34, 6, 4, 0.86, 4, 24, _N, [(-12, -4, 30), (18, 0, -10)], "grito", -36, ombro=(5, 2), pescoco=(2, 1))),
+        (6, _q(34, 6, -1, 0.98, 8, 20, _N, [(-19, -2, 40), (16, 0, -10)], "grito", -26, ombro=(5, 1), pescoco=(2, 0))),
+        (7, _q(32, 6, 4, 0.86, 4, 24, _N, [(-12, -4, 30), (18, 0, -10)], "grito", -36, ombro=(5, 2), pescoco=(2, 1))),
+        (8, _q(30, 6, -1, 0.98, 6, 20, _N, [(-19, -2, 40), (16, 0, -10)], "grito", -26, ombro=(4, 1), pescoco=(1, 0))),
+        (9, _q(4, 6, 5, 0.86, -14, -6, (28, -29, 8), [(-9, -1, 12), (21, 0, -18)], ear=16, ombro=(-2, 0))),
+        (10, _q(2, 5, 4, 0.9, -14, -8, (25, -31, 12), [(-7, 0, 1), (20, 0, -18)], ear=26)),
+        (11, _q(8, 5, 2, 0.96, -4, 10, (27, -30, 12), [(-7, 0, 0), (19, 0, -18)], ear=20)),
+        (12, _q(12, 5, 2, 0.98, 4, 14, (27, -29, 12), [(-7, 0, 0), (19, 0, -18)], ear=6)),
+        (14, _q(9, 5, 2, 0.97, 0, 8, (27, -29, 12), [(-7, 0, 0), (19, 0, -18)], ear=0)),
+        (16, _q(8, 5, 1, 0.98, -1, 8, (26, -30, 13), [(-7, 0, 0), (19, 0, -18)], ear=0)),
+        (19, _q(8, 2, 0.5, 0.99, 0, 8, (20, -34, 17), [(-9, 0, 3), (14, 0, -6)], "normal", 0)),
+    ], (21, GUARDA), {2: "A", 3: "C", 11: "S"}),
+    # Roda — enrola para trás virando bola, o quadril puxa o giro, estica no golpe e encolhe girando; abre as pernas
+    # e assenta no ar
+    "roda": _desenho("roda", [
+        (0, _q(-8, 0, 0, 0.88, -8, -6, (-4, -47, -150), [(-5, -12, 25), (7, -13, -5)], ear=18, spin=-16,
+               tool_back=True, spin_c=SPIN_C)),
+        (1, _q(-14, 0, 0, 0.8, -16, -14, (-7, -46, -158), [(-3, -16, 30), (5, -17, 0)], ear=24, spin=-26,
+               tool_back=True, spin_c=SPIN_C, ombro=(-4, 0))),
+        (2, _q(-6, 0, 0, 0.82, -20, -16, _N, [(-3, -16, 30), (5, -17, 0)], ear=26, ombro=(-4, 0))),
+        (3, _q(8, 0, 0, 0.96, 6, 2, _N, [(-12, -4, 10), (10, -7, -12)], "grito", -24, ombro=(6, 0), pescoco=(3, 0))),
+        (4, _q(8, 0, 0, 0.84, 14, 10, _N, [(-4, -14, 30), (6, -15, 10)], "grito", -28, ombro=(4, 0))),
+        (5, _q(8, 0, 0, 0.82, 16, 12, _N, [(-3, -15, 30), (5, -16, 10)], "grito", -28, ombro=(4, 0))),
+        (6, _q(6, 0, 0, 0.86, 10, 8, _N, [(-6, -12, 20), (7, -13, 0)], "grito", -20, ombro=(3, 0))),
+        (7, _q(8, 0, 0, 1.04, 8, 12, (32, -40, 8), [(-11, -4, 6), (10, -6, -12)], ear=8, spin=360, spin_c=SPIN_C)),
+        (8, _q(9, 0, 0, 1.06, 4, 10, (31, -40, 4), [(-11, -5, 8), (10, -7, -10)], ear=16, spin=360, spin_c=SPIN_C)),
+        (10, _q(6, 0, 0, 0.98, 2, 6, (26, -43, -20), PE_AR, ear=10, spin=360, spin_c=SPIN_C)),
+        (12, _q(4, 0, 0, 0.99, 0, 4, (16, -45, -68), PE_AR, "normal", 4, spin=360, spin_c=SPIN_C, tool_back=True)),
+    ], (15, sp(TOPO, 360)), {2: "A", 3: "C", 7: "S"}),
+    # Meteoro — ergue atrás e estica para cima (pernas encolhidas), segura o brilho, o quadril vira primeiro com o peito
+    # ainda para trás, a marreta crava embaixo com as pernas esticadas e o corpo passa do ponto enrolado
+    "meteoro": _desenho("meteoro", [
+        (0, _q(-6, 0, 0, 1.04, -6, -8, (2, -53, -118), [(-6, -10, 22), (7, -12, 0)], ear=10, tool_back=True)),
+        (1, _q(-12, 0, 0, 1.1, -14, -18, (-1, -56, -125), [(-4, -14, 28), (6, -16, 5)], "brilho", 18, tool_back=True,
+               ombro=(-2, -3))),
+        (2, _q(-16, 0, 0, 1.14, -22, -26, (-3, -57, -130), [(-4, -15, 30), (6, -17, 5)], "brilho", 24, tool_back=True,
+               ombro=(-2, -3))),
+        (3, _q(-16, 0, 0, 1.14, -24, -28, (-4, -56, -131), [(-4, -15, 30), (6, -17, 5)], "brilho", 24, tool_back=True,
+               ombro=(-2, -3))),
+        (4, _q(0, 0, 0, 1.06, -28, -24, _N, [(-8, -8, 25), (6, -12, 10)], "brilho", 26, ombro=(-2, -1))),
+        (5, _q(14, 0, 0, 1.12, 4, -4, _N, [(-11, -2, 25), (4, -4, 30)], "grito", -18, ombro=(5, 0), pescoco=(2, 0))),
+        (6, _q(22, 0, 0, 0.84, 18, 20, _N, [(-15, -12, 45), (-5, -15, 35)], "grito", -32, helmet_dy=-5, ombro=(3, 2))),
+        (7, _q(22, 0, 0, 0.84, 22, 28, _N, [(-15, -12, 45), (-5, -15, 35)], "grito", -24, helmet_dy=-3, ombro=(3, 2))),
+        (8, _q(20, 0, 0, 0.88, 18, 26, _N, [(-15, -12, 45), (-5, -15, 35)], "grito", -14, helmet_dy=-2, ombro=(2, 1))),
+        (9, _q(18, 0, 0, 0.92, 12, 22, (10, -28, 106), [(-15, -12, 45), (-5, -15, 35)], ear=-8)),
+        (10, _q(16, 0, 0, 0.93, 8, 18, (10, -28, 106), [(-15, -12, 45), (-5, -15, 35)], ear=2)),
+        (11, _q(14, 0, 0, 0.94, 4, 14, (10, -28, 106), [(-15, -12, 43), (-4, -15, 35)], ear=8)),
+        (14, _q(5, 0, 0, 0.98, -6, 6, (7, -35, 140), [(-14, -10, 28), (-1, -13, 32)], ear=10)),
+        (17, _q(-4, 0, 0, 1.02, -6, 0, (1, -47, 199), [(-11, -8, -3), (7, -11, 28)], "normal", 6, tool_back=True)),
+    ], (20, CAI), {4: "A", 5: "C", 9: "S"}),
+}
+CHAVES.update(NOVAS)
+DESENHADOS = ("cutucao", "batida", "reves") + tuple(NOVAS)
+# Pesados. Marretada — agacha fundo, o quadril empurra para cima primeiro (peito e cabeça vêm depois), a marreta sobe
+# por último e passa do ponto; SEGURA respirando e arqueando cada vez mais (arco puxado); no golpe o quadril vai na
+# frente esticado, o peito e a cabeça chegam depois e o corpo amassa passando do ponto; levanta o tronco antes da cabeça
+_PE_HV = [(-14, 0, 0), (13, 0, 0)]
+_PE_PA = [(-15, 0, 16), (16, 0, 0)]
+
+
+_BAMBA = [0.0, 1.0, -0.6, 0.8, -1.0, 0.5, -0.8, 1.0, -0.4, 0.9]      # a marreta bamba no alto (irregular)
+
+
+def _bamba(i, forca=1.0):
+    """Marreta no alto balançando com o peso (fora dos ticks de acerto: não mexe em caixa)."""
+    w = _BAMBA[i % len(_BAMBA)] * forca
+    return (-8 + 0.8 * w, -54 + 0.6 * abs(w), -145 + 5 * w)
+
+
+def _segura(t0, n, lean0, sq0):
+    """Ticks da segura: respira, os joelhos cedem com o peso, a marreta balança, a cabeça treme e o corpo arqueia
+    um pouco mais a cada tick (arco puxado)."""
+    out = []
+    for i in range(n):
+        lean = lean0 - 0.35 * i
+        sq = sq0 + (0.018 if i % 2 else 0.0)
+        cede = 1.6 if i % 2 else 0.0
+        out.append((t0 + i, _q(lean, 0, -0.5 + cede, sq, -12 - 0.4 * i, lean - 14 - 0.4 * i + (1.8 if i % 2 else -1.8),
+                               _bamba(i), _PE_HV, "segura", -30 - (i % 2) * 4, tool_back=True,
+                               ombro=(0, 1.2 * cede / 1.6))))
+    return out
+
+
+def _paa(t0, crit=True):
+    """Do chicote ao amasso (o mesmo PÁ da Marretada e da Emenda): t0 = tick antes do contato."""
+    return [
+        (t0, _q(10, 2, -3, 1.2, -14, -8, _N, [(-15, 0, 6), (15, 0, 0)], "grito", -26, ombro=(2, -4))),
+        (t0 + 1, _q(28, 3, 6, 0.82, 14, 30, _N, _PE_PA, "grito", 20, helmet_dy=3, ombro=(5, 3), pescoco=(3, 2))),
+        (t0 + 2, _q(30, 3, 8, 0.78, 16, 34, _N, _PE_PA, "grito", 26, helmet_dy=4, ombro=(5, 3), pescoco=(3, 2))),
+        (t0 + 3, _q(28, 3, 7, 0.82, 13, 31, _N, _PE_PA, "grito", 22, helmet_dy=2, ombro=(4, 2))),
+        (t0 + 4, _q(27, 2, 6, 0.86, 10, 30, _N, _PE_PA, "grito", 14, ombro=(3, 1))),
+        (t0 + 5, _q(18, 1, 2, 1.02, 2, 16, (24, -30, 38), [(-14, 0, 10), (15, 0, 0)], "satisfeito", 4)),
+        (t0 + 6, _q(16, 1, 2, 0.97, 2, 18, (24, -30, 38), [(-14, 0, 10), (15, 0, 0)], "satisfeito", 0)),
+        (t0 + 8, _q(14, 0, 2, 0.97, 0, 14, (24, -30, 38), [(-14, 0, 10), (15, 0, 0)], "satisfeito", -2)),
+        (t0 + 10, _q(12, 0, 2, 0.98, 0, 12, (24, -30, 38), [(-14, 0, 10), (15, 0, 0)], "satisfeito", 0)),
+        (t0 + 12, _q(10, 0, 1, 0.98, -4, 4, (22, -31, 34), [(-13, 0, 8), (14, 0, 0)], "normal", 0)),
+        (t0 + 14, _q(12, 0, 1, 0.97, 0, 11, (21, -32, 30), [(-12, 0, 6), (14, 0, 0)], "normal", 0)),
+        (t0 + 17, _q(9, 0, 0, 0.99, 0, 9, (18, -34, 24), [(-11, 0, 5), (13, 0, 0)], "normal", 0)),
+    ]
+
+
+PESADOS = {
+    "marretada": _desenho("marretada", [
+        (0, _q(10, 0, 2, 0.93, 2, 12, (18, -32, 36), [(-11, 0, 3), (12, 0, 0)], ear=6)),
+        (1, _q(14, 0, 4, 0.88, 6, 18, (19, -30, 44), [(-12, 0, 1), (12, 0, 0)], ear=10)),
+        (2, _q(17, 0, 6, 0.83, 10, 24, (20, -28, 50), [(-13, 0, 0), (13, 0, 0)], ear=14, ombro=(2, 2))),
+        (3, _q(18, 0, 7, 0.8, 13, 27, (20, -27, 53), [(-13, 0, 0), (13, 0, 0)], ear=18, ombro=(2, 2), pescoco=(1, 1))),
+        (4, _q(17, 0, 7, 0.81, 15, 28, (20, -28, 52), [(-13, 0, 0), (13, 0, 0)], ear=20, ombro=(2, 2), pescoco=(1, 1))),
+        (5, _q(8, 0, 3, 0.95, 17, 22, (19, -33, 30), [(-13, 0, 0), (13, 0, 0)], ear=16, ombro=(1, 1))),
+        (6, _q(2, 0, 1, 1.05, 8, 10, (14, -40, 0), [(-12, 0, 0), (12, 0, 0)], ear=4)),
+        (7, _q(-2, 0, 0, 1.1, 0, 0, (8, -46, -35), [(-12, 0, 0), (12, 0, 0)], ear=-6, tool_back=True)),
+        (8, _q(-6, 0, -1, 1.15, -6, -10, (3, -52, -70), [(-12, 0, 0), (11, 0, 0)], ear=-12, tool_back=True,
+               ombro=(0, -3))),
+        (9, _q(-8, 0, -1, 1.17, -8, -14, (0, -57, -95), [(-12, 0, 0), (11, 0, 0)], ear=-16, tool_back=True,
+               ombro=(0, -3), helmet_dy=-2)),
+        (10, _q(-10, 0, -1, 1.15, -8, -16, (-2, -60, -108), [(-12, 0, 0), (11, 0, 0)], ear=-20, tool_back=True,
+                helmet_dy=-2)),
+        (11, _q(-12, 0, -1, 1.12, -10, -20, (-5, -58, -125), [(-13, 0, 0), (12, 0, 0)], ear=-24, tool_back=True)),
+        (12, _q(-14, 0, 0, 1.09, -12, -24, (-7, -55, -138), _PE_HV, "segura", -28, tool_back=True)),
+    ] + _segura(13, 6, -15, 1.11) + [
+        (19, _q(-18, 0, -1, 1.17, -14, -32, _bamba(6, 1.2), _PE_HV, "brilho", -32, tool_back=True, helmet_dy=-2)),
+        (20, _q(-19, 0, 0.6, 1.16, -15, -36, _bamba(7, 1.2), _PE_HV, "brilho", -27, tool_back=True, helmet_dy=-1)),
+        (21, _q(-20, 0, -1, 1.2, -16, -36, _bamba(8, 1.2), _PE_HV, "brilho", -34, tool_back=True, helmet_dy=-2)),
+        (22, _q(-22, 0, -1.5, 1.22, -18, -40, (-9, -54, -148), _PE_HV, "brilho", -30, tool_back=True, helmet_dy=-3)),
+    ] + _paa(23), (42, GUARDA_380), {4: "A", 24: "C", 28: "S"}),
+    # Emenda — a Marretada com o preparo cortado: sobe num puxão (passa do ponto), segura 3 ticks e o mesmo PÁ
+    "emenda": _desenho("emenda", [
+        (0, _q(4, 1, 1, 1.02, 6, 10, (8, -48, -50), [(-12, 0, 4), (13, 0, 0)], "segura", -10, tool_back=True)),
+        (1, _q(-4, 0, -1, 1.14, -4, -8, (0, -57, -95), [(-12, 0, 0), (11, 0, 0)], "segura", -18, tool_back=True,
+               ombro=(0, -3))),
+        (2, _q(-9, 0, -1, 1.18, -8, -16, (-3, -60, -112), [(-12, 0, 0), (11, 0, 0)], "segura", -22, tool_back=True,
+               helmet_dy=-2)),
+        (3, _q(-13, 0, 0.6, 1.11, -10, -24, (-6, -56, -130), [(-13, 0, 0), (12, 0, 0)], "segura", -28, tool_back=True)),
+        (4, _q(-16, 0, -1, 1.13, -12, -26, _bamba(1), _PE_HV, "segura", -32, tool_back=True)),
+        (5, _q(-17, 0, 0.8, 1.12, -14, -31, _bamba(2), _PE_HV, "segura", -28, tool_back=True)),
+        (6, _q(-21, 0, -1, 1.2, -16, -36, (-8, -54, -145), _PE_HV, "brilho", -32, tool_back=True, helmet_dy=-2)),
+    ] + _paa(7), (26, GUARDA_380), {2: "A", 8: "C", 12: "S"}),
+    # Pilão — sobe encolhendo as pernas, passa do ponto no alto e assenta, arqueia cada vez mais (brilho); despenca
+    # com o quadril na frente e o corpo esticado (orelha e capacete batendo no vento), amassa ao pousar e quica
+    "pilao": _desenho("pilao", [
+        (0, _q(-4, 0, 0, 1.06, -6, -10, (2, -56, -105), [(-6, -12, 22), (7, -14, -18)], ear=-14, tool_back=True)),
+        (1, _q(-8, 0, 0, 1.12, -10, -18, (0, -60, -102), [(-5, -15, 28), (6, -17, -14)], ear=-22, tool_back=True,
+               helmet_dy=-2)),
+        (2, _q(-8, 0, 0, 1.1, -10, -18, (-2, -62, -100), [(-5, -15, 28), (6, -17, -14)], ear=-24, tool_back=True)),
+        (3, _q(-6, 0, 0, 1.03, -8, -14, (-2, -62, -100), [(-7, -12, 22), (7, -14, -20)], ear=-16, tool_back=True)),
+        (4, _q(-7, 0, 0, 1.05, -10, -16, (-3, -62, -104), [(-7, -12, 22), (7, -14, -20)], ear=-12, tool_back=True)),
+        (5, _q(-9, 0, 0, 1.09, -14, -22, (-4, -61, -110), [(-7, -12, 22), (7, -14, -20)], "brilho", -14,
+               tool_back=True)),
+        (6, _q(-11, 0, 0, 1.13, -18, -28, (-5, -60, -116), [(-7, -12, 22), (7, -14, -20)], "brilho", -18,
+               tool_back=True, ombro=(-1, -2))),
+        (7, _q(-12, 0, 0, 1.16, -22, -32, _N, [(-7, -12, 22), (7, -14, -20)], "brilho", -20, ombro=(-1, -3))),
+        (8, _q(12, 0, 0, 1.18, -6, -6, _N, [(-6, 0, 10), (6, 0, -10)], "grito", -30, helmet_dy=-4, ombro=(3, 0))),
+        (9, _q(14, 0, 0, 1.2, 4, 10, _N, [(-6, 0, 10), (6, 0, -10)], "grito", -34, helmet_dy=-5)),
+        (10, _q(12, 0, 0, 1.22, 6, 14, _N, [(-6, 0, 10), (6, 0, -10)], "grito", -38, helmet_dy=-6)),
+        (11, _q(12, 0, 0, 1.2, 6, 14, _N, [(-6, 0, 10), (6, 0, -10)], "grito", -32, helmet_dy=-5)),
+        (12, _q(12, 0, 0, 1.22, 6, 14, _N, [(-6, 0, 10), (6, 0, -10)], "grito", -40, helmet_dy=-6)),
+        (13, _q(12, 0, 0, 1.2, 6, 14, _N, [(-6, 0, 10), (6, 0, -10)], "grito", -32, helmet_dy=-5)),
+        (14, _q(12, 0, 0, 1.22, 6, 14, _N, [(-6, 0, 10), (6, 0, -10)], "grito", -40, helmet_dy=-6)),
+        (15, _q(12, 0, 0, 1.2, 6, 14, _N, [(-6, 0, 10), (6, 0, -10)], "grito", -34, helmet_dy=-5)),
+        (16, _q(22, 0, 10, 0.72, 12, 28, _N, [(-16, 0, 0), (17, 0, 0)], "grito", 24, helmet_dy=4)),
+        (17, _q(21, 0, 9, 0.78, 11, 26, _N, [(-16, 0, 0), (17, 0, 0)], "grito", 30, helmet_dy=2)),
+        (18, _q(20, 0, 8, 0.85, 10, 24, _N, [(-15, 0, 0), (16, 0, 0)], "grito", 22)),
+        (19, _q(19, 0, 8, 0.82, 10, 26, _N, [(-15, 0, 0), (16, 0, 0)], "grito", 18)),
+        (21, _q(16, 0, 5, 0.92, 4, 18, _N, [(-14, 0, 0), (15, 0, 0)], "satisfeito", 6)),
+        (24, _q(14, 0, 4, 0.9, 2, 16, _N, [(-14, 0, 0), (15, 0, 0)], "satisfeito", 0)),
+        (27, _q(12, 0, 2, 0.96, -4, 6, _N, [(-12, 0, 3), (14, 0, 0)], "normal", 0)),
+        (30, _q(10, 0, 1, 0.99, 0, 10, _N, [(-11, 0, 4), (13, 0, 0)], "normal", 0)),
+    ], (34, GUARDA), {3: "A", 8: "C", 19: "S"}),
+}
+CHAVES.update(PESADOS)
+# erro da Marretada, desenhado: afunda e geme, prepara cada puxão (agacha antes), puxa arqueando, solta de uma vez,
+# passa do ponto para trás e cambaleia. A marreta (presa no chão) é a da C2 tick a tick até soltar.
+_V_ERRO = _quadros("marretada", True, fonte=CHAVES_C2)
+
+
+def _erro(keys):
+    out = []
+    for t, p in keys:
+        p = dict(p)
+        for k in MARRETA + ("tool_back",):
+            if k in _V_ERRO[t] and p.get(k) is None:
+                p[k] = _V_ERRO[t][k]
+        out.append((t, p, "io", "S" if t == 28 else ""))
+    return out + [(64, GUARDA_380, "io", "V")]
+
+
+ERRO_NOVO = _erro([
+    (28, _q(26, 0, 6, 0.86, 14, 38, _N, _PE_PA, "preso", 20)),
+    (30, _q(24, 0, 6, 0.9, 10, 30, _N, _PE_PA, "preso", 14)),
+    (33, _q(25, 0, 7, 0.88, 12, 32, _N, _PE_PA, "preso", 10)),
+    (35, _q(30, 4, 8, 0.84, 14, 36, _N, [(-6, 0, 0), (21, 0, 8)], "preso", 4)),
+    (38, _q(-8, 12, 0, 1.04, -4, -12, _N, [(-3, 0, -8), (22, 0, 12)], "preso", 16, ombro=(2, 1))),
+    (40, _q(-2, 12, 1, 1.0, -4, -2, _N, [(-3, 0, -8), (22, 0, 12)], "preso", 10)),
+    (41, _q(6, 12, 3, 0.92, 2, 10, _N, [(-3, 0, -8), (22, 0, 12)], "preso", 4)),
+    (43, _q(-15, 11, 0, 1.07, -6, -22, _N, [(-5, 0, -12), (21, 0, 18)], "preso", 24, helmet_dy=-2, ombro=(3, 1))),
+    (45, _q(-4, 11, 1, 1.0, -4, -4, _N, [(-5, 0, -12), (21, 0, 18)], "preso", 12)),
+    (47, _q(-8, 12, 0, 1.02, -8, -10, _N, [(-3, 0, -8), (22, 0, 12)], "preso", 16)),
+    (50, _q(8, 11, 3, 0.9, 4, 12, _N, [(-4, 0, -8), (22, 0, 12)], "preso", 6)),
+    (52, _q(-24, 2, 0, 1.12, -18, -34, _N, [(-17, -3, -15), (6, 0, 10)], "susto", 34, helmet_dy=-5)),
+    (54, _q(-28, 0, 1, 1.06, -14, -36, _N, [(-19, -4, -15), (4, 0, 8)], "susto", 28, helmet_dy=-3)),
+    (57, _q(-8, -4, 2, 0.94, 0, -6, _N, [(-18, -5, -10), (2, 0, 0)], "tonto", 18)),
+    (60, _q(4, -2, 1, 0.97, 2, 8, _N, [(-14, 0, -4), (8, 0, 0)], "tonto", 8)),
+])
+DESENHADOS = DESENHADOS + tuple(PESADOS)
 
 
 # ---------------------------------------------------------------- esqueleto (mesma geometria do capivara.draw)

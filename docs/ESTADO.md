@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (piloto, refino 3 entregue)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (piloto, refino 4 entregue: todos os golpes, 7 cenas)
 **AGORA (2026-12-14, mudou): nada de combate no jogo por enquanto.** O usuário quer refinar o combate e as ANIMAÇÕES
 no vídeo, com a capivara desenhada, antes de qualquer coisa no jogo. Em andamento: **piloto da sequência** (Cutucão →
 Batida → Revés) com a capivara aprovada → `art/src/personagens/piloto.py`. O Laboratório voltou a abrir com o combate
@@ -25,7 +25,12 @@ antes/depois em `docs/revisoes/piloto_animacao/`; vídeo `piloto_antes_depois.mp
 Usuário (2026-12-14): "pode seguir, gire sem ficar estreita" → **giro sem estreitar FEITO**: corpo sempre largo, vira
 de costas de uma vez, a marreta em perspectiva mostra a volta (`tool_sx`), pés dão passos girando. Comparação
 (giro de papel × giro novo): `piloto_antes_depois.mp4`.
-**Próximo:** levar o mesmo método (um desenho por tick) aos outros golpes e às 7 cenas, se o usuário confirmar.
+Usuário: "pode seguir para os outros golpes" → **refino 4 ENTREGUE (proposta):** os outros 8 golpes e o erro da
+Marretada também desenhados tick a tick (`NOVAS`, `PESADOS`, `ERRO_NOVO` em `coreografia.py`; a marreta dos ticks de
+acerto e a presa no chão vêm sempre da C2). `piloto.py` faz qualquer cena (`PILOTO_CENA=1..7`). Comparação das cenas
+2–7 (antes em cima, depois embaixo, 72 s): `art/out/personagens/piloto_7cenas_antes_depois.mp4`. Câmera do piloto agora
+sobe junto quando todos voam (antes eles viravam pontinhos no ar). Doc: seção "Refino 4".
+**Próximo:** o usuário julga o refino 4; ajustar o que apontar nas cenas; só depois levar para o jogo.
 Regra: não mexer em tempos nem na marreta dos ticks ativos sem rodar `animatic.py garantias` + `--so=combate2`.
 Na lista do Claude: estrela do Revés baixa, cenário simples, som. Depois: os outros golpes e as 7 cenas. Ao pôr no jogo: o `robot.gd` ainda não tem a caixa de empurrão, e o visual da Godot precisa da atuação e da dobra.
 

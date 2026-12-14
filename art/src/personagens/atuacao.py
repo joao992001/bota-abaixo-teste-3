@@ -10,7 +10,7 @@ Esta camada só mexe no corpo, por isso os combos continuam garantidos:
 3. Exagero por golpe: preparo mais carregado e acerto mais comprometido, só no corpo e na cabeça.
 4. Tremor do acerto: na congelada, quem apanha treme; as molas param junto com o tempo.
 5. Respiração na guarda.
-Refino 3 (2026-12-14): Cutucão, Batida e Revés têm um desenho por tick feito à mão na coreografia (CO.DESENHADOS);
+Refinos 3 e 4 (2026-12-14): todos os golpes têm um desenho por tick feito à mão na coreografia (CO.DESENHADOS);
 para eles esta camada NÃO soma exagero nem molas no tronco (o desenho já tem), só pés, orelhas e capacete, e mais:
 6. Congelada viva: nos ticks congelados do acerto a marreta fica cravada, mas o corpo segue em sequência
    (quadril chega primeiro, depois o peito, por último a cabeça) até a pose do tick seguinte; quem bate treme pouco.

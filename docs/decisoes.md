@@ -56,6 +56,7 @@
 - 2026-12-14 · Refino 2 avaliado: "já melhorou, mas ainda tem muito a andar"; trocar de chat com prompt de passagem — usuário.
 - 2026-12-14 · Piloto, refino 3: Cutucão, Batida e Revés desenhados tick a tick na coreografia (a atuação não soma molas neles); boneco ganha `ombro`, `pescoco` e mão solta; o giro do Revés é desenhado como recorte virando (`flip`) — sessão principal (proposta).
 - 2026-12-14 · Giro do Revés sem estreitar: o corpo espelha inteiro no meio da volta e a marreta em perspectiva (encurta/passa atrás) mostra o giro — usuário ("gire sem ficar estreita").
+- 2026-12-14 · Piloto, refino 4: os outros 8 golpes (e o erro da Marretada) também desenhados tick a tick; a marreta dos ticks de acerto e a presa no chão vêm sempre da C2 (caixas iguais); `piloto.py` faz as 7 cenas — usuário ("pode seguir para os outros golpes").
 ## 2026-11-20 — Personalização dos robôs (Garagem)
 - Corpo neutro pintado pela Godot (qualquer cor) + padrão pintado com a 2ª cor + detalhes sem tinta (tela da TV, pescoço).
 - A cor do jogador deixa de ser a cor do corpo nos robôs da Garagem: identificação por setinha "P1" e cor no placar.
