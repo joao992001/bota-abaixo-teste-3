@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (piloto, refino 2: articulação)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (piloto, refino 2 entregue; passagem de chat)
 **AGORA (2026-12-14, mudou): nada de combate no jogo por enquanto.** O usuário quer refinar o combate e as ANIMAÇÕES
 no vídeo, com a capivara desenhada, antes de qualquer coisa no jogo. Em andamento: **piloto da sequência** (Cutucão →
 Batida → Revés) com a capivara aprovada → `art/src/personagens/piloto.py`. O Laboratório voltou a abrir com o combate
@@ -15,9 +15,13 @@ antigo; a C3 abaixo fica guardada (linha COMBATE do painel liga). **Piloto ENTRE
 **Refino 2 feito** (usuário: "os bonecos parecem muito duros"): tronco dobra na cintura (`curva`) + camada de
 atuação `art/src/personagens/atuacao.py` (pés plantados com passo, molas, exagero por golpe, tremor, respiração),
 só no corpo, combos intactos. Comparação: `art/out/personagens/piloto_antes_depois.mp4`.
-Próximo: o que o usuário apontar; na lista do Claude: novas poses-chave nos golpes (a atuação só melhora o corpo
-entre as chaves da C2), estrela do Revés baixa, cenário simples, som. Depois: os outros
-golpes e as 7 cenas no mesmo padrão. Ao pôr no jogo: o `robot.gd` ainda não tem a caixa de empurrão, e o visual da Godot precisa da atuação e da dobra.
+**Veredito do usuário (2026-12-14): "já melhorou, mas ainda tem muito a andar"** — ainda duro; quer mais
+articulação, ação fluida e natural, mais quadros de animação. Pediu troca de chat (prompt de passagem no chat).
+**Próximo (a nova sessão):** redesenhar as poses-chave dos 3 golpes com quadros de passagem de verdade
+(antecipação, arcos, quebra das juntas em sequência, quadro esticado no swing de 1 tick, follow-through e assentar),
+articular mais o boneco se preciso (soltar uma mão, ombro, pescoço) e entregar SEMPRE antes × depois em vídeo.
+Regra: não mexer em tempos nem na marreta dos ticks ativos sem rodar `animatic.py garantias` + `--so=combate2`.
+Na lista do Claude: estrela do Revés baixa, cenário simples, som. Depois: os outros golpes e as 7 cenas. Ao pôr no jogo: o `robot.gd` ainda não tem a caixa de empurrão, e o visual da Godot precisa da atuação e da dobra.
 
 **C3 (guardada):** C2 aprovada → combate novo no jogo, em greybox, só no
 Laboratório: `docs/revisoes/combate_c3.md` (como jogar, o que foi feito, limites) + vídeo `art/out/personagens/combate_c3.mp4`.
