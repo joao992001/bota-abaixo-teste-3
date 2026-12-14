@@ -461,6 +461,8 @@ def draw(pose, col, expr=None):
         k_om = 1.0 if side == "f" else 0.6
         sh = T(add(RIG["sh_" + side], (om[0] * k_om, om[1] * k_om)))
         target = grips[gi]
+        if side == "b" and pose.get("tool2"):  # bicho de duas armas: a mão de trás segura a própria ferramenta
+            target = tuple(pose["tool2"][:2])
         if pose.get("free") == side:          # mão solta (balança na corrida); longe demais = braço esticado
             target = tuple(pose["hand_free"])
             dd = math.hypot(target[0] - sh[0], target[1] - sh[1])
@@ -492,8 +494,16 @@ def draw(pose, col, expr=None):
         f'<g transform="translate({gx:.2f},{gy:.2f}) rotate({ga:.2f})" opacity="{op:.2f}">'
         f'<rect x="-6" y="-1.8" width="38" height="3.6" fill="#ffffff"/><rect x="29" y="-13" width="16" height="26" rx="2" fill="#ffffff"/></g>'
         for gx, gy, ga, op in pose.get("ghosts", []))
-    order = [ghosts, parts["arm_b"], parts["leg_b"], torso, parts["leg_f"], head]
-    if pose.get("tool_back"):
+    rabo = ESTILO["rabo"](pose, T, col) if "rabo" in ESTILO else ""   # bicho de rabo: atrás de tudo
+    order = [ghosts, rabo, parts["arm_b"], parts["leg_b"], torso, parts["leg_f"], head]
+    if pose.get("tool2"):                     # 2ª ferramenta na mão de trás: atrás do corpo (ou na frente, tool2_front)
+        G2, A2 = pose["tool2"][:2], pose["tool2"][2]
+        t2 = f'<g transform="translate({G2[0]:.2f},{G2[1]:.2f}) rotate({A2:.2f})">{tool_svg(col)}</g>' + parts["hand_b"]
+        f2 = pose.get("tool2_front")
+        order = (([tool] if pose.get("tool_back") else []) + [ghosts, rabo, parts["arm_b"]] + ([] if f2 else [t2])
+                 + [parts["leg_b"], torso, parts["leg_f"], head] + ([t2] if f2 else [])
+                 + ([] if pose.get("tool_back") else [tool]) + [parts["arm_f"], parts["hand_f"]])
+    elif pose.get("tool_back"):
         order = [tool, parts["hand_b"]] + order + [parts["arm_f"], parts["hand_f"]]
     else:
         order += [tool, parts["hand_b"], parts["arm_f"], parts["hand_f"]]

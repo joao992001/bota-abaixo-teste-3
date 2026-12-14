@@ -4,12 +4,12 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (proposta do ELENCO de 4 bichos)
-**Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` está atrás e
-só recebe com permissão do usuário. Se este texto não fala do kit da capivara, você está no ramo errado:
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (prancha de design da ARIRANHA)
+**Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
+permissão do usuário, a cada vez. Se este texto não fala do kit da capivara, você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**Frente atual: COMBATE e ANIMAÇÃO da capivara, só em VÍDEO.** O manual único dessa frente é
+**Frente atual: COMBATE e ANIMAÇÃO dos bichos, só em VÍDEO** (capivara pronta; ariranha em design). O manual único dessa frente é
 `docs/manuais/combate_animacao.md`. Ele traz as regras do usuário, o checklist de entrega, o mapa de arquivos, os
 comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
 - **Nada no jogo:** o usuário reforçou em 2026-12-14 ("ainda não acho que devemos colocar no jogo").
@@ -23,14 +23,16 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - Definição: `docs/revisoes/especial_capivara.md`.
   - Gerador: `art/src/personagens/kit_anim.py`.
   - Formato do kit para todos os bichos: `docs/manuais/personagem.md` §5.
-- **AGORA (2026-12-14): proposta do ELENCO entregue, esperando a escolha do usuário.** Ele pediu "pelo menos 4"
-  bichos com 4 estilos de jogo bem diferentes ("como é no Brawlhalla"; "um mais rápido… um de longo alcance").
-  - Proposta: capivara equilibrada (a régua) · ariranha rápida · tamanduá de longo alcance · tatu-bola pesado.
-  - Mesmos botões e a mesma caixa de corpo; o orçamento é de 15 pontos em 5 atributos.
-  - Doc `docs/revisoes/elenco_bichos.md` (§6 = decisões dele); prancha `art/out/personagens/elenco_bichos.png`
-    (gerador `art/src/personagens/elenco.py`).
-  - Depois da escolha, cada bicho segue o processo do manual §7, a começar pela prancha de design do primeiro (sugerido:
-    a ariranha).
+- **Elenco (proposta):** capivara equilibrada (a régua) · ariranha rápida · tamanduá de longo alcance · tatu-bola
+  pesado. Mesmos botões, mesma caixa de corpo, 15 pontos em 5 atributos. Doc `docs/revisoes/elenco_bichos.md`; prancha
+  `art/out/personagens/elenco_bichos.png` (`elenco.py`).
+- **AGORA (2026-12-14): o usuário aprova UM bicho por vez, começando pela ARIRANHA.**
+  - Passo 1 entregue, esperando aprovação: a prancha de design no estilo C.
+    - Prancha: `art/out/personagens/ariranha_prancha.png`.
+    - Gerador: `art/src/personagens/ariranha.py` (mesmo esqueleto da capivara, `with vestida()`).
+    - Doc: `docs/revisoes/design_ariranha.md` (§2 = o que ele decide; §3 = como foi feito).
+  - Aprovada a prancha, siga o manual §7: definição (8 golpes + kit, em ticks) → vídeo tick a tick contra a capivara
+    → fichas → números. Cada passo vai para aprovação.
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
   (iguais ao `especial_capivara.md` §2). Entregue a prancha seguindo o checklist do manual, §2.
@@ -39,10 +41,12 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - kit dos outros bichos (ideias: tatu, ariranha, tamanduá, lobo-guará);
   - engenhoca (em espera);
   - só no fim, o jogo.
-- **Decisões que esperam o usuário:** o elenco (`elenco_bichos.md` §6). Histórico completo em `docs/decisoes.md`.
+- **Decisões que esperam o usuário:** a prancha da ariranha (`design_ariranha.md` §2). Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
-**ÚLTIMO (2026-12-14): os 4 golpes do kit animados tick a tick no vídeo** ("Perfeito podemos animar"). Vídeo `art/out/personagens/kit_capivara.mp4` (4 cenas: tempo real → lenta ¼ → tempo real); gerador `art/src/personagens/kit_anim.py` (estende a cena do animatic e o desenho do piloto sem mexer neles; `log` = só simula; `N t1,t2` = quadros soltos em `art/out/personagens/kit/`; cenas em paralelo no máximo 2, depois `ffmpeg concat`). Números em `ESP`/`GOLPE` dentro dele, iguais ao `especial_capivara.md` §2. Nada no jogo nem em `golpes.json`. **O usuário aprovou o vídeo ("FICOU MUITO BOM").** Formato do kit registrado em `docs/manuais/personagem.md` §5. **Próximo:** fichas dos 4 golpes; depois `golpes.json` + garantias (o jogo continua sem combate novo até o usuário liberar).
+**ÚLTIMO (2026-12-14): proposta do ELENCO de 4 bichos entregue** (`elenco_bichos.md`, `elenco_bichos.png`). O usuário respondeu: aprovar um por vez, começando pela ariranha.
+
+**Antes (2026-12-14): os 4 golpes do kit animados tick a tick no vídeo** ("Perfeito podemos animar"). Vídeo `art/out/personagens/kit_capivara.mp4` (4 cenas: tempo real → lenta ¼ → tempo real); gerador `art/src/personagens/kit_anim.py` (estende a cena do animatic e o desenho do piloto sem mexer neles; `log` = só simula; `N t1,t2` = quadros soltos em `art/out/personagens/kit/`; cenas em paralelo no máximo 2, depois `ffmpeg concat`). Números em `ESP`/`GOLPE` dentro dele, iguais ao `especial_capivara.md` §2. Nada no jogo nem em `golpes.json`. **O usuário aprovou o vídeo ("FICOU MUITO BOM").** Formato do kit registrado em `docs/manuais/personagem.md` §5. **Próximo:** fichas dos 4 golpes; depois `golpes.json` + garantias (o jogo continua sem combate novo até o usuário liberar).
 
 **Antes (2026-12-14): o usuário definiu o formato do kit.** Botão ESPECIAL + direção = golpes próprios do bicho; barrinha cheia (leve+pesado juntos) = SUPER; engenhoca EM ESPERA. Capivara: ▼ TCHIBUM (mergulho), ► REDEMOINHO (gira deslizando na água; também sem direção), ▲ GÊISER (jato que a leva para cima), ★ MARRETÃO (SUPER). Ofurô saiu. Definição com tempos, dano e recarga: `docs/revisoes/especial_capivara.md`; prancha `art/out/personagens/kit_capivara.png` (`art/src/personagens/especial.py`; `propostas` = prancha antiga). Nada no jogo nem em `golpes.json`.
 

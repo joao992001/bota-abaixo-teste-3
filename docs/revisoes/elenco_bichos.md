@@ -87,4 +87,5 @@ de jogar (a velocidade), então testa o sistema logo de cara.
 1. Os 4 papéis: equilibrada, rápida, longo alcance e pesado.
 2. Os bichos e as ferramentas de cada papel.
 3. Longo alcance: **bater de longe** (tamanduá, recomendado para os 4 primeiros) ou **arremessar** (lobo-guará com pá).
-4. A ordem de trabalho.
+4. A ordem de trabalho. → **Usuário (2026-12-14): aprovar um bicho por vez, começando pela ariranha.** Prancha de
+   design dela: `design_ariranha.md`.

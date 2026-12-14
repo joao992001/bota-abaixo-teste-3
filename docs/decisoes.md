@@ -65,6 +65,7 @@
 - 2026-12-14 · Vídeo do kit da capivara APROVADO ("FICOU MUITO BOM") — usuário. Kit do bicho entra no manual de personagem (§5).
 - 2026-12-14 · Fichas do kit aprovadas como próximo passo, mas o kit NÃO vai para o jogo agora; prioridade: deixar o processo detalhado no GitHub para outra conversa continuar — usuário. Manual `docs/manuais/combate_animacao.md` + "Retomar aqui" limpo — Claude.
 - 2026-12-14 · Elenco: pelo menos 4 bichos, mesmo processo, estilos de jogo bem diferentes (rápido, longo alcance…), como no Brawlhalla — usuário. Proposta: capivara equilibrada, ariranha rápida, tamanduá longo alcance, tatu-bola pesado; 15 pontos em 5 atributos; mesma caixa de corpo — Claude (`elenco_bichos.md`, a escolher).
+- 2026-12-14 · Elenco: aprovar UM bicho por vez, começando pela ariranha — usuário. Prancha de design da ariranha no estilo C (bandana, colete, 2 chaves inglesas, rabo de remo, pé de nadadora, esquiva = deslize de barriga) — Claude (`design_ariranha.md`, proposta).
 ## 2026-11-20 — Personalização dos robôs (Garagem)
 - Corpo neutro pintado pela Godot (qualquer cor) + padrão pintado com a 2ª cor + detalhes sem tinta (tela da TV, pescoço).
 - A cor do jogador deixa de ser a cor do corpo nos robôs da Garagem: identificação por setinha "P1" e cor no placar.

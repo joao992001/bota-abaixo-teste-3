@@ -23,8 +23,9 @@ documentos de `docs/revisoes/` apontados aqui.
   | Kit da capivara: vídeo ("FICOU MUITO BOM") | — | `art/out/personagens/kit_capivara.mp4` |
 
 - **Próximo:**
-  - **elenco de 4 bichos** com estilos de jogo bem diferentes: a proposta está em `docs/revisoes/elenco_bichos.md`,
-    esperando a escolha do usuário;
+  - **elenco de 4 bichos** com estilos de jogo bem diferentes (proposta: `docs/revisoes/elenco_bichos.md`).
+    - O usuário aprova **um bicho por vez**, começando pela ariranha.
+    - Prancha de design da ariranha entregue, esperando aprovação: `docs/revisoes/design_ariranha.md`.
   - **fichas dos 4 golpes do kit** (o usuário aprovou em 2026-12-14);
   - continuam fora do jogo e fora do `golpes.json`.
   - A ordem do resto está no §7.
@@ -72,6 +73,7 @@ documentos de `docs/revisoes/` apontados aqui.
 | `especial.py` | Pranchas do especial e do kit | `python3 especial.py` · `… propostas` | `kit_capivara.png`, `especial_capivara.png` |
 | `kit_anim.py` | **Kit animado:** `CenaKit` estende a `Cena` (especiais, barrinha, SUPER) e reusa o desenho do piloto | `… log` · `… N t1,t2` (ticks soltos) · `… N` (uma cena) · sem argumento (as 4) | `kit_capivara.mp4`, `kit/*.png` |
 | `elenco.py` | Prancha do elenco: silhuetas, atributos, alcance e tempos dos 4 bichos | `python3 elenco.py` | `elenco_bichos.png` |
+| `ariranha.py` | **Ariranha:** formas, cores, bandana, 2 chaves, rabo e poses, no esqueleto da capivara (`with vestida()`) | `python3 ariranha.py` (prancha) | `ariranha_prancha.png` |
 | `combate.py` | Versão antiga (24 quadros/s, antes da bíblia) | — | só histórico |
 
 Os números ficam em `data/golpes.json` (golpes básicos), `data/controller.json` (física e esquiva) e, **só por enquanto**,
@@ -118,6 +120,10 @@ do git (veja o §9).
 - giro: `spin`, `spin_c`, `flip` (vira de costas sem estreitar);
 - articulação: `curva` (dobra na cintura), `ombro`, `pescoco`;
 - mão: `hand_free` (mão solta).
+- bicho de 2 armas: `tool2=(x, y, ângulo)` = ferramenta da mão de trás (atrás do corpo; `tool2_front` = na frente).
+- bicho de rabo: `rabo=((meio), (ponta))`, desenhado pelo gancho `ESTILO["rabo"]`.
+- Outro bicho no mesmo esqueleto: veja `ariranha.py` (`with vestida():` troca formas, cores e partes).
+- A mão alcança 17,5 px (ariranha) ou 23 px (capivara) a partir do ombro. Se passar, o desenho avisa "não alcança".
 
 Curvas de `ease`: `"io"`, `"in"`, `"out"`, `"lin"`.
 
