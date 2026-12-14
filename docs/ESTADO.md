@@ -52,11 +52,15 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - **Corpo v2 APROVADO** ("Ficou bom, pode seguir com as roupas"): `tatu_corpo.png` (`python3 tatu.py corpo`),
     `design_tatu.md` §0.
   - Roupas mais detalhadas a pedido dele; **roupa escolhida: B · TUNELEIRO** ("B"). O tuneleiro não usa colete.
-  - **Prancha de design entregue, espera aprovação:** `art/out/personagens/tatu_prancha.png`
-    (`python3 tatu.py prancha`; `design_tatu.md` §3a). Perguntas abertas na prancha: esquiva "vira bola e rola";
-    colete da ariranha (trocar a faixa para o arnês?); nome.
-  - **Próximo passo exato:** com a prancha aprovada, a definição dos 8 golpes + kit do tatu (modelo:
-    `golpes_ariranha.md`; ideias do kit em `design_tatu.md` §4), depois o vídeo (modelo: `ariranha_anim.py`).
+  - **Prancha de design APROVADA** com a esquiva "vira bola e rola" ("Aprovo, pode seguir com os golpes"):
+    `tatu_prancha.png` (`python3 tatu.py prancha`; `design_tatu.md` §3a).
+  - **Definição dos golpes entregue, espera aprovação:** `docs/revisoes/golpes_tatu.md` + prancha
+    `art/out/personagens/golpes_tatu.png` (`SVG_TIMEOUT=240000 python3 art/src/personagens/golpes_tatu.py`).
+    Estocada → Tranco · Fura-teto · Tremor · Trombada · Rodada · Galochada · Britadeira tripla (+ Arrombo) ·
+    Bate-estaca; kit ▼ Bola de canhão · ► Boliche · ▲ Britadeira-foguete · ★ Terremoto. Armadura contra leves.
+  - **Próximo passo exato:** aprovada a definição, o vídeo demonstrativo (modelo: `ariranha_anim.py`, subclasse da
+    `CenaKit`) com as garantias dos combos.
+  - Ainda em aberto: colete da ariranha (faixa para o arnês?) e os nomes da ariranha e do tatu.
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
   (iguais ao `especial_capivara.md` §2). Entregue a prancha seguindo o checklist do manual, §2.
@@ -66,7 +70,7 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - engenhoca (em espera);
   - só no fim, o jogo.
 - **Decisões que esperam o usuário:**
-  - a prancha de design do tatu tuneleiro (`tatu_prancha.png`) e a esquiva "vira bola e rola";
+  - a definição dos golpes do tatu (`golpes_tatu.md`, `golpes_tatu.png`);
   - **o colete (pergunte junto com a roupa do tatu).** O usuário não quer um bicho com "literalmente o mesmo visual"
     do outro, e citou o colete da capivara. Mesmo assim, a ariranha ficou com o colete de 2 faixas igual ao da capivara,
     e o demolidor do tatu também tem colete listrado. Mostre isso e pergunte se ele quer trocar o colete por outra peça
