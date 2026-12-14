@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (prancha de design da ARIRANHA)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARIRANHA: 3 roupas da OBRA)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala do kit da capivara, você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -27,11 +27,14 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   pesado. Mesmos botões, mesma caixa de corpo, 15 pontos em 5 atributos. Doc `docs/revisoes/elenco_bichos.md`; prancha
   `art/out/personagens/elenco_bichos.png` (`elenco.py`).
 - **AGORA (2026-12-14): o usuário aprova UM bicho por vez, começando pela ARIRANHA.**
-  - Passo 1 entregue, esperando aprovação: a prancha de design no estilo C.
-    - Prancha: `art/out/personagens/ariranha_prancha.png`.
-    - Gerador: `art/src/personagens/ariranha.py` (mesmo esqueleto da capivara, `with vestida()`).
-    - Doc: `docs/revisoes/design_ariranha.md` (§2 = o que ele decide; §3 = como foi feito).
-  - Aprovada a prancha, siga o manual §7: definição (8 golpes + kit, em ticks) → vídeo tick a tick contra a capivara
+  - Passo 1: a prancha de design no estilo C (`design_ariranha.md`, `ariranha_prancha.png`).
+  - **Regra nova do usuário:** todo bicho é um trabalhador DA OBRA ("Todos os modelos básicos dos personagens eles têm
+    que ter esse contexto visual"). Manual §1, regra 10.
+  - **Entregue, esperando a escolha:** 3 roupas da obra para a ariranha. A · montadora de andaime (recomendada),
+    B · encanadora, C · soldadora.
+    - Doc: `docs/revisoes/roupas_ariranha.md`. Prancha: `art/out/personagens/ariranha_roupas.png`.
+    - Gerador: `python3 art/src/personagens/ariranha.py roupas` (`ROUPAS`/`ROUPA[0]`; sem argumento = prancha antiga).
+  - Com a roupa escolhida: refazer a prancha de design com ela e seguir o manual §7: definição (8 golpes + kit, em ticks) → vídeo tick a tick contra a capivara
     → fichas → números. Cada passo vai para aprovação.
 - **Também na fila:** fichas dos 4 golpes do kit (o usuário aprovou em 2026-12-14). Seguem o modelo das fichas do
   `coreografia.py`: um desenho por tick, linha do tempo e hitbox. Os números vêm de `ESP`/`GOLPE` do `kit_anim.py`
@@ -41,10 +44,13 @@ comandos, como conferir e as armadilhas. Leia-o inteiro antes de mexer.
   - kit dos outros bichos (ideias: tatu, ariranha, tamanduá, lobo-guará);
   - engenhoca (em espera);
   - só no fim, o jogo.
-- **Decisões que esperam o usuário:** a prancha da ariranha (`design_ariranha.md` §2). Histórico completo em `docs/decisoes.md`.
+- **Decisões que esperam o usuário:** a roupa da ariranha (A, B ou C, em `roupas_ariranha.md`) e o resto do
+  `design_ariranha.md` §2. Histórico completo em `docs/decisoes.md`.
 
 ## Histórico do "Retomar aqui" (o mais novo em cima; o resumo atual é o de cima)
-**ÚLTIMO (2026-12-14): proposta do ELENCO de 4 bichos entregue** (`elenco_bichos.md`, `elenco_bichos.png`). O usuário respondeu: aprovar um por vez, começando pela ariranha.
+**ÚLTIMO (2026-12-14): 3 roupas DA OBRA para a ariranha** (`roupas_ariranha.md`, `ariranha_roupas.png`). Uma prancha anterior, de outra conversa, tinha roupas fora da obra (mecânica, mergulhadora, corredora) e nunca foi enviada ao GitHub. O usuário pediu contexto de obra em todos os bichos.
+
+**Antes (2026-12-14): proposta do ELENCO de 4 bichos entregue** (`elenco_bichos.md`, `elenco_bichos.png`). O usuário respondeu: aprovar um por vez, começando pela ariranha.
 
 **Antes (2026-12-14): os 4 golpes do kit animados tick a tick no vídeo** ("Perfeito podemos animar"). Vídeo `art/out/personagens/kit_capivara.mp4` (4 cenas: tempo real → lenta ¼ → tempo real); gerador `art/src/personagens/kit_anim.py` (estende a cena do animatic e o desenho do piloto sem mexer neles; `log` = só simula; `N t1,t2` = quadros soltos em `art/out/personagens/kit/`; cenas em paralelo no máximo 2, depois `ffmpeg concat`). Números em `ESP`/`GOLPE` dentro dele, iguais ao `especial_capivara.md` §2. Nada no jogo nem em `golpes.json`. **O usuário aprovou o vídeo ("FICOU MUITO BOM").** Formato do kit registrado em `docs/manuais/personagem.md` §5. **Próximo:** fichas dos 4 golpes; depois `golpes.json` + garantias (o jogo continua sem combate novo até o usuário liberar).
 

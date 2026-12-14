@@ -25,7 +25,8 @@ documentos de `docs/revisoes/` apontados aqui.
 - **Próximo:**
   - **elenco de 4 bichos** com estilos de jogo bem diferentes (proposta: `docs/revisoes/elenco_bichos.md`).
     - O usuário aprova **um bicho por vez**, começando pela ariranha.
-    - Prancha de design da ariranha entregue, esperando aprovação: `docs/revisoes/design_ariranha.md`.
+    - Prancha de design da ariranha entregue (`docs/revisoes/design_ariranha.md`). O usuário pediu outra roupa, **da
+      obra**: 3 opções em `docs/revisoes/roupas_ariranha.md`, esperando a escolha.
   - **fichas dos 4 golpes do kit** (o usuário aprovou em 2026-12-14);
   - continuam fora do jogo e fora do `golpes.json`.
   - A ordem do resto está no §7.
@@ -46,6 +47,10 @@ documentos de `docs/revisoes/` apontados aqui.
    - relatório de entrega com **até 15 linhas**, terminando com **UMA pergunta**;
    - o usuário fala por voz: interprete a intenção;
    - em dúvida de design, ofereça A/B e recomende uma.
+10. **"Todos os modelos básicos dos personagens têm que ter esse contexto visual" (o da obra, 2026-12-14).** Todo bicho é
+    um trabalhador da obra, com uma profissão da construção. Em todos: proteção de cabeça, luva e bota de obra, faixa
+    refletiva, ferramenta de obra e a cor do jogador grande. Roupa fora da obra (mecânica de carro, mergulhadora,
+    corredora…) não serve. Exemplo: `roupas_ariranha.md`.
 
 ## 2. Como é uma entrega (checklist, nesta ordem)
 1. Gerar a prancha (PNG) ou o vídeo (mp4) com o gerador da pasta `art/src/personagens/`.
@@ -73,7 +78,7 @@ documentos de `docs/revisoes/` apontados aqui.
 | `especial.py` | Pranchas do especial e do kit | `python3 especial.py` · `… propostas` | `kit_capivara.png`, `especial_capivara.png` |
 | `kit_anim.py` | **Kit animado:** `CenaKit` estende a `Cena` (especiais, barrinha, SUPER) e reusa o desenho do piloto | `… log` · `… N t1,t2` (ticks soltos) · `… N` (uma cena) · sem argumento (as 4) | `kit_capivara.mp4`, `kit/*.png` |
 | `elenco.py` | Prancha do elenco: silhuetas, atributos, alcance e tempos dos 4 bichos | `python3 elenco.py` | `elenco_bichos.png` |
-| `ariranha.py` | **Ariranha:** formas, cores, bandana, 2 chaves, rabo e poses, no esqueleto da capivara (`with vestida()`) | `python3 ariranha.py` (prancha) | `ariranha_prancha.png` |
+| `ariranha.py` | **Ariranha:** formas, cores, bandana, 2 chaves, rabo e poses, no esqueleto da capivara (`with vestida()`); 3 roupas da obra (`ROUPAS`, `ROUPA[0]`) | `python3 ariranha.py` (prancha) · `… roupas` (3 roupas) | `ariranha_prancha.png`, `ariranha_roupas.png` |
 | `combate.py` | Versão antiga (24 quadros/s, antes da bíblia) | — | só histórico |
 
 Os números ficam em `data/golpes.json` (golpes básicos), `data/controller.json` (física e esquiva) e, **só por enquanto**,
@@ -166,6 +171,8 @@ O que falhar corrige o **número**, não o desenho. Número aprovado só muda co
   - título errado no cartão.
 
 ## 7. Como fazer um golpe novo ou o kit de outro bicho
+0. **Design do bicho:** prancha de design no estilo C com uma **profissão da obra** (regra 10 do §1). Modelo:
+   `ariranha.py` (`prancha`, `roupas`).
 1. **Prancha de proposta** (como o `especial.py`), com preparo · ativo · resultado de cada golpe e as regras.
    O usuário escolhe.
 2. **Definição em doc** (`docs/revisoes/especial_<bicho>.md`, modelo: `especial_capivara.md` §2): tempos em ticks,
