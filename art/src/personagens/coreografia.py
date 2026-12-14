@@ -112,9 +112,16 @@ RV_CORPO = [  # lean, dx, dy, sq, curva, hang (o corpo inclina para trás contra
     (10, 6, 1, 1.03, 10, 18), (4, 3, 0, 1.05, 4, 10), (0, 1, 0, 1.04, 0, 4), (-2, 0, 0, 1.03, -2, 0),
     (-2, 0, 0, 1.03, -2, 0), (-1, 0, 0, 1.03, -2, 0), (1, 0, 1, 1.02, -1, 2), (4, 1, 1, 1.0, 0, 4),
     (8, 2, 2, 0.96, 2, 8), (12, 2, 3, 0.93, 4, 12), (10, 1, 1, 1.01, 1, 10), (8, 0, 0, 1.0, 0, 8)]
+# Giro SEM estreitar (pedido do usuário, 2026-12-14): o corpo tem sempre a largura inteira e vira de lado de uma vez
+# (flip = ±1) quando o giro passa de 90° e de 270°; quem mostra a volta é a marreta esticada, vista em perspectiva:
+# encurta quando aponta para a câmera (tool_sx = |cos|) e passa para trás do corpo quando aponta para o fundo.
 for i, (th, ferro, (le, dx_, dy_, sq_, cu, ha)) in enumerate(zip(RV_GIRO, RV_FERRO, RV_CORPO)):
-    p = _q(le, dx_, dy_, sq_, cu, ha, ferro, [(-11, 0, 0), (12, 0, 0)], "normal" if i >= 9 else "esforco",
-           12 if 2 <= i <= 6 else 0, flip=round(math.cos(math.radians(th)), 3))
+    c, s_ = math.cos(math.radians(th)), math.sin(math.radians(th))
+    k = max(0.35, abs(c))
+    pes = [(-11, 0, 0), (12, 0, 0)] if i >= 8 else [(-8, 0, 0), (9, 0, 0)]     # base fechada enquanto gira
+    p = _q(le, dx_, dy_, sq_, cu, ha, (ferro[0] * k, ferro[1], ferro[2]), pes, "normal" if i >= 9 else "esforco",
+           12 if 2 <= i <= 6 else 0, flip=1.0 if c >= 0 else -1.0, tool_sx=round(k, 3), giro=th,
+           tool_back=s_ < -0.3)
     if i < 2:
         p.update(free="b", hand_free=[(-10, -52), (-10, -44)][i])
     RV.append(p)
@@ -316,7 +323,7 @@ def confere(nome):
         assert ERRO_MARRETADA[-1][0] == total(nome, True)
 
 
-DEFP = dict(A.DEF, spin=0.0, flip=1.0, spin_c=SPIN_C, curva=0.0, ombro=(0.0, 0.0), pescoco=(0.0, 0.0))
+DEFP = dict(A.DEF, spin=0.0, flip=1.0, spin_c=SPIN_C, curva=0.0, ombro=(0.0, 0.0), pescoco=(0.0, 0.0), tool_sx=1.0, giro=0.0)
 
 
 def lerp(a, b, t):
@@ -362,7 +369,8 @@ def juntas(pose):
     T = lambda p: C.add(C.rot((B(p)[0] * sx, B(p)[1] * sy), lean), hip)  # noqa: E731
     om, pe = pose.get("ombro") or (0, 0), pose.get("pescoco") or (0, 0)
     Gp, Ang = pose["tool"][:2], pose["tool"][2]
-    grips = [C.add(Gp, C.rot(g, Ang)) for g in C.GRIPS]
+    tsx = pose.get("tool_sx", 1.0)
+    grips = [C.add(Gp, C.rot((g[0] * tsx, g[1]), Ang)) for g in C.GRIPS]
     a, b = C.RIG["arm"][:2]
     la, lb = C.RIG["leg"][:2]
     J = {"alcance": 0.0}
@@ -386,9 +394,9 @@ def juntas(pose):
     J["olho"] = C.add(C.rot(C.EYE, hang), hc)
     J["tronco"] = [T(q) for q in C.TORSO]
     J["colete"] = [T(q) for q in C.VEST]
-    J["cabo"] = [C.add(Gp, C.rot((-17, 0), Ang)), C.add(Gp, C.rot((31, 0), Ang))]
-    J["ferro"] = [C.add(Gp, C.rot(q, Ang)) for q in CABECA_FERRO]
-    J["ferro_c"] = C.add(Gp, C.rot((37, 0), Ang))
+    J["cabo"] = [C.add(Gp, C.rot((-17 * tsx, 0), Ang)), C.add(Gp, C.rot((31 * tsx, 0), Ang))]
+    J["ferro"] = [C.add(Gp, C.rot((q[0] * tsx, q[1]), Ang)) for q in CABECA_FERRO]
+    J["ferro_c"] = C.add(Gp, C.rot((37 * tsx, 0), Ang))
     # giro do corpo inteiro, espelho (meia-volta) e altura do pulo
     sp_, (cx, cy) = pose.get("spin", 0.0), pose.get("spin_c", SPIN_C)
     fl, air = pose.get("flip", 1.0), pose.get("air", 0.0)

@@ -429,7 +429,8 @@ def draw(pose, col, expr=None):
     T = lambda p: add(rot((Bp(p)[0] * sx, Bp(p)[1] * sy), lean), hip)  # noqa: E731
     e = expr or pose.get("face", "normal")
     G, A = pose["tool"][:2], pose["tool"][2]
-    grips = [add(G, rot(g, A)) for g in GRIPS]
+    tsx = pose.get("tool_sx", 1.0)           # marreta apontando para a câmera: encurta ao longo do cabo
+    grips = [add(G, rot((g[0] * tsx, g[1]), A)) for g in GRIPS]
     a, b, w0, w1 = RIG["arm"]
     la, lb, lw0, lw1 = RIG["leg"]
     parts = {}
@@ -472,7 +473,8 @@ def draw(pose, col, expr=None):
     hw = [add(rot(q, hang), (hcx, hcy)) for q in HEAD]
     torso += (cast(hw, tw, off=(-1.0, 2.6), op=0.3) + cast(parts["armpts_f"], tw, closed_d=poly_d)
               + cast(parts["legpts_f"], tw, off=(-1.2, 1.4), op=0.22, closed_d=poly_d))
-    tool = f'<g transform="translate({G[0]:.2f},{G[1]:.2f}) rotate({A:.2f})">{tool_svg()}</g>'
+    tool = (f'<g transform="translate({G[0]:.2f},{G[1]:.2f}) rotate({A:.2f}) scale({tsx:.3f},1)">{tool_svg()}</g>'
+            if tsx != 1.0 else f'<g transform="translate({G[0]:.2f},{G[1]:.2f}) rotate({A:.2f})">{tool_svg()}</g>')
     ghosts = "".join(
         f'<g transform="translate({gx:.2f},{gy:.2f}) rotate({ga:.2f})" opacity="{op:.2f}">'
         f'<rect x="-6" y="-1.8" width="38" height="3.6" fill="#ffffff"/><rect x="29" y="-13" width="16" height="26" rx="2" fill="#ffffff"/></g>'

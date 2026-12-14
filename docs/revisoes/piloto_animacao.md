@@ -118,19 +118,23 @@ e gráfico de quanto cada junta gira por tick; gerador `diagnostico.py` na mesma
    orelhas balançam; quem bate treme de leve.
 6. **Mais juntas no boneco** (`capivara.py`): `ombro` (avança no acerto, recolhe no preparo), `pescoco` (estica e
    encolhe) e a mão de trás SOLTA no Revés (varre com uma mão, a outra abre para trás e volta a pegar).
-7. **O Revés gira de verdade:** o corpo dá a volta inteira com a marreta esticada (recorte de papel virando, largura =
-   cosseno do giro) e um anel de rodopio; termina caindo no peso e assentando na guarda.
+7. **O Revés gira de verdade:** o corpo dá a volta inteira com a marreta esticada e um anel de rodopio; termina
+   caindo no peso e assentando na guarda. **Giro sem estreitar** (pedido do usuário depois da 1ª proposta, que virava
+   como recorte de papel e afinava): o corpo tem sempre a largura inteira e vira de costas de uma vez (espelha) no
+   meio da volta; quem mostra o giro é a marreta em perspectiva, que encurta quando aponta para a câmera
+   (`tool_sx`) e passa para trás do corpo quando aponta para o fundo. Os pés continuam plantados e dão passos girando.
 
 **O que NÃO mudou:** tempos (`golpes.json`), a marreta nos ticks que viram caixa de acerto e o passo do corpo.
 Conferido: caixas e passo idênticos aos de antes em `golpes_quadros.json`; `animatic.py garantias` (4 rotas em todas as
 distâncias e %) e `--so=combate2` na Godot OK. A camada de atuação não soma mais exagero nem molas nestes 3 golpes
 (o desenho já tem); continua com pés plantados, orelhas e capacete.
 
-**Comparação:** `art/out/personagens/piloto_antes_depois.mp4` — refino 2 em cima, refino 3 embaixo, mesma luta e
-mesmo tick (tempo real, câmera lenta ¼, tempo real). Prancha nova: `piloto_animacao/diagnostico_refino3.png`.
+**Comparação:** `art/out/personagens/piloto_antes_depois.mp4` — agora o giro de papel (em cima) × o giro sem
+estreitar (embaixo), mesma luta e mesmo tick. A comparação refino 2 × refino 3 está no commit d9fb2af.
+Prancha nova: `piloto_animacao/diagnostico_refino3.png`.
 
 **Ainda é limite:**
-- nos ticks do giro o corpo fica estreito (recorte virando); na câmera lenta isso aparece;
+- no meio do giro a cabeça da marreta, vista de ponta, vira uma faixa fina (o desenho só encurta, não mostra a face);
 - os outros golpes ainda usam a coreografia da C2 com a atuação do refino 2.
 
 ## O que ainda quero refinar (honesto)

@@ -15,7 +15,7 @@ para eles esta camada NÃO soma exagero nem molas no tronco (o desenho já tem),
 6. Congelada viva: nos ticks congelados do acerto a marreta fica cravada, mas o corpo segue em sequência
    (quadril chega primeiro, depois o peito, por último a cabeça) até a pose do tick seguinte; quem bate treme pouco.
 7. Quadro esticado: no tick do acerto, cópias da marreta no caminho que ela fez em 1 tick (some no tick seguinte).
-8. Giro do Revés: rastro de rodopio enquanto o corpo vira (flip).
+8. Giro do Revés: rastro de rodopio enquanto o corpo gira (os pés dão passos girando; de costas o desenho espelha).
 """
 import math
 
@@ -96,14 +96,19 @@ def _fase(f):
 
 def _pes_pedidos(f, pose):
     """Onde a pose quer os pés, no mundo. Dentro de um golpe, olha OLHA ticks à frente (pose e passo do golpe)."""
-    feet, xr = pose["feet"], f.x
+    feet, xr, fl = pose["feet"], f.x, _lado(pose)
     if f.golpe and f.no_chao():
         fr, _, (rdx, _) = AN.golpe_dados(f.golpe, f.erro)
         t = f.gt - 1
         t2 = min(len(fr) - 1, t + OLHA)
-        feet = fr[t2]["feet"]
+        feet, fl = fr[t2]["feet"], _lado(fr[t2])
         xr = f.x + f.face * sum(rdx[t + 1:t2 + 1])
-    return [(xr + f.face * fx, fy, fa) for fx, fy, fa in feet]
+    return [(xr + f.face * fl * fx, fy, fa) for fx, fy, fa in feet]
+
+
+def _lado(pose):
+    """+1 de frente para onde olha, -1 de costas (meia-volta do giro: o desenho espelha)."""
+    return -1 if pose.get("flip", 1.0) < 0 else 1
 
 
 def _anda_pes(f, at, pose, livre):
@@ -122,6 +127,7 @@ def _anda_pes(f, at, pose, livre):
             pes[i].update(t=0, x0=pes[i]["x"], a0=pes[i]["a"])
             andando[i] = True
     out = []
+    fl = f.face * _lado(pose)
     for i, p in enumerate(pes):
         ax, ay, aa = alvo[i]
         if p["t"] >= 0:
@@ -133,9 +139,9 @@ def _anda_pes(f, at, pose, livre):
             alto = min(PASSO_ALTO, 1.5 + 0.3 * abs(ax - p["x0"])) * math.sin(math.pi * u)
             if u >= 1:
                 p["t"] = -1
-            out.append(((p["x"] - f.x) * f.face, ay - alto, p["a"] - 10 * math.sin(math.pi * u)))
+            out.append(((p["x"] - f.x) * fl, ay - alto, p["a"] - 10 * math.sin(math.pi * u)))
         else:
-            out.append(((p["x"] - f.x) * f.face, ay, p["a"]))
+            out.append(((p["x"] - f.x) * fl, ay, p["a"]))
     return out
 
 
@@ -218,8 +224,7 @@ def atua(cena):
         ax = (vx - at["vx"]) * f.face
         at["x"], at["vx"] = f.x, vx
         correndo = not f.golpe and abs(f.vx) > 60
-        livre = ((not f.no_chao()) or f.esq_t > 0 or p.get("spin") or correndo or f.estado == "lancado"
-                 or abs(p.get("flip", 1.0) - 1.0) > 0.01)
+        livre = (not f.no_chao()) or f.esq_t > 0 or p.get("spin") or correndo or f.estado == "lancado"
         desenho = _desenhado(f)
         # 3. exagero do golpe
         fase, u = _fase(f)
@@ -290,8 +295,8 @@ def atua(cena):
             fr, _, _ = AN.golpe_dados(f.golpe, f.erro)
             prox = fr[min(len(fr) - 1, f.gt)]
             at["imp"] = {"p0": dict(p, ghosts=[]), "p1": dict(prox), "k": 0, "n": f.congela, "fant": fant}
-        if desenho and abs(p.get("flip", 1.0) - 1.0) > 0.01 and f.golpe == "reves":     # 8. rodopio
-            op = min(1.0, (1.0 - p["flip"]) * 0.8)
+        if desenho and 30 <= p.get("giro", 0) <= 330:     # 8. rodopio (mais forte no meio da volta)
+            op = min(1.0, 0.35 + math.sin(math.radians(p["giro"] / 2)) * 0.75)
             p["fx_b"] = [("elipse", 0, -44, 40, 9, 200, 340, 3.2 * op)]
             p["fx"] = [("elipse", 0, -44, 40, 9, 20, 160, 3.2 * op)]
         at["face"] = f.face

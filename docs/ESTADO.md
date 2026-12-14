@@ -22,7 +22,10 @@ articulação, ação fluida e natural, mais quadros de animação. Pediu troca 
 congelada viva, `ombro`/`pescoco`/mão solta no `capivara.py`, Revés com giro de verdade (`flip`). Tempos e marreta dos
 ticks ativos iguais (garantias + `--so=combate2` OK). Doc: seção "Refino 3" do `piloto_animacao.md`; diagnóstico
 antes/depois em `docs/revisoes/piloto_animacao/`; vídeo `piloto_antes_depois.mp4` (refino 2 em cima, 3 embaixo).
-**Próximo:** o que o usuário apontar no refino 3; depois levar o mesmo método aos outros golpes e às 7 cenas.
+Usuário (2026-12-14): "pode seguir, gire sem ficar estreita" → **giro sem estreitar FEITO**: corpo sempre largo, vira
+de costas de uma vez, a marreta em perspectiva mostra a volta (`tool_sx`), pés dão passos girando. Comparação
+(giro de papel × giro novo): `piloto_antes_depois.mp4`.
+**Próximo:** levar o mesmo método (um desenho por tick) aos outros golpes e às 7 cenas, se o usuário confirmar.
 Regra: não mexer em tempos nem na marreta dos ticks ativos sem rodar `animatic.py garantias` + `--so=combate2`.
 Na lista do Claude: estrela do Revés baixa, cenário simples, som. Depois: os outros golpes e as 7 cenas. Ao pôr no jogo: o `robot.gd` ainda não tem a caixa de empurrão, e o visual da Godot precisa da atuação e da dobra.
 
