@@ -78,7 +78,9 @@ var paira := 0
 var cd_pesado := 0
 var giro := 0.0
 var hit_t := -99
-var pend: Array = []        # apertos de LEVE/PESADO esperando: [botão, direção, ticks que faltam, viu livre, viu recarga]
+var pend: Array = []        # apertos esperando: [botão, direção, ticks que faltam, viu livre, viu recarga, tick do aperto]
+var _golpe_aperto := ["", -1000, -1]   # D3: o aperto que começou o golpe atual [botão, tick do aperto, golpe_n]
+var _cd_snap := [0, {}]                # D3: recargas de antes do golpe atual (o SUPER da folga devolve)
 # ---- medida (plano_jogabilidade J0): aperto perdido = aperto guardado que venceu sem virar ação, ou que foi gasto
 # sem começar nada ("recarregando", "barra vazia"). Só conta e registra; não muda o jogo. Aparece no F1.
 var apertos := 0
@@ -232,14 +234,13 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 	for k in ["leve", "pesado", "especial"]:
 		if e.get(k, false):
 			apertos += 1
-	if e.get("leve", false) and e.get("pesado", false):
-		pend.append(["super", "", buffer(), false, false])          # leve + pesado juntos = SUPER
-	elif e.get("leve", false):
-		pend.append(["leve", dir, buffer(), false, false])
-	elif e.get("pesado", false):
-		pend.append(["pesado", dir, buffer(), false, false])
+	if e.get("leve", false):                       # D3: leve e pesado juntos (ou com folga) = SUPER, em _super_folga
+		pend.append(["leve", dir, buffer(), false, false, tick])
+	if e.get("pesado", false):
+		pend.append(["pesado", dir, buffer(), false, false, tick])
 	if e.get("especial", false):
-		pend.append(["especial", dir, buffer(), false, false])
+		pend.append(["especial", dir, buffer(), false, false, tick])
+	_super_folga()
 	seg_especial = e.get("especial_seg", true)
 	# ---- botões (tenta): cada aperto fica buffer() ticks tentando, um independente do outro (roteiro dos vídeos)
 	var feitos := []
@@ -252,6 +253,8 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 			feitos.append(p)
 			if _marca_golpe() == antes:
 				_perdeu(_nome_aperto(p), "gasto sem ação")
+			else:
+				_golpe_aperto = [String(p[0]), int(p[5]), golpe_n]
 			if p[0] in ["leve", "pesado"]:
 				lancado = false
 		elif _recusa_rec:
@@ -588,6 +591,40 @@ func pode_cancelar(acao: String) -> bool:
 	return fase_atual() in j.get("fases", [])
 
 ## Pode começar esta ação: livre e sem golpe, ou num golpe cuja janela deixa sair por ela.
+## D3 (aprovada 2026-12-14): SUPER com folga, em qualquer ordem, sem botão novo. Um leve e um pesado apertados a até
+## controller.json → entrada.super_folga ticks um do outro viram SUPER (barra cheia, no chão): os dois ainda guardados,
+## ou um deles já é o golpe atual e ainda não acertou ninguém (o plano dizia "no preparo", mas o leve da capivara e o
+## da ariranha passam do preparo antes de 4 t); ele é cancelado e as recargas voltam. O 1º sai na hora:
+## nenhum atraso no leve. Ocupado: os dois ficam guardados e viram SUPER quando der. Juntos e com a barra vazia: avisa "barra vazia" e o leve sai.
+func _super_folga() -> void:
+	var folga := int(c.get("entrada", {}).get("super_folga", 0))
+	var t_ap := {"leve": -1000, "pesado": -1000}
+	for p in pend:
+		if p[0] in t_ap:
+			t_ap[p[0]] = maxi(int(t_ap[p[0]]), int(p[5]))
+	var do_golpe := golpe_atual() != "" and golpe_n == int(_golpe_aperto[2]) and not acertou_atual() and \
+		String(_golpe_aperto[0]) in t_ap
+	if do_golpe:
+		t_ap[_golpe_aperto[0]] = maxi(int(t_ap[_golpe_aperto[0]]), int(_golpe_aperto[1]))
+	var tl: int = t_ap["leve"]
+	var tp: int = t_ap["pesado"]
+	if tl < 0 or tp < 0 or absi(tl - tp) > folga:
+		return
+	if barra < 1.0:
+		if tl == tp and tl == tick:
+			texto("barra vazia", Color("#262320"))
+		return
+	if motor == null or not no_chao or congela > 0 or travado > 0 or preso > 0 or semctrl > 0 or pouso > 0:
+		return
+	if not (livre_total() or do_golpe):
+		return                                 # ocupado: os dois ficam guardados e tentam como sempre
+	if do_golpe:
+		cancela_golpe()
+		cd_pesado = int(_cd_snap[0])
+		cd = (_cd_snap[1] as Dictionary).duplicate()
+	pend = pend.filter(func(p): return not (p[0] in ["leve", "pesado"] and int(p[5]) in [tl, tp]))
+	pend.push_front(["super", "", buffer(), false, false, tick])
+
 ## Ticks que um aperto fica guardado tentando (controller.json → entrada.buffer; para durante a congelada).
 func buffer() -> int:
 	return int(c.get("entrada", {}).get("buffer", 8))
@@ -660,6 +697,7 @@ func tenta_matriz(botao: String, dir: String) -> bool:
 var golpe_n := 0             # conta os golpes começados (o rastro de cada golpe é separado)
 
 func comeca(g: String) -> void:
+	_cd_snap = [cd_pesado, cd.duplicate()]
 	golpe_n += 1
 	golpe = g
 	gt = 0
@@ -715,6 +753,7 @@ func ja_acertou(b: ArenaLutador, grupo: String) -> bool:
 
 # ---- golpes próprios (esp)
 func comeca_esp(nome: String, extra := {}) -> void:
+	_cd_snap = [cd_pesado, cd.duplicate()]
 	_uid += 1
 	golpe_n += 1
 	esp = {"uid": _uid, "golpe": nome, "t": 0, "fase": "prep", "acertou": false, "erro": false, "no_ar": not no_chao,

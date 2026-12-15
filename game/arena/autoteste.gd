@@ -369,6 +369,7 @@ static func _regras(arena: Node, todos: Array[ArenaLutador]) -> void:
 	ArenaGolpes.perfil = antes
 	_janelas(arena, a, b, x0)
 	_j3(arena, a, x0)
+	_d3(arena, a, x0)
 	arena.mapa.atravessaveis = atr
 
 ## J2: uma janela nova se cria só com dados. A esquiva do tatu hoje não cancela a Estocada que acertou; com
@@ -478,3 +479,32 @@ static func _j3(arena: Node, a: ArenaLutador, x0: float) -> void:
 	pi.fake_joys.erase(7)
 	ok(viu and not depois and viu_j and not depois_j, "J3: toque curto entre dois ticks não se perde (teclado e controle)",
 		"teclado: viu %s, solto depois %s · controle: viu %s, solto depois %s" % [viu, not depois, viu_j, not depois_j])
+
+## D3 (aprovada): SUPER com folga de 4 t em qualquer ordem. Pesado e depois leve 3 t depois = SUPER, e a recarga do
+## pesado volta; com 6 t de diferença não é SUPER; com a barra vazia o leve sai e nada quebra.
+static func _d3(arena: Node, a: ArenaLutador, x0: float) -> void:
+	arena.lutadores = [a] as Array[ArenaLutador]
+	var sup := {"capivara": "marretao", "tatu": "terremoto", "ariranha": "bando"}
+	for id in ["capivara", "tatu", "ariranha"]:
+		var res := {}
+		for caso in [["pesado", "leve", 3, 1.0], ["leve", "pesado", 6, 1.0], ["leve", "pesado", 2, 0.0]]:
+			a.configura(id, 0, arena.ctrl)
+			a.renasce(Vector2(x0, -2))
+			a.face = 1
+			_roda(arena, 12, [{}])
+			a.barra = float(caso[3])
+			var viu_super := false
+			var cdp := -1
+			for t in 12:
+				_roda(arena, 1, [{caso[0]: t == 0, caso[1]: t == int(caso[2])}])
+				if a.golpe_atual() == sup[id] and not viu_super:
+					viu_super = true
+					cdp = a.cd_pesado if id == "capivara" else int(a.cd.get("pesado", 0))
+			res[caso] = [viu_super, cdp, a.golpe_atual()]
+		var c1: Array = res[res.keys()[0]]
+		var c2: Array = res[res.keys()[1]]
+		var c3: Array = res[res.keys()[2]]
+		ok(c1[0] and c1[1] == 0 and not c2[0] and not c3[0],
+			"D3: %s, pesado e leve 3 t depois = SUPER (recarga do pesado volta); 6 t depois não; barra vazia não" % id,
+			"3 t: %s (recarga do pesado %d) · 6 t: %s · barra vazia: %s (golpe agora: %s)" % [
+				"SUPER" if c1[0] else "não", c1[1], "SUPER" if c2[0] else "não", "SUPER" if c3[0] else "não", c3[2]])

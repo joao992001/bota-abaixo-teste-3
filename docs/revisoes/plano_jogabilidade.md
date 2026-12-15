@@ -322,6 +322,9 @@ vibração, tremor, rastro, quem apanha treme, clarão, coice só no pesado, F6 
   3 · 3) · ariranha 104 (93 · 9 · 2). **Quase tudo é "ocupado":** o aperto chega no meio de um golpe que ainda não
   deixa sair e vence nos 8 t. Isso não é a entrada comendo aperto; cai com a J5 (golpes mais curtos, D6) e a J7
   (encadear no erro, D9). A meta "0" do §5 fica como está até o usuário decidir.
+- **D3 aprovada e feita (2026-12-15):** SUPER com 0 / 2 / 4 t de diferença **sai nos três bichos** (antes: só 0 t),
+  em qualquer ordem; `entrada.super_folga` = 4. Regras 119/119; sensação 17 de 30 na meta. Detalhe: vale "o 1º golpe
+  ainda não acertou" no lugar de "ainda no preparo" (o leve da capivara e o da ariranha passam do preparo antes de 4 t).
 
 ## 6. Ordem e dependências
 ```

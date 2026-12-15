@@ -41,7 +41,9 @@
   "entrada": {
     "nota": "Arena (plano de jogabilidade J3): buffer = ticks que um aperto fica guardado tentando (para durante a congelada); angulo_vertical = no analógico, cima/baixo só contam até este ângulo da vertical (correr na diagonal não solta golpe para cima). Teclado e direcional não mudam.",
     "buffer": 8,
-    "angulo_vertical": 45
+    "angulo_vertical": 45,
+    "super_folga": 4,
+    "nota_super": "D3 (2026-12-14): leve e pesado a até super_folga ticks um do outro, em qualquer ordem, viram SUPER (barra cheia, no chão). O 1º sai na hora; se ainda está no preparo quando o 2º chega, vira SUPER. 0 = só juntos no mesmo tick."
   },
   "impacto": {
     "nota": "ARENA DE TESTE (plano_jogabilidade J1): os canais do acerto. Só somam: não mudam a simulação. px = pixels de tela; t = ticks de 1/60 s. Sons = ids do pack aprovado (game/autoload/audio.gd, Audio.APROVADO); vazio = mudo. Golpe no vazio fica mudo (docs/manuais/audio.md).",

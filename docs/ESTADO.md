@@ -33,8 +33,10 @@ o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bon
 - **J3, itens sem regra FEITOS:** "recarregando" não gasta o aperto (`lutador.recarregando()`), analógico só até
   45° da vertical (`arena.eixo_y`), toque curto no `PlayerInput` (`_toque`), `controller.json → entrada`. O F1/a
   sensação dizem por que cada aperto se perdeu (ocupado · recarga · regra). Regras 116/116.
-- **Perguntado ao usuário: D3** (SUPER com folga de 4 t, sem botão novo). Com "sim": `entrada.super_folga` + linha em
-  `decisoes.md`; depois perguntar a D4 (virar no aperto). Depois J4 (D2) … J10.
+- **D3 APROVADA e feita:** SUPER com folga de 4 t em qualquer ordem (`lutador._super_folga`, `entrada.super_folga`).
+- **Perguntado ao usuário: D4** (virar no aperto: segurar para trás + golpe vira o bicho e bate para o novo lado, no
+  chão). Com "sim": `entrada.vira_no_aperto` + linha em `decisoes.md`; o teste "correr para um lado e bater para o
+  outro". Depois J4 (pergunta a D2) … J10.
   O tamanduá pode entrar agora que a J2 acabou (golpes dele com janelas desde o começo).
 
 **⚠ LEIA PRIMEIRO (2026-12-14): um CHAT PARALELO trabalhou aqui** (vídeo do tamanduá e arena de teste, etapas 1 e 2) e guardou outros trabalhos do usuário. Tudo está em `docs/RETOMADA_2026-12-14_chat_paralelo.md`: o que foi feito, o que não refazer, pendências e perguntas. O repositório `joao992001/bota-abaixo` não existe mais.
