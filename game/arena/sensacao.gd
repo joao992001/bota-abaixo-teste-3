@@ -62,6 +62,7 @@ static func _prepara(ids: Array, xs: Array) -> Array[ArenaLutador]:
 		f.dono = ""
 		f.apertos = 0
 		f.perdidos = 0
+		f.perdidos_por = {}
 		f.perdido_ult = ""
 		f.visible = true
 		fs.append(f)
@@ -326,8 +327,11 @@ static func _roteiro_200() -> void:
 				seg -= 1
 			_t([e, {}])
 			t += 1
+		var por: Array[String] = []
+		for k in ["ocupado", "recarga", "regra", "gasto sem ação"]:
+			por.append("%s %d" % [k, int(a.perdidos_por.get(k, 0))])
 		mede("%s: apertos perdidos em 200 apertos de roteiro (contra boneco parado)" % id,
-			"%d de %d (último: %s)" % [a.perdidos, a.apertos, a.perdido_ult], "0", a.perdidos == 0)
+			"%d de %d (por quê: %s)" % [a.perdidos, a.apertos, " · ".join(por)], "0", a.perdidos == 0)
 
 # ---------------------------------------------------------------- 11. choques por minuto (boneco "luta" × boneco "luta")
 static func _choques() -> void:

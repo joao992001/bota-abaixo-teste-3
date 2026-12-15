@@ -148,6 +148,7 @@ func _physics_process(_dt: float) -> void:
 			f.barra = 0.0
 			f.apertos = 0
 			f.perdidos = 0
+			f.perdidos_por = {}
 			f.perdido_ult = ""
 			f.renasce(f.nasce)
 		_avisa("tudo zerado")
@@ -268,15 +269,38 @@ func _de(dev: String) -> ArenaLutador:
 			return f
 	return null
 
+var _y_ant := {}     # cima/baixo de cada controle no tick anterior (o ▼ "apertado" sai da mudança)
+
 func entrada_de(dev: String) -> Dictionary:
 	if dev == "":
 		return {}
 	var x := int(PlayerInput.dev_held(dev, "right")) - int(PlayerInput.dev_held(dev, "left"))
-	var y := int(PlayerInput.dev_held(dev, "down")) - int(PlayerInput.dev_held(dev, "up"))
+	var y := eixo_y(dev)
+	var baixo := y > 0 and int(_y_ant.get(dev, 0)) <= 0
+	_y_ant[dev] = y
 	return {"x": x, "y": y, "pulo": PlayerInput.dev_pressed(dev, "jump"), "pulo_seg": PlayerInput.dev_held(dev, "jump"),
-		"esquiva": PlayerInput.dev_pressed(dev, "dodge"), "baixo": PlayerInput.dev_pressed(dev, "down"),
+		"esquiva": PlayerInput.dev_pressed(dev, "dodge"), "baixo": baixo,
 		"leve": PlayerInput.dev_pressed(dev, "hammer"), "pesado": PlayerInput.dev_pressed(dev, "heavy"),
 		"especial": PlayerInput.dev_pressed(dev, "item"), "especial_seg": PlayerInput.dev_held(dev, "item")}
+
+## J3: cima/baixo do jogador. No analógico só contam até controller.json → entrada.angulo_vertical da vertical
+## (correr na diagonal não vira golpe para cima); direcional e teclado contam como sempre. Só a arena: o PlayerInput
+## (jogo antigo) não muda.
+func eixo_y(dev: String) -> int:
+	var y := int(PlayerInput.dev_held(dev, "down")) - int(PlayerInput.dev_held(dev, "up"))
+	if y == 0 or not dev.begins_with("joy"):
+		return y
+	var j := int(dev.substr(3))
+	if PlayerInput.jbtn(j, JOY_BUTTON_DPAD_UP) or PlayerInput.jbtn(j, JOY_BUTTON_DPAD_DOWN):
+		return y
+	return y if pelo_angulo(PlayerInput.jaxis(j, JOY_AXIS_LEFT_X), PlayerInput.jaxis(j, JOY_AXIS_LEFT_Y)) != 0 else 0
+
+## O analógico (ax, ay) aponta para cima (-1), para baixo (1) ou para o lado (0)? Vale só até o ângulo da vertical.
+func pelo_angulo(ax: float, ay: float) -> int:
+	var ang := float(ctrl.get("entrada", {}).get("angulo_vertical", 45.0))
+	if absf(ay) < 0.45 or absf(ax) > absf(ay) * tan(deg_to_rad(ang)):
+		return 0
+	return 1 if ay > 0.0 else -1
 
 ## Um tick da arena com as entradas dadas (uma por lutador): movimento, empurrão, acertos, nocaute, câmera.
 func tick(entradas: Array[Dictionary]) -> void:

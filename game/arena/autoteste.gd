@@ -368,6 +368,7 @@ static func _regras(arena: Node, todos: Array[ArenaLutador]) -> void:
 		ok(cl == pf[1] and cm == pf[2], "F6: perfil %s → Cutucão / Marretada" % pf[0], "%d / %d (esperado %d / %d)" % [cl, cm, pf[1], pf[2]])
 	ArenaGolpes.perfil = antes
 	_janelas(arena, a, b, x0)
+	_j3(arena, a, x0)
 	arena.mapa.atravessaveis = atr
 
 ## J2: uma janela nova se cria só com dados. A esquiva do tatu hoje não cancela a Estocada que acertou; com
@@ -407,3 +408,73 @@ static func _janelas(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) -
 		"cancelou: %s (%s)" % [res["janela nova"][0], res["janela nova"][1]])
 	ok(not res["janela nova, errando"][0] and res["janela nova, errando"][1] != "", "J2: a mesma janela não vale quando a Estocada erra (só no acerto)",
 		"cancelou: %s (%s)" % [res["janela nova, errando"][0], res["janela nova, errando"][1]])
+
+## J3 (itens sem regra): "recarregando" não gasta o aperto (pesado e especial dos 3 bichos saem quando a recarga acaba
+## dentro do buffer); o analógico só conta cima/baixo até 45° da vertical; um toque curto (aperta e solta entre dois
+## ticks) não se perde no PlayerInput.
+static func _j3(arena: Node, a: ArenaLutador, x0: float) -> void:
+	arena.lutadores = [a] as Array[ArenaLutador]
+	for id in ["capivara", "tatu", "ariranha"]:
+		var res := []
+		for bt in ["pesado", "especial"]:
+			a.configura(id, 0, arena.ctrl)
+			a.renasce(Vector2(x0, -2))
+			a.face = 1
+			_roda(arena, 12, [{}])
+			var esp_nome: String = {"capivara": "redemoinho", "tatu": "boliche", "ariranha": "zigue"}[id]
+			if bt == "pesado":
+				if a.motor == null or id == "capivara":
+					a.cd_pesado = 4
+				if a.cd.has("pesado"):
+					a.cd["pesado"] = 4
+			else:
+				a.cd[esp_nome] = 4
+			var t_com := -1
+			for t in 12:
+				_roda(arena, 1, [{bt: t == 0}])
+				if a.golpe != "" or not a.esp.is_empty():
+					t_com = t + 1
+					break
+			res.append(t_com)
+		ok(res[0] > 0 and res[0] <= 6 and res[1] > 0 and res[1] <= 6, "J3: %s, pesado e especial apertados 4 t antes da recarga acabar saem" % id,
+			"pesado no t%d · especial no t%d (antes: \"recarregando\" gastava o aperto)" % res)
+	var casos := [[0.87, -0.5, 0], [0.5, -0.87, -1], [0.70, -0.72, -1], [0.72, -0.70, 0], [0.0, 0.3, 0], [0.0, 1.0, 1], [-0.6, 0.8, 1]]
+	var certos := 0
+	var det := ""
+	for cs in casos:
+		var r: int = arena.pelo_angulo(float(cs[0]), float(cs[1]))
+		if r == int(cs[2]):
+			certos += 1
+		det += " (%.2f,%.2f)→%d" % [cs[0], cs[1], r]
+	ok(certos == casos.size(), "J3: analógico conta cima/baixo só até 45° da vertical", "%d/%d:%s" % [certos, casos.size(), det])
+	# toque curto: aperta e solta o PULAR do teclado A antes do tick → a leitura vê o aperto uma vez
+	var pi: Node = PlayerInput
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_SPACE
+	ev.pressed = true
+	pi._physics_process(0.0)
+	pi._input(ev)
+	var ev2: InputEventKey = ev.duplicate()
+	ev2.pressed = false
+	pi._input(ev2)
+	pi._physics_process(0.0)
+	var viu: bool = pi.dev_pressed("kb_a", "jump")
+	pi._physics_process(0.0)
+	var depois: bool = pi.dev_held("kb_a", "jump")
+	var jb := InputEventJoypadButton.new()
+	jb.device = 7
+	jb.button_index = JOY_BUTTON_X
+	jb.pressed = true
+	pi.fake_joys.append(7)
+	pi._physics_process(0.0)
+	pi._input(jb)
+	var jb2: InputEventJoypadButton = jb.duplicate()
+	jb2.pressed = false
+	pi._input(jb2)
+	pi._physics_process(0.0)
+	var viu_j: bool = pi.dev_pressed("joy7", "hammer")
+	pi._physics_process(0.0)
+	var depois_j: bool = pi.dev_held("joy7", "hammer")
+	pi.fake_joys.erase(7)
+	ok(viu and not depois and viu_j and not depois_j, "J3: toque curto entre dois ticks não se perde (teclado e controle)",
+		"teclado: viu %s, solto depois %s · controle: viu %s, solto depois %s" % [viu, not depois, viu_j, not depois_j])

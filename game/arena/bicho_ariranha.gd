@@ -49,8 +49,7 @@ static func tenta(f: ArenaLutador, botao: String, dir: String) -> bool:
 		elif not f.livre():
 			return false
 		if f.golpes[nome]["botao"] == "pesado" and int(f.cd["pesado"]) > 0:
-			f.texto("recarregando", Color("#262320"))
-			return true
+			return f.recarregando()          # J3: não gasta o aperto
 		comeca(f, nome)
 		return true
 	if botao == "especial":
@@ -58,8 +57,7 @@ static func tenta(f: ArenaLutador, botao: String, dir: String) -> bool:
 			return false
 		var nome: String = {"baixo": "berro", "cima": "cambalhota"}.get(dir, "zigue")
 		if int(f.cd[nome]) > 0:
-			f.texto("recarregando", Color("#262320"))
-			return true
+			return f.recarregando()          # J3: não gasta o aperto
 		if not f.no_chao:
 			if not f.esp_ar:
 				return false

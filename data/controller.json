@@ -38,6 +38,11 @@
       "forte": {"leve": 5, "pesado": 12, "dano_ref_leve": 3, "dano_ref_pesado": 14, "por_dano": 0.25, "max": 16, "nome": "forte (5/12)"}
     }
   },
+  "entrada": {
+    "nota": "Arena (plano de jogabilidade J3): buffer = ticks que um aperto fica guardado tentando (para durante a congelada); angulo_vertical = no analógico, cima/baixo só contam até este ângulo da vertical (correr na diagonal não solta golpe para cima). Teclado e direcional não mudam.",
+    "buffer": 8,
+    "angulo_vertical": 45
+  },
   "impacto": {
     "nota": "ARENA DE TESTE (plano_jogabilidade J1): os canais do acerto. Só somam: não mudam a simulação. px = pixels de tela; t = ticks de 1/60 s. Sons = ids do pack aprovado (game/autoload/audio.gd, Audio.APROVADO); vazio = mudo. Golpe no vazio fica mudo (docs/manuais/audio.md).",
     "treme_px": 3,

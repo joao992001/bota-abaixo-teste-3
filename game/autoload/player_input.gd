@@ -26,6 +26,8 @@ var aliases := {}       # dispositivo "gêmeo" ignorado -> dispositivo real (mes
 const TWIN_FRAMES := 2
 var _jb := {}           # controle -> {botão: apertado}, pelos eventos (além da leitura direta)
 var _ja := {}           # controle -> {eixo: valor}, pelos eventos
+var _toque := {}        # apertos vistos pelo evento desde a última leitura: um toque curto (aperta e solta entre dois
+                        # ticks) conta como apertado nessa leitura e não se perde (plano de jogabilidade J3)
 var last_raw := {}      # controle -> último botão/eixo cru recebido (tela TESTAR CONTROLES)
 var custom := {}        # mapeamento aprendido em CONFIGURAR CONTROLE: guid -> {ação: [tipo "b"/"a", índice, sinal]}
 const CUSTOM_PATH := "user://controles.cfg"
@@ -152,6 +154,7 @@ func _physics_process(_dt: float) -> void:
 		_cur[dev] = _read(dev)
 		if dev_pressed(dev, "jump"):
 			jump_frame[dev] = Engine.get_physics_frames()
+	_toque.clear()
 
 var fake_joys: Array = []   # testes: controles "conectados" de mentira (recebem eventos de verdade)
 
@@ -202,7 +205,7 @@ var _keys := {}   # "tecla:posição" -> apertada (posição separa Ctrl/Shift e
 
 ## Botão do controle: leitura direta OU o último evento recebido (qualquer um dos dois basta).
 func jbtn(j: int, b: int) -> bool:
-	return Input.is_joy_button_pressed(j, b) or bool(_jb.get(j, {}).get(b, false))
+	return Input.is_joy_button_pressed(j, b) or bool(_jb.get(j, {}).get(b, false)) or _toque.has("j%d|%d" % [j, b])
 
 func jaxis(j: int, a: int) -> float:
 	var p := Input.get_joy_axis(j, a)
@@ -225,6 +228,7 @@ func _input(e: InputEvent) -> void:
 			_jb[e.device] = {}
 		_jb[e.device][e.button_index] = e.pressed
 		if e.pressed:
+			_toque["j%d|%d" % [e.device, e.button_index]] = true
 			last_raw[e.device] = "botão %d" % e.button_index
 	elif e is InputEventJoypadMotion:
 		if not _ja.has(e.device):
@@ -235,21 +239,27 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventKey and not e.echo:
 		var k: int = e.physical_keycode if e.physical_keycode != 0 else e.keycode
 		_keys["%d:%d" % [k, e.location]] = e.pressed
+		if e.pressed:
+			_toque["k%d:%d" % [k, e.location]] = true
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_keys.clear()   # janela perdeu o foco: nenhuma tecla fica "presa"
+		_toque.clear()
 
 func key_down(k) -> bool:
 	if k is String:
 		match k:
-			"ctrl_r": return _keys.get("%d:%d" % [KEY_CTRL, KEY_LOCATION_RIGHT], false)
-			"shift_l": return _keys.get("%d:%d" % [KEY_SHIFT, KEY_LOCATION_LEFT], false)
+			"ctrl_r": return _tecla("%d:%d" % [KEY_CTRL, KEY_LOCATION_RIGHT])
+			"shift_l": return _tecla("%d:%d" % [KEY_SHIFT, KEY_LOCATION_LEFT])
 		return false
 	for loc in [KEY_LOCATION_UNSPECIFIED, KEY_LOCATION_LEFT, KEY_LOCATION_RIGHT]:
-		if _keys.get("%d:%d" % [k, loc], false):
+		if _tecla("%d:%d" % [k, loc]):
 			return true
 	return false
+
+func _tecla(chave: String) -> bool:
+	return bool(_keys.get(chave, false)) or _toque.has("k" + chave)
 
 func is_keyboard(dev: String) -> bool:
 	return KEYMAP.has(dev)

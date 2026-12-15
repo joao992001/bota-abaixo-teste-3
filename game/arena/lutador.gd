@@ -12,7 +12,6 @@ const Kit := preload("res://ui/kit.gd")
 ## lançado, travado, pairar, quique. Os acertos são resolvidos em golpes.gd depois que todos andaram.
 
 const DT := 1.0 / 60.0
-const BUFFER := 8           # ticks que um botão fica guardado (igual ao roteiro dos vídeos)
 const COYOTE := 6           # ticks para ainda pular depois de sair da beirada
 const POUSO := 4            # ticks travado ao pousar de uma queda (animatic: pouso = 4)
 const DESCE := 10           # ticks ignorando a plataforma atravessável de onde desceu
@@ -79,12 +78,17 @@ var paira := 0
 var cd_pesado := 0
 var giro := 0.0
 var hit_t := -99
-var pend: Array = []        # apertos de LEVE/PESADO esperando: [botão, direção, ticks que faltam]
+var pend: Array = []        # apertos de LEVE/PESADO esperando: [botão, direção, ticks que faltam, viu livre, viu recarga]
 # ---- medida (plano_jogabilidade J0): aperto perdido = aperto guardado que venceu sem virar ação, ou que foi gasto
 # sem começar nada ("recarregando", "barra vazia"). Só conta e registra; não muda o jogo. Aparece no F1.
 var apertos := 0
 var perdidos := 0
 var perdido_ult := ""       # o último perdido (F1)
+var perdidos_por := {}      # J3: por que venceu — "ocupado" (num golpe/atordoado o tempo todo), "recarga" (livre, mas
+                            # recarregando), "regra" (livre, mas a regra não deixa: sem pulo no ar, especial no ar…)
+var _recusa_rec := false
+var _pulo_viu := [false, false]     # o aperto de pulo guardado viu o bicho livre / em recarga
+var _esq_viu := [false, false]
 var choca := true           # as caixas deste bicho chocam com as de outro golpe (animatic.py: choque)
 var golpes := {}            # números (data/bichos/<id>.json → golpes)
 var entradas := {}
@@ -205,46 +209,53 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		set(a, maxi(0, int(get(a)) - 1))
 	coyote = maxi(0, coyote - 1)
 	if buf_pulo == 0 and _buf_pulo_antes == 1:
-		_perdeu("pulo", "venceu")
+		_perdeu("pulo", _por_que(_pulo_viu))
 	if buf_esq == 0 and _buf_esq_antes == 1:
-		_perdeu("esquiva", "venceu")
+		_perdeu("esquiva", _por_que(_esq_viu))
 	var ex: int = int(e.get("x", 0))
 	var ey: int = int(e.get("y", 0))
 	var dir := "cima" if ey < 0 else ("baixo" if ey > 0 else "")
 	if e.get("pulo", false):
-		buf_pulo = BUFFER
+		buf_pulo = buffer()
+		_pulo_viu = [false, false]
 		apertos += 1
 	if e.get("esquiva", false):
-		buf_esq = BUFFER
+		buf_esq = buffer()
+		_esq_viu = [false, false]
 		apertos += 1
 	for p in pend:
 		if congela == 0:
 			p[2] -= 1
 		if p[2] <= 0:
-			_perdeu(_nome_aperto(p), "venceu")
+			_perdeu(_nome_aperto(p), _por_que([p[3], p[4]]))
 	pend = pend.filter(func(p): return p[2] > 0)
 	for k in ["leve", "pesado", "especial"]:
 		if e.get(k, false):
 			apertos += 1
 	if e.get("leve", false) and e.get("pesado", false):
-		pend.append(["super", "", BUFFER])          # leve + pesado juntos = SUPER
+		pend.append(["super", "", buffer(), false, false])          # leve + pesado juntos = SUPER
 	elif e.get("leve", false):
-		pend.append(["leve", dir, BUFFER])
+		pend.append(["leve", dir, buffer(), false, false])
 	elif e.get("pesado", false):
-		pend.append(["pesado", dir, BUFFER])
+		pend.append(["pesado", dir, buffer(), false, false])
 	if e.get("especial", false):
-		pend.append(["especial", dir, BUFFER])
+		pend.append(["especial", dir, buffer(), false, false])
 	seg_especial = e.get("especial_seg", true)
-	# ---- botões (tenta): cada aperto fica BUFFER ticks tentando, um independente do outro (roteiro dos vídeos)
+	# ---- botões (tenta): cada aperto fica buffer() ticks tentando, um independente do outro (roteiro dos vídeos)
 	var feitos := []
 	for p in pend:
 		var antes := _marca_golpe()
+		if livre_total():
+			p[3] = true
+		_recusa_rec = false
 		if tenta_golpe(p[0], p[1]):
 			feitos.append(p)
 			if _marca_golpe() == antes:
 				_perdeu(_nome_aperto(p), "gasto sem ação")
 			if p[0] in ["leve", "pesado"]:
 				lancado = false
+		elif _recusa_rec:
+			p[4] = true
 	for p in feitos:
 		pend.erase(p)
 	var pode := congela == 0 and travado == 0 and preso == 0 and semctrl == 0 and pouso == 0
@@ -256,6 +267,8 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		no_chao = false
 		position.y += 2.0
 	# esquiva (direção segurada na hora; sem direção = no lugar); cancela golpe que pode encadear
+	if buf_esq > 0 and livre_total():
+		_esq_viu = [true, _esq_viu[1] or esq_cd > 0]
 	if buf_esq > 0 and pode and esq_cd == 0 and (no_chao or esq_ar) and pode_agir("esquiva"):
 		var d := Vector2(ex, ey)
 		if d.length() > 0.0:
@@ -274,6 +287,8 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		buf_esq = 0
 	# pulo (no chão, na beirada pelo coyote, ou no ar enquanto houver pulos); cancela o golpe se a janela deixa
 	var pode_pular := pode_agir("pulo")
+	if buf_pulo > 0 and livre_total():
+		_pulo_viu[0] = true
 	if buf_pulo > 0 and pode and pode_pular and not esp.is_empty():
 		cancela_golpe()                   # golpe próprio que a janela deixa cancelar pelo pulo
 		pode_pular = livre()
@@ -502,7 +517,17 @@ func _marca_golpe() -> String:
 func _nome_aperto(p: Array) -> String:
 	return String(p[0]) + ("" if String(p[1]) == "" else " " + String(p[1]))
 
+## Por que um aperto guardado venceu sem virar ação (medida J3): viu = [viu o bicho livre, viu recarga].
+func _por_que(viu: Array) -> String:
+	return "recarga" if viu[1] else ("regra" if viu[0] else "ocupado")
+
+## Livre de verdade: sem golpe, sem congelada, sem trava, sem atordoar, sem pouso.
+func livre_total() -> bool:
+	return golpe == "" and esp.is_empty() and livre() and congela == 0 and travado == 0 and preso == 0 and \
+		semctrl == 0 and pouso == 0
+
 func _perdeu(o_que: String, porque: String) -> void:
+	perdidos_por[porque] = int(perdidos_por.get(porque, 0)) + 1
 	perdidos += 1
 	perdido_ult = "%s (%s)" % [o_que, porque]
 	ArenaGolpes.registra("%s: aperto perdido: %s" % [nome_log(), perdido_ult])
@@ -563,6 +588,20 @@ func pode_cancelar(acao: String) -> bool:
 	return fase_atual() in j.get("fases", [])
 
 ## Pode começar esta ação: livre e sem golpe, ou num golpe cuja janela deixa sair por ela.
+## Ticks que um aperto fica guardado tentando (controller.json → entrada.buffer; para durante a congelada).
+func buffer() -> int:
+	return int(c.get("entrada", {}).get("buffer", 8))
+
+var _aviso_t := -1000
+## J3: "recarregando" não gasta o aperto. Devolve falso: o aperto continua guardado e sai se a recarga acabar dentro
+## do buffer. O aviso aparece uma vez (não a cada tick em que o aperto guardado tenta de novo).
+func recarregando(txt := "recarregando") -> bool:
+	_recusa_rec = true
+	if tick - _aviso_t > buffer():
+		texto(txt, Color("#262320"))
+	_aviso_t = tick
+	return false
+
 func pode_agir(acao: String) -> bool:
 	return (golpe == "" and esp.is_empty() and livre()) or pode_cancelar(acao)
 
@@ -612,8 +651,7 @@ func tenta_matriz(botao: String, dir: String) -> bool:
 	elif not livre():
 		return false
 	if golpes[g].get("botao") == "pesado" and cd_pesado > 0:
-		texto("ainda recarregando", Color("#262320"))
-		return true
+		return recarregando("ainda recarregando")
 	if not esp.is_empty():
 		cancela_golpe()
 	comeca(g)

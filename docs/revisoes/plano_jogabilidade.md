@@ -313,6 +313,16 @@ vibração, tremor, rastro, quem apanha treme, clarão, coice só no pesado, F6 
   choques, na ordem; "igual ao vídeo ao pixel" aparece no detalhe, sem cobrar. Comando: `-- --arena-teste
   [--grupo=regras|sensacao]`.
 
+**J3, itens sem regra (2026-12-15):** regras 116/116; sensação 14 de 30 na meta (era 11).
+- "Recarregando" não gasta o aperto (pesado e especial dos 3 bichos): apertado 4 t antes de a recarga acabar, **sai
+  no t5** (antes: perdido). O aviso aparece uma vez. `controller.json → entrada.buffer` (8) substitui o `BUFFER` fixo.
+- Analógico: cima/baixo só até 45° da vertical (`entrada.angulo_vertical`; só na arena, o `PlayerInput` lê igual).
+- Toque curto (aperta e solta entre dois ticks) não se perde: o `PlayerInput` anota o aperto pelo evento.
+- Apertos perdidos em 200, agora com o porquê: capivara 122 (ocupado 112 · recarga 8 · regra 2) · tatu 144 (138 ·
+  3 · 3) · ariranha 104 (93 · 9 · 2). **Quase tudo é "ocupado":** o aperto chega no meio de um golpe que ainda não
+  deixa sair e vence nos 8 t. Isso não é a entrada comendo aperto; cai com a J5 (golpes mais curtos, D6) e a J7
+  (encadear no erro, D9). A meta "0" do §5 fica como está até o usuário decidir.
+
 ## 6. Ordem e dependências
 ```
 J0 medir ─ J1 impacto ─ J2 um só sistema ─ J3 entrada ─ J4 corpos ─ J5 ritmo ─ J6 choque ─ J7 encadear ─ J8 caixa ─ J9 animação ─ J10 playtest
