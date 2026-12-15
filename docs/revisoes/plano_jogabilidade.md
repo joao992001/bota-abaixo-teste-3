@@ -263,6 +263,20 @@ Toda etapa termina assim:
 - 5 perguntas.
 - Só se mexe em números de `data/`, com F5 recarregando ao vivo.
 
+### Pedidos do usuário depois de jogar (2026-12-15)
+O usuário rejogou o executável da J1: **"do jeito que tá hoje, o jogo é injogável"**. A direção de arte está certa;
+falta refinamento. Cada pedido, o que o jogo mostra e a etapa que resolve. **O que é novo (não estava no plano) está
+marcado PROPOSTA e espera o "sim" dele na etapa.**
+
+| Pedido (palavras dele) | O que o jogo mostra | Etapa |
+|---|---|---|
+| "As animações estão muito rápidas… parece que está correndo, mas está andando normal" | A corrida troca de desenho a cada **9 px**: a 576 px/s são **~64 desenhos por segundo**, o ciclo de 12 desenhos dura 0,19 s. As pernas giram como num pique e o corpo anda devagar. | J9, PROPOSTA: passada ~2× mais longa (desenho a cada ~2 t, "em 2s", como os robôs) |
+| "Animações muito duras, sem articulação; os robôs tinham menos quadros, mas mais assertivos" | Os quadros vêm do vídeo, 1 desenho por tick, sem poses seguradas. | J9, PROPOSTA: segurar as poses-chave 2–3 t e cortar os intermediários; estudar mais articulação no desenho |
+| "Ataca no ar e fica parando… não executa o combo sem ter um personagem para bater; se erra, fica travado" | Encadear só no acerto; leve errado espera o golpe inteiro. | J7 (D9: leve → leve no erro) e J5 (D6, D7: errar custa menos, pouso sem trava) |
+| "O pulo duplo não é fluido, não existe animação para o pulo duplo, são só 2 pulos para cima" | Capivara e tatu usam no 2º pulo os mesmos quadros do 1º (subir/cair pela velocidade); só a ariranha tem "salto". | J9, PROPOSTA: desenho próprio do pulo duplo (giro/cambalhota) nos 4 bichos |
+| "Rolagem e dash muito duros, muito travados" | Esquiva: 10 desenhos em 10 t (0,17 s), velocidade cai de 1080 para 35%. | J9 (rastro na esquiva, já no plano) + PROPOSTA: segurar a pose do meio e suavizar a saída |
+| "O personagem se locomove pouco e de maneira não natural" | Esquiva anda 149 px (~2 corpos); gravidade 6000 px/s² (pulo curto e seco). | J5 / J10: números em `data/` com F5, depois de sentir |
+
 ## 5. Metas (como saber que ficou "liso")
 "Hoje" = medido pelo jogo na J0 (2026-12-14), grupo `sensacao` do autoteste
 (`-- --arena-teste --grupo=sensacao`, `game/arena/sensacao.gd`). Números de capivara · tatu · ariranha quando mudam.
@@ -322,6 +336,9 @@ vibração, tremor, rastro, quem apanha treme, clarão, coice só no pesado, F6 
   3 · 3) · ariranha 104 (93 · 9 · 2). **Quase tudo é "ocupado":** o aperto chega no meio de um golpe que ainda não
   deixa sair e vence nos 8 t. Isso não é a entrada comendo aperto; cai com a J5 (golpes mais curtos, D6) e a J7
   (encadear no erro, D9). A meta "0" do §5 fica como está até o usuário decidir.
+- **D4 aprovada e feita (2026-12-15):** no chão e livre, o lado segurado no aperto vira o bicho antes do golpe
+  (`entrada.vira_no_aperto`); no ar e ao encadear não vira. O golpe de corrida só sai correndo para a frente.
+  Regras 122/122. **A J3 está completa.**
 - **D3 aprovada e feita (2026-12-15):** SUPER com 0 / 2 / 4 t de diferença **sai nos três bichos** (antes: só 0 t),
   em qualquer ordem; `entrada.super_folga` = 4. Regras 119/119; sensação 17 de 30 na meta. Detalhe: vale "o 1º golpe
   ainda não acertou" no lugar de "ainda no preparo" (o leve da capivara e o da ariranha passam do preparo antes de 4 t).

@@ -43,6 +43,8 @@
     "buffer": 8,
     "angulo_vertical": 45,
     "super_folga": 4,
+    "vira_no_aperto": true,
+    "nota_vira": "D4 (2026-12-15): no chão e livre, o lado segurado na hora do botão vira o bicho antes do golpe (correr para um lado e bater para o outro). No ar não vira. Encadear não vira.",
     "nota_super": "D3 (2026-12-14): leve e pesado a até super_folga ticks um do outro, em qualquer ordem, viram SUPER (barra cheia, no chão). O 1º sai na hora; se ainda está no preparo quando o 2º chega, vira SUPER. 0 = só juntos no mesmo tick."
   },
   "impacto": {

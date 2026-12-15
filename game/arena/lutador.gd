@@ -78,7 +78,8 @@ var paira := 0
 var cd_pesado := 0
 var giro := 0.0
 var hit_t := -99
-var pend: Array = []        # apertos esperando: [botão, direção, ticks que faltam, viu livre, viu recarga, tick do aperto]
+var pend: Array = []        # apertos esperando: [botão, direção, ticks que faltam, viu livre, viu recarga, tick do aperto,
+                            # lado segurado no aperto (D4)]
 var _golpe_aperto := ["", -1000, -1]   # D3: o aperto que começou o golpe atual [botão, tick do aperto, golpe_n]
 var _cd_snap := [0, {}]                # D3: recargas de antes do golpe atual (o SUPER da folga devolve)
 # ---- medida (plano_jogabilidade J0): aperto perdido = aperto guardado que venceu sem virar ação, ou que foi gasto
@@ -235,11 +236,11 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		if e.get(k, false):
 			apertos += 1
 	if e.get("leve", false):                       # D3: leve e pesado juntos (ou com folga) = SUPER, em _super_folga
-		pend.append(["leve", dir, buffer(), false, false, tick])
+		pend.append(["leve", dir, buffer(), false, false, tick, ex])
 	if e.get("pesado", false):
-		pend.append(["pesado", dir, buffer(), false, false, tick])
+		pend.append(["pesado", dir, buffer(), false, false, tick, ex])
 	if e.get("especial", false):
-		pend.append(["especial", dir, buffer(), false, false, tick])
+		pend.append(["especial", dir, buffer(), false, false, tick, ex])
 	_super_folga()
 	seg_especial = e.get("especial_seg", true)
 	# ---- botões (tenta): cada aperto fica buffer() ticks tentando, um independente do outro (roteiro dos vídeos)
@@ -249,6 +250,10 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		if livre_total():
 			p[3] = true
 		_recusa_rec = false
+		# D4: no chão, livre, o lado segurado no aperto vira o bicho antes do golpe (bate para o lado novo)
+		var face0 := face
+		if vira_no_aperto() and no_chao and int(p[6]) != 0 and livre_total():
+			face = int(p[6])
 		if tenta_golpe(p[0], p[1]):
 			feitos.append(p)
 			if _marca_golpe() == antes:
@@ -257,8 +262,10 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 				_golpe_aperto = [String(p[0]), int(p[5]), golpe_n]
 			if p[0] in ["leve", "pesado"]:
 				lancado = false
-		elif _recusa_rec:
-			p[4] = true
+		else:
+			face = face0                       # nada começou: não vira
+			if _recusa_rec:
+				p[4] = true
 	for p in feitos:
 		pend.erase(p)
 	var pode := congela == 0 and travado == 0 and preso == 0 and semctrl == 0 and pouso == 0
@@ -623,7 +630,11 @@ func _super_folga() -> void:
 		cd_pesado = int(_cd_snap[0])
 		cd = (_cd_snap[1] as Dictionary).duplicate()
 	pend = pend.filter(func(p): return not (p[0] in ["leve", "pesado"] and int(p[5]) in [tl, tp]))
-	pend.push_front(["super", "", buffer(), false, false, tick])
+	pend.push_front(["super", "", buffer(), false, false, tick, 0])
+
+## D4 (aprovada 2026-12-15): virar no aperto (controller.json → entrada.vira_no_aperto).
+func vira_no_aperto() -> bool:
+	return bool(c.get("entrada", {}).get("vira_no_aperto", false))
 
 ## Ticks que um aperto fica guardado tentando (controller.json → entrada.buffer; para durante a congelada).
 func buffer() -> int:
@@ -659,7 +670,7 @@ func voa_mult() -> float:
 func resolve(botao: String, dir: String) -> String:
 	var chave := botao + ("_" + dir if dir != "" else "")
 	if botao == "leve" and no_chao and dir == "" and golpe == "" and regras.has("correndo") and \
-			absf(vx) > corrida() * float(c["combo"]["corrida_vel"]):
+			vx * face > corrida() * float(c["combo"]["corrida_vel"]):
 		return String(regras["correndo"])
 	if golpe != "" and pode_cancelar(botao):
 		var enc: Dictionary = golpe_num().get("encadeia", {})

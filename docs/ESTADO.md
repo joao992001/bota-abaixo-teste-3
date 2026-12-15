@@ -34,9 +34,11 @@ o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bon
   45° da vertical (`arena.eixo_y`), toque curto no `PlayerInput` (`_toque`), `controller.json → entrada`. O F1/a
   sensação dizem por que cada aperto se perdeu (ocupado · recarga · regra). Regras 116/116.
 - **D3 APROVADA e feita:** SUPER com folga de 4 t em qualquer ordem (`lutador._super_folga`, `entrada.super_folga`).
-- **Perguntado ao usuário: D4** (virar no aperto: segurar para trás + golpe vira o bicho e bate para o novo lado, no
-  chão). Com "sim": `entrada.vira_no_aperto` + linha em `decisoes.md`; o teste "correr para um lado e bater para o
-  outro". Depois J4 (pergunta a D2) … J10.
+- **D4 APROVADA e feita** (`entrada.vira_no_aperto`; golpe de corrida só para a frente). **J3 completa.** Regras 122.
+- **O usuário rejogou a J1 e achou "injogável"** (animação dura e rápida, sem pulo duplo próprio, dash duro, combo
+  no ar só acertando). Pedidos anotados no plano, §4 "Pedidos do usuário depois de jogar", cada um na sua etapa; o
+  que é novo na J9 é PROPOSTA e espera o "sim" dele lá. Ele disse para seguir o plano.
+- **Perguntado ao usuário: D2** (J4: corpos se atravessam). Depois J5 (D6, D7) → J6 (D8) → J7 (D9) → J8 → J9 → J10.
   O tamanduá pode entrar agora que a J2 acabou (golpes dele com janelas desde o começo).
 
 **⚠ LEIA PRIMEIRO (2026-12-14): um CHAT PARALELO trabalhou aqui** (vídeo do tamanduá e arena de teste, etapas 1 e 2) e guardou outros trabalhos do usuário. Tudo está em `docs/RETOMADA_2026-12-14_chat_paralelo.md`: o que foi feito, o que não refazer, pendências e perguntas. O repositório `joao992001/bota-abaixo` não existe mais.

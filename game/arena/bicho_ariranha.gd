@@ -29,7 +29,7 @@ static func resolve(f: ArenaLutador, botao: String, dir: String) -> String:
 				return "alavanca"
 			if dir == "baixo":
 				return "rabada"
-			if absf(f.vx) > f.corrida() * float(f.c["combo"]["corrida_vel"]) and f.esp.is_empty():
+			if f.vx * f.face > f.corrida() * float(f.c["combo"]["corrida_vel"]) and f.esp.is_empty():
 				return "torpedo"
 			return "beliscao"
 		return "prego" if dir == "baixo" else "moinho"

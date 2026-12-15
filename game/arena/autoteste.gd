@@ -370,6 +370,7 @@ static func _regras(arena: Node, todos: Array[ArenaLutador]) -> void:
 	_janelas(arena, a, b, x0)
 	_j3(arena, a, x0)
 	_d3(arena, a, x0)
+	_d4(arena, a, x0)
 	arena.mapa.atravessaveis = atr
 
 ## J2: uma janela nova se cria só com dados. A esquiva do tatu hoje não cancela a Estocada que acertou; com
@@ -508,3 +509,32 @@ static func _d3(arena: Node, a: ArenaLutador, x0: float) -> void:
 			"D3: %s, pesado e leve 3 t depois = SUPER (recarga do pesado volta); 6 t depois não; barra vazia não" % id,
 			"3 t: %s (recarga do pesado %d) · 6 t: %s · barra vazia: %s (golpe agora: %s)" % [
 				"SUPER" if c1[0] else "não", c1[1], "SUPER" if c2[0] else "não", "SUPER" if c3[0] else "não", c3[2]])
+
+## D4 (aprovada): no chão, correndo para a direita, segurar para a esquerda + golpe vira e bate para a esquerda.
+## No ar não vira. Com entrada.vira_no_aperto = false, bate para o lado de antes (como era).
+static func _d4(arena: Node, a: ArenaLutador, x0: float) -> void:
+	arena.lutadores = [a] as Array[ArenaLutador]
+	for id in ["capivara", "tatu", "ariranha"]:
+		var res := {}
+		for caso in ["chão", "ar", "desligado"]:
+			a.configura(id, 0, arena.ctrl)
+			var c0: Dictionary = a.c
+			if caso == "desligado":
+				a.c = c0.duplicate(true)
+				a.c["entrada"]["vira_no_aperto"] = false
+			a.renasce(Vector2(x0, -2))
+			a.face = 1
+			_roda(arena, 12, [{}])
+			if caso == "ar":
+				_roda(arena, 6, [{"pulo": true, "pulo_seg": true, "x": 1}])
+			else:
+				_roda(arena, 20, [{"x": 1}])
+			_roda(arena, 1, [{"leve": true, "x": -1}])
+			res[caso] = [a.golpe_atual(), a.face]
+			a.c = c0
+		var ch: Array = res["chão"]
+		var ar: Array = res["ar"]
+		var dl: Array = res["desligado"]
+		ok(ch[0] != "" and ch[1] == -1 and ar[0] != "" and ar[1] == 1 and dl[0] != "" and dl[1] == 1,
+			"D4: %s correndo para a direita, ◄ + leve vira e bate para a esquerda (no ar não vira)" % id,
+			"chão: %s olhando %d · ar: %s olhando %d · desligado: %s olhando %d" % [ch[0], ch[1], ar[0], ar[1], dl[0], dl[1]])
