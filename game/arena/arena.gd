@@ -65,7 +65,7 @@ func _ready() -> void:
 	demo_log = "--arena-demo-log" in OS.get_cmdline_user_args()
 	demo = demo_log or "--arena-demo" in OS.get_cmdline_user_args()
 	var cenas_demo := {"--arena-demo=golpes": ArenaDemo.GOLPES, "--arena-demo=anim": ArenaDemo.ANIM,
-		"--arena-demo=parado": ArenaDemo.PARADO}
+		"--arena-demo=parado": ArenaDemo.PARADO, "--arena-demo=corrida": ArenaDemo.CORRIDA}
 	for k in cenas_demo:
 		if k in OS.get_cmdline_user_args():
 			demo_cena = cenas_demo[k]

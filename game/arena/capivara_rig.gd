@@ -49,6 +49,12 @@ var _face_ant := 1
 var _pisca_t := -99
 var _prox_pisca := 70
 var _prox_tremida := 120
+var _vx_ant := 0.0
+var _acc_s := 0.0                   # aceleração para a frente, suavizada (px/s²): arranca > 0, freia < 0
+var _face_vis := 1
+var _vira_t := 99                   # ticks desde que virou de lado (o recorte de papel "gira" estreitando)
+var _pose_nome := ""                # nome da pose deste tick (vai para a folha da conferência)
+var _ultima := ""                   # pose do tick anterior
 
 static func cfg() -> Dictionary:
 	if _cfg.is_empty():
@@ -81,6 +87,7 @@ func configura(n: int) -> void:
 
 # ---------------------------------------------------------------- a pose-alvo de cada tick
 func _alvo_pose(nome: String) -> Dictionary:
+	_pose_nome = nome
 	var po: Dictionary = cfg()["poses"].get(nome, cfg()["poses"]["parado"])
 	var t: Array = po.get("tool", [14, -35, 55])
 	var fe: Array = po.get("feet", [[-7, 0, 0], [7, 0, 0]])
@@ -92,7 +99,8 @@ func _alvo_pose(nome: String) -> Dictionary:
 		"f_x": float(fe[1][0]), "f_y": float(fe[1][1]), "f_a": float(fe[1][2]),
 		"hx": float(hf[0]), "hy": float(hf[1]),
 		"_face": String(po.get("face", "normal")), "_swap": bool(po.get("swap", false)),
-		"_tool_back": bool(po.get("tool_back", false)), "_free": String(po.get("free", "")), "_gira": int(po.get("gira", 0))}
+		"_tool_back": bool(po.get("tool_back", false)), "_free": String(po.get("free", "")), "_gira": int(po.get("gira", 0)),
+		"_gira_longe": int(po.get("gira_longe", 0))}
 
 func _mistura(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 	var o := (a if k < 0.5 else b).duplicate()
@@ -119,6 +127,17 @@ func _mola(ch: String, alvo: float, m: Array) -> void:
 func atualiza(f: ArenaLutador) -> void:
 	var c := cfg()
 	scale = Vector2(float(f.face), 1.0)
+	# virou de lado: o lado e a caixa viram no mesmo tick; o desenho "gira" como papel (estreita e volta)
+	if int(f.face) != _face_vis:
+		_face_vis = int(f.face)
+		_vira_t = 0
+	var papel: Array = c["virada"]["papel"]
+	if _vira_t < papel.size():
+		scale.x *= float(papel[_vira_t])
+	_vira_t += 1
+	var acc_x := (f.vx - _vx_ant) / DT * float(f.face)
+	_vx_ant = f.vx
+	_acc_s = lerpf(_acc_s, acc_x, float(c["corrida"]["arranque"]["suave"]))
 	var imp: Dictionary = Data.ctrl.get("impacto", {})
 	position = Vector2.ZERO
 	var idade := f.tick - f.hit_t
@@ -188,10 +207,18 @@ func atualiza(f: ArenaLutador) -> void:
 			a = _mistura(_alvo_pose("pulo"), _alvo_pose("queda"), clampf((f.vy + 150.0) / 500.0, 0.0, 1.0))
 	elif f.pouso > 0 or f.pouso_vis > 0:
 		a = _alvo_pose("pouso")
+	elif f.vx * float(f.face) < -float(cr["minimo_vx"]) or (_ultima == "vira" and absf(f.vx) <= float(cr["minimo_vx"])):
+		# virou correndo: já olha para o outro lado e ainda escorrega (e segue na virada até arrancar)
+		a = _alvo_pose("vira")
+		m = molas["vira"]
 	elif absf(f.vx) > float(cr["minimo_vx"]):
-		a = _alvo_pose("corre")
-		correndo = true
-		_corre(a, f, cr)
+		if _acc_s < -float(cr["freia_acc"]):                 # soltou: o corpo vai para trás, o pé da frente finca
+			a = _alvo_pose("freia")
+			m = molas["freia"]
+		else:
+			a = _alvo_pose("corre")
+			correndo = true
+			_corre(a, f, cr)
 	else:
 		a = _alvo_pose("parado")
 		_parado(a, f, c["camadas"])
@@ -211,24 +238,35 @@ func atualiza(f: ArenaLutador) -> void:
 		da = -fposmod(-da, 360.0)
 	else:
 		da = wrapf(da, -180.0, 180.0)
+		# de longe (marreta trocando de lado), vai pelo lado certo: por cima do ombro, nunca pelos pés
+		var gl := int(a.get("_gira_longe", 0))
+		if gl != 0 and absf(da) > 120.0 and signf(da) != float(gl):
+			da += 360.0 * float(gl)
 	a["ta"] = float(p["ta"]) + da
 	if absf(float(p["ta"])) > 720.0:
 		p["ta"] = wrapf(float(p["ta"]), -180.0, 180.0)
 		a["ta"] = float(p["ta"]) + da
 	for ch in CHAVES:
 		var mm: Array = m
-		if ch == "sq":
-			mm = molas["amasso"] if (g == "" and f.esq_t <= 0) else m
-		elif correndo and (ch.begins_with("b_") or ch.begins_with("f_") or ch == "dy"):
+		if correndo and (ch.begins_with("b_") or ch.begins_with("f_") or ch == "dy"):
 			mm = molas["pes_correndo"]
+		elif correndo and ch in ["sq", "bend", "lean"]:
+			mm = molas["corrida"]
+		elif g == "" and not correndo and ch in ["tx", "ty", "ta"]:
+			mm = molas["marreta"]                   # fora do golpe, a marreta é pesada: chega atrasada e passa um pouco
+		elif ch == "sq":
+			mm = molas["amasso"] if (g == "" and f.esq_t <= 0) else m
 		_mola(ch, float(a[ch]), mm)
 	p["sq"] = clampf(float(p["sq"]), 0.6, 1.4)
 	# a marreta troca de lado (atrás / na frente do corpo) só perto do lugar: não passa na frente da cara no caminho
 	var tb := bool(a["_tool_back"])
-	if tb != bool(flags["tool_back"]) and absf(float(p["ta"]) - float(a["ta"])) > float(c.get("troca_lado_graus", 70.0)):
+	if g == "" and tb != bool(flags["tool_back"]) and sin(deg_to_rad(float(p["ta"]))) < -0.5:
+		tb = true                                   # passando por cima da cabeça: por trás dela, nunca na frente da cara
+	elif tb != bool(flags["tool_back"]) and absf(float(p["ta"]) - float(a["ta"])) > float(c.get("troca_lado_graus", 70.0)):
 		tb = flags["tool_back"]
 	flags = {"face": a["_face"], "swap": a["_swap"], "tool_back": tb, "free": a["_free"]}
 	_secundarias(f, c["camadas"])
+	_ultima = _pose_nome
 	if spin_alvo != 0.0:
 		spin = spin_alvo
 	else:
@@ -365,7 +403,8 @@ func _grava(f: ArenaLutador) -> void:
 	for k in pts:                                   # na tela (px da janela de 1920×1080), para recortar o vídeo
 		var q: Vector2 = pts[k].pop_back()
 		tela[k] = [snappedf(q.x, 0.1), snappedf(q.y, 0.1)]
-	_arq.store_line(JSON.stringify({"t": f.tick, "cara": flags["face"], "chao": f.no_chao, "pts": pts, "tela": tela}))
+	_arq.store_line(JSON.stringify({"t": f.tick, "cara": flags["face"], "chao": f.no_chao, "pose": _pose_nome,
+		"vx": snappedf(f.vx, 0.1), "face": f.face, "pts": pts, "tela": tela}))
 	_arq.flush()
 
 ## Corrida: os pés andam pela distância corrida (sem escorregar no apoio); entre um apoio e outro os dois pés ficam
@@ -394,16 +433,60 @@ func _corre(a: Dictionary, f: ArenaLutador, cr: Dictionary) -> void:
 		a[lado + "x"] = float(cen[i]) + x
 		a[lado + "y"] = y
 		a[lado + "a"] = ang
-	var b := cos(TAU * 2.0 * (fase_corre - ap / 2.0))
-	a["dy"] = float(a["dy"]) + float(cr["quica"]) * (b - 1.0) / 2.0
-	a["lean"] = float(cr["lean"]) + 2.0 * b
-	a["head"] = float(a["head"]) - float(cr["cabeca_balanca"]) * b
-	a["ta"] = float(a["ta"]) + float(cr["marreta_balanca"]) * sin(TAU * 2.0 * fase_corre)
-	var bs: Array = cr.get("braco_solto", [])            # o braço da frente solto balança contra a perna da frente
-	if bs.size() == 2:
-		var k := (1.0 + cos(TAU * (fase_corre + 0.5 - ap / 2.0))) / 2.0
-		a["hx"] = lerpf(float(bs[0][0]), float(bs[1][0]), k)
-		a["hy"] = lerpf(float(bs[0][1]), float(bs[1][1]), k)
+	# chaves do passo (0 = o pé toca o chão; o apoio vai até 'apoio' × 2 do passo): o corpo recebe o peso, empurra e voa.
+	# A cabeça e a marreta seguem as mesmas chaves alguns ticks depois (atraso); o resto vem pelas molas.
+	var ks: Array = cr["chaves"]
+	var s := fposmod(fase_corre * 2.0, 1.0)
+	var t_passo := clampf(ciclo / 2.0 / maxf(absf(f.vx) * DT, 1.0), 4.0, 30.0)     # ticks por passo nesta velocidade
+	var k0 := _chave(ks, s)
+	var kc := _chave(ks, s - float(cr["atraso_cabeca"]) / t_passo)
+	var km := _chave(ks, s - float(cr["atraso_marreta"]) / t_passo)
+	a["dy"] = float(a["dy"]) + k0["dy"]
+	a["sq"] = float(a["sq"]) * k0["sq"]
+	a["bend"] = float(a["bend"]) + k0["bend"]
+	a["lean"] = float(cr["lean"]) + k0["lean"]
+	a["head"] = float(a["head"]) + kc["head"] - (k0["bend"] - kc["bend"])     # a cabeça não acompanha o peito na hora
+	a["ty"] = float(a["ty"]) + km["marreta_y"]
+	a["ta"] = float(a["ta"]) + km["marreta_a"]
+	# arranque: aceleração para a frente inclina e abaixa o corpo (some sozinho quando a velocidade chega)
+	var arr: Dictionary = cr["arranque"]
+	var ar := clampf(_acc_s / float(arr["acc_ref"]), 0.0, 1.0)
+	a["lean"] = float(a["lean"]) + float(arr["lean"]) * ar
+	a["dy"] = float(a["dy"]) + float(arr["dy"]) * ar
+	a["bend"] = float(a["bend"]) + float(arr["bend"]) * ar
+	# o braço solto balança em ARCO em volta do ombro, contra a perna da frente (cotovelo pela conta do braço)
+	var bs: Dictionary = cr["braco_solto"]
+	var rig: Dictionary = _pc["rig"]
+	var sh := Vector2(float(a["dx"]), -float(rig["hip_h"]) + float(a["dy"])) \
+		+ _dobra(Vector2(float(rig["sh_f"][0]), float(rig["sh_f"][1])), float(a["bend"])).rotated(deg_to_rad(float(a["lean"])))
+	var kb := (1.0 + cos(TAU * (fase_corre + 0.5 - ap / 2.0) - float(bs["atraso"]))) / 2.0
+	var th := deg_to_rad(lerpf(float(bs["atras"]), float(bs["frente"]), kb))
+	var hm := sh + Vector2(cos(th), sin(th)) * float(bs["raio"])
+	a["hx"] = hm.x
+	a["hy"] = hm.y
+
+## Chaves em volta de um ciclo (s de 0 a 1, a primeira em s = 0): curva suave que passa por todas (Catmull-Rom).
+static func _chave(ks: Array, s: float) -> Dictionary:
+	s = fposmod(s, 1.0)
+	var n := ks.size()
+	var i := n - 1
+	for j in n:
+		if float(ks[j]["s"]) <= s:
+			i = j
+	var i1 := (i + 1) % n
+	var s0 := float(ks[i]["s"])
+	var s1 := float(ks[i1]["s"]) + (1.0 if i1 == 0 else 0.0)
+	var t := (s - s0) / maxf(s1 - s0, 0.0001)
+	var o := {}
+	for k in ["dy", "sq", "bend", "lean", "head", "marreta_y", "marreta_a"]:
+		var pad := 1.0 if k == "sq" else 0.0
+		var p0 := float(ks[(i - 1 + n) % n].get(k, pad))
+		var p1 := float(ks[i].get(k, pad))
+		var p2 := float(ks[i1].get(k, pad))
+		var p3 := float(ks[(i + 2) % n].get(k, pad))
+		o[k] = 0.5 * (2.0 * p1 + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t
+			+ (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t * t * t)
+	return o
 
 ## Quanto da fase atual do golpe já passou (0..1), pela linha do tempo do golpe (lutador.gd: _gl).
 func _progresso(f: ArenaLutador) -> float:

@@ -32,6 +32,19 @@ def fonte(negrito, t):
     return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf" % ("-Bold" if negrito else ""), t)
 
 
+def quebra(d, texto, fonte_, largura):
+    """Quebra o texto em linhas que cabem na largura."""
+    linhas, atual = [], ""
+    for p in texto.split():
+        t = (atual + " " + p).strip()
+        if d.textlength(t, font=fonte_) > largura and atual:
+            linhas.append(atual)
+            atual = p
+        else:
+            atual = t
+    return linhas + ([atual] if atual else [])
+
+
 def le_folha(arq):
     linhas = [json.loads(x) for x in open(arq) if x.strip()]
     return {l["t"]: l for l in linhas}
@@ -63,7 +76,8 @@ def main():
     ap.add_argument("--video", required=True)
     ap.add_argument("--folha", required=True)
     ap.add_argument("--chaves", default="", help="tick:rótulo,tick:rótulo")
-    ap.add_argument("--faixa", required=True, help="início:fim:passo dos ticks da folha de ticks")
+    ap.add_argument("--faixa", required=True, action="append",
+                    help="[rótulo=]início:fim:passo de uma folha de ticks (pode repetir; a 1ª dá os caminhos)")
     ap.add_argument("--medir", default="", help="início:fim dos ticks medidos (padrão: a folha inteira menos 60)")
     ap.add_argument("--desloca", type=int, default=1, help="quadro do vídeo = tick + desloca")
     ap.add_argument("--titulo", default="Conferência do movimento")
@@ -73,14 +87,19 @@ def main():
     a = ap.parse_args()
 
     F = le_folha(a.folha)
-    t0, t1, passo = (int(x) for x in a.faixa.split(":"))
-    faixa = list(range(t0, t1, passo))
+    faixas = []
+    for fx in a.faixa:
+        rot, _, nums = fx.rpartition("=")
+        f0, f1, fp = (int(x) for x in nums.split(":"))
+        faixas.append((rot, f0, f1, fp, list(range(f0, f1, fp))))
+    t0, t1, passo, faixa = faixas[0][1], faixas[0][2], faixas[0][3], faixas[0][4]
+    todos = [t for fx in faixas for t in fx[4]]
     chaves = [(int(c.split(":")[0]), c.split(":", 1)[1]) for c in a.chaves.split(",") if c]
     ts = sorted(F)
     m0, m1 = (int(x) for x in a.medir.split(":")) if a.medir else (ts[0] + 60, ts[-1])
 
     # recorte: a caixa de todas as partes nos ticks mostrados, com folga (coordenadas da tela 1920×1080)
-    usados = [t for t in faixa + [c[0] for c in chaves] if t in F]
+    usados = [t for t in todos + [c[0] for c in chaves] if t in F]
     xs = [p[0] for t in usados for p in F[t]["tela"].values()]
     ys = [p[1] for t in usados for p in F[t]["tela"].values()]
     h = max(ys) - min(ys)
@@ -98,15 +117,18 @@ def main():
         TH = int(TW * lado_y / lado_x)
         KW = 300
         KH = int(KW * lado_y / lado_x)
-        n = len(faixa)
-        por_linha = min(n, 16)
+        por_linha = min(max(len(fx[4]) for fx in faixas), 16)
+        linhas = sum((len(fx[4]) + por_linha - 1) // por_linha for fx in faixas)
         W = max(40 + por_linha * (TW + 6), 40 + max(1, len(chaves)) * (KW + 14), 1700)
-        H = 130 + (KH + 70 if chaves else 0) + ((n + por_linha - 1) // por_linha) * (TH + 30) + 60 + 900
+        H = 130 + (KH + 70 if chaves else 0) + linhas * (TH + 30) + len(faixas) * 50 + 900
         img = Image.new("RGB", (W, H), FUNDO)
         d = ImageDraw.Draw(img)
         d.text((20, 14), a.titulo, font=fonte(True, 32), fill=TINTA)
-        d.text((20, 56), a.nota or "Tirado do jogo (1 quadro = 1 tick = 1/60 s).", font=fonte(False, 18), fill=TINTA2)
-        y = 100
+        y = 56
+        for ln in quebra(d, a.nota or "Tirado do jogo (1 quadro = 1 tick = 1/60 s).", fonte(False, 18), W - 40):
+            d.text((20, y), ln, font=fonte(False, 18), fill=TINTA2)
+            y += 24
+        y += 20
         if chaves:
             d.text((20, y), "CHAVES", font=fonte(True, 20), fill=TINTA)
             y += 28
@@ -115,15 +137,20 @@ def main():
                 img.paste(corte(t).resize((KW, KH), Image.LANCZOS), (x, y))
                 d.text((x, y + KH + 4), f"{rot}  (t{t})", font=fonte(True, 15), fill=TINTA)
             y += KH + 40
-        d.text((20, y), f"FOLHA DE TICKS: t{t0} a t{faixa[-1]}, um a cada {passo} tick(s)", font=fonte(True, 20), fill=TINTA)
-        y += 28
-        for i, t in enumerate(faixa):
-            x = 20 + (i % por_linha) * (TW + 6)
-            yy = y + (i // por_linha) * (TH + 30)
-            img.paste(corte(t).resize((TW, TH), Image.LANCZOS), (x, yy))
-            cara = F[t]["cara"]
-            d.text((x + 3, yy + 2), f"t{t}" + ("" if cara == "normal" else f" {cara}"), font=fonte(True, 13), fill=TINTA)
-        y += ((n + por_linha - 1) // por_linha) * (TH + 30) + 20
+        for rot, f0, f1, fp, fx in faixas:
+            cab = f"FOLHA DE TICKS{': ' + rot if rot else ''} (t{f0} a t{fx[-1]}, " + \
+                ("todos os ticks)" if fp == 1 else f"um a cada {fp} ticks)")
+            d.text((20, y), cab, font=fonte(True, 20), fill=TINTA)
+            y += 28
+            for i, t in enumerate(fx):
+                x = 20 + (i % por_linha) * (TW + 6)
+                yy = y + (i // por_linha) * (TH + 30)
+                img.paste(corte(t).resize((TW, TH), Image.LANCZOS), (x, yy))
+                extra = F[t].get("pose", "") if F[t].get("pose", "") not in ("", "parado") else ""
+                if F[t]["cara"] not in ("normal", "esforco"):
+                    extra = (extra + " " + F[t]["cara"]).strip()
+                d.text((x + 3, yy + 2), f"t{t} {extra}".strip(), font=fonte(True, 13), fill=TINTA)
+            y += ((len(fx) + por_linha - 1) // por_linha) * (TH + 30) + 20
 
         # caminhos (arcos) por cima do quadro do meio, apagado; e as 2 primeiras chaves sobrepostas
         AW = 400
@@ -154,7 +181,7 @@ def main():
             (ta, ra), (tb, rb) = chaves[0], chaves[1]
             sob = Image.blend(corte(ta), corte(tb), 0.5).resize((AW, AH), Image.LANCZOS)
             img.paste(sob, (ox, y + 28))
-            d.text((ox, y), f"{ra} + {rb}, SOMADOS", font=fonte(True, 20), fill=TINTA)
+            d.text((ox, y), f"CHAVES {ra.split()[0]} + {rb.split()[0]} SOMADAS", font=fonte(True, 20), fill=TINTA)
             d.text((ox, y + 34 + AH), "o que ficou borrado é o que mexeu", font=fonte(False, 14), fill=TINTA)
             ox += AW + 30
 
@@ -177,14 +204,15 @@ def main():
         for c in cont:
             corrida = corrida + 1 if c == 0 else 0
             maior = max(maior, corrida)
-        def amp(nome):
-            vs = [F[t]["pts"][nome] for t in med]
+        def amp(nome):                       # no trecho da 1ª folha de ticks
+            vs = [F[t]["pts"][nome] for t in range(t0, t1) if t in F]
             return max(v[1] for v in vs) - min(v[1] for v in vs), max(v[0] for v in vs) - min(v[0] for v in vs)
         ay, ax = amp("cabeca")
         piscadas = sum(1 for t in med if F[t]["cara"] != "normal" and F.get(t - 1, F[t])["cara"] == "normal")
         textos = [f"maior trecho com NADA mexendo: {maior} tick(s)",
                   f"partes mexendo por tick: mínimo {min(cont)}, média {sum(cont) / len(cont):.1f}",
-                  f"cabeça sobe e desce {ay:.1f} px e vai {ax:.1f} px para os lados (px de jogo; o bicho tem ~80)",
+                  f"cabeça sobe e desce {ay:.1f} px em t{t0}–t{t1 - 1}" + (f" e vai {ax:.1f} px para os lados" if ax < 40 else "")
+                  + " (px de jogo; o bicho tem ~80)",
                   f"piscadas: {piscadas} em {len(med) / 60:.0f} s"]
         if a.antes:
             textos.append(a.antes)

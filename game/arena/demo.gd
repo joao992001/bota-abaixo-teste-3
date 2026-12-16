@@ -74,6 +74,17 @@ const PARADO := {
 	"roteiro": [[]],
 }
 
+## Demonstração da corrida (processo do movimento, ação 2): -- --arena-demo=corrida. Arranca, corre, solta (freia),
+## arranca de novo, vira para a esquerda correndo, vira para a direita, solta e para.
+const CORRIDA := {
+	"dur": 480,
+	"perto": true, "zoom_fixo": 2.8,
+	"lutadores": [{"bicho": "capivara", "x": -800.0, "face": 1, "dano": 0.0}],
+	"roteiro": [
+		[	[40, 110, {"x": 1}], [170, 230, {"x": 1}], [230, 330, {"x": -1}], [330, 390, {"x": 1}]],
+	],
+}
+
 static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r in (cena["roteiro"] if not cena.is_empty() else ROTEIRO):

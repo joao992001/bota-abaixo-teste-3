@@ -4,12 +4,23 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 noite (ARENA DE TESTE: ação 1 "parado" da capivara em partes, esperando aprovação)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 noite (ARENA DE TESTE: parado APROVADO; ação 2 "corrida" feita, esperando aprovação)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**▶▶ ONDE PARAMOS (2026-12-16, noite, mais tarde): PROCESSO APROVADO ("Aprovo"); AÇÃO 1 "PARADO" FEITA, ESPERANDO O "SIM".**
+**▶▶ ONDE PARAMOS (2026-12-16, fim da noite): AÇÃO 1 "PARADO" APROVADA (vídeo `art/out/arena/parado_antes_agora.mp4`);
+AÇÃO 2 "CORRIDA" NO JOGO, PRANCHA `art/out/arena/corrida_conferencia.png` ESPERANDO O "SIM".**
+- Corrida (`capivara_rig.gd: _corre, _chave` + `capivara_rig.json › corrida, virada, poses freia/vira, molas
+  corrida/vira/freia/marreta`): 4 chaves por passo (contato, recebe, empurra, voo; curva Catmull-Rom), cabeça 2 t e
+  marreta 3 t atrasadas, mão solta em arco em volta do ombro, arranque pela aceleração (inclina e abaixa), freada
+  (corpo para trás, marreta sobe), virada (vira no tick do botão, "papel girando" 0,55→0,8→0,95 de largura, ainda
+  escorrega; segue em "vira" até arrancar). Marreta fora do golpe numa mola lenta (pesada) e, trocando de lado, passa
+  por cima do ombro e atrás da cabeça (`gira_longe`). Demo: `--arena-demo=corrida`. Sem clipes de referência do
+  usuário: estudo pelos princípios clássicos do ciclo de corrida (contato, recebe, passa, empurra).
+- **Próximo:** com o "sim", vídeo da corrida com os botões na tela; depois ação 3 (pulo, pulo duplo, queda, pouso).
+
+**Antes (2026-12-16, noite, mais tarde): PROCESSO APROVADO ("Aprovo"); AÇÃO 1 "PARADO" FEITA.**
 - Esqueleto mais rico (`art/src/personagens/capivara_partes.py`): cabeça sem capacete (uma por cara, + `meio`/`fecha`
   para piscar), capacete, 2 orelhas, tronco dobrado em 9 passos (`tronco_<i>`, −12° a +20°). `visual.py`: `chapeu_C(...,
   orelhas=False)`, `orelha_C`, `ORELHAS_C`.
