@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // Borda de adesivo do design C (art/src/personagens/visual.py: filtro "adesivo") por cima do bicho INTEIRO montado em
 // partes (game/arena/capivara_rig.gd, num CanvasGroup): borda creme de 'raio' px e sombra de tinta deslocada.
-// efeito e clarao: os mesmos de bicho.gdshader (quem apanha: 1 = silhueta de tinta, 2 = desbotado).
+// efeito e clarao: os mesmos de bicho.gdshader (quem apanha: 1 = silhueta de tinta, 2 = desbotado). eco e opac: esquiva.
 render_mode unshaded;
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
 uniform float raio = 2.0;            // px de tela
@@ -9,6 +9,8 @@ uniform vec2 sombra = vec2(0.5, 1.6);  // px de tela
 uniform float sombra_op = 0.25;
 uniform int efeito = 0;
 uniform float clarao = 0.0;
+uniform vec4 eco = vec4(0.0);        // eco da esquiva: o bicho inteiro nesta cor (alfa > 0 liga)
+uniform float opac = 1.0;            // transparência do todo (corpo protegido na esquiva, eco sumindo)
 const vec3 INK = vec3(0.1647, 0.1020, 0.1804);
 const vec3 CREME = vec3(1.0, 0.98, 0.94);
 
@@ -37,11 +39,14 @@ void fragment() {
 		rgb = mix(vec3(l), rgb, 0.35) * 0.8 + 0.2;
 	}
 	rgb = mix(rgb, CREME, clarao);
+	if (eco.a > 0.0) {
+		rgb = eco.rgb;
+	}
 	float borda = dilata(SCREEN_UV, px);
 	float som = dilata(SCREEN_UV - sombra * px, px) * sombra_op;
 	// por cima: corpo sobre a borda sobre a sombra
 	vec4 o = vec4(INK, som);
 	o = vec4(mix(o.rgb, CREME, borda), borda + o.a * (1.0 - borda));
 	o = vec4(mix(o.rgb, rgb, c.a), c.a + o.a * (1.0 - c.a));
-	COLOR = o;
+	COLOR = vec4(o.rgb, o.a * opac);
 }

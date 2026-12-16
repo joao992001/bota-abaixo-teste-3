@@ -56,6 +56,12 @@ var _vira_t := 99                   # ticks desde que virou de lado (o recorte d
 var _pose_nome := ""                # nome da pose deste tick (vai para a folha da conferência)
 var _ultima := ""                   # pose do tick anterior
 var _vy_hist: Array[float] = []     # vy dos últimos ticks (o mais novo primeiro): cabeça e marreta seguem o vy de antes
+var _tela: Node2D                   # onde as peças estão sendo desenhadas (o corpo ou um eco da esquiva)
+var _ecos: Array = []               # [CanvasGroup, Node2D] de cada eco da esquiva (o 1º é desenhado embaixo)
+var _eco_snap: Array = []           # retratos do corpo deixados na esquiva (o mais novo primeiro)
+var _esq_tick := -99                # último tick desenhado em esquiva (para saber quando uma começa)
+var _esq_ini := 0                   # tick em que a esquiva atual começou
+var _esq_atras := false             # a esquiva começou com a marreta atrás (correndo): fica no ombro
 var _decola_t := 99                 # ticks desde que saiu do chão pulando
 
 static func cfg() -> Dictionary:
@@ -75,6 +81,19 @@ func configura(n: int) -> void:
 	_fundo = Node2D.new()
 	_fundo.draw.connect(_desenha_rastro)
 	add_child(_fundo)
+	for i in int(cfg()["esquiva"]["eco"]["max"]):     # ecos da esquiva: atrás do corpo, cada um uma silhueta na cor
+		var cg := CanvasGroup.new()
+		cg.fit_margin = 16.0
+		cg.clear_margin = 16.0
+		var me := ShaderMaterial.new()
+		me.shader = preload("res://arena/adesivo.gdshader")
+		cg.material = me
+		var nd := Node2D.new()
+		nd.draw.connect(_desenha_eco.bind(i))
+		cg.add_child(nd)
+		cg.visible = false
+		add_child(cg)
+		_ecos.append([cg, nd])
 	_grupo = CanvasGroup.new()
 	_grupo.fit_margin = 16.0
 	_grupo.clear_margin = 16.0
@@ -175,6 +194,8 @@ func atualiza(f: ArenaLutador) -> void:
 	var correndo := false
 	var spin_alvo := 0.0
 	var em_golpe := false
+	# logo depois da esquiva o resto do deslize não é virada nem freada de corrida (fica parado ou já corre)
+	var pos_esq := f.esq_t <= 0 and f.tick - _esq_tick <= int(c["esquiva"]["depois_ticks"])
 	var g := f.golpe_atual() if (f.golpe != "" or not f.esp.is_empty()) else ""
 	if g != "":
 		var botao := String(f.golpes.get(g, {}).get("botao", "leve"))
@@ -201,7 +222,7 @@ func atualiza(f: ArenaLutador) -> void:
 		a = _alvo_pose("encolhe")
 		spin_alvo = -f.giro * (1.0 if f.vx * f.face < 0.0 else -1.0)
 	elif f.esq_t > 0:
-		a = _alvo_pose("esquiva_ar" if not f.no_chao else ("esquiva_tras" if f.esq_dir * f.face < 0.0 else "esquiva"))
+		a = _esquiva(f, c["esquiva"], sl)
 		m = molas["esquiva"]
 	elif not f.no_chao:
 		if _no_chao and f.vy < -100.0:
@@ -226,12 +247,13 @@ func atualiza(f: ArenaLutador) -> void:
 				a[ch] = b[ch]
 	elif f.pouso > 0 or f.pouso_vis > 0:
 		a = _alvo_pose("pouso")
-	elif f.vx * float(f.face) < -float(cr["minimo_vx"]) or (_ultima == "vira" and absf(f.vx) <= float(cr["minimo_vx"])):
+	elif not pos_esq and (f.vx * float(f.face) < -float(cr["minimo_vx"]) or (_ultima == "vira" and \
+			absf(f.vx) <= float(cr["minimo_vx"]) and acc_x > 0.0)):
 		# virou correndo: já olha para o outro lado e ainda escorrega (e segue na virada até arrancar)
 		a = _alvo_pose("vira")
 		m = molas["vira"]
-	elif absf(f.vx) > float(cr["minimo_vx"]):
-		if _acc_s < -float(cr["freia_acc"]):                 # soltou: o corpo vai para trás, o pé da frente finca
+	elif absf(f.vx) > float(cr["minimo_vx"]) and not (pos_esq and (acc_x < 0.0 or f.vx * float(f.face) < 0.0)):
+		if not pos_esq and _acc_s < -float(cr["freia_acc"]):  # soltou: o corpo vai para trás, o pé da frente finca
 			a = _alvo_pose("freia")
 			m = molas["freia"]
 		else:
@@ -292,6 +314,7 @@ func atualiza(f: ArenaLutador) -> void:
 		spin = lerpf(wrapf(spin, -180.0, 180.0), 0.0, 0.5) if absf(spin) > 0.5 else 0.0
 	if f.silhueta() and idade < 2:
 		scale *= Vector2(1.08, 0.88)
+	_ecos_tick(f, c["esquiva"], mat)
 	# rastro da marreta no golpe
 	var rr: Dictionary = c["rastro"]
 	if em_golpe:
@@ -486,6 +509,80 @@ func _corre(a: Dictionary, f: ArenaLutador, cr: Dictionary) -> void:
 
 ## Pose no ar pela velocidade vertical (chaves_ar: [vy, pose], do mais para cima ao mais para baixo): sobe esticada,
 ## encolhe no alto, abre as pernas caindo. Pulo curto passa pelas mesmas chaves mais depressa.
+## Esquiva (ação 4): 3 tempos — arranca (já no tick do botão), desliza (protegido) e freia (últimos ticks, já sem
+## proteção). No chão: frente, trás ou no lugar; no ar a pose vem da direção (mistura cima, frente, baixo e trás) e o
+## último tempo volta para a pose do ar. Se a marreta já estava atrás (correndo), ela fica no ombro.
+func _esquiva(f: ArenaLutador, es: Dictionary, sl: Dictionary) -> Dictionary:
+	if _esq_tick != f.tick - 1:
+		_esq_ini = f.tick
+		_esq_atras = cos(deg_to_rad(float(p["ta"]))) < -0.3
+	_esq_tick = f.tick
+	var fase := 1
+	if f.tick - _esq_ini < int(es["arranca_ticks"]):
+		fase = 0
+	elif f.esq_t <= int(es["freia_ticks"]):
+		fase = 2
+	if f.no_chao:
+		var tipo := "lugar" if absf(f.esq_dir) < 0.01 else ("tras" if f.esq_dir * float(f.face) < 0.0 else "frente")
+		var a := _alvo_pose(String(es[tipo][fase]))
+		if _esq_atras and es.has("atras_" + tipo):
+			var t: Array = es["atras_" + tipo][fase]
+			a["tx"] = float(t[0])
+			a["ty"] = float(t[1])
+			a["ta"] = float(t[2])
+			a["_tool_back"] = true
+		return a
+	if fase == 2:
+		return _no_ar(f.vy, sl)
+	var ar: Dictionary = es["ar"]
+	var d := Vector2(f.esq_dir * float(f.face), f.esq_dy)
+	if d.length() < 0.1:
+		return _alvo_pose(String(ar["lugar"]))
+	var ang := rad_to_deg(d.angle())                    # 0 frente, 90 baixo, ±180 trás, −90 cima
+	var marcas := [[-180.0, "tras"], [-90.0, "cima"], [0.0, "frente"], [90.0, "baixo"], [180.0, "tras"]]
+	for i in 4:
+		var a1 := float(marcas[i + 1][0])
+		if ang <= a1 + 0.001:
+			var a0 := float(marcas[i][0])
+			var w := clampf((ang - a0) / (a1 - a0), 0.0, 1.0)
+			var mi := _mistura(_alvo_pose(String(ar[marcas[i][1]])), _alvo_pose(String(ar[marcas[i + 1][1]])), w)
+			_pose_nome = String(ar[marcas[i + int(w >= 0.5)][1]])
+			return mi
+	return _alvo_pose(String(ar["frente"]))
+
+## Ecos da esquiva: enquanto protegido, a cada 'cada' ticks fica um retrato do corpo na cor do jogador, que some em
+## 'vida' ticks; o corpo fica um pouco transparente só enquanto está protegido (quando volta inteiro, já pode apanhar).
+func _ecos_tick(f: ArenaLutador, es: Dictionary, mat: ShaderMaterial) -> void:
+	var ec: Dictionary = es["eco"]
+	var ctl: Dictionary = Data.ctrl["esquiva"]
+	var esq0 := int(round((float(ctl["duracao"]) - float(ctl["protecao"])) * 60.0))
+	var protegido := f.esq_t > esq0
+	for s in _eco_snap:
+		s["idade"] = int(s["idade"]) + 1
+	_eco_snap = _eco_snap.filter(func(s: Dictionary) -> bool: return int(s["idade"]) < int(ec["vida"]))
+	if protegido and (f.tick - _esq_ini) % int(ec["cada"]) == 0:
+		_eco_snap.push_front({"o": _monta(), "fl": flags.duplicate(), "tr": _tronco_nome(), "idade": 0,
+			"xf": global_transform * _corpo_xf()})
+		while _eco_snap.size() > _ecos.size():
+			_eco_snap.pop_back()
+	mat.set_shader_parameter("opac", float(es["protegido_opacidade"]) if protegido else 1.0)
+	var cor: Color = Data.COLORS[cor_idx % Data.COLORS.size()]
+	var inv := global_transform.affine_inverse()
+	for i in _ecos.size():
+		var j := _ecos.size() - 1 - i
+		var cg: CanvasGroup = _ecos[i][0]
+		cg.visible = j < _eco_snap.size()
+		if not cg.visible:
+			continue
+		var s: Dictionary = _eco_snap[j]
+		cg.transform = inv * (s["xf"] as Transform2D)
+		var me := cg.material as ShaderMaterial
+		me.set_shader_parameter("eco", Color(cor, 1.0))
+		me.set_shader_parameter("opac", float(ec["opacidade"]) * (1.0 - float(s["idade"]) / float(ec["vida"])))
+		me.set_shader_parameter("raio", mat.get_shader_parameter("raio"))
+		me.set_shader_parameter("sombra_op", 0.0)
+		(_ecos[i][1] as Node2D).queue_redraw()
+
 func _no_ar(vy: float, sl: Dictionary) -> Dictionary:
 	var ks: Array = sl["chaves_ar"]
 	if vy <= float(ks[0][0]):
@@ -652,9 +749,9 @@ func _tex(nome: String) -> Texture2D:
 func _peca(nome: String, pos: Vector2, ang: float, esc := Vector2.ONE) -> void:
 	var e := float(_pc["escala"])
 	var org: Array = _pc["origem"][nome]
-	_corpo.draw_set_transform(pos, ang, esc / e)
-	_corpo.draw_texture(_tex(nome), Vector2(float(org[0]), float(org[1])) * e)
-	_corpo.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_tela.draw_set_transform(pos, ang, esc / e)
+	_tela.draw_texture(_tex(nome), Vector2(float(org[0]), float(org[1])) * e)
+	_tela.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## Membro em curva (capivara.py: tube_pts), em pedaços convexos: volume de papel = sombra inteira e, por cima, o tom
 ## claro um pouco mais fino, puxado para a luz.
@@ -675,9 +772,9 @@ func _tubo(p0: Vector2, p1: Vector2, p2: Vector2, w0: float, w1: float, cor: Col
 			var wa: float = pts[i][1] * enc
 			var wb: float = pts[i + 1][1] * enc
 			var nrm := (b - a).orthogonal().normalized()
-			_corpo.draw_colored_polygon(PackedVector2Array([a + nrm * wa, b + nrm * wb, b - nrm * wb, a - nrm * wa]), col)
+			_tela.draw_colored_polygon(PackedVector2Array([a + nrm * wa, b + nrm * wb, b - nrm * wb, a - nrm * wa]), col)
 		for i in n + 1:
-			_corpo.draw_circle(pts[i][0] + des, pts[i][1] * enc, col)
+			_tela.draw_circle(pts[i][0] + des, pts[i][1] * enc, col)
 
 func _sombra_no_tronco(pts: PackedVector2Array, des: Vector2, op: float, tronco: PackedVector2Array) -> void:
 	var moved := PackedVector2Array()
@@ -687,16 +784,34 @@ func _sombra_no_tronco(pts: PackedVector2Array, des: Vector2, op: float, tronco:
 	cor.a = op
 	for poly in Geometry2D.intersect_polygons(moved, tronco):
 		if Geometry2D.triangulate_polygon(poly).size() > 0:
-			_corpo.draw_colored_polygon(poly, cor)
+			_tela.draw_colored_polygon(poly, cor)
 
 func _desenha() -> void:
 	if _pc.is_empty() or p.is_empty():
 		return
+	var x := _corpo_xf()
+	_corpo.position = x.origin
+	_corpo.rotation = x.get_rotation()
+	_tela = _corpo
+	_pinta(_monta(), flags, _tronco_nome())
+
+## Giro do corpo (cambalhota) em volta do centro de giro.
+func _corpo_xf() -> Transform2D:
 	var cc := _centro_giro()
 	var r := deg_to_rad(spin)
-	_corpo.position = cc - cc.rotated(r)
-	_corpo.rotation = r
-	var o := _monta()
+	return Transform2D(r, cc - cc.rotated(r))
+
+func _desenha_eco(i: int) -> void:
+	var j := _ecos.size() - 1 - i                  # o eco desenhado mais embaixo é o mais velho
+	if j >= _eco_snap.size() or _pc.is_empty():
+		return
+	var s: Dictionary = _eco_snap[j]
+	_tela = _ecos[i][1]
+	_pinta(s["o"], s["fl"], s["tr"])
+	_tela = _corpo
+
+## Desenha as peças montadas (o) em _tela, com os sinais fl (cara, marreta atrás...) e o tronco tr.
+func _pinta(o: Dictionary, fl: Dictionary, tr: String) -> void:
 	var pelo: Dictionary = _pc["pelo"]
 	var rig: Dictionary = _pc["rig"]
 	var arm: Array = rig["arm"]
@@ -716,13 +831,13 @@ func _desenha() -> void:
 		var pe: Array = o["perna_" + lado]
 		_tubo(pe[0], pe[1], pe[2], float(leg[2]), float(leg[3]), cf if lado == "f" else cb, cfs if lado == "f" else cbs)
 		_peca("bota_" + lado, pe[2], pe[3])
-	if flags["tool_back"]:
+	if fl["tool_back"]:
 		marreta.call()
 		mao.call("b")
 	braco.call("b")
 	perna.call("b")
 	var tronco: PackedVector2Array = _suave(o["tronco_pts"])
-	_peca(_tronco_nome(), o["hip"], o["lean"], Vector2(o["sx"], o["sy"]))
+	_peca(tr, o["hip"], o["lean"], Vector2(o["sx"], o["sy"]))
 	# recorte de papel: cabeça e braço da frente jogam sombra no tronco
 	var hc: Array = o["cabeca"]
 	var hp := PackedVector2Array()
@@ -730,11 +845,11 @@ func _desenha() -> void:
 		hp.append(hc[0] + Vector2(float(q[0]), float(q[1])).rotated(hc[1]))
 	_sombra_no_tronco(hp, Vector2(-1.0, 2.6), 0.3, tronco)
 	perna.call("f")
-	_peca("cabeca_" + String(flags["face"]), hc[0], hc[1])
+	_peca("cabeca_" + String(fl["face"]), hc[0], hc[1])
 	_peca("capacete", o["capacete"][0], o["capacete"][1])
 	_peca("orelha_b", o["orelha_b"][0], o["orelha_b"][1])
 	_peca("orelha_f", o["orelha_f"][0], o["orelha_f"][1])
-	if not flags["tool_back"]:
+	if not fl["tool_back"]:
 		marreta.call()
 		mao.call("b")
 	braco.call("f")

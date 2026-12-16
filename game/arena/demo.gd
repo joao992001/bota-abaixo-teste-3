@@ -97,6 +97,22 @@ const PULO := {
 	],
 }
 
+## Demonstração da esquiva (processo do movimento, ação 4): -- --arena-demo=esquiva. No chão: para a frente, para trás,
+## no lugar; no ar: para a frente, para cima, para baixo e para a frente, para trás; correndo e esquivando para a frente.
+const ESQUIVA := {
+	"dur": 620,
+	"perto": true, "zoom_fixo": 2.4,
+	"lutadores": [{"bicho": "capivara", "x": -150.0, "face": 1, "dano": 0.0}],
+	"roteiro": [
+		[	[40, 41, {"esquiva": true, "x": 1}], [100, 101, {"esquiva": true, "x": -1}], [160, 161, {"esquiva": true}],
+			[220, 232, {"pulo": true}], [242, 243, {"esquiva": true, "x": 1}],
+			[310, 313, {"pulo": true}], [318, 319, {"esquiva": true, "y": -1}],
+			[380, 392, {"pulo": true}], [400, 401, {"esquiva": true, "x": 1, "y": 1}],
+			[450, 462, {"pulo": true}], [470, 471, {"esquiva": true, "x": -1}],
+			[520, 590, {"x": 1}], [548, 549, {"esquiva": true, "x": 1}]],
+	],
+}
+
 static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r in (cena["roteiro"] if not cena.is_empty() else ROTEIRO):

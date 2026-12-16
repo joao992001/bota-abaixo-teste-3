@@ -4,13 +4,24 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 madrugada (ARENA DE TESTE: parado e corrida APROVADOS; ação 3 "pulo" feita, esperando aprovação)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 madrugada (ARENA DE TESTE: parado, corrida e pulo APROVADOS; ação 4 "esquiva" feita, esperando aprovação)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**▶▶ ONDE PARAMOS (2026-12-16, madrugada): AÇÕES 1 "PARADO" E 2 "CORRIDA" APROVADAS (vídeos `parado_antes_agora.mp4`,
-`corrida_botoes.mp4` em `art/out/arena/`); AÇÃO 3 "PULO" NO JOGO, PRANCHA `art/out/arena/pulo_conferencia.png` ESPERANDO O "SIM".**
+**▶▶ ONDE PARAMOS (2026-12-16, madrugada): AÇÕES 1–3 (PARADO, CORRIDA, PULO) APROVADAS (vídeos `parado_antes_agora.mp4`,
+`corrida_botoes.mp4`, `pulo_botoes.mp4` em `art/out/arena/`); AÇÃO 4 "ESQUIVA" NO JOGO, PRANCHA
+`art/out/arena/esquiva_conferencia.png` ESPERANDO O "SIM".**
+- Esquiva (`capivara_rig.gd: _esquiva, _ecos_tick, _pinta, _desenha_eco` + `capivara_rig.json › esquiva` e poses
+  `esq_*`): 3 tempos (arranca no tick do botão, desliza, freia nos 2 últimos ticks, já sem proteção). No chão: frente,
+  trás, no lugar (abaixa atrás da marreta); correndo, a marreta fica no ombro (`atras_<tipo>`). No ar: pose pela direção
+  (mistura cima/frente/baixo/trás). Proteção visível: corpo a 72% e ecos na cor do jogador (`adesivo.gdshader`: `eco`,
+  `opac`) só enquanto protegido. Logo depois da esquiva (`depois_ticks`) não entra virada nem freada de corrida
+  (corrige o boneco preso na pose "vira" depois da esquiva para trás). Demo: `--arena-demo=esquiva`.
+- Erro antigo (já existia, só sem `--partes`): `lutador.gd:1030` procura o quadro 'q46' que não existe; testes passam.
+- **Próximo:** com o "sim", vídeo da esquiva com os botões; depois ação 5 (3 leves: Cutucão → Batida → Revés, chão e ar).
+
+**Antes (2026-12-16, madrugada): AÇÃO 3 "PULO" FEITA (aprovada depois com vídeo).**
 - Pulo (`capivara_rig.gd`, ramo "no ar" + `_no_ar` + `_vy_hist` + `_decola_t`; `capivara_rig.json › salto` e poses
   decola, sobe, apice, cai, queda, chute): a pose no ar sai da velocidade vertical (`salto.chaves_ar`, misturadas);
   cabeça e marreta seguem o vy de 3 ticks antes; 3 ticks de "decola" ao sair do chão. A marreta pesada pendura embaixo
@@ -18,7 +29,6 @@ permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", v
   Pulo no ar: 2 ticks de "chute" e depois a cambalhota. Demo: `--arena-demo=pulo` (pulo alto, curto, no ar, correndo).
   Antes eram 2 poses no ar; a marreta sumia atrás da cabeça em 11 ticks (agora 2, no começo da cambalhota).
 - `tools/folha_movimento.py`: barras contam os pés no ar; piscada = cara "meio"; texto do "antes" quebra a linha.
-- **Próximo:** com o "sim", vídeo do pulo com os botões na tela; depois ação 4 (esquiva: no chão, para trás, no ar).
 
 **Antes (2026-12-16, fim da noite): AÇÃO 2 "CORRIDA" FEITA (aprovada depois com vídeo dos botões).**
 - Corrida (`capivara_rig.gd: _corre, _chave` + `capivara_rig.json › corrida, virada, poses freia/vira, molas
