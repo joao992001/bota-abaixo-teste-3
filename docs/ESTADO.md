@@ -4,12 +4,14 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 (ARENA DE TESTE: pacote de combate D2–D9; capivara em partes no F7, esperando o usuário)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 noite (ARENA DE TESTE: processo do movimento em revisão, esperando o usuário)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**▶▶ ONDE PARAMOS (2026-12-14, noite): executando o PLANO DE JOGABILIDADE** (`docs/revisoes/plano_jogabilidade.md`;
+**▶▶ ONDE PARAMOS (2026-12-16, noite): PROCESSO DO MOVIMENTO EM REVISÃO.** O usuário viu os quadros do vídeo da animação e disse que não houve grande melhora: pouca movimentação, pouca fluidez, controle pouco integrado, nada orgânico como Brawlhalla/SF; "antes de sair mudando tudo, entender qual é o processo". Diagnóstico tick a tick: `art/out/arena/diagnostico_movimento.png`. Proposta: `docs/revisoes/processo_movimento.md` (personagem em PARTES + "ciclo do movimento": referência do corpo → esqueleto mais rico → chaves feitas para o tempo do golpe, aprovadas em prancha → camadas automáticas → conferência automática → vídeo lado a lado com os botões na tela). Fatia: só a capivara, 7 ações. **Esperando:** "sim" ao caminho + 3 a 6 clipes de referência do usuário. Até lá não mexer no jogo nem passar para outro bicho.
+
+**Antes (2026-12-14 a 16): executando o PLANO DE JOGABILIDADE** (`docs/revisoes/plano_jogabilidade.md`;
 o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bonita, mas ruim de jogar"; diagnóstico em
 `docs/revisoes/relatorio_jogabilidade_arena.md`. Regra: J0, J1 e a refatoração J2 estão aprovadas; cada decisão D1–D9
 é perguntada na etapa dela, uma por relatório, e só entra com "sim".
@@ -50,8 +52,7 @@ o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bon
   Só o desenho: caixas e tempos iguais. Demo de câmera presa: `--arena-demo=anim [--partes]`. Vídeo de 3 lados
   (antes · hoje · em partes) mandado ao usuário. **Esperando:** ele jogar e dizer se a capivara em partes é o
   caminho (se sim: golpes com poses próprias, os outros bichos em partes, e o J9 vira isso).
-- **Perguntado ao usuário: D2** (J4: corpos se atravessam). Depois J5 (D6, D7) → J6 (D8) → J7 (D9) → J8 → J9 → J10.
-  O tamanduá pode entrar agora que a J2 acabou (golpes dele com janelas desde o começo).
+- (Linha antiga "Perguntado ao usuário: D2" removida em 2026-12-16: a D2 foi feita no pacote de combate.) Faltam do plano J8, J9 e J10; a J9 agora segue `processo_movimento.md`.
 
 **⚠ LEIA PRIMEIRO (2026-12-14): um CHAT PARALELO trabalhou aqui** (vídeo do tamanduá e arena de teste, etapas 1 e 2) e guardou outros trabalhos do usuário. Tudo está em `docs/RETOMADA_2026-12-14_chat_paralelo.md`: o que foi feito, o que não refazer, pendências e perguntas. O repositório `joao992001/bota-abaixo` não existe mais.
 
