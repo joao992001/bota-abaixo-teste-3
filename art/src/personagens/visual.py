@@ -41,7 +41,7 @@ GALHO, GALHO_D = "#9a6438", "#6e4325"
 def _sobrancelha(x, y, L, expr, w):
     """y = altura da sobrancelha. Frente (+x) é o lado do focinho: na raiva desce, na preocupação sobe."""
     a, b, arco = {   # (desvio de trás, desvio da frente, arco)
-        "normal": (-0.2, 0.5, -0.4), "esforco": (-1.8, 1.9, 0.0), "forca": (-1.8, 1.9, 0.0), "grito": (-2.2, 2.1, 0.0),
+        "normal": (-0.2, 0.5, -0.4), "meio": (-0.2, 0.5, -0.4), "fecha": (-0.2, 0.7, -0.4), "esforco": (-1.8, 1.9, 0.0), "forca": (-1.8, 1.9, 0.0), "grito": (-2.2, 2.1, 0.0),
         "brilho": (-1.9, 2.0, 0.0), "preso": (-1.4, 1.6, 0.0), "susto": (-2.6, -3.0, -1.6), "apanha": (1.2, -2.2, 0.0),
         "segura": (1.0, -1.6, 0.0), "negado": (1.0, -1.8, 0.0), "esquiva": (0.4, -1.4, 0.0), "tonto": (0.6, -1.0, 0.0),
         "satisfeito": (-0.8, -0.6, -1.0), "vitoria": (-1.6, -1.6, -1.4), "piscar": (-0.6, -0.6, -0.8),
@@ -65,8 +65,8 @@ def _olho(expr, look, x, y, rx, ry, pr, calmo, w_sobr, tipo="branco"):
         s = rx / 5.6
         out += (f'<g transform="translate({x},{y}) scale({s:.2f})"><path d="M0,0 m-0.6,0 a0.8,0.8 0 1 1 1.6,0 a2,2 0 1 1 -3.4,0 '
                 f'a3.4,3.4 0 1 1 6.4,0 a4.4,4.4 0 1 1 -8.6,0" stroke="{INK}" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>')
-    elif expr_o in ("piscar", "vitoria"):
-        q = 2.2 if expr_o == "piscar" else -ry * 0.9
+    elif expr_o in ("piscar", "vitoria", "fecha"):          # fecha = a piscada do parado (sobrancelha não muda)
+        q = {"piscar": 2.2, "fecha": 1.4}.get(expr_o, -ry * 0.9)
         out += (f'<path d="M{x - rx * 0.85},{y + 1} q{rx * 0.85},{q} {rx * 1.7},0" stroke="{INK}" stroke-width="1.8" '
                 f'fill="none" stroke-linecap="round"/>')
     elif expr_o == "eliminado":
@@ -95,7 +95,7 @@ def _olho(expr, look, x, y, rx, ry, pr, calmo, w_sobr, tipo="branco"):
                     f'<circle cx="{px - p * 0.35:.2f}" cy="{py - p * 0.55:.2f}" r="{p * 0.36:.2f}" fill="#ffffff"/>')
             if expr_o == "brilho":
                 out += C.fx_draw([("brilho", px + 0.6, py - 0.6, rx * 0.65)])
-            lid = {"normal": calmo, "esquiva": 0.55, "negado": 0.5, "esforco": 0.42, "forca": 0.42, "preso": 0.42,
+            lid = {"normal": calmo, "meio": 0.62, "esquiva": 0.55, "negado": 0.5, "esforco": 0.42, "forca": 0.42, "preso": 0.42,
                    "brilho": 0.36}.get(expr_o, 0.0)
             if lid:
                 ly = y - ry + 2 * ry * lid
@@ -159,8 +159,18 @@ def oculos_B(col, hdy, expr, ear=0.0):
     return out + "</g>"
 
 
-def chapeu_C(col, hdy, expr, ear=0.0):
-    """Capacete redondo com as duas orelhas saindo por furos em cima."""
+ORELHAS_C = ((-10.5, -27.6, -24, True), (-3.4, -30.6, 6, False))   # furo (x, y), ângulo e se é a de trás
+GIRO_CHAPEU_C = (-5, 0, -14)                                         # o capacete gira -5° sobre (0, -14) da cabeça
+
+
+def orelha_C(far):
+    """Uma orelha do design C, com a origem no furo do capacete (a parte em partes gira a orelha no jogo)."""
+    return (C.S(ellipse_d(0, -3.6, 4.0, 5.0), C.FUR_BS if far else C.FUR, (-5, -10, 5, 2), k=0.45, dark=C.FUR_D)
+            + f'<ellipse cx="0.6" cy="-3.4" rx="1.9" ry="3.0" fill="{shade(C.FUR_D, -0.3)}"/>')
+
+
+def chapeu_C(col, hdy, expr, ear=0.0, orelhas=True):
+    """Capacete redondo com as duas orelhas saindo por furos em cima (orelhas=False: só o capacete com os furos)."""
     hcd = shade(col, -0.3)
     out = f'<g transform="translate(0,{hdy:.2f}) rotate(-5 0 -14)">'
     dome = [(-18.5, -12.4), (-17.6, -22), (-10, -30.4), (3, -32.2), (14, -27.4), (19.4, -16.4), (19, -12.4), (0, -11.4)]
@@ -169,12 +179,12 @@ def chapeu_C(col, hdy, expr, ear=0.0):
     out += C.S(C.smooth([(-21, -14.4), (8, -15.4), (26, -13.6), (26.4, -11.0), (8, -11.2), (-21, -11.0)]), hcd,
                (-22, -17, 28, -9), k=0.45)
     out += f'<path d="M7,-30 Q14,-25.6 15.6,-18" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.6"/>'
-    for ex, ey, a, far in ((-10.5, -27.6, -24, True), (-3.4, -30.6, 6, False)):    # furo + orelha (a de trás mais escura)
+    for ex, ey, a, far in ORELHAS_C:               # furo + orelha (a de trás mais escura)
         out += f'<ellipse cx="{ex}" cy="{ey + 0.6}" rx="4.2" ry="1.5" fill="{shade(col, -0.5)}"/>'
+        if not orelhas:
+            continue
         a += ear * (0.55 if far else 0.7)          # as orelhas balançam atrasadas (corrida, pulo, pancada)
-        out += (f'<g transform="translate({ex},{ey}) rotate({a:.1f})">'
-                + C.S(ellipse_d(0, -3.6, 4.0, 5.0), C.FUR_BS if far else C.FUR, (-5, -10, 5, 2), k=0.45, dark=C.FUR_D)
-                + f'<ellipse cx="0.6" cy="-3.4" rx="1.9" ry="3.0" fill="{shade(C.FUR_D, -0.3)}"/></g>')
+        out += f'<g transform="translate({ex},{ey}) rotate({a:.1f})">' + orelha_C(far) + '</g>'
     return out + "</g>"
 
 

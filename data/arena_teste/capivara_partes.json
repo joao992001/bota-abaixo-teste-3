@@ -1,5 +1,5 @@
 {
- "nota": "Gerado por art/src/personagens/capivara_partes.py. origem = canto de cima à esquerda da imagem em px de jogo, a partir da origem da peça (tronco: quadril; cabeça: centro; marreta: pegada da frente; luva: punho; bota: tornozelo). Imagens em 'escala'×. Medidas do esqueleto e pelo: capivara.py.",
+ "nota": "Gerado por art/src/personagens/capivara_partes.py. origem = canto de cima à esquerda da imagem em px de jogo, a partir da origem da peça (tronco e tronco_<i>: quadril; cabeça e capacete: centro da cabeça; orelha: furo do capacete; marreta: pegada da frente; luva: punho; bota: tornozelo). tronco_<i> = tronco dobrado curvas[i] graus (capivara.curva_fn, giro sobre curva_piv). Orelhas: [x, y, ângulo, de trás] no capacete, que gira giro_chapeu = [graus, x, y] na cabeça. Imagens em 'escala'×. Medidas do esqueleto e pelo: capivara.py.",
  "escala": 3,
  "origem": {
   "tronco": [
@@ -10,36 +10,92 @@
    -20.0,
    -17.0
   ],
+  "tronco_0": [
+   -17.33,
+   -31.33
+  ],
+  "tronco_1": [
+   -17.0,
+   -31.33
+  ],
+  "tronco_2": [
+   -16.67,
+   -31.33
+  ],
+  "tronco_3": [
+   -16.33,
+   -31.33
+  ],
+  "tronco_4": [
+   -16.33,
+   -31.0
+  ],
+  "tronco_5": [
+   -16.33,
+   -31.0
+  ],
+  "tronco_6": [
+   -16.0,
+   -31.0
+  ],
+  "tronco_7": [
+   -16.0,
+   -31.0
+  ],
+  "tronco_8": [
+   -16.33,
+   -30.67
+  ],
   "cabeca_normal": [
-   -24.67,
-   -39.0
+   -20.33,
+   -20.0
+  ],
+  "cabeca_meio": [
+   -20.33,
+   -20.0
+  ],
+  "cabeca_fecha": [
+   -20.33,
+   -20.0
   ],
   "cabeca_esforco": [
-   -24.67,
-   -39.0
+   -20.33,
+   -20.0
   ],
   "cabeca_forca": [
-   -24.67,
-   -39.0
+   -20.33,
+   -20.0
   ],
   "cabeca_grito": [
-   -24.67,
-   -39.0
+   -20.33,
+   -20.33
   ],
   "cabeca_esquiva": [
-   -24.67,
-   -39.0
+   -20.33,
+   -20.0
   ],
   "cabeca_susto": [
-   -24.67,
-   -39.0
+   -20.33,
+   -24.33
   ],
   "cabeca_apanha": [
+   -20.33,
+   -20.33
+  ],
+  "capacete": [
    -24.67,
-   -39.0
+   -32.67
+  ],
+  "orelha_b": [
+   -4.0,
+   -8.67
+  ],
+  "orelha_f": [
+   -4.0,
+   -8.67
   ],
   "luva_f": [
-   -9.67,
+   -10.0,
    -4.67
   ],
   "luva_b": [
@@ -57,6 +113,8 @@
  },
  "caras": [
   "normal",
+  "meio",
+  "fecha",
   "esforco",
   "forca",
   "grito",
@@ -113,6 +171,40 @@
    -9,
    0
   ]
+ ],
+ "curvas": [
+  -12,
+  -8,
+  -4,
+  0,
+  4,
+  8,
+  12,
+  16,
+  20
+ ],
+ "curva_piv": [
+  0.0,
+  -9.0
+ ],
+ "orelhas": [
+  [
+   -10.5,
+   -27.6,
+   -24,
+   true
+  ],
+  [
+   -3.4,
+   -30.6,
+   6,
+   false
+  ]
+ ],
+ "giro_chapeu": [
+  -5,
+  0,
+  -14
  ],
  "tronco": [
   [

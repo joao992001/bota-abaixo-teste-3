@@ -5,14 +5,21 @@ extends Node2D
 ## a mesma conta do desenho (capivara.py: ik + tube_pts), com joelho e cotovelo. Cada número da pose vai até a pose-alvo
 ## por uma mola: nada pula de um desenho para outro. Só o desenho: caixas, tempos e controle são os mesmos dos quadros.
 ## Números e poses em data/arena_teste/capivara_rig.json. F7 na arena liga e desliga.
+## 2026-12-16 (processo do movimento aprovado, docs/revisoes/processo_movimento.md): esqueleto mais rico — tronco que
+## dobra na cintura (bend), capacete e 2 orelhas soltos com mola (reagem à aceleração da cabeça), piscada — e as
+## camadas automáticas da capivara parada (respiração, peso de um pé para o outro, orelha que treme). --folha=ARQ
+## grava as partes a cada tick para a conferência (tools/folha_movimento.py).
 
 static var ligado := false
 static var _cfg := {}
 static var _pc := {}
+static var folha := ""             # --folha=arquivo: uma linha JSON por tick com a posição de cada parte
+static var _arq: FileAccess
 
 const DT := 1.0 / 60.0
 const SUB := 4                     # passos da mola por tick (mola dura fica estável)
-const CHAVES := ["lean", "dx", "dy", "sq", "head", "tx", "ty", "ta", "b_x", "b_y", "b_a", "f_x", "f_y", "f_a", "hx", "hy"]
+const CHAVES := ["lean", "dx", "dy", "sq", "head", "tx", "ty", "ta", "b_x", "b_y", "b_a", "f_x", "f_y", "f_a", "hx", "hy",
+	"bend"]
 const INK := Color("#2a1a2e")
 
 var cor_idx := 0
@@ -28,7 +35,20 @@ var _salto := 99
 var _grupo: CanvasGroup
 var _corpo: Node2D
 var _fundo: Node2D
-var _geo := {}
+var _rng := RandomNumberGenerator.new()
+# partes soltas com mola (no sistema da cabeça): o capacete escorrega e as orelhas atrasam quando a cabeça acelera
+var _hel := Vector2.ZERO
+var _hel_v := Vector2.ZERO
+var _orl := [0.0, 0.0]              # orelha de trás, da frente (graus a mais)
+var _orl_v := [0.0, 0.0]
+var _cab_ant := Vector2.INF
+var _cab_vel := Vector2.ZERO
+var _hang_ant := 0.0
+var _hang_vel := 0.0
+var _face_ant := 1
+var _pisca_t := -99
+var _prox_pisca := 70
+var _prox_tremida := 120
 
 static func cfg() -> Dictionary:
 	if _cfg.is_empty():
@@ -43,6 +63,7 @@ static func recarrega() -> void:
 func configura(n: int) -> void:
 	cor_idx = n % 4
 	cfg()
+	_rng.seed = 7919 + n
 	_fundo = Node2D.new()
 	_fundo.draw.connect(_desenha_rastro)
 	add_child(_fundo)
@@ -65,7 +86,7 @@ func _alvo_pose(nome: String) -> Dictionary:
 	var fe: Array = po.get("feet", [[-7, 0, 0], [7, 0, 0]])
 	var hf: Array = po.get("hand_free", [20, -30])
 	return {"lean": float(po.get("lean", 0)), "dx": float(po.get("dx", 0)), "dy": float(po.get("dy", 0)),
-		"sq": float(po.get("sq", 1.0)), "head": float(po.get("head", 0)),
+		"sq": float(po.get("sq", 1.0)), "head": float(po.get("head", 0)), "bend": float(po.get("bend", 0)),
 		"tx": float(t[0]), "ty": float(t[1]), "ta": float(t[2]),
 		"b_x": float(fe[0][0]), "b_y": float(fe[0][1]), "b_a": float(fe[0][2]),
 		"f_x": float(fe[1][0]), "f_y": float(fe[1][1]), "f_a": float(fe[1][2]),
@@ -119,6 +140,7 @@ func atualiza(f: ArenaLutador) -> void:
 			position = Vector2(tp * float(f.face), 0.0) if f.no_chao else Vector2(0.0, tp)
 		_corpo.queue_redraw()
 		_fundo.queue_redraw()
+		_grava(f)
 		return
 	var molas: Dictionary = c["molas"]
 	var m: Array = molas["normal"]
@@ -172,10 +194,7 @@ func atualiza(f: ArenaLutador) -> void:
 		_corre(a, f, cr)
 	else:
 		a = _alvo_pose("parado")
-		var rs: Dictionary = c["respira"]
-		var r := sin(TAU * float(f.tick) / float(rs["ticks"]))
-		a["sq"] = float(a["sq"]) * (1.0 + float(rs["amasso"]) * r)
-		a["head"] = float(a["head"]) + float(rs["cabeca"]) * sin(TAU * float(f.tick) / float(rs["ticks"]) - 1.0)
+		_parado(a, f, c["camadas"])
 	# saída do chão estica, chegada amassa (empurrão na mola do amasso)
 	if _no_chao and not f.no_chao and f.vy < -100.0:
 		v["sq"] += float(sl["estica"]) * 6.0
@@ -209,6 +228,7 @@ func atualiza(f: ArenaLutador) -> void:
 	if tb != bool(flags["tool_back"]) and absf(float(p["ta"]) - float(a["ta"])) > float(c.get("troca_lado_graus", 70.0)):
 		tb = flags["tool_back"]
 	flags = {"face": a["_face"], "swap": a["_swap"], "tool_back": tb, "free": a["_free"]}
+	_secundarias(f, c["camadas"])
 	if spin_alvo != 0.0:
 		spin = spin_alvo
 	else:
@@ -225,6 +245,128 @@ func atualiza(f: ArenaLutador) -> void:
 		rastro.pop_back()
 	_corpo.queue_redraw()
 	_fundo.queue_redraw()
+	_grava(f)
+
+## Onda da respiração: 0 = ar solto (embaixo), 1 = peito cheio. Enche mais depressa do que solta (enche em 'enche'
+## da volta), com começo e fim macios.
+static func _onda(u: float, enche: float) -> float:
+	u = fposmod(u, 1.0)
+	var k := u / enche if u < enche else 1.0 - (u - enche) / (1.0 - enche)
+	return k * k * (3.0 - 2.0 * k)
+
+## Camadas da capivara parada (processo do movimento, ação 1): respira (o quadril assenta e sobe, o peito enche e
+## arqueia, a cabeça e a marreta chegam depois) e passa o peso de um pé para o outro, devagar. Os pés não saem do lugar.
+func _parado(a: Dictionary, f: ArenaLutador, cm: Dictionary) -> void:
+	var rs: Dictionary = cm["respira"]
+	var tk := float(f.tick)
+	var u := tk / float(rs["ticks"])
+	var en := float(rs["enche"])
+	var r := _onda(u, en)                                       # tronco
+	var rc := _onda(u - float(rs["atraso_cabeca"]) / float(rs["ticks"]), en)   # cabeça: depois do peito
+	var rm := _onda(u - float(rs["atraso_marreta"]) / float(rs["ticks"]), en)  # marreta: por último
+	a["dy"] = float(a["dy"]) - float(rs["quadril"]) * r
+	a["sq"] = float(a["sq"]) * (1.0 + float(rs["amasso"]) * (r - 0.5))
+	a["bend"] = float(a["bend"]) + float(rs["dobra"]) * (r - 0.5)
+	a["head"] = float(a["head"]) + float(rs["cabeca"]) * (rc - 0.5)
+	a["ty"] = float(a["ty"]) - float(rs["marreta_y"]) * (rm - 0.5)
+	a["ta"] = float(a["ta"]) + float(rs["marreta_a"]) * (rm - 0.5)
+	var pe: Dictionary = cm["peso"]
+	var w := sin(TAU * tk / float(pe["ticks"]))
+	a["dx"] = float(a["dx"]) + float(pe["dx"]) * w
+	a["lean"] = float(a["lean"]) + float(pe["lean"]) * w
+	a["head"] = float(a["head"]) - float(pe["lean"]) * w * float(pe["cabeca_segura"])   # a cabeça fica quase nivelada
+	a["dy"] = float(a["dy"]) + float(pe["afunda"]) * (1.0 - absf(w))                 # no meio do caminho afunda um pouco
+
+## Partes soltas (todas as ações): o capacete escorrega e volta, as orelhas atrasam e balançam quando a cabeça acelera
+## (como um pêndulo duro), a orelha às vezes treme sozinha, e o olho pisca. Contas no sistema da cabeça.
+func _secundarias(f: ArenaLutador, cm: Dictionary) -> void:
+	var o := _monta()
+	var hc: Vector2 = o["cabeca"][0]
+	var hang: float = o["cabeca"][1]
+	var face := int(f.face)
+	if face != _face_ant:                       # virou: o mesmo movimento, visto do outro lado
+		_cab_vel.x = -_cab_vel.x
+		_cab_ant = Vector2.INF
+	var vel := _cab_vel
+	if _cab_ant.is_finite():
+		vel = (hc - _cab_ant) + Vector2(f.vx * float(face), f.vy) * DT        # px por tick
+	var acc := (vel - _cab_vel).limit_length(12.0)
+	_cab_vel = vel
+	_cab_ant = hc
+	_face_ant = face
+	var hv := wrapf(hang - _hang_ant, -PI, PI)
+	var hacc := rad_to_deg(hv - _hang_vel)
+	_hang_vel = hv
+	_hang_ant = hang
+	var acc_h := acc.rotated(-hang)
+	# capacete
+	var hm: Dictionary = cm["capacete"]
+	_hel_v -= acc_h * 60.0 * float(hm["inercia"])
+	var w := TAU * float(hm["mola"][0])
+	var z := float(hm["mola"][1])
+	for i in SUB:
+		_hel_v += (-2.0 * z * w * _hel_v - w * w * _hel) * DT / SUB
+		_hel += _hel_v * DT / SUB
+	_hel = _hel.limit_length(float(hm["max"]))
+	# orelhas
+	var om: Dictionary = cm["orelha"]
+	var ow := TAU * float(om["mola"][0])
+	var oz := float(om["mola"][1])
+	var tr: Dictionary = om["tremida"]
+	if f.tick >= _prox_tremida or _prox_tremida - f.tick > 1000:
+		_prox_tremida = f.tick + _rng.randi_range(int(tr["cada"][0]), int(tr["cada"][1]))
+		var qual := _rng.randi() % 3                       # 0 trás, 1 frente, 2 as duas
+		for i in 2:
+			if qual == 2 or qual == i:
+				_orl_v[i] = float(_orl_v[i]) - float(tr["graus"]) * ow * (0.7 if qual == 2 else 1.0)
+	var orls: Array = _pc["orelhas"]
+	for i in 2:
+		var th := hang + deg_to_rad(float(_pc["giro_chapeu"][0]) + float(orls[i][2]) + float(_orl[i]))
+		var tg := Vector2(cos(th), sin(th))
+		_orl_v[i] = float(_orl_v[i]) - acc.dot(tg) * 60.0 * float(om["inercia"]) - hacc * 60.0 * float(om["giro"])
+		for k in SUB:
+			_orl_v[i] = float(_orl_v[i]) + (-2.0 * oz * ow * float(_orl_v[i]) - ow * ow * float(_orl[i])) * DT / SUB
+			_orl[i] = float(_orl[i]) + float(_orl_v[i]) * DT / SUB
+		_orl[i] = clampf(float(_orl[i]), -float(om["max"]), float(om["max"]))
+	# piscada (só com a cara de sempre: as caras de golpe não piscam)
+	var pc: Dictionary = cm["piscada"]
+	var seq: Array = pc["seq"]
+	if f.tick >= _prox_pisca or _prox_pisca - f.tick > 1000:
+		_pisca_t = f.tick
+		var dupla := _rng.randf() < float(pc["dupla"])
+		_prox_pisca = f.tick + (seq.size() + 3 if dupla else _rng.randi_range(int(pc["cada"][0]), int(pc["cada"][1])))
+	var k := f.tick - _pisca_t
+	if k >= 0 and k < seq.size() and String(flags["face"]) == "normal":
+		flags["face"] = String(seq[k])
+
+## Conferência: a posição de cada parte neste tick (px de jogo, já virada para o lado certo) numa linha JSON.
+func _grava(f: ArenaLutador) -> void:
+	if folha == "":
+		return
+	if _arq == null:
+		_arq = FileAccess.open(folha, FileAccess.WRITE)
+	var o := _monta()
+	var face := float(f.face)
+	var base := global_position
+	var xf := get_global_transform_with_canvas()
+	var tela := {}
+	var W := func(q: Vector2) -> Array:
+		var g := _gira(q)
+		return [snappedf(base.x + g.x * face, 0.01), snappedf(base.y + g.y, 0.01), xf * g]
+	var hc: Vector2 = o["cabeca"][0]
+	var hang: float = o["cabeca"][1]
+	var pts := {"quadril": W.call(o["hip"]), "peito": W.call(o["peito"]), "cabeca": W.call(hc),
+		"focinho": W.call(hc + Vector2(30, -6).rotated(hang)), "capacete": W.call(o["capacete"][0] + Vector2(0, -30).rotated(o["capacete"][1])),
+		"orelha_b": W.call(o["orelha_b"][0] + Vector2(0, -8).rotated(o["orelha_b"][1])),
+		"orelha_f": W.call(o["orelha_f"][0] + Vector2(0, -8).rotated(o["orelha_f"][1])),
+		"cotovelo_f": W.call(o["braco_f"][1]), "mao_f": W.call(o["braco_f"][2]), "mao_b": W.call(o["braco_b"][2]),
+		"joelho_f": W.call(o["perna_f"][1]), "pe_f": W.call(o["perna_f"][2]), "pe_b": W.call(o["perna_b"][2]),
+		"marreta": W.call(_ponta())}
+	for k in pts:                                   # na tela (px da janela de 1920×1080), para recortar o vídeo
+		var q: Vector2 = pts[k].pop_back()
+		tela[k] = [snappedf(q.x, 0.1), snappedf(q.y, 0.1)]
+	_arq.store_line(JSON.stringify({"t": f.tick, "cara": flags["face"], "chao": f.no_chao, "pts": pts, "tela": tela}))
+	_arq.flush()
 
 ## Corrida: os pés andam pela distância corrida (sem escorregar no apoio); entre um apoio e outro os dois pés ficam
 ## no ar e o corpo sobe (passada de quem corre, não de quem anda depressa).
@@ -293,6 +435,18 @@ func _centro_giro() -> Vector2:
 	return Vector2(float(gc[0]), float(gc[1]))
 
 # ---------------------------------------------------------------- desenho (a mesma montagem de capivara.py: draw)
+## Dobra do tronco na cintura (capivara.py: curva_fn): o peito gira sobre curva_piv; perto do quadril não muda.
+static func _dobra(q: Vector2, ang: float) -> Vector2:
+	if ang == 0.0:
+		return q
+	var pv: Array = _pc["curva_piv"]
+	var piv := Vector2(float(pv[0]), float(pv[1]))
+	var w := clampf((-q.y - 7.0) / 18.0, 0.0, 1.0)
+	w = w * w * (3.0 - 2.0 * w)
+	if w <= 0.0:
+		return q
+	return piv + (q - piv).rotated(deg_to_rad(ang * w))
+
 static func _ik(raiz: Vector2, alvo: Vector2, a: float, b: float, cotovelo: bool) -> Array:
 	var d := clampf(raiz.distance_to(alvo), absf(a - b) + 0.01, a + b - 0.01)
 	var th := (alvo - raiz).angle()
@@ -310,8 +464,25 @@ func _monta() -> Dictionary:
 	var sx := 1.0 / sqrt(sq)
 	var sy := sqrt(sq)
 	var lean := deg_to_rad(float(p["lean"]))
+	var bend := float(p["bend"])
 	var hip := Vector2(float(p["dx"]), -float(rig["hip_h"]) + float(p["dy"]))
-	var T := func(q: Array) -> Vector2: return hip + Vector2(float(q[0]) * sx, float(q[1]) * sy).rotated(lean)
+	# pé no chão manda: se a perna não alcança o pé apoiado, o quadril desce (o pé nunca sai do chão sozinho)
+	var alcance := float(rig["leg"][0]) + float(rig["leg"][1]) - 0.05
+	var desce := 0.0
+	for lado in ["b", "f"]:
+		if float(p[lado + "_y"]) < -0.01:
+			continue
+		var anc0 := Vector2(float(p[lado + "_x"]), float(p[lado + "_y"])) + Vector2(0, -3.5).rotated(deg_to_rad(float(p[lado + "_a"])))
+		var q0: Array = rig["hp_" + lado]
+		var b0 := _dobra(Vector2(float(q0[0]), float(q0[1])), bend)
+		var hp0 := hip + Vector2(b0.x * sx, b0.y * sy).rotated(lean)
+		var dxp := absf(hp0.x - anc0.x)
+		if dxp < alcance:
+			desce = maxf(desce, (anc0.y - sqrt(alcance * alcance - dxp * dxp)) - hp0.y)
+	hip.y += desce
+	var T := func(q: Array) -> Vector2:
+		var b := _dobra(Vector2(float(q[0]), float(q[1])), bend)
+		return hip + Vector2(b.x * sx, b.y * sy).rotated(lean)
 	var G := Vector2(float(p["tx"]), float(p["ty"]))
 	var A := deg_to_rad(float(p["ta"]))
 	var grips: Array = []
@@ -319,7 +490,7 @@ func _monta() -> Dictionary:
 		grips.append(G + Vector2(float(gq[0]), float(gq[1])).rotated(A))
 	var arm: Array = rig["arm"]
 	var leg: Array = rig["leg"]
-	var o := {"hip": hip, "lean": lean, "sx": sx, "sy": sy, "G": G, "A": A}
+	var o := {"hip": hip, "lean": lean, "sx": sx, "sy": sy, "G": G, "A": A, "peito": T.call([8, -24])}
 	for lado in ["b", "f"]:
 		var hp: Vector2 = T.call(rig["hp_" + lado])
 		var fa := deg_to_rad(float(p[lado + "_a"]))
@@ -337,8 +508,20 @@ func _monta() -> Dictionary:
 		var r := _ik(sh, alvo, float(arm[0]), float(arm[1]), true)
 		o["braco_" + lado] = [sh, r[0], r[1]]
 	var neck: Vector2 = T.call(rig["neck"])
-	var hang := lean + deg_to_rad(float(p["head"]))
-	o["cabeca"] = [neck + Vector2(float(rig["head_c"][0]), float(rig["head_c"][1])).rotated(hang), hang]
+	var hang := lean + deg_to_rad(bend + float(p["head"]))
+	var hc := neck + Vector2(float(rig["head_c"][0]), float(rig["head_c"][1])).rotated(hang)
+	o["cabeca"] = [hc, hang]
+	# capacete (gira e escorrega sobre o alto da cabeça) e orelhas (saem dos furos do capacete)
+	var gc: Array = _pc["giro_chapeu"]
+	var piv := Vector2(float(gc[1]), float(gc[2]))
+	var hr := deg_to_rad(_hel.x * float(cfg()["camadas"]["capacete"]["giro"]))
+	var helq := func(q: Vector2) -> Vector2: return hc + (piv + (q - piv).rotated(hr) + _hel).rotated(hang)
+	o["capacete"] = [helq.call(Vector2.ZERO), hang + hr]
+	var orls: Array = _pc["orelhas"]
+	for i in 2:
+		var e0 := piv + (Vector2(float(orls[i][0]), float(orls[i][1])) - piv).rotated(deg_to_rad(float(gc[0])))
+		o["orelha_" + ("b" if bool(orls[i][3]) else "f")] = [helq.call(e0),
+			hang + hr + deg_to_rad(float(gc[0]) + float(orls[i][2]) + float(_orl[i]))]
 	var tw := PackedVector2Array()
 	for q in _pc["tronco"]:
 		tw.append(T.call(q))
@@ -421,7 +604,7 @@ func _desenha() -> void:
 	braco.call("b")
 	perna.call("b")
 	var tronco: PackedVector2Array = _suave(o["tronco_pts"])
-	_peca("tronco", o["hip"], o["lean"], Vector2(o["sx"], o["sy"]))
+	_peca(_tronco_nome(), o["hip"], o["lean"], Vector2(o["sx"], o["sy"]))
 	# recorte de papel: cabeça e braço da frente jogam sombra no tronco
 	var hc: Array = o["cabeca"]
 	var hp := PackedVector2Array()
@@ -430,11 +613,25 @@ func _desenha() -> void:
 	_sombra_no_tronco(hp, Vector2(-1.0, 2.6), 0.3, tronco)
 	perna.call("f")
 	_peca("cabeca_" + String(flags["face"]), hc[0], hc[1])
+	_peca("capacete", o["capacete"][0], o["capacete"][1])
+	_peca("orelha_b", o["orelha_b"][0], o["orelha_b"][1])
+	_peca("orelha_f", o["orelha_f"][0], o["orelha_f"][1])
 	if not flags["tool_back"]:
 		marreta.call()
 		mao.call("b")
 	braco.call("f")
 	mao.call("f")
+
+## O desenho do tronco dobrado mais perto da dobra atual (as peças vêm em passos de 4°).
+func _tronco_nome() -> String:
+	var cs: Array = _pc.get("curvas", [])
+	if cs.is_empty():
+		return "tronco"
+	var melhor := 0
+	for i in cs.size():
+		if absf(float(cs[i]) - float(p["bend"])) < absf(float(cs[melhor]) - float(p["bend"])):
+			melhor = i
+	return "tronco_%d" % melhor
 
 static func _suave(pts: PackedVector2Array) -> PackedVector2Array:
 	var o := PackedVector2Array()

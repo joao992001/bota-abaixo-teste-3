@@ -2,8 +2,9 @@
 capivara em partes, cut-out, animada por código").
 
 Nada é redesenhado: cada peça sai das MESMAS funções do desenho aprovado (capivara.py com o design C do visual.py,
-o mesmo que o piloto e os quadros da arena usam), mas solta: tronco (com colete), cabeça (uma por cara), marreta,
-luva e bota (frente e trás). Braços e pernas não viram imagem: o jogo desenha os tubos de pelo com a mesma conta
+o mesmo que o piloto e os quadros da arena usam), mas solta: tronco (com colete; reto e dobrado), cabeça (uma por
+cara, sem capacete), capacete, 2 orelhas, marreta, luva e bota (frente e trás). Processo aprovado em 2026-12-16
+(docs/revisoes/processo_movimento.md §5, passo 2: esqueleto mais rico). Braços e pernas não viram imagem: o jogo desenha os tubos de pelo com a mesma conta
 (capivara.tube_pts + ik), na hora, para dobrar cotovelo e joelho.
 
 Cada peça é desenhada nas 4 cores de jogador (são poucas e pequenas). A borda de adesivo do design C é feita no
@@ -27,14 +28,24 @@ DADOS = os.path.join(ROOT, "data/arena_teste/capivara_partes.json")
 TMP = "/tmp/claude-0/capivara_partes"
 ESC = 3                                   # 3× (a câmera perto amplia; a peça gira sem borrar)
 CAIXA = (-70, -70, 90, 50)                # em px de jogo em volta da origem da peça; cortada depois pelo alfa
-CARAS = ["normal", "esforco", "forca", "grito", "esquiva", "susto", "apanha"]
+CARAS = ["normal", "meio", "fecha", "esforco", "forca", "grito", "esquiva", "susto", "apanha"]   # meio/fecha: piscada
+CURVAS = [-12, -8, -4, 0, 4, 8, 12, 16, 20]   # dobra do tronco (capivara.curva_fn), em graus: o jogo usa a mais perto
 
 
 def pecas(col):
     import capivara as C
+    import visual as V
     out = {"tronco": C.torso_svg(col), "marreta": C.tool_svg(col)}
+    for i, ang in enumerate(CURVAS):
+        out[f"tronco_{i}"] = C.torso_svg(col, C.curva_fn(ang))
+    chapeu = C.ESTILO["chapeu"]                       # a cabeça sai sem capacete e sem orelhas (peças à parte)
+    C.ESTILO["chapeu"] = lambda *a, **k: ""
     for e in CARAS:
         out["cabeca_" + e] = C.head_svg(col, e, 0.0, 0.0, (1.2, 0.3))
+    C.ESTILO["chapeu"] = chapeu
+    out["capacete"] = V.chapeu_C(col, 0.0, "normal", 0.0, orelhas=False)    # origem: o centro da cabeça
+    out["orelha_b"] = V.orelha_C(True)                # origem: o furo do capacete
+    out["orelha_f"] = V.orelha_C(False)
     out["luva_f"] = C.paw((0, 0), False, 0.0)
     out["luva_b"] = C.paw((0, 0), True, 0.0)
     out["bota_f"] = C.foot((0, 3.5), 0.0, False)          # origem no tornozelo (o desenho põe o pé 3,5 abaixo)
@@ -47,6 +58,7 @@ def main():
     from PIL import Image
     import piloto as P                                  # liga o design C (visual.usa) e dá os filtros de papel
     import capivara as C
+    import visual as V
     from svg import doc, queue, render_all
     shutil.rmtree(TMP, ignore_errors=True)
     os.makedirs(TMP)
@@ -74,11 +86,15 @@ def main():
         origem[nome] = [round(x0 + l / ESC, 2), round(y0 + t / ESC, 2)]
     man = {
         "nota": "Gerado por art/src/personagens/capivara_partes.py. origem = canto de cima à esquerda da imagem em px "
-                "de jogo, a partir da origem da peça (tronco: quadril; cabeça: centro; marreta: pegada da frente; "
-                "luva: punho; bota: tornozelo). Imagens em 'escala'×. Medidas do esqueleto e pelo: capivara.py.",
+                "de jogo, a partir da origem da peça (tronco e tronco_<i>: quadril; cabeça e capacete: centro da cabeça; "
+                "orelha: furo do capacete; marreta: pegada da frente; luva: punho; bota: tornozelo). tronco_<i> = tronco "
+                "dobrado curvas[i] graus (capivara.curva_fn, giro sobre curva_piv). Orelhas: [x, y, ângulo, de trás] no "
+                "capacete, que gira giro_chapeu = [graus, x, y] na cabeça. Imagens em 'escala'×. Medidas do esqueleto e pelo: capivara.py.",
         "escala": ESC, "origem": origem, "caras": CARAS,
         "rig": {k: list(v) if isinstance(v, tuple) else v for k, v in C.RIG.items()},
         "pegadas": [list(g) for g in C.GRIPS],
+        "curvas": CURVAS, "curva_piv": [0.0, -9.0],
+        "orelhas": [list(o) for o in V.ORELHAS_C], "giro_chapeu": list(V.GIRO_CHAPEU_C),
         "tronco": [list(p) for p in C.TORSO], "cabeca": [list(p) for p in C.HEAD],
         "pelo": {"f": C.FUR, "f_sombra": C.FUR_S, "b": C.FUR_B, "b_sombra": C.FUR_BS, "recorte": C.CAST},
     }

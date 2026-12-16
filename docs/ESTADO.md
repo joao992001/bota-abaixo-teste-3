@@ -4,12 +4,25 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 noite (ARENA DE TESTE: processo do movimento em revisão, esperando o usuário)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 noite (ARENA DE TESTE: ação 1 "parado" da capivara em partes, esperando aprovação)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**▶▶ ONDE PARAMOS (2026-12-16, noite): PROCESSO DO MOVIMENTO EM REVISÃO.** O usuário viu os quadros do vídeo da animação e disse que não houve grande melhora: pouca movimentação, pouca fluidez, controle pouco integrado, nada orgânico como Brawlhalla/SF; "antes de sair mudando tudo, entender qual é o processo". Diagnóstico tick a tick: `art/out/arena/diagnostico_movimento.png`. Proposta: `docs/revisoes/processo_movimento.md` (personagem em PARTES + "ciclo do movimento": referência do corpo → esqueleto mais rico → chaves feitas para o tempo do golpe, aprovadas em prancha → camadas automáticas → conferência automática → vídeo lado a lado com os botões na tela). Fatia: só a capivara, 7 ações. **Esperando:** "sim" ao caminho + 3 a 6 clipes de referência do usuário. Até lá não mexer no jogo nem passar para outro bicho.
+**▶▶ ONDE PARAMOS (2026-12-16, noite, mais tarde): PROCESSO APROVADO ("Aprovo"); AÇÃO 1 "PARADO" FEITA, ESPERANDO O "SIM".**
+- Esqueleto mais rico (`art/src/personagens/capivara_partes.py`): cabeça sem capacete (uma por cara, + `meio`/`fecha`
+  para piscar), capacete, 2 orelhas, tronco dobrado em 9 passos (`tronco_<i>`, −12° a +20°). `visual.py`: `chapeu_C(...,
+  orelhas=False)`, `orelha_C`, `ORELHAS_C`.
+- Jogo (`game/arena/capivara_rig.gd` + `data/arena_teste/capivara_rig.json › camadas`): canal `bend`; capacete e orelhas
+  com mola pela aceleração da cabeça (orelha = pêndulo duro; treme sozinha); piscada; parado respira (84 t, cabeça e
+  marreta atrasam 5/9 t) e passa o peso (220 t); "pé no chão manda" (o quadril desce para o pé apoiado não sair do chão).
+- Conferência (passo 5): `--arena-demo=parado` + `--folha=ARQ` (partes por tick) → `tools/folha_movimento.py` →
+  `art/out/arena/parado_conferencia.png` (chaves, folha de ticks, caminhos, partes que mexem por tick: 0 ticks com
+  nada mexendo; antes eram 8). Vídeo: frame do vídeo = tick − 1 (`--desloca -1`).
+- **Próximo:** com o "sim", vídeo do parado no jogo e ação 2 (corrida: começa, corre, freia, vira) — aí precisa dos
+  clipes de referência do usuário (§9 do processo). Ainda é só com `--partes`/F7 (os quadros continuam o padrão).
+
+**Antes (2026-12-16, noite): PROCESSO DO MOVIMENTO EM REVISÃO.** O usuário viu os quadros do vídeo da animação e disse que não houve grande melhora: pouca movimentação, pouca fluidez, controle pouco integrado, nada orgânico como Brawlhalla/SF; "antes de sair mudando tudo, entender qual é o processo". Diagnóstico tick a tick: `art/out/arena/diagnostico_movimento.png`. Proposta: `docs/revisoes/processo_movimento.md` (personagem em PARTES + "ciclo do movimento": referência do corpo → esqueleto mais rico → chaves feitas para o tempo do golpe, aprovadas em prancha → camadas automáticas → conferência automática → vídeo lado a lado com os botões na tela). Fatia: só a capivara, 7 ações. **Esperando:** "sim" ao caminho + 3 a 6 clipes de referência do usuário. Até lá não mexer no jogo nem passar para outro bicho.
 
 **Antes (2026-12-14 a 16): executando o PLANO DE JOGABILIDADE** (`docs/revisoes/plano_jogabilidade.md`;
 o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bonita, mas ruim de jogar"; diagnóstico em

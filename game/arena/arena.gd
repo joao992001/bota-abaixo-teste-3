@@ -64,9 +64,13 @@ func _ready() -> void:
 	autoteste = "--arena-teste" in OS.get_cmdline_user_args()
 	demo_log = "--arena-demo-log" in OS.get_cmdline_user_args()
 	demo = demo_log or "--arena-demo" in OS.get_cmdline_user_args()
-	if "--arena-demo=golpes" in OS.get_cmdline_user_args() or "--arena-demo=anim" in OS.get_cmdline_user_args():
+	var cenas_demo := {"--arena-demo=golpes": ArenaDemo.GOLPES, "--arena-demo=anim": ArenaDemo.ANIM,
+		"--arena-demo=parado": ArenaDemo.PARADO}
+	for k in cenas_demo:
+		if k in OS.get_cmdline_user_args():
+			demo_cena = cenas_demo[k]
+	if not demo_cena.is_empty():
 		demo = true
-		demo_cena = ArenaDemo.GOLPES if "--arena-demo=golpes" in OS.get_cmdline_user_args() else ArenaDemo.ANIM
 		var n: int = demo_cena["lutadores"].size()
 		for i in range(n, lutadores.size()):          # quem não entra na demonstração sai de cena
 			lutadores[i].visible = false
@@ -94,6 +98,8 @@ func _ready() -> void:
 			ArenaGolpes.perfil = a.substr(9)
 		if a == "--partes":                   # TESTE: capivara em partes (F7) desde o começo
 			ArenaCapivaraRig.ligado = true
+		if a.begins_with("--folha="):         # conferência do movimento: as partes da capivara a cada tick (JSON)
+			ArenaCapivaraRig.folha = a.substr(8)
 		if a.begins_with("--arena-foto="):
 			_foto = a.substr(13)
 			debug = "--debug" in OS.get_cmdline_user_args()

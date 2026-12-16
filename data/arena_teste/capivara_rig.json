@@ -55,10 +55,14 @@
    ]
   ]
  },
- "respira": {
-  "ticks": 46,
-  "amasso": 0.022,
-  "cabeca": 1.6
+ "camadas": {
+  "nota": "Camadas automáticas (processo do movimento, 2026-12-16). respira: onda que enche em 'enche' da volta; quadril sobe 'quadril' px, peito estica 'amasso' e arqueia 'dobra' graus; cabeça e marreta chegam 'atraso_*' ticks depois. peso: passa o peso de um pé para o outro. capacete/orelha: mola [hz, amortecimento] e quanto a aceleração da cabeça empurra (inércia); tremida = a orelha treme sozinha de tempos em tempos. piscada: a cada 'cada' ticks (sorteado), às vezes dupla; seq = cara de cada tick.",
+  "respira": {"ticks": 84, "enche": 0.42, "quadril": 2.0, "amasso": 0.05, "dobra": -4.0, "cabeca": -3.0,
+   "marreta_y": 3.0, "marreta_a": -5.0, "atraso_cabeca": 5, "atraso_marreta": 9},
+  "peso": {"ticks": 220, "dx": 2.0, "lean": 2.0, "cabeca_segura": 0.6, "afunda": 0.6},
+  "capacete": {"mola": [5.5, 0.22], "inercia": 0.6, "max": 3.0, "giro": 2.5},
+  "orelha": {"mola": [4.2, 0.16], "inercia": 6.0, "giro": 0.6, "max": 40.0, "tremida": {"cada": [110, 260], "graus": 16.0}},
+  "piscada": {"cada": [150, 260], "dupla": 0.2, "seq": ["meio", "fecha", "fecha", "fecha", "meio", "meio"]}
  },
  "salto": {
   "estica": 0.9,
@@ -127,7 +131,7 @@
   ]
  },
  "poses": {
-  "parado": {"lean": 8, "head": -1.3, "tool": [16, -36, 20], "feet": [[-10, 0, 5], [12, 0, 0]], "face": "normal"},
+  "parado": {"lean": 8, "dy": 3.0, "head": -1.3, "tool": [16, -36, 20], "feet": [[-10, 0, 5], [12, 0, 0]], "face": "normal"},
   "corre": {"lean": 19, "dy": 1, "head": -13, "tool": [9, -43, -163], "tool_back": true, "free": "f", "hand_free": [7, -38], "feet": [[-4, 0, 0], [5, 0, 0]], "face": "normal"},
   "pulo": {"sq": 1.12, "lean": 3.5, "tool": [6.5, -49.5, -116], "tool_back": true, "feet": [[-6.5, -2, 33], [5, -2, 16]], "face": "esforco"},
   "queda": {"lean": -5, "head": 5, "sq": 1.03, "tool": [-1, -53, -126], "tool_back": true, "free": "f", "hand_free": [25, -42], "feet": [[-9.8, -6, -16], [10.6, -8.9, 20.6]], "face": "normal"},

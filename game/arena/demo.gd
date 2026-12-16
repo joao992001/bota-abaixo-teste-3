@@ -65,6 +65,15 @@ const ANIM := {
 	],
 }
 
+## Demonstração do parado (2026-12-16, processo do movimento, ação 1): -- --arena-demo=parado. A capivara só fica parada
+## (respira, passa o peso, pisca, mexe a orelha).
+const PARADO := {
+	"dur": 600,
+	"perto": true, "zoom_fixo": 3.2,
+	"lutadores": [{"bicho": "capivara", "x": 0.0, "face": 1, "dano": 0.0}],
+	"roteiro": [[]],
+}
+
 static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r in (cena["roteiro"] if not cena.is_empty() else ROTEIRO):
