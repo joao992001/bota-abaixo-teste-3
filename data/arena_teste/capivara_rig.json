@@ -66,15 +66,17 @@
   "piscada": {"cada": [150, 260], "dupla": 0.2, "seq": ["meio", "fecha", "fecha", "fecha", "meio", "meio"]}
  },
  "salto": {
+  "nota": "Ação 3 (2026-12-16). No ar a pose vem da velocidade vertical (chaves_ar: [vy px/s, pose]): sobe esticada, encolhe no alto, abre as pernas caindo; cabeça e marreta seguem o vy de atraso_marreta ticks antes. decola_ticks: pernas esticadas ao sair do chão. Pulo no ar: chute_ticks chutando o ar, depois a cambalhota (giro_ticks, giro_graus em volta de giro_centro). estica/pouso_*: empurrão no amasso ao sair e ao chegar no chão.",
   "estica": 0.9,
   "pouso_amassa": 0.0018,
   "pouso_max": 1.6,
   "giro_ticks": 22,
   "giro_graus": 360.0,
-  "giro_centro": [
-   0.0,
-   -34.0
-  ]
+  "giro_centro": [0.0, -34.0],
+  "chute_ticks": 2,
+  "decola_ticks": 3,
+  "atraso_marreta": 3,
+  "chaves_ar": [[-900, "sobe"], [-150, "apice"], [150, "apice"], [600, "cai"], [1200, "queda"]]
  },
  "volta_segura": 0.4,
  "troca_lado_graus": 70.0,
@@ -137,8 +139,13 @@
   "vira": {"lean": 18, "dy": 6, "head": -10, "bend": 5, "tool": [14, -42, -60], "free": "f", "hand_free": [20, -42], "feet": [[-15, 0, -8], [9, 0, 0]], "face": "esforco"},
   "corre": {"gira_longe": -1, "lean": 19, "dy": 1, "head": -13, "tool": [9, -43, -163], "tool_back": true, "free": "f", "hand_free": [7, -38], "feet": [[-4, 0, 0], [5, 0, 0]], "face": "normal"},
   "pulo": {"sq": 1.12, "lean": 3.5, "tool": [6.5, -49.5, -116], "tool_back": true, "feet": [[-6.5, -2, 33], [5, -2, 16]], "face": "esforco"},
-  "queda": {"lean": -5, "head": 5, "sq": 1.03, "tool": [-1, -53, -126], "tool_back": true, "free": "f", "hand_free": [25, -42], "feet": [[-9.8, -6, -16], [10.6, -8.9, 20.6]], "face": "normal"},
-  "pouso": {"sq": 0.8, "dy": 7, "lean": 8, "tool": [16, -24, 35], "feet": [[-12, 0, 0], [13, 0, 0]], "face": "esforco"},
+  "decola": {"sq": 1.14, "lean": 4, "dy": -2, "head": -6, "bend": -3, "tool": [10, -34, 100], "feet": [[-5, 3, -25], [5, 3, -35]], "face": "esforco"},
+  "sobe": {"sq": 1.08, "lean": 3, "dy": -4, "head": -8, "bend": -2, "tool": [6, -38, 130], "feet": [[-7, -5, -30], [4, -9, -5]], "face": "esforco"},
+  "apice": {"sq": 0.96, "lean": 8, "dy": -10, "head": 0, "bend": 4, "tool": [-2, -46, 175], "tool_back": true, "feet": [[-8, -15, 30], [7, -17, 20]], "face": "normal"},
+  "cai": {"sq": 1.0, "lean": 0, "dy": -7, "head": 6, "bend": 0, "tool": [-4, -52, -155], "tool_back": true, "feet": [[-7, -7, -5], [8, -9, 10]], "face": "normal"},
+  "queda": {"sq": 1.05, "lean": -4, "dy": -4, "head": 8, "bend": -3, "tool": [-4, -56, -148], "tool_back": true, "feet": [[-9, -2, -15], [10, -3, 10]], "face": "normal"},
+  "chute": {"sq": 1.12, "lean": 2, "dy": -2, "head": -8, "bend": -3, "tool": [8, -50, -95], "tool_back": true, "swap": true, "feet": [[-4, 4, -30], [6, 2, -40]], "face": "esforco"},
+  "pouso": {"sq": 0.8, "dy": 7, "lean": 8, "gira_longe": 1, "tool": [16, -24, 35], "feet": [[-12, 0, 0], [13, 0, 0]], "face": "esforco"},
   "encolhe": {"sq": 0.94, "dy": -8, "lean": 24, "head": 10, "tool": [10, -40, -150], "swap": true, "tool_back": true, "feet": [[-8, -16, 50], [6, -18, 40]], "face": "esforco"},
   "leve_prep": {"lean": -8, "tool": [2, -42, -100], "feet": [[-11, 0, 0], [10, 0, 0]], "face": "esforco"},
   "rapido": {"lean": 16, "tool": [24, -38, 5], "feet": [[-12, 0, 10], [14, 0, 0]], "face": "esforco"},

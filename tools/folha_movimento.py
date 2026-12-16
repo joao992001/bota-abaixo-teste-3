@@ -189,8 +189,8 @@ def main():
         gx, gy, gw, gh = ox + 10, y + 40, W - ox - 40, 210
         med = [t for t in range(m0, m1) if t in F and t + 1 in F]
         cont = [len(mexe(F[t], F[t + 1], F[t]["chao"])) for t in med]
-        total = len([k for k in F[med[0]]["pts"] if not k.startswith("pe_")])
-        d.text((gx, y), f"PARTES QUE MEXEM A CADA TICK, t{med[0]}–t{med[-1]} (de {total}; mexer = andar {PARADA} px "
+        total = max(cont + [len([k for k in F[med[0]]["pts"] if not k.startswith("pe_")])])   # no ar os pés contam
+        d.text((gx, y), f"PARTES QUE MEXEM A CADA TICK, t{med[0]}–t{med[-1]} (de até {total}; mexer = andar {PARADA} px "
                "ou mais)", font=fonte(True, 18), fill=TINTA)
         d.line((gx, gy + gh, gx + gw, gy + gh), fill=TINTA2, width=1)
         bw = gw / max(1, len(cont))
@@ -208,14 +208,14 @@ def main():
             vs = [F[t]["pts"][nome] for t in range(t0, t1) if t in F]
             return max(v[1] for v in vs) - min(v[1] for v in vs), max(v[0] for v in vs) - min(v[0] for v in vs)
         ay, ax = amp("cabeca")
-        piscadas = sum(1 for t in med if F[t]["cara"] != "normal" and F.get(t - 1, F[t])["cara"] == "normal")
+        piscadas = sum(1 for t in med if F[t]["cara"] == "meio" and F.get(t - 1, F[t])["cara"] not in ("meio", "fecha"))
         textos = [f"maior trecho com NADA mexendo: {maior} tick(s)",
                   f"partes mexendo por tick: mínimo {min(cont)}, média {sum(cont) / len(cont):.1f}",
                   f"cabeça sobe e desce {ay:.1f} px em t{t0}–t{t1 - 1}" + (f" e vai {ax:.1f} px para os lados" if ax < 40 else "")
                   + " (px de jogo; o bicho tem ~80)",
                   f"piscadas: {piscadas} em {len(med) / 60:.0f} s"]
         if a.antes:
-            textos.append(a.antes)
+            textos += quebra(d, a.antes, fonte(False, 17), W - gx - 30)
         for i, tx in enumerate(textos):
             d.text((gx, gy + gh + 30 + i * 26), tx, font=fonte(i == 0, 17), fill=TINTA)
         img = img.crop((0, 0, W, max(fim_esq, gy + gh + 30 + len(textos) * 26 + 20)))

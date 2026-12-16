@@ -85,6 +85,18 @@ const CORRIDA := {
 	],
 }
 
+## Demonstração do pulo (processo do movimento, ação 3): -- --arena-demo=pulo. Pulo alto (segura), pulo curto (toque),
+## pulo alto + pulo no ar no alto, pulo correndo e pousa correndo.
+const PULO := {
+	"dur": 470,
+	"perto": true, "zoom_fixo": 2.4,
+	"lutadores": [{"bicho": "capivara", "x": -820.0, "face": 1, "dano": 0.0}],
+	"roteiro": [
+		[	[40, 60, {"pulo": true}], [120, 123, {"pulo": true}], [180, 200, {"pulo": true}], [201, 213, {"pulo": true}],
+			[280, 410, {"x": 1}], [340, 352, {"pulo": true}]],
+	],
+}
+
 static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r in (cena["roteiro"] if not cena.is_empty() else ROTEIRO):

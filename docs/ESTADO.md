@@ -4,13 +4,23 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 noite (ARENA DE TESTE: parado APROVADO; ação 2 "corrida" feita, esperando aprovação)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 madrugada (ARENA DE TESTE: parado e corrida APROVADOS; ação 3 "pulo" feita, esperando aprovação)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**▶▶ ONDE PARAMOS (2026-12-16, fim da noite): AÇÃO 1 "PARADO" APROVADA (vídeo `art/out/arena/parado_antes_agora.mp4`);
-AÇÃO 2 "CORRIDA" NO JOGO, PRANCHA `art/out/arena/corrida_conferencia.png` ESPERANDO O "SIM".**
+**▶▶ ONDE PARAMOS (2026-12-16, madrugada): AÇÕES 1 "PARADO" E 2 "CORRIDA" APROVADAS (vídeos `parado_antes_agora.mp4`,
+`corrida_botoes.mp4` em `art/out/arena/`); AÇÃO 3 "PULO" NO JOGO, PRANCHA `art/out/arena/pulo_conferencia.png` ESPERANDO O "SIM".**
+- Pulo (`capivara_rig.gd`, ramo "no ar" + `_no_ar` + `_vy_hist` + `_decola_t`; `capivara_rig.json › salto` e poses
+  decola, sobe, apice, cai, queda, chute): a pose no ar sai da velocidade vertical (`salto.chaves_ar`, misturadas);
+  cabeça e marreta seguem o vy de 3 ticks antes; 3 ticks de "decola" ao sair do chão. A marreta pesada pendura embaixo
+  na subida, balança para trás no alto, fica erguida atrás na queda e desce na frente no pouso (`pouso.gira_longe`).
+  Pulo no ar: 2 ticks de "chute" e depois a cambalhota. Demo: `--arena-demo=pulo` (pulo alto, curto, no ar, correndo).
+  Antes eram 2 poses no ar; a marreta sumia atrás da cabeça em 11 ticks (agora 2, no começo da cambalhota).
+- `tools/folha_movimento.py`: barras contam os pés no ar; piscada = cara "meio"; texto do "antes" quebra a linha.
+- **Próximo:** com o "sim", vídeo do pulo com os botões na tela; depois ação 4 (esquiva: no chão, para trás, no ar).
+
+**Antes (2026-12-16, fim da noite): AÇÃO 2 "CORRIDA" FEITA (aprovada depois com vídeo dos botões).**
 - Corrida (`capivara_rig.gd: _corre, _chave` + `capivara_rig.json › corrida, virada, poses freia/vira, molas
   corrida/vira/freia/marreta`): 4 chaves por passo (contato, recebe, empurra, voo; curva Catmull-Rom), cabeça 2 t e
   marreta 3 t atrasadas, mão solta em arco em volta do ombro, arranque pela aceleração (inclina e abaixa), freada
@@ -18,7 +28,7 @@ AÇÃO 2 "CORRIDA" NO JOGO, PRANCHA `art/out/arena/corrida_conferencia.png` ESPE
   escorrega; segue em "vira" até arrancar). Marreta fora do golpe numa mola lenta (pesada) e, trocando de lado, passa
   por cima do ombro e atrás da cabeça (`gira_longe`). Demo: `--arena-demo=corrida`. Sem clipes de referência do
   usuário: estudo pelos princípios clássicos do ciclo de corrida (contato, recebe, passa, empurra).
-- **Próximo:** com o "sim", vídeo da corrida com os botões na tela; depois ação 3 (pulo, pulo duplo, queda, pouso).
+- Botões na tela: `game/arena/botoes.gd` (F8; ligam sozinhos nas demonstrações).
 
 **Antes (2026-12-16, noite, mais tarde): PROCESSO APROVADO ("Aprovo"); AÇÃO 1 "PARADO" FEITA.**
 - Esqueleto mais rico (`art/src/personagens/capivara_partes.py`): cabeça sem capacete (uma por cara, + `meio`/`fecha`

@@ -55,6 +55,8 @@ var _face_vis := 1
 var _vira_t := 99                   # ticks desde que virou de lado (o recorte de papel "gira" estreitando)
 var _pose_nome := ""                # nome da pose deste tick (vai para a folha da conferência)
 var _ultima := ""                   # pose do tick anterior
+var _vy_hist: Array[float] = []     # vy dos últimos ticks (o mais novo primeiro): cabeça e marreta seguem o vy de antes
+var _decola_t := 99                 # ticks desde que saiu do chão pulando
 
 static func cfg() -> Dictionary:
 	if _cfg.is_empty():
@@ -135,6 +137,10 @@ func atualiza(f: ArenaLutador) -> void:
 	if _vira_t < papel.size():
 		scale.x *= float(papel[_vira_t])
 	_vira_t += 1
+	_vy_hist.push_front(f.vy)
+	if _vy_hist.size() > 8:
+		_vy_hist.pop_back()
+	_decola_t += 1
 	var acc_x := (f.vx - _vx_ant) / DT * float(f.face)
 	_vx_ant = f.vx
 	_acc_s = lerpf(_acc_s, acc_x, float(c["corrida"]["arranque"]["suave"]))
@@ -198,13 +204,26 @@ func atualiza(f: ArenaLutador) -> void:
 		a = _alvo_pose("esquiva_ar" if not f.no_chao else ("esquiva_tras" if f.esq_dir * f.face < 0.0 else "esquiva"))
 		m = molas["esquiva"]
 	elif not f.no_chao:
-		if f.salto_t < int(sl["giro_ticks"]):           # pulo no ar: cambalhota encolhida
+		if _no_chao and f.vy < -100.0:
+			_decola_t = 0                                # saiu do chão pulando
+		var chute := int(sl["chute_ticks"])
+		if f.salto_t < chute:                            # pulo no ar: primeiro chuta o ar para baixo...
+			a = _alvo_pose("chute")
+			m = molas["esquiva"]
+		elif f.salto_t < int(sl["giro_ticks"]):          # ...depois a cambalhota encolhida (rápida no começo)
 			a = _alvo_pose("encolhe")
-			var k := float(f.salto_t + 1) / float(sl["giro_ticks"])
+			var k := float(f.salto_t - chute + 1) / float(int(sl["giro_ticks"]) - chute)
 			spin_alvo = float(sl["giro_graus"]) * (1.0 - (1.0 - k) * (1.0 - k))
 			m = molas["esquiva"]
+		elif _decola_t < int(sl["decola_ticks"]):        # acabou de sair do chão: pernas esticadas, empurrando
+			a = _alvo_pose("decola")
+			m = molas["esquiva"]
 		else:
-			a = _mistura(_alvo_pose("pulo"), _alvo_pose("queda"), clampf((f.vy + 150.0) / 500.0, 0.0, 1.0))
+			a = _no_ar(f.vy, sl)
+			var atr: int = mini(int(sl["atraso_marreta"]), _vy_hist.size() - 1)
+			var b := _no_ar(_vy_hist[atr], sl)          # marreta e cabeça seguem o vy de alguns ticks antes
+			for ch in ["head", "tx", "ty", "ta"]:
+				a[ch] = b[ch]
 	elif f.pouso > 0 or f.pouso_vis > 0:
 		a = _alvo_pose("pouso")
 	elif f.vx * float(f.face) < -float(cr["minimo_vx"]) or (_ultima == "vira" and absf(f.vx) <= float(cr["minimo_vx"])):
@@ -464,6 +483,22 @@ func _corre(a: Dictionary, f: ArenaLutador, cr: Dictionary) -> void:
 	var hm := sh + Vector2(cos(th), sin(th)) * float(bs["raio"])
 	a["hx"] = hm.x
 	a["hy"] = hm.y
+
+## Pose no ar pela velocidade vertical (chaves_ar: [vy, pose], do mais para cima ao mais para baixo): sobe esticada,
+## encolhe no alto, abre as pernas caindo. Pulo curto passa pelas mesmas chaves mais depressa.
+func _no_ar(vy: float, sl: Dictionary) -> Dictionary:
+	var ks: Array = sl["chaves_ar"]
+	if vy <= float(ks[0][0]):
+		return _alvo_pose(String(ks[0][1]))
+	for i in ks.size() - 1:
+		var v0 := float(ks[i][0])
+		var v1 := float(ks[i + 1][0])
+		if vy < v1:
+			var k := (vy - v0) / (v1 - v0)
+			var o := _mistura(_alvo_pose(String(ks[i][1])), _alvo_pose(String(ks[i + 1][1])), k * k * (3.0 - 2.0 * k))
+			_pose_nome = String(ks[i][1] if k < 0.5 else ks[i + 1][1])
+			return o
+	return _alvo_pose(String(ks[-1][1]))
 
 ## Chaves em volta de um ciclo (s de 0 a 1, a primeira em s = 0): curva suave que passa por todas (Catmull-Rom).
 static func _chave(ks: Array, s: float) -> Dictionary:
