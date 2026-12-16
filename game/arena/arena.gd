@@ -11,6 +11,7 @@ const MENU := "res://main.tscn"
 var mapa: ArenaMapa
 var cam: Camera2D
 var hud: ArenaHud
+var botoes: ArenaBotoes   # botões do P1 na tela (liga nas demonstrações; F8)
 var lutadores: Array[ArenaLutador] = []
 var ctrl := {}
 var debug := false
@@ -60,6 +61,10 @@ func _ready() -> void:
 	hud = ArenaHud.new()
 	hud.arena = self
 	camada.add_child(hud)
+	botoes = ArenaBotoes.new()
+	botoes.arena = self
+	botoes.visible = false
+	camada.add_child(botoes)
 	_camera(true)
 	autoteste = "--arena-teste" in OS.get_cmdline_user_args()
 	demo_log = "--arena-demo-log" in OS.get_cmdline_user_args()
@@ -89,6 +94,7 @@ func _ready() -> void:
 			for c in ArenaDados.ler("data/arena_teste/rotas_%s.json" % id).get("cenas", []):
 				_demo_lista.append([id, c])
 	ArenaCapivaraRig.ligado = bool(ArenaCapivaraRig.cfg().get("ligado", false))
+	botoes.visible = demo and _demo_lista.is_empty()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--boneco="):
 			boneco = a.substr(9)
@@ -169,6 +175,9 @@ func _physics_process(_dt: float) -> void:
 		recarrega()
 	if _tecla(KEY_F6):
 		_avisa("congelada: " + ArenaGolpes.proximo_perfil())
+	if _tecla(KEY_F8):
+		botoes.visible = not botoes.visible
+		_avisa("botões na tela: " + ("ligados" if botoes.visible else "desligados"))
 	if _tecla(KEY_F7):
 		ArenaCapivaraRig.ligado = not ArenaCapivaraRig.ligado
 		_avisa("capivara: " + ("EM PARTES (teste)" if ArenaCapivaraRig.ligado else "quadros"))
@@ -321,6 +330,8 @@ func pelo_angulo(ax: float, ay: float) -> int:
 
 ## Um tick da arena com as entradas dadas (uma por lutador): movimento, empurrão, acertos, nocaute, câmera.
 func tick(entradas: Array[Dictionary]) -> void:
+	if botoes.visible:
+		botoes.registra(entradas[botoes.lutador] if botoes.lutador < entradas.size() else {})
 	for i in lutadores.size():
 		lutadores[i].passo(entradas[i] if i < entradas.size() else {}, mapa)
 	_empurra()
