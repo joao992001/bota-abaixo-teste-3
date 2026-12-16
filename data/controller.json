@@ -38,6 +38,14 @@
       "forte": {"leve": 5, "pesado": 12, "dano_ref_leve": 3, "dano_ref_pesado": 14, "por_dano": 0.25, "max": 16, "nome": "forte (5/12)"}
     }
   },
+  "animacao": {
+    "nota": "Arena (2026-12-16, pedido do usuário: animação dura e rápida demais). Só o desenho: nunca muda caixa, tempo de golpe nem controle. passo_corre_mult = a corrida troca de desenho a cada passo_corre × mult px (2 = passada mais longa, metade dos desenhos por segundo); em_dois = golpe e esquiva desenhados 'em 2s' (cada desenho fica 2 ticks; o 1º de cada fase sai na hora); pouso_vis = ticks mostrando o desenho de pouso (só o desenho; pouso_vis_correndo se já está correndo); giro_pulo_ar = cambalhota no pulo no ar (graus e ticks) para quem não tem desenho de salto próprio.",
+    "passo_corre_mult": 2.0,
+    "em_dois": true,
+    "pouso_vis": 5,
+    "pouso_vis_correndo": 2,
+    "giro_pulo_ar": {"graus": 360, "ticks": 20}
+  },
   "corpo": {
     "nota": "D2 (2026-12-16): os corpos se atravessam. Só no chão, com os dois parados (sem golpe, esquiva ou lançado, |vx| < parado_vel) e um em cima do outro, eles se afastam separa_parado px por tick (metade cada), para um não esconder o outro. O passo do golpe não para no rival.",
     "atravessam": true,

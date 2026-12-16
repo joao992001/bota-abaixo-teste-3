@@ -51,6 +51,20 @@ const GOLPES := {
 	],
 }
 
+## Demonstração da animação (2026-12-16): -- --arena-demo=anim. Só a capivara, câmera perto: corre, pulo + pulo no ar,
+## pousa correndo, para, 3 leves, esquiva para os dois lados, pesado no vazio, pulo + leve no ar, pousa.
+const ANIM := {
+	"dur": 420,
+	"perto": true,
+	"lutadores": [{"bicho": "capivara", "x": -700.0, "face": 1, "dano": 0.0}],
+	"roteiro": [
+		[	[20, 60, {"x": 1}], [60, 76, {"x": 1, "pulo": true}], [80, 94, {"x": 1, "pulo": true}], [94, 130, {"x": 1}],
+			[175, 176, {"leve": true}], [179, 180, {"leve": true}], [183, 184, {"leve": true}],
+			[220, 221, {"esquiva": true, "x": 1}], [250, 251, {"esquiva": true, "x": -1}],
+			[280, 281, {"pesado": true}], [340, 352, {"pulo": true}], [356, 357, {"leve": true}]],
+	],
+}
+
 static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r in (cena["roteiro"] if not cena.is_empty() else ROTEIRO):

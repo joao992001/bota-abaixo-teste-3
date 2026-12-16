@@ -64,9 +64,13 @@ func _ready() -> void:
 	autoteste = "--arena-teste" in OS.get_cmdline_user_args()
 	demo_log = "--arena-demo-log" in OS.get_cmdline_user_args()
 	demo = demo_log or "--arena-demo" in OS.get_cmdline_user_args()
-	if "--arena-demo=golpes" in OS.get_cmdline_user_args():
+	if "--arena-demo=golpes" in OS.get_cmdline_user_args() or "--arena-demo=anim" in OS.get_cmdline_user_args():
 		demo = true
-		demo_cena = ArenaDemo.GOLPES
+		demo_cena = ArenaDemo.GOLPES if "--arena-demo=golpes" in OS.get_cmdline_user_args() else ArenaDemo.ANIM
+		var n: int = demo_cena["lutadores"].size()
+		for i in range(n, lutadores.size()):          # quem não entra na demonstração sai de cena
+			lutadores[i].visible = false
+		lutadores.resize(n)
 		for i in lutadores.size():
 			var li: Dictionary = demo_cena["lutadores"][i]
 			lutadores[i].configura(li["bicho"], i, ctrl)
@@ -362,7 +366,7 @@ func _empurra() -> void:
 func _camera(na_hora := false) -> void:
 	var sv: Array = mapa.cam.get("sempre_ve", [-640, -620, 640, 120])
 	var dc: Dictionary = mapa.cam.get("demo", {})          # demonstração dos golpes: câmera perto da briga
-	var perto := not _demo_lista.is_empty() and not dc.is_empty()
+	var perto: bool = (not _demo_lista.is_empty() or bool(demo_cena.get("perto", false))) and not dc.is_empty()
 	if perto:
 		var f0: ArenaLutador = lutadores[0]
 		sv = [f0.position.x - float(dc["meia_largura"]), f0.position.y - float(dc["altura"]), f0.position.x + float(dc["meia_largura"]), f0.position.y + 40.0]

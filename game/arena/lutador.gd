@@ -59,6 +59,8 @@ var sprite: Sprite2D        # o desenho do bicho (etapa 3): quadros dos vídeos,
 var quadro := ""            # quadro mostrado agora (nome em data/arena_teste/quadros.json)
 var dist := 0.0             # distância corrida (escolhe o quadro da corrida, como nos vídeos)
 var salto_t := 99           # ticks desde o último pulo no ar (cambalhota da ariranha)
+var pouso_vis := 0          # ticks ainda mostrando o desenho de pouso (só o desenho; controller.json → animacao)
+var _v := {"nome": "", "o": [], "esc": 1.0, "cat": "", "fase": "", "n": 0}   # o último desenho mostrado (em 2s)
 # ---- golpes (etapa 4)
 var estado := "livre"       # livre · golpe · preso · lancado · travado
 var golpe := ""             # golpe em andamento (chave em data/bichos/<id>.json → golpes)
@@ -177,6 +179,7 @@ func renasce(p: Vector2) -> void:
 	esq_cd = 0
 	cd_pesado = 0
 	pouso = 0
+	pouso_vis = 0
 	coyote = 0
 	desce_t = 0
 	giro = 0.0
@@ -513,6 +516,8 @@ func _move(mapa: ArenaMapa) -> void:
 				estado = "livre"
 			elif vy_antes > 200.0 and esq_t == 0 and golpe == "":
 				pouso = trava_pouso("lancado" if (lancado or silhueta()) else "comum")
+				var an: Dictionary = c.get("animacao", {})
+				pouso_vis = int(an.get("pouso_vis_correndo", 2) if absf(vx) > 60.0 else an.get("pouso_vis", 0))
 			var pz: Dictionary = linha().get("pousa", {}) if golpe != "" else {}
 			if not pz.is_empty() and gt <= int(pz["ate"]):        # Pilão: pousou → o quadro da onda
 				gt = int(pz["vai"])
@@ -939,6 +944,9 @@ func _anima() -> void:
 		sprite.material = mat
 		add_child(sprite)
 	var est: Dictionary = q["estados"]
+	var an: Dictionary = c.get("animacao", {})
+	if congela == 0:
+		pouso_vis = maxi(0, pouso_vis - 1)
 	var nome := ""
 	var pasta := "arena/bichos/%s/" % bicho
 	var o: Array = []
@@ -964,12 +972,17 @@ func _anima() -> void:
 	elif esq_t > 0:
 		var lista: Array = est["esquiva_ar"] if not no_chao else (est["esquiva_tras"] if esq_dir * face < 0.0 else est["esquiva"])
 		nome = lista[clampi(int(q["esquiva_ticks"]) - 1 - esq_t, 0, lista.size() - 1)]
-	elif pouso > 0:
+	elif pouso > 0 or (pouso_vis > 0 and no_chao):
 		nome = est["pouso"][0]
 	elif not no_chao:
 		var salto: Array = est.get("salto", [])
+		var gp: Dictionary = an.get("giro_pulo_ar", {})
 		if salto_t < salto.size():
 			nome = salto[salto_t]
+		elif salto.is_empty() and salto_t < int(gp.get("ticks", 0)):     # cambalhota no pulo no ar (sem desenho novo)
+			var k := float(salto_t + 1) / float(gp["ticks"])
+			nome = est["roda"][0]
+			spin = float(gp.get("graus", 360.0)) * (1.0 - (1.0 - k) * (1.0 - k))
 		else:
 			var vys: Array = q["vys"]
 			var k := 0
@@ -980,11 +993,22 @@ func _anima() -> void:
 	elif absf(vx) > 60.0:
 		dist += absf(vx) * DT
 		var cr: Array = est["corre"]
-		nome = cr[int(dist / float(q["passo_corre"])) % cr.size()]
+		nome = cr[int(dist / (float(q["passo_corre"]) * float(an.get("passo_corre_mult", 1.0)))) % cr.size()]
 	else:
 		var p: Array = est["parado"]
 		var r := int(q["respira"])
 		nome = p[int(float(tick % r) * p.size() / r)]
+	# em 2s (só o desenho): no golpe e na esquiva cada desenho fica 2 ticks; o 1º de cada fase sai na hora
+	var cat := "g" if (golpe != "" or not esp.is_empty()) and _gq != "" else ("e" if esq_t > 0 else "")
+	var fase_v := fase_atual() if cat == "g" else cat
+	if bool(an.get("em_dois", false)) and cat != "" and congela == 0 and cat == _v["cat"] and fase_v == _v["fase"] and \
+			nome != _v["nome"] and int(_v["n"]) < 2:
+		nome = _v["nome"]
+		o = _v["o"]
+		esc = _v["esc"]
+		_v["n"] = int(_v["n"]) + 1
+	elif congela == 0:
+		_v = {"nome": nome, "o": o, "esc": esc, "cat": cat, "fase": fase_v, "n": 1 if nome != _v["nome"] else int(_v["n"]) + 1}
 	quadro = nome
 	if o.is_empty():
 		o = q["quadros"][nome]

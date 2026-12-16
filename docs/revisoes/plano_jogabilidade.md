@@ -368,6 +368,10 @@ na meta (era 17).
   leve no chão não zera o embalo (atrito); a esquiva do tatu e da ariranha sai do golpe nas janelas da capivara.
 - Apertos perdidos em 200: 96 · 109 · 89 (eram 122 · 144 · 104), quase todos "ocupado" (aperto no meio de golpe que
   ainda não deixa sair). Fica para o playtest (J10).
+- **Animação simples (J9 adiantada, só o desenho; `controller.json → animacao`):** passo da corrida 2× mais longo
+  (mesmos 12 desenhos), golpe e esquiva "em 2s" (cada desenho fica 2 ticks; o 1º de cada fase sai na hora, a caixa
+  não muda), pose de pouso visível 5 t (2 t correndo; o controle já está livre) e cambalhota de 360° em 20 t no pulo
+  no ar com o desenho encolhido (`roda`). Demo: `--arena-demo=anim`. Regras 144/144.
 
 ## 6. Ordem e dependências
 ```
