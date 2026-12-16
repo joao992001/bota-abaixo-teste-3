@@ -50,8 +50,6 @@ o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bon
   Só o desenho: caixas e tempos iguais. Demo de câmera presa: `--arena-demo=anim [--partes]`. Vídeo de 3 lados
   (antes · hoje · em partes) mandado ao usuário. **Esperando:** ele jogar e dizer se a capivara em partes é o
   caminho (se sim: golpes com poses próprias, os outros bichos em partes, e o J9 vira isso).
-- **Push com erro 403** (2026-12-16): os commits do pacote de combate em diante ficaram só locais nesta sessão se o
-  push não passou; confira com `git log origin/claude/brave-planck-brqeyk..HEAD`.
 - **Perguntado ao usuário: D2** (J4: corpos se atravessam). Depois J5 (D6, D7) → J6 (D8) → J7 (D9) → J8 → J9 → J10.
   O tamanduá pode entrar agora que a J2 acabou (golpes dele com janelas desde o começo).
 
