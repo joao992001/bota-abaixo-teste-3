@@ -113,6 +113,23 @@ const ESQUIVA := {
 	],
 }
 
+## Demonstração dos 3 leves (processo do movimento, ação 5): -- --arena-demo=leves. Cutucão → Batida → Revés acertando
+## o P2, depois virada e golpes no vazio (um Cutucão inteiro e os 3 seguidos), depois a Roda (leve no ar) duas vezes.
+const LEVES := {
+	"dur": 460,
+	"perto": true, "zoom_fixo": 2.4,
+	"lutadores": [{"bicho": "capivara", "x": -150.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": -40.0, "face": -1, "dano": 30.0}],
+	"roteiro": [
+		[	[40, 41, {"leve": true}], [46, 47, {"leve": true}], [52, 53, {"leve": true}],
+			[140, 144, {"x": -1}], [160, 161, {"leve": true}],
+			[210, 211, {"leve": true}], [216, 217, {"leve": true}], [222, 223, {"leve": true}],
+			[300, 312, {"pulo": true}], [312, 313, {"leve": true}],
+			[380, 392, {"pulo": true}], [388, 389, {"leve": true}]],
+		[],
+	],
+}
+
 static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r in (cena["roteiro"] if not cena.is_empty() else ROTEIRO):

@@ -29,7 +29,7 @@ TMP = "/tmp/claude-0/capivara_partes"
 ESC = 3                                   # 3× (a câmera perto amplia; a peça gira sem borrar)
 CAIXA = (-70, -70, 90, 50)                # em px de jogo em volta da origem da peça; cortada depois pelo alfa
 CARAS = ["normal", "meio", "fecha", "esforco", "forca", "grito", "esquiva", "susto", "apanha"]   # meio/fecha: piscada
-CURVAS = [-12, -8, -4, 0, 4, 8, 12, 16, 20]   # dobra do tronco (capivara.curva_fn), em graus: o jogo usa a mais perto
+CURVAS = list(range(-40, 21, 4))   # dobra do tronco (capivara.curva_fn), em graus: o jogo usa a mais perto
 
 
 def pecas(col):

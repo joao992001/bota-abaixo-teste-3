@@ -492,5 +492,53 @@ def gera(bicho, imagens=True):
     print("ok:", os.path.join(DADOS, f"golpes_{bicho}.json"), "e", p)
 
 
+def rig():
+    """data/arena_teste/capivara_golpes_rig.json: a pose de CADA tick de cada golpe da capivara (os mesmos quadros
+    da coreografia aprovada que viram desenho e caixa de acerto na arena), nos números da capivara em partes
+    (game/arena/capivara_rig.gd). O jogo só usa os golpes listados em capivara_rig.json › por_tick."""
+    import animatic as AN
+    import coreografia as CO
+
+    def v2(q, d=(0, 0)):
+        q = q or d
+        return [_r(q[0], 1), _r(q[1], 1)]
+
+    out = {}
+    for nome in CO.ORDEM:
+        for erro in ((False, True) if nome == "marretada" else (False,)):
+            fr = AN.golpe_dados(nome, erro)[0][:CO.total(nome, erro)]
+            ks = []
+            for q in fr:
+                p = dict(CO.DEFP, **q)
+                k = {"lean": _r(p["lean"], 1), "dx": _r(p.get("dx", 0), 1), "dy": _r(p.get("dy", 0), 1),
+                     "sq": _r(p.get("sq", 1), 3), "bend": _r(p.get("curva", 0), 1), "head": _r(p.get("head", 0), 1),
+                     "tool": [_r(p["tool"][0], 1), _r(p["tool"][1], 1), _r(p["tool"][2], 1)],
+                     "tsx": _r(p.get("tool_sx", 1), 3), "feet": [[_r(c, 1) for c in f] for f in p["feet"]],
+                     "face": p.get("face", "normal"), "ear": _r(p.get("ear", 0), 1), "om": v2(p.get("ombro")),
+                     "pe": v2(p.get("pescoco")), "hdy": _r(p.get("helmet_dy", 0), 1), "flip": _r(p.get("flip", 1), 2),
+                     "spin": _r(p.get("spin", 0), 1), "spin_c": v2(p.get("spin_c"), CO.SPIN_C),
+                     "air": _r(p.get("air", 0), 1)}
+                if p.get("tool_back"):
+                    k["tool_back"] = True
+                if p.get("swap"):
+                    k["swap"] = True
+                if p.get("free"):
+                    k["free"] = p["free"]
+                    k["hand_free"] = v2(p.get("hand_free"))
+                ks.append(k)
+            out[nome + ("_erro" if erro else "")] = ks
+    caminho = os.path.join(DADOS, "capivara_golpes_rig.json")
+    with open(caminho, "w", encoding="utf-8") as fh:
+        json.dump({"nota": "Gerado por art/src/personagens/golpes_arena.py rig (não editar à mão): a pose de cada tick "
+                           "de cada golpe da capivara, da coreografia aprovada (coreografia.py: quadros), nos números "
+                           "da capivara em partes. bend = curva; om = ombro; pe = pescoço; hdy = capacete; tsx = marreta "
+                           "em perspectiva; flip = corpo virado no giro; spin/spin_c = giro do corpo.",
+                   "golpes": out}, fh, ensure_ascii=False, separators=(",", ":"))
+    print("ok:", caminho, {k: len(v) for k, v in out.items()})
+
+
 if __name__ == "__main__":
-    gera(sys.argv[1], "--sem-imagens" not in sys.argv)
+    if sys.argv[1] == "rig":
+        rig()
+    else:
+        gera(sys.argv[1], "--sem-imagens" not in sys.argv)
