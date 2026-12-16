@@ -16,7 +16,7 @@
     "lancado_devolve_esquiva": true
   },
   "choque": {
-    "leve": {"congela": 6, "recuo": 240, "travado": 12},
+    "leve": {"congela": 6, "recuo": 240, "travado": 12, "troca": true, "nota_troca": "D8 (2026-12-16, arena): leve × leve não trava: cada um leva o golpe do outro (troca). O choque fica só no pesado × pesado; pesado × leve continua atropelando."},
     "pesado": {"congela": 10, "recuo": 520, "travado": 20, "paga_recarga": true},
     "misto": {"congela": 4, "mult": 0.5}
   },

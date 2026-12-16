@@ -43,9 +43,10 @@ static func tenta(f: ArenaLutador, botao: String, dir: String) -> bool:
 		var nome := resolve(f, botao, dir)
 		if not e.is_empty():                       # J2: a janela (regras_golpe.janelas) é do lutador
 			var g: Dictionary = f.golpes.get(e["golpe"], {})
-			if not (f.pode_cancelar(botao) and g.get("encadeia", {}).has(nome)):
+			if f.pode_cancelar(botao) and g.get("encadeia", {}).has(nome):
+				nome = g["encadeia"][nome]
+			elif not f.rajada(botao, nome):         # D9: leve → leve da matriz, mesmo errando
 				return false
-			nome = g["encadeia"][nome]
 		elif not f.livre():
 			return false
 		if f.golpes[nome]["botao"] == "pesado" and int(f.cd["pesado"]) > 0:
@@ -91,8 +92,8 @@ static func comeca(f: ArenaLutador, nome: String) -> void:
 	if eh_mov(f, nome):
 		if g["botao"] == "pesado":
 			f.cd["pesado"] = int(N(f)["recarga"]["pesado"])
-		if not g.get("ar", false) and nome != "torpedo":
-			f.vx = 0.0
+		if not g.get("ar", false) and nome != "torpedo" and g["botao"] == "pesado":
+			f.vx = 0.0                                 # J5: o leve no chão não freia seco (o atrito do tick freia)
 	if nome == "moinho":
 		f.vy = minf(f.vy, 0.0) * float(N(f)["moinho_vy"])     # troca no ar: segura a subida
 	if nome == "prego":
@@ -174,7 +175,7 @@ static func tick(f: ArenaLutador, e: Dictionary) -> void:
 			f.mostra("prego_pouso", 0)
 			return
 		f.fim_esp()
-		f.pouso = ArenaLutador.POUSO
+		f.pouso = int(f.golpes[nome].get("trava_pouso", f.trava_pouso("golpe_ar")))   # D7
 		return
 	var dx := float(tk["dx"])
 	if dx != 0.0:

@@ -1,0 +1,28 @@
+{
+ "nota": "Gabarito das cenas dos vídeos aprovados que mudaram por uma decisão aprovada depois do vídeo (autoteste.gd: _confere). Chave = bicho|nome da cena; ordem = acertos e choques do jogo (D1), conferidos à mão contra a decisão.",
+ "capivara|5 · Choque de marretas": {
+  "decisao": "D8 troca",
+  "nota": "D8 (2026-12-16): os dois Cutucões, que no vídeo chocavam (leve × leve), agora trocam: cada um leva o do outro. O choque das marretas (pesado × pesado) continua.",
+  "ordem": [
+   [
+    "acerta",
+    "Azul",
+    "Rosa",
+    "Cutucão",
+    13.0
+   ],
+   [
+    "acerta",
+    "Rosa",
+    "Azul",
+    "Cutucão",
+    13.0
+   ],
+   [
+    "choque",
+    "Azul",
+    "Rosa"
+   ]
+  ]
+ }
+}

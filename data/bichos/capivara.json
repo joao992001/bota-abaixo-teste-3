@@ -49,7 +49,7 @@
       "volta_erro": null,
       "recarga": null,
       "paira": null,
-      "zera_vx": "chao",
+      "zera_vx": null,
       "encadeia": {
         "leve": "reves",
         "pesado": "emenda"
@@ -72,7 +72,7 @@
       "volta_erro": null,
       "recarga": null,
       "paira": null,
-      "zera_vx": "chao",
+      "zera_vx": null,
       "encadeia": {}
     },
     "gancho": {
@@ -92,7 +92,7 @@
       "volta_erro": null,
       "recarga": null,
       "paira": null,
-      "zera_vx": "chao",
+      "zera_vx": null,
       "encadeia": {}
     },
     "rasteira": {
@@ -176,13 +176,13 @@
       "volta_erro": null,
       "recarga": null,
       "paira": null,
-      "zera_vx": "chao",
+      "zera_vx": null,
       "encadeia": {}
     },
     "marretada": {
       "nome": "Marretada",
       "botao": "pesado",
-      "prep": 24,
+      "prep": 16,
       "ativo": 4,
       "segura": 6,
       "volta": 8,
@@ -193,8 +193,8 @@
       "forca": 1100,
       "forca_por": 14.0,
       "reacao": "lancado",
-      "volta_erro": 30,
-      "recarga": 54,
+      "volta_erro": 21,
+      "recarga": 40,
       "paira": null,
       "zera_vx": null,
       "encadeia": {}
@@ -214,7 +214,7 @@
       "forca_por": 14.0,
       "reacao": "lancado",
       "volta_erro": 30,
-      "recarga": 54,
+      "recarga": 40,
       "paira": null,
       "zera_vx": "chao",
       "encadeia": {}
@@ -234,7 +234,7 @@
       "forca_por": 10.0,
       "reacao": "cravado",
       "volta_erro": 24,
-      "recarga": 54,
+      "recarga": 40,
       "paira": null,
       "zera_vx": null,
       "encadeia": {}
@@ -254,7 +254,7 @@
       "forca_por": 3.0,
       "reacao": "levantado",
       "volta_erro": 24,
-      "recarga": 54,
+      "recarga": 40,
       "paira": null,
       "zera_vx": null,
       "encadeia": {}
@@ -394,7 +394,13 @@
       },
       "por_botao": {
         "pesado": {
-          "esquiva": false,
+          "esquiva": {
+            "fases": [
+              "prep"
+            ],
+            "paga_recarga": 0.5,
+            "nota": "J5 finta (bíblia §3): a esquiva no preparo do pesado cancela e paga metade da recarga."
+          },
           "pulo": {
             "fases": [
               "segura"
@@ -403,6 +409,21 @@
           },
           "leve": false,
           "pesado": false
+        },
+        "leve": {
+          "leve": {
+            "nota": "D9 (2026-12-16): do leve para o leve — no acerto, nas 'fases' (so_acerto); errando, em 'no_erro' (da segura até a metade da volta). rajada = vale qualquer leve da matriz, mesmo sem entrada em 'encadeia' (apertar várias vezes faz a rajada). Pesado de fechamento e especial continuam só no acerto.",
+            "fases": [
+              "segura",
+              "volta"
+            ],
+            "so_acerto": true,
+            "no_erro": [
+              "segura",
+              "volta_meia"
+            ],
+            "rajada": true
+          }
         }
       },
       "por_tipo": {
@@ -415,8 +436,8 @@
       },
       "golpes": {}
     },
-    "termina_ao_pousar": false,
-    "recarga_pesado": 54,
+    "termina_ao_pousar": true,
+    "recarga_pesado": 40,
     "correndo": "ariete",
     "nota": "animatic.py: quando dá para sair de um golpe está em janelas (J2)",
     "motor": "capivara",
@@ -497,6 +518,16 @@
       ],
       "parede": 88,
       "nota": "kit_anim.py: números do kit da capivara (a lógica está em game/arena/bicho_capivara.gd)"
+    }
+  },
+  "ritmo_arena": {
+    "nota": "D6 (2026-12-16): pesados mais curtos — ajuste da arena que golpes_arena.py respeita ao gerar. prep = ticks do preparo; volta_erro = ticks da volta quando erra (a linha do erro inteira = prep + ativo + segura + volta_erro; até poder agir = +1 t). Os mesmos desenhos, menos ticks. recarga_pesado = recarga dos pesados.",
+    "recarga_pesado": 40,
+    "golpes": {
+      "marretada": {
+        "prep": 16,
+        "volta_erro": 21
+      }
     }
   }
 }

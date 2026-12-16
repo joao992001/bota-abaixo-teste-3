@@ -38,6 +38,10 @@ o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bon
 - **O usuário rejogou a J1 e achou "injogável"** (animação dura e rápida, sem pulo duplo próprio, dash duro, combo
   no ar só acertando). Pedidos anotados no plano, §4 "Pedidos do usuário depois de jogar", cada um na sua etapa; o
   que é novo na J9 é PROPOSTA e espera o "sim" dele lá. Ele disse para seguir o plano.
+- **2026-12-16: PACOTE DE COMBATE FEITO** (usuário: "Sim, pode fazer as duas coisas juntas"): D2, D5, D6, D7, D8, D9
+  e os itens da J5 de uma vez (resumo no plano §5, "Pacote de combate"; uma linha em `docs/decisoes.md`). Regras
+  144/144, sensação 27 de 30. Em seguida, no mesmo pedido: animação simples (corrida mais lenta, poses seguradas,
+  giro no pulo duplo) e o **teste da capivara em partes** (cut-out, animada por código) com vídeo lado a lado.
 - **Perguntado ao usuário: D2** (J4: corpos se atravessam). Depois J5 (D6, D7) → J6 (D8) → J7 (D9) → J8 → J9 → J10.
   O tamanduá pode entrar agora que a J2 acabou (golpes dele com janelas desde o começo).
 

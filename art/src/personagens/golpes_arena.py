@@ -94,7 +94,8 @@ def capivara():
         e["volta_erro"] = g.get("volta_erro")
         e["recarga"] = g.get("recarga")
         e["paira"] = g.get("paira")
-        e["zera_vx"] = "sempre" if nome == "ariete" else ("chao" if g.get("avanco") else None)
+        # J5: o leve no chão não freia seco (o atrito do chão freia); o pesado com passo continua parando
+        e["zera_vx"] = "sempre" if nome == "ariete" else ("chao" if g.get("avanco") and g.get("botao") == "pesado" else None)
         enc = {}
         for x in g.get("encadeia", []):
             if x == "pulo":
@@ -396,8 +397,52 @@ def ariranha():
 BICHOS = {"capivara": capivara, "tatu": tatu, "ariranha": ariranha}
 
 
+def _reamostra(ticks, fase, n1):
+    """Os mesmos desenhos em menos ticks (D6): a fase vira n1 ticks; cada tick novo mostra o 1º desenho do seu trecho
+    e anda a soma dos passos do trecho (o golpe anda o mesmo tanto, mais rápido)."""
+    idx = [i for i, t in enumerate(ticks) if t["f"] == fase]
+    if not idx or n1 >= len(idx):
+        return ticks
+    i0, n0 = idx[0], len(idx)
+    seg = ticks[i0:i0 + n0]
+    novo = []
+    for i in range(n1):
+        a, b = (i * n0) // n1, ((i + 1) * n0) // n1
+        tk = dict(seg[a])
+        tk["dx"] = _r(sum(float(x.get("dx", 0.0)) for x in seg[a:b]))
+        if any("dy" in x for x in seg[a:b]):
+            tk["dy"] = _r(sum(float(x.get("dy", 0.0)) for x in seg[a:b]))
+        novo.append(tk)
+    return ticks[:i0] + novo + ticks[i0 + n0:]
+
+
+def _ritmo(golpes, num, regras, rit):
+    """D6 (data/bichos/<id>.json → ritmo_arena, ajuste da arena que este gerador respeita): preparo e volta do erro
+    mais curtos, recarga dos pesados."""
+    for nome, aj in rit.get("golpes", {}).items():
+        d, n = golpes[nome], num[nome]
+        if "prep" in aj:
+            d["ticks"] = _reamostra(d["ticks"], "prep", aj["prep"])
+            if "erro" in d:
+                d["erro"]["ticks"] = _reamostra(d["erro"]["ticks"], "prep", aj["prep"])
+                d["erro"]["em"] = aj["prep"] + n["ativo"]
+            n["prep"] = aj["prep"]
+        if "volta_erro" in aj and "erro" in d:
+            d["erro"]["ticks"] = _reamostra(d["erro"]["ticks"], "volta", aj["volta_erro"])
+            n["volta_erro"] = aj["volta_erro"]
+    if "recarga_pesado" in rit:
+        regras["recarga_pesado"] = rit["recarga_pesado"]
+        for n in num.values():
+            if n.get("botao") == "pesado" and n.get("recarga") is not None:
+                n["recarga"] = rit["recarga_pesado"]
+
+
 def gera(bicho, imagens=True):
     poses, golpes, num, entradas, regras, trilhas = BICHOS[bicho]()
+    p = os.path.join(ROOT, "data/bichos", f"{bicho}.json")
+    rit = json.load(open(p)).get("ritmo_arena")
+    if rit:
+        _ritmo(golpes, num, regras, rit)
     nomes = {}
     for i, k in enumerate(poses):
         nomes[k] = f"g{i:03d}"
@@ -439,6 +484,8 @@ def gera(bicho, imagens=True):
     d["golpes" if bicho == "capivara" else "golpes_arena"] = num     # tatu & cia: "golpes"/"kit" = fichas dos vídeos
     d["entradas"] = entradas
     regras["janelas"] = d.get("regras_golpe", {}).get("janelas", regras["janelas"])   # J2: regra da arena, fica
+    if "termina_ao_pousar" in d.get("regras_golpe", {}):                               # D7: regra da arena, fica
+        regras["termina_ao_pousar"] = d["regras_golpe"]["termina_ao_pousar"]
     d["regras_golpe"] = regras
     with open(p, "w") as fh:
         json.dump(d, fh, ensure_ascii=False, indent=2)

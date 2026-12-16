@@ -80,6 +80,8 @@ static func resolve(lutadores: Array[ArenaLutador]) -> void:
 				continue
 			if not a.choca or not b.choca:
 				continue
+			if troca(a, b):                      # D8: leve × leve não choca; cada um leva o golpe do outro (parte 2)
+				continue
 			var par := "%d-%d" % [mini(a.num, b.num), maxi(a.num, b.num)]
 			if chocou.has(par) or not _alguma(caixas[a], caixas[b]):
 				continue
@@ -99,7 +101,7 @@ static func resolve(lutadores: Array[ArenaLutador]) -> void:
 				continue
 			var cb := corpo(b)
 			for cx in caixas[a]:
-				var r: Rect2 = cx[0]
+				var r: Rect2 = ate_o_corpo(a, cx[0])
 				var grupo: String = cx[2]
 				if a.ja_acertou(b, grupo) or not toca(r, cb):
 					continue
@@ -124,7 +126,7 @@ static func resolve(lutadores: Array[ArenaLutador]) -> void:
 				continue
 			var cb := corpo(b)
 			for cx in a.esp_hbs:
-				var r: Rect2 = cx[0]
+				var r: Rect2 = ate_o_corpo(a, cx[0])
 				var grupo: String = cx[2]
 				if not a.esp["alvos_g"].has(grupo):
 					a.esp["alvos_g"][grupo] = {}
@@ -141,12 +143,31 @@ static func resolve(lutadores: Array[ArenaLutador]) -> void:
 		acerta(ac[0], ac[1], ac[2], ac[3], 1.0)
 	t += 1
 
+## D2: com os corpos se atravessando, o alvo pode estar entre o atacante e a caixa (o passo do golpe passou por ele).
+## A caixa vale também desse trecho: vai de volta até o meio do atacante (só em x). Quem está atrás do meio não leva.
+## Com os corpos se empurrando (como nos vídeos), ninguém fica nesse trecho e nada muda.
+static func ate_o_corpo(a: ArenaLutador, r: Rect2) -> Rect2:
+	if not bool(Data.ctrl.get("corpo", {}).get("atravessam", false)):
+		return r
+	var x := a.position.x
+	if r.position.x > x:
+		return Rect2(x, r.position.y, r.end.x - x, r.size.y)
+	if r.end.x < x:
+		return Rect2(r.position.x, r.position.y, x - r.position.x, r.size.y)
+	return r
+
 static func _alguma(xa: Array, xb: Array) -> bool:
 	for p in xa:
 		for q in xb:
 			if toca(p[0], q[0]):
 				return true
 	return false
+
+## D8 (2026-12-16): leve × leve = troca (golpes.json → choque.leve.troca): as caixas não chocam; quem alcança o corpo
+## do outro acerta na parte 2 (os dois, se for no mesmo tick). O choque fica no pesado × pesado; pesado × leve atropela.
+static func troca(a: ArenaLutador, b: ArenaLutador) -> bool:
+	return bool(gj()["choque"]["leve"].get("troca", false)) and a.golpe_num().get("botao", "leve") == "leve" and \
+		b.golpe_num().get("botao", "leve") == "leve"
 
 ## Choque (animatic.py): leve × pesado → o pesado atropela pela metade; iguais → os dois travam e recuam.
 static func choque(a: ArenaLutador, b: ArenaLutador) -> void:

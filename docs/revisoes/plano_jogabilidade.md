@@ -343,6 +343,32 @@ vibração, tremor, rastro, quem apanha treme, clarão, coice só no pesado, F6 
   em qualquer ordem; `entrada.super_folga` = 4. Regras 119/119; sensação 17 de 30 na meta. Detalhe: vale "o 1º golpe
   ainda não acertou" no lugar de "ainda no preparo" (o leve da capivara e o da ariranha passam do preparo antes de 4 t).
 
+**Pacote de combate: J4 + J5 + J6 + J7 juntas (2026-12-16; usuário: "Sim, pode fazer as duas coisas juntas" =
+todas as recomendações D2, D5–D9 de uma vez + o teste da capivara em partes).** Regras 144/144; sensação 27 de 30
+na meta (era 17).
+- **D2:** os corpos se atravessam (`controller.json → corpo`); parados um em cima do outro se afastam 1 px/tick; o
+  passo do golpe não para no rival. Anda através do boneco em 18 t, sem arrastar. Cuidado do plano resolvido: com os
+  corpos se atravessando, a caixa do golpe vale também do meio do atacante até ela (`golpes.gd: ate_o_corpo`); quem
+  ficou atrás do meio não leva. A parede do Marretão continua.
+- **D5:** `hitstop.perfil` = "media" (4/9 na capivara; F6 ainda troca). Rotas e cenas dos vídeos são conferidas com
+  a congelada do vídeo ("atual"): as cenas apertam nos ticks do vídeo.
+- **D6:** Marretada preparo 16, erro inteiro **48 t** (era 65); Britadeira preparo 20, **54 t** (era 77); recarga da
+  capivara 40. Os mesmos desenhos, menos ticks: `data/bichos/<id>.json → ritmo_arena`, que o `golpes_arena.py`
+  respeita ao gerar (reamostra a fase e soma os passos).
+- **D7:** pulo comum pousa com **0 t** (era 4) e pula de novo no tick do pouso; golpe começado no ar acaba ao pousar
+  com 4 t (`controller.json → pouso`; `termina_ao_pousar` ligado na capivara; tatu e ariranha já acabavam).
+- **D8:** leve × leve troca (cada um leva o do outro; `golpes.json → choque.leve.troca`); pesado × pesado choca;
+  pesado × leve atropela. Choques leve × leve por minuto: 0.
+- **D9:** leve → leve mesmo errando, da segura até a metade da volta (janela `no_erro` com a fase `volta_meia`),
+  para qualquer leve da matriz (`rajada`). 3 leves no ar sem alvo: 3º no t15 · t19 · t15 (meta ≤ 36). Emenda no vazio
+  não sai. **As rotas e cenas dos vídeos** mudam onde a regra mudou: a conferência (`autoteste.gd: _confere`) cobra
+  a ordem do vídeo enquanto os golpes acertam; depois do 1º golpe no vazio vale a rajada. A cena "Choque de marretas"
+  tem gabarito próprio (D8) em `data/arena_teste/gabarito_regras.json`.
+- **J5:** finta (esquiva no preparo do pesado cancela e paga metade da recarga: `janelas.por_botao.pesado.esquiva`);
+  leve no chão não zera o embalo (atrito); a esquiva do tatu e da ariranha sai do golpe nas janelas da capivara.
+- Apertos perdidos em 200: 96 · 109 · 89 (eram 122 · 144 · 104), quase todos "ocupado" (aperto no meio de golpe que
+  ainda não deixa sair). Fica para o playtest (J10).
+
 ## 6. Ordem e dependências
 ```
 J0 medir ─ J1 impacto ─ J2 um só sistema ─ J3 entrada ─ J4 corpos ─ J5 ritmo ─ J6 choque ─ J7 encadear ─ J8 caixa ─ J9 animação ─ J10 playtest

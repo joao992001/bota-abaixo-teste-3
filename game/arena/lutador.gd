@@ -287,7 +287,11 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		esq_dy = d.y if not no_chao else minf(d.y, 0.0)
 		if not no_chao:
 			esq_ar = false
+		var finta := finta_paga()
+		var g_finta := golpe_atual()
 		cancela_golpe()
+		if finta > 0.0:                       # J5: finta — cancela o pesado no preparo e paga parte da recarga
+			_paga_finta(g_finta, finta)
 		estado = "livre"
 		lancado = false
 		esq_t = int(round(float(c["esquiva"]["duracao"]) * 60.0))
@@ -500,8 +504,15 @@ func _move(mapa: ArenaMapa) -> void:
 		if not estava:
 			if (lancado or silhueta()) and vy_antes > float(Data.ctrl.get("impacto", {}).get("pouso_forte_vel", 700.0)):
 				_evento("pouso_forte")      # só quem foi lançado e bate forte no chão (manual de áudio)
-			if vy_antes > 200.0 and esq_t == 0 and golpe == "":
-				pouso = POUSO
+			# D7: pulo comum pousa sem trava (pouso.comum); quem foi lançado trava pouso.lancado; o golpe começado no
+			# ar acaba ao pousar (regras_golpe.termina_ao_pousar) com trava curta (trava_pouso do golpe ou pouso.golpe_ar)
+			if golpe != "" and golpe_no_ar and termina_ao_pousar() and not linha().has("pousa"):
+				pouso = int(golpe_num().get("trava_pouso", trava_pouso("golpe_ar")))
+				ArenaGolpes.registra("%s: %s acaba ao pousar" % [nome_log(), golpe_num().get("nome", golpe)])
+				para_golpe()
+				estado = "livre"
+			elif vy_antes > 200.0 and esq_t == 0 and golpe == "":
+				pouso = trava_pouso("lancado" if (lancado or silhueta()) else "comum")
 			var pz: Dictionary = linha().get("pousa", {}) if golpe != "" else {}
 			if not pz.is_empty() and gt <= int(pz["ate"]):        # Pilão: pousou → o quadro da onda
 				gt = int(pz["vai"])
@@ -516,6 +527,13 @@ func _move(mapa: ArenaMapa) -> void:
 		lancado = false
 	elif estava and pulo_hold == 0 and vy >= 0.0:
 		coyote = COYOTE      # acabou de sair da beirada andando
+
+## D7: ticks travado ao pousar (controller.json → pouso: comum, golpe_ar, lancado).
+func trava_pouso(k: String) -> int:
+	return int(c.get("pouso", {}).get(k, POUSO))
+
+func termina_ao_pousar() -> bool:
+	return bool(regras.get("termina_ao_pousar", false))
 
 # ---- medida do aperto perdido (J0)
 var _buf_pulo_antes := 0
@@ -593,9 +611,47 @@ func pode_cancelar(acao: String) -> bool:
 	var j: Variant = janela(g, acao)
 	if not j is Dictionary:
 		return false
+	if _na_fase(j.get("no_erro", [])):          # D9: esta parte da janela não exige acerto (leve → leve)
+		return true
 	if j.get("so_acerto", false) and not acertou_atual():
 		return false
-	return fase_atual() in j.get("fases", [])
+	return _na_fase(j.get("fases", []))
+
+## A fase do golpe atual está na lista? "volta_meia" = a 1ª metade da volta (D9).
+func _na_fase(fases: Array) -> bool:
+	var f := fase_atual()
+	if f in fases:
+		return true
+	return f == "volta" and "volta_meia" in fases and _meia_volta()
+
+## Na 1ª metade da volta do golpe atual (linha do tempo da capivara ou golpe próprio com linha do tempo).
+func _meia_volta() -> bool:
+	var tks: Array = _gl
+	var t := gt
+	if not esp.is_empty():
+		var lin: Dictionary = ArenaGolpes.linhas(bicho).get("golpes", {}).get(String(esp["golpe"]), {})
+		tks = lin.get("erro", {}).get("ticks", []) if esp.get("erro", false) else lin.get("ticks", [])
+		t = int(esp["t"]) - 1            # e["fase"] é a do último tick tocado
+	var i0 := -1
+	var n := 0
+	for i in tks.size():
+		if String(tks[i]["f"]) == "volta":
+			i0 = i if i0 < 0 else i0
+			n += 1
+	return i0 >= 0 and t >= i0 and t - i0 < ceili(n / 2.0)
+
+## D9: rajada (janela "rajada": true): do leve para outro leve da matriz, mesmo sem a entrada em "encadeia".
+func rajada(botao: String, novo: String) -> bool:
+	var g := golpe_atual()
+	var j: Variant = janela(g, botao)
+	return j is Dictionary and j.get("rajada", false) and pode_cancelar(botao) and \
+		golpes.get(g, {}).get("botao") == "leve" and golpes.get(novo, {}).get("botao") == "leve" and \
+		golpes.get(novo, {}).get("tipo", "") != "kit"
+
+## J5 (finta, bíblia §3): a janela da esquiva no golpe atual paga parte da recarga (paga_recarga)? 0 = não.
+func finta_paga() -> float:
+	var j: Variant = janela(golpe_atual(), "esquiva")
+	return float(j.get("paga_recarga", 0.0)) if j is Dictionary and pode_cancelar("esquiva") else 0.0
 
 ## Pode começar esta ação: livre e sem golpe, ou num golpe cuja janela deixa sair por ela.
 ## D3 (aprovada 2026-12-14): SUPER com folga, em qualquer ordem, sem botão novo. Um leve e um pesado apertados a até
@@ -660,6 +716,16 @@ func cancela_golpe() -> void:
 	else:
 		para_golpe()
 
+## A finta paga frac da recarga do pesado g (em vez da recarga inteira que ele pôs ao começar).
+func _paga_finta(g: String, frac: float) -> void:
+	texto("finta", Color("#2f7a4f"))
+	ArenaGolpes.registra("%s: finta (%s cancelado no preparo)" % [nome_log(), golpes.get(g, {}).get("nome", g)])
+	if motor == null or not cd.has("pesado"):
+		var n: Dictionary = golpes.get(g, {})
+		cd_pesado = int(round((int(n["recarga"]) if n.get("recarga") != null else recarga_pesado()) * frac))
+	else:
+		cd["pesado"] = int(round(float(regras["esp"]["recarga"]["pesado"]) * frac))
+
 func recarga_pesado() -> int:
 	return int(regras.get("recarga_pesado", 54))
 
@@ -694,7 +760,7 @@ func tenta_matriz(botao: String, dir: String) -> bool:
 	if g == "" or not golpes.has(g) or not ArenaGolpes.linhas(bicho).get("golpes", {}).has(g):
 		return false
 	if golpe_atual() != "":
-		if not (pode_cancelar(botao) and g in golpes.get(golpe_atual(), {}).get("encadeia", {}).values()):
+		if not ((pode_cancelar(botao) and g in golpes.get(golpe_atual(), {}).get("encadeia", {}).values()) or rajada(botao, g)):
 			return false
 	elif not livre():
 		return false
@@ -706,11 +772,13 @@ func tenta_matriz(botao: String, dir: String) -> bool:
 	return true
 
 var golpe_n := 0             # conta os golpes começados (o rastro de cada golpe é separado)
+var golpe_no_ar := false     # o golpe atual começou no ar (D7: acaba ao pousar)
 
 func comeca(g: String) -> void:
 	_cd_snap = [cd_pesado, cd.duplicate()]
 	golpe_n += 1
 	golpe = g
+	golpe_no_ar = not no_chao
 	gt = 0
 	erro = false
 	acertou = false
@@ -736,9 +804,9 @@ func para_golpe() -> void:
 	if estado == "golpe":
 		estado = "livre"
 
-## O passo do golpe para encostado no rival à frente (soma das larguras), como nos vídeos.
+## O passo do golpe. D2: com corpo.atravessam o passo não para no rival; sem, para encostado (soma das larguras).
 func passo_livre(dx: float) -> float:
-	if arena_ref == null:
+	if arena_ref == null or bool(c.get("corpo", {}).get("atravessam", false)):
 		return dx
 	for o in arena_ref.lutadores:
 		if o == self or absf(o.position.y - position.y) > 72.0:
@@ -747,6 +815,11 @@ func passo_livre(dx: float) -> float:
 		if frente >= 0.0:
 			dx = maxf(0.0, minf(dx, frente - (largura_empurrao() + o.largura_empurrao())))
 	return dx
+
+## D2: parado para o afastamento devagar (no chão, sem golpe, esquiva, trava ou lançado, quase sem velocidade).
+func parado() -> bool:
+	return golpe == "" and esp.is_empty() and esq_t == 0 and not lancado and not silhueta() and \
+		absf(vx) < float(c.get("corpo", {}).get("parado_vel", 40.0))
 
 ## Caixas de acerto deste tick no mundo: [[Rect2, golpe, grupo], ...] (vazio fora do golpe ou congelado).
 func caixas_mundo() -> Array:

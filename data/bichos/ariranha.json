@@ -437,7 +437,14 @@
     "janelas": {
       "nota": "J2: quando dá para sair de um golpe (lutador.gd: pode_cancelar). Ação = esquiva, pulo, leve, pesado, especial ou super; janela = fases do golpe em que ela entra (so_acerto: só se o golpe acertou); false ou ausente = não sai. Camadas: padrao ← por_botao ← por_tipo ← golpes[nome]. Leve/pesado só levam ao que o golpe lista em 'encadeia'.",
       "padrao": {
-        "esquiva": false,
+        "esquiva": {
+          "fases": [
+            "segura",
+            "volta"
+          ],
+          "so_acerto": true,
+          "nota": "J5: a esquiva cancela o golpe próprio nas mesmas janelas da capivara."
+        },
         "pulo": false,
         "leve": {
           "fases": [
@@ -452,7 +459,31 @@
           "so_acerto": true
         }
       },
-      "por_botao": {},
+      "por_botao": {
+        "leve": {
+          "leve": {
+            "nota": "D9 (2026-12-16): do leve para o leve — no acerto, nas 'fases' (so_acerto); errando, em 'no_erro' (da segura até a metade da volta). rajada = vale qualquer leve da matriz, mesmo sem entrada em 'encadeia' (apertar várias vezes faz a rajada). Pesado de fechamento e especial continuam só no acerto.",
+            "fases": [
+              "segura"
+            ],
+            "so_acerto": true,
+            "no_erro": [
+              "segura",
+              "volta_meia"
+            ],
+            "rajada": true
+          }
+        },
+        "pesado": {
+          "esquiva": {
+            "fases": [
+              "prep"
+            ],
+            "paga_recarga": 0.5,
+            "nota": "J5 finta (bíblia §3): a esquiva no preparo do pesado cancela e paga metade da recarga."
+          }
+        }
+      },
       "por_tipo": {
         "kit": {
           "esquiva": false,

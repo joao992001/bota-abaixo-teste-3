@@ -321,10 +321,13 @@ func tick(entradas: Array[Dictionary]) -> void:
 	_camera()
 	hud.queue_redraw()
 
-## Caixa de empurrão (como na simulação): no chão, na mesma altura, mais perto que a soma das larguras → afasta
-## aos poucos (empurra_vel px por tick, metade para cada). A esquiva atravessa.
+## D2 (2026-12-16): os corpos se atravessam (controller.json → corpo). Só no chão, com os dois parados (sem golpe,
+## esquiva, congelada ou lançado, |vx| < parado_vel) e um em cima do outro, eles se afastam separa_parado px por tick
+## (metade para cada), para um não esconder o outro. Com corpo.atravessam = false volta o empurrão antigo.
 func _empurra() -> void:
-	var vel := ArenaDados.empurra_vel()
+	var cp: Dictionary = ctrl.get("corpo", {})
+	var atravessa := bool(cp.get("atravessam", false))
+	var vel := float(cp.get("separa_parado", 1.0)) if atravessa else ArenaDados.empurra_vel()
 	for i in lutadores.size():
 		for j in range(i + 1, lutadores.size()):
 			var a := lutadores[i]
@@ -333,6 +336,8 @@ func _empurra() -> void:
 				continue
 			if not (a.no_chao and b.no_chao) or a.esq_t > 0 or b.esq_t > 0 or a.congela > 0 or b.congela > 0 \
 					or absf(a.position.y - b.position.y) > 1.0:
+				continue
+			if atravessa and not (a.parado() and b.parado()):
 				continue
 			var d := b.position.x - a.position.x
 			var falta := a.largura_empurrao() + b.largura_empurrao() - absf(d)

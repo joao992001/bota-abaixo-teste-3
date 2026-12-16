@@ -49,7 +49,7 @@ static func _movimento(arena: Node, todos: Array[ArenaLutador]) -> void:
 		f.configura(id, 0, arena.ctrl)
 		arena.lutadores = [f] as Array[ArenaLutador]
 		_bicho(arena, f, id)
-	# empurrão: dois bichos colados no chão se afastam até a soma das larguras
+	# D2 (2026-12-16): os corpos se atravessam; parados um em cima do outro se afastam devagar (corpo.separa_parado)
 	var a: ArenaLutador = todos[0]
 	var b: ArenaLutador = todos[1]
 	a.configura("capivara", 0, arena.ctrl)
@@ -57,14 +57,28 @@ static func _movimento(arena: Node, todos: Array[ArenaLutador]) -> void:
 	arena.lutadores = [a, b] as Array[ArenaLutador]
 	a.renasce(Vector2(0, 0))
 	b.renasce(Vector2(10, 0))
-	_roda(arena, 90, [{}, {}])
-	var d := b.position.x - a.position.x
-	var alvo := a.largura_empurrao() + b.largura_empurrao()
-	ok(absf(d - alvo) < 1.0, "empurrão capivara × tamanduá", "distância %.1f (soma das larguras %.0f)" % [d, alvo])
+	_roda(arena, 30, [{}, {}])
+	var d30 := b.position.x - a.position.x
+	var sep := float(arena.ctrl["corpo"]["separa_parado"])
+	ok(absf(d30 - (10.0 + 30.0 * sep)) < 1.5, "D2: parados um em cima do outro se afastam devagar",
+		"de 10 para %.1f px em 30 ticks (%.1f px/tick)" % [d30, sep])
+	a.renasce(Vector2(0, 0))                      # como a sensação (plano §5): colados a 100 px, anda até passar 48 px
+	b.renasce(Vector2(100, 0))
+	a.face = 1
+	var bx := b.position.x
+	var t_atravessa := _roda(arena, 60, [{"x": 1}, {}], func(): return a.position.x - b.position.x >= 48.0)
+	ok(t_atravessa <= 20 and absf(b.position.x - bx) < 0.5, "D2: anda através de um boneco parado em ≤ 20 t, sem arrastá-lo",
+		"%d t · boneco andou %.1f px" % [t_atravessa, b.position.x - bx])
+	# golpes (etapa 4): as rotas garantidas e as cenas de cada vídeo aprovado (D1: quem acerta quem, ordem e %)
+	# D5 (2026-12-16): o jogo usa o perfil "media" de congelada; os vídeos foram gravados com a congelada de cada golpe
+	# (perfil "atual") e as cenas apertam os botões nos ticks do vídeo. A conferência com o vídeo usa a congelada dele.
+	var pf0 := ArenaGolpes.perfil
+	ArenaGolpes.perfil = "atual"
 	# golpes (etapa 4): as rotas garantidas e as cenas de cada vídeo aprovado (D1: quem acerta quem, ordem e %)
 	for id in ["capivara", "tatu", "ariranha"]:
 		_rotas(arena, todos[0], todos[1], id)
 		_cenas(arena, todos, id)
+	ArenaGolpes.perfil = pf0
 
 static func _roda(arena: Node, n: int, e: Array, ate := Callable()) -> int:
 	var ent: Array[Dictionary] = []
@@ -185,6 +199,7 @@ static func _rotas(arena: Node, a: ArenaLutador, b: ArenaLutador, id: String) ->
 		var iguais := 0
 		var pixel := 0
 		var pior := ""
+		var pela_regra := {}
 		var bs: Array = r.get("bichos", [id, id])
 		a.configura(bs[0], 0, arena.ctrl)
 		b.configura(bs[1], 1, arena.ctrl)
@@ -227,15 +242,60 @@ static func _rotas(arena: Node, a: ArenaLutador, b: ArenaLutador, id: String) ->
 				absf(b.position.x - x0 - float(fim[2])) <= 1.0 and absf(b.position.y - float(fim[3])) <= 1.0
 			if JSON.stringify(reg) == JSON.stringify(caso["reg"]) and perto:
 				pixel += 1
-			if JSON.stringify(_ordem(reg)) == JSON.stringify(_ordem(caso["reg"])):
+			if OS.get_environment("ROTA_DBG") != "":
+				print("ROTA|", JSON.stringify([id, r["nome"], caso["d"], caso["pct"], _ordem(reg), _ordem(caso["reg"])] if OS.get_environment("ROTA_DBG") == "1" else [id, r["nome"], caso["d"], caso["pct"], reg, caso["reg"]]))
+			var cf := _confere(reg, caso["reg"])
+			if cf != "":
 				iguais += 1
+				if cf != "igual":
+					pela_regra[cf] = int(pela_regra.get(cf, 0)) + 1
 			elif pior == "":
 				pior = "%d%% d=%d: godot %s · vídeo %s" % [caso["pct"], caso["d"], JSON.stringify(_ordem(reg)),
 					JSON.stringify(_ordem(caso["reg"]))]
 		ok(iguais == r["casos"].size(), "%s: rota %s (quem acerta quem, ordem e %%)" % [id, r["nome"]],
-			"%d/%d casos (distância × %%) · igual ao vídeo ao pixel: %d%s" % [iguais, r["casos"].size(), pixel,
+			"%d/%d casos (distância × %%) · igual ao vídeo ao pixel: %d%s%s" % [iguais, r["casos"].size(), pixel,
+			"" if pela_regra.is_empty() else " · pela regra nova: " + JSON.stringify(pela_regra),
 			"" if pior == "" else " · 1º diferente: " + pior])
 	arena.mapa.atravessaveis = atr
+
+## Confere os acertos do jogo com os do vídeo (D1: quem em quem, golpe, %, choques, na ordem). Devolve "" se não
+## confere; "igual"; ou o motivo de uma diferença que vem de regra aprovada depois do vídeo:
+## · "D9 rajada": enquanto os golpes acertam, a ordem é a do vídeo; depois de um golpe no vazio (ou no fim da rota),
+##   a rajada (leve → leve mesmo errando) segue apertando — os acertos daí em diante são da regra nova;
+## · "D8 troca" etc.: a cena tem gabarito próprio em data/arena_teste/gabarito_regras.json (com a nota da decisão).
+static func _confere(reg: Array, video: Array, chave := "") -> String:
+	var g := _ordem(reg)
+	var v := _ordem(video)
+	if JSON.stringify(g) == JSON.stringify(v):
+		return "igual"
+	var gab: Dictionary = ArenaDados.ler("data/arena_teste/gabarito_regras.json").get(chave, {})
+	if not gab.is_empty() and JSON.stringify(g) == JSON.stringify(gab["ordem"]):
+		return String(gab["decisao"])
+	# acertos antes do 1º golpe no vazio (um "comeca" sem "acerta" do mesmo lutador antes do próximo "comeca" dele)
+	var n := 0
+	var vazio := false
+	var acertou := {}                        # lutador → o golpe atual dele já acertou?
+	for ev in reg:
+		if ev[1] == "comeca":
+			if acertou.get(ev[2], true) == false:
+				vazio = true
+				break
+			acertou[ev[2]] = false
+		elif ev[1] == "acerta":
+			acertou[ev[2]] = true
+			n += 1
+		elif ev[1] == "choque":
+			acertou[ev[2]] = true
+			acertou[ev[3]] = true
+			n += 1
+	if not vazio and false in acertou.values():
+		vazio = true                         # o último golpe de alguém acabou no vazio
+	if not vazio:
+		n = v.size()                         # nenhum no vazio: o vídeo inteiro tem de vir primeiro
+	n = mini(n, v.size())                    # mais acertos que o vídeo antes do 1º vazio: a rajada seguiu acertando
+	if n > g.size():
+		return ""
+	return "D9 rajada" if JSON.stringify(g.slice(0, n)) == JSON.stringify(v.slice(0, n)) else ""
 
 ## D1: o que a regra cobra de uma rota ou cena — os acertos (quem em quem, golpe, %) e os choques, na ordem, sem tick.
 static func _ordem(reg: Array) -> Array:
@@ -279,7 +339,7 @@ static func _cenas(arena: Node, todos: Array[ArenaLutador], id: String) -> void:
 			if OS.get_environment("CENA_DBG") == String(c["nome"]).left(1):
 				var l := "t%d" % tt
 				for f in fs:
-					l += "  %.2f %.2f vx%.1f vy%.1f e%d %s%d" % [f.position.x, f.position.y, f.vx, f.vy, f.esq_t, f.golpe, f.gt]
+					l += "  %.2f %.2f vx%.1f vy%.1f e%d %s%d %s p%d" % [f.position.x, f.position.y, f.vx, f.vy, f.esq_t, f.golpe, f.gt, f.golpe_atual() + ":" + f.fase_atual(), f.pouso]
 				print(l)
 			if (tt + 1) % 10 == 0 and ip < c["pos"].size() and pos_ok:
 				var q: Array = c["pos"][ip]
@@ -291,10 +351,12 @@ static func _cenas(arena: Node, todos: Array[ArenaLutador], id: String) -> void:
 						pos_det = " · posição diferente no t%d: %s (%.1f,%.1f) × vídeo %s" % [q[0], nomes[i], fs[i].position.x, fs[i].position.y, pp]
 		var reg := _eventos(nomes)
 		var pixel := JSON.stringify(reg) == JSON.stringify(c["reg"]) and pos_ok
-		var igual := JSON.stringify(_ordem(reg)) == JSON.stringify(_ordem(c["reg"]))
-		ok(igual, "%s: cena %s (quem acerta quem, ordem e %%)" % [id, c["nome"]], "%d acertos/choques · ao pixel: %s%s" % [
+		var cf := _confere(reg, c["reg"], "%s|%s" % [id, c["nome"]])
+		var igual := cf != ""
+		ok(igual, "%s: cena %s (quem acerta quem, ordem e %%)" % [id, c["nome"]], "%d acertos/choques · ao pixel: %s%s%s" % [
 			_ordem(reg).size(), "sim" if pixel else "não" + pos_det,
-			"" if igual else " · godot %s × vídeo %s" % [JSON.stringify(_ordem(reg)), JSON.stringify(_ordem(c["reg"]))]])
+			"" if cf in ["", "igual"] else " · pela regra nova (%s)" % cf,
+			"" if cf == "igual" else " · godot %s × vídeo %s" % [JSON.stringify(_ordem(reg)), JSON.stringify(_ordem(c["reg"]))]])
 	arena.mapa.atravessaveis = atr
 
 # ---------------------------------------------------------------- grupo REGRAS
@@ -371,19 +433,20 @@ static func _regras(arena: Node, todos: Array[ArenaLutador]) -> void:
 	_j3(arena, a, x0)
 	_d3(arena, a, x0)
 	_d4(arena, a, x0)
+	_pacote(arena, a, b, x0)
 	arena.mapa.atravessaveis = atr
 
 ## J2: uma janela nova se cria só com dados. A esquiva do tatu hoje não cancela a Estocada que acertou; com
 ## regras_golpe.janelas.padrao.esquiva = segura/volta (só no acerto), cancela. Sem acertar, continua não cancelando.
 static func _janelas(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) -> void:
 	var res := {}
-	for caso in ["hoje", "janela nova", "janela nova, errando"]:
+	for caso in ["sem a janela", "janela nova", "janela nova, errando"]:
 		a.configura("tatu", 0, arena.ctrl)
 		b.configura("capivara", 1, arena.ctrl)
 		var r0: Dictionary = a.regras
-		if caso != "hoje":
+		if caso == "sem a janela":                # como era até a J5: a esquiva do tatu não saía do golpe
 			a.regras = r0.duplicate(true)
-			a.regras["janelas"]["padrao"]["esquiva"] = {"fases": ["segura", "volta"], "so_acerto": true}
+			a.regras["janelas"]["padrao"]["esquiva"] = false
 		a.renasce(Vector2(x0, -2))
 		b.renasce(Vector2(x0 + (90.0 if caso != "janela nova, errando" else 600.0), -2))
 		a.face = 1
@@ -404,9 +467,9 @@ static func _janelas(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) -
 				break
 		a.regras = r0
 		res[caso] = [saiu, viu]
-	ok(not res["hoje"][0] and res["hoje"][1] != "", "J2: tatu, esquiva na Estocada que acertou (hoje não cancela)",
-		"cancelou: %s (%s)" % [res["hoje"][0], res["hoje"][1]])
-	ok(res["janela nova"][0], "J2: janela nova só nos dados → a esquiva cancela a Estocada que acertou",
+	ok(not res["sem a janela"][0] and res["sem a janela"][1] != "", "J2: tatu sem a janela da esquiva nos dados → não cancela a Estocada que acertou",
+		"cancelou: %s (%s)" % [res["sem a janela"][0], res["sem a janela"][1]])
+	ok(res["janela nova"][0], "J5: com a janela nos dados (a mesma da capivara) → a esquiva cancela a Estocada que acertou",
 		"cancelou: %s (%s)" % [res["janela nova"][0], res["janela nova"][1]])
 	ok(not res["janela nova, errando"][0] and res["janela nova, errando"][1] != "", "J2: a mesma janela não vale quando a Estocada erra (só no acerto)",
 		"cancelou: %s (%s)" % [res["janela nova, errando"][0], res["janela nova, errando"][1]])
@@ -538,3 +601,141 @@ static func _d4(arena: Node, a: ArenaLutador, x0: float) -> void:
 		ok(ch[0] != "" and ch[1] == -1 and ar[0] != "" and ar[1] == 1 and dl[0] != "" and dl[1] == 1,
 			"D4: %s correndo para a direita, ◄ + leve vira e bate para a esquerda (no ar não vira)" % id,
 			"chão: %s olhando %d · ar: %s olhando %d · desligado: %s olhando %d" % [ch[0], ch[1], ar[0], ar[1], dl[0], dl[1]])
+
+## Pacote de combate (2026-12-16, usuário: "Sim, pode fazer as duas coisas juntas"): D6, D7, D8, D9 e os itens da J5.
+static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) -> void:
+	var ids := ["capivara", "tatu", "ariranha"]
+	arena.lutadores = [a] as Array[ArenaLutador]
+	# D6: pesado errado mais curto (até poder agir) e recarga 40 na capivara
+	var metas := {"capivara": [48, "marretada"], "tatu": [54, "britadeira"]}
+	for id in metas:
+		a.configura(id, 0, arena.ctrl)
+		a.renasce(Vector2(x0, -2))
+		_roda(arena, 12, [{}])
+		var t_livre := _roda(arena, 120, [{"pesado": true}], func(): return a.livre_total())
+		ok(t_livre <= int(metas[id][0]), "D6: %s errado, do botão até poder agir ≤ %d t" % [metas[id][1], metas[id][0]],
+			"%d t" % t_livre)
+	a.configura("capivara", 0, arena.ctrl)
+	ok(int(a.golpes["marretada"]["recarga"]) == 40 and a.recarga_pesado() == 40, "D6: recarga do pesado da capivara 40 t",
+		"Marretada %s · regra %d" % [a.golpes["marretada"]["recarga"], a.recarga_pesado()])
+	# D7: pulo comum pousa sem trava e pula de novo no tick do pouso; golpe aéreo acaba ao pousar com trava curta
+	for id in ids:
+		a.configura(id, 0, arena.ctrl)
+		a.renasce(Vector2(x0, -2))
+		_roda(arena, 12, [{}])
+		_roda(arena, 2, [{"pulo": true, "pulo_seg": true}])
+		_roda(arena, 120, [{}], func(): return a.no_chao)
+		var trava := a.pouso
+		_roda(arena, 1, [{"pulo": true, "pulo_seg": true}])
+		ok(trava <= 1 and not a.no_chao and a.vy < 0.0, "D7: %s pousa do pulo comum sem trava e já pula de novo" % id,
+			"trava %d t · no tick seguinte: %s" % [trava, "subindo" if (not a.no_chao and a.vy < 0.0) else "parado"])
+	for id in ids:
+		a.configura(id, 0, arena.ctrl)
+		a.renasce(Vector2(x0, -2))
+		_roda(arena, 12, [{}])
+		_roda(arena, 14, [{"pulo": true, "pulo_seg": true}])
+		_roda(arena, 120, [{}], func(): return a.vy > 0.0 and a.position.y > -60.0)   # caindo, perto do chão
+		var gar := ""
+		var trava := -1
+		for t in 120:
+			_roda(arena, 1, [{"leve": t == 0}])
+			if t == 0:
+				gar = a.golpe_atual()
+			if a.no_chao:
+				trava = a.pouso
+				break
+		ok(gar != "" and a.golpe_atual() == "" and trava >= 4 and trava <= 6, "D7: %s, golpe aéreo (%s) acaba ao pousar com trava curta" % [id, gar],
+			"golpe agora: '%s' · trava %d t" % [a.golpe_atual(), trava])
+	# D9: 3 leves no ar, sem alvo, em ≤ 36 t (martelando a cada 4 t); Emenda no vazio não sai
+	for id in ids:
+		a.configura(id, 0, arena.ctrl)
+		a.renasce(Vector2(x0, -300))
+		a.pulos_ar = 0
+		_roda(arena, 1, [{}])
+		a.position.y = -300.0
+		a.vy = -900.0                            # bem alto: tempo de sobra no ar
+		ArenaGolpes.eventos = []
+		var t3 := -1
+		var n := 0
+		for t in 40:
+			var n0 := ArenaGolpes.eventos.size()
+			_roda(arena, 1, [{"leve": t % 4 == 0}])
+			for ev in ArenaGolpes.eventos.slice(n0):
+				if ev[1] == "comeca" and ev[2] == 0:
+					n += 1
+					if n == 3 and t3 < 0:
+						t3 = t + 1
+		ok(t3 > 0 and t3 <= 36, "D9: %s, 3 leves no ar sem alvo em ≤ 36 t (rajada)" % id,
+			"%s · golpes começados em 40 t: %d" % [("3º no t%d" % t3) if t3 > 0 else "não saíram 3", n])
+	a.configura("capivara", 0, arena.ctrl)
+	a.renasce(Vector2(x0, -2))
+	_roda(arena, 12, [{}])
+	var viu := []
+	for t in 40:
+		_roda(arena, 1, [{"leve": t == 0 or t == 4, "pesado": t >= 8 and t % 2 == 0}])
+		if a.golpe_atual() != "" and not a.golpe_atual() in viu:
+			viu.append(a.golpe_atual())
+	ok("batida" in viu and not "emenda" in viu, "D9: Cutucão → Batida no vazio; a Emenda (pesado) no vazio não sai",
+		"golpes: %s" % str(viu))
+	# D8: leve × leve = troca (os dois apanham, sem choque); pesado × pesado choca; pesado × leve atropela
+	arena.lutadores = [a, b] as Array[ArenaLutador]
+	var casos := [["leve", "leve"], ["pesado", "pesado"], ["pesado", "leve"]]
+	var res := {}
+	for cs in casos:
+		a.configura("capivara", 0, arena.ctrl)
+		b.configura("capivara", 1, arena.ctrl)
+		for dist in [90.0, 100.0, 110.0, 120.0, 130.0, 140.0]:
+			a.renasce(Vector2(x0, -2))
+			b.renasce(Vector2(x0 + dist, -2))
+			a.face = 1
+			b.face = -1
+			a.dano = 0.0
+			b.dano = 0.0
+			_roda(arena, 12, [{}, {}])
+			ArenaGolpes.eventos = []
+			# o leve sai a tempo de as caixas se encontrarem no ativo do outro (pesado: preparo 16 t; leve: 3 t)
+			var tb: int = maxi(0, int(a.golpes[a.resolve(cs[0], "")]["prep"]) - int(b.golpes[b.resolve(cs[1], "")]["prep"]))
+			for t in 40:
+				_roda(arena, 1, [{cs[0]: t == 0}, {cs[1]: t == tb}])
+			var ch := 0
+			for ev in ArenaGolpes.eventos:
+				if ev[1] == "choque":
+					ch += 1
+			if ch > 0 or a.dano > 0.0 or b.dano > 0.0:
+				res[cs] = [ch, a.dano, b.dano, dist]
+				break
+	var ll: Array = res.get(casos[0], [0, 0.0, 0.0, 0])
+	var pp: Array = res.get(casos[1], [0, 0.0, 0.0, 0])
+	var pl: Array = res.get(casos[2], [0, 0.0, 0.0, 0])
+	ok(ll[0] == 0 and ll[1] > 0.0 and ll[2] > 0.0, "D8: Cutucão × Cutucão = troca (os dois apanham, sem choque)",
+		"choques %d · dano %.0f%% / %.0f%% (a %d px)" % [ll[0], ll[1], ll[2], ll[3]])
+	ok(pp[0] >= 1, "D8: Marretada × Marretada continua chocando", "choques %d (a %d px)" % [pp[0], pp[3]])
+	ok(pl[1] == 0.0 and pl[2] > 0.0, "D8: Marretada × Cutucão: o pesado atropela", "dano %.0f%% / %.0f%% (a %d px)" % [pl[1], pl[2], pl[3]])
+	arena.lutadores = [a] as Array[ArenaLutador]
+	# J5 finta: a esquiva no preparo do pesado cancela e paga metade da recarga
+	for id in metas:
+		a.configura(id, 0, arena.ctrl)
+		a.renasce(Vector2(x0, -2))
+		_roda(arena, 12, [{}])
+		_roda(arena, 5, [{"pesado": true}])
+		var g0 := a.golpe_atual()
+		var f0 := a.fase_atual()
+		_roda(arena, 1, [{"esquiva": true, "x": -1}])
+		var cdp: int = a.cd_pesado if id == "capivara" else int(a.cd["pesado"])
+		var cheia: int = a.recarga_pesado() if id == "capivara" else int(a.regras["esp"]["recarga"]["pesado"])
+		ok(g0 != "" and f0 == "prep" and a.golpe_atual() == "" and a.esq_t > 0 and absi(cdp - int(round(cheia * 0.5))) <= 1,
+			"J5: finta do %s (esquiva no preparo do %s) paga metade da recarga" % [id, g0],
+			"golpe agora: '%s' · esquivando: %s · recarga %d de %d" % [a.golpe_atual(), a.esq_t > 0, cdp, cheia])
+	# J5: o leve no chão não freia seco (correndo, o embalo cai pelo atrito)
+	for id in ids:
+		a.configura(id, 0, arena.ctrl)
+		a.renasce(Vector2(x0 - 100.0, -2))
+		a.face = 1
+		_roda(arena, 12, [{}])
+		_roda(arena, 3, [{"x": 1}])                # andando (abaixo da velocidade do golpe correndo)
+		var v0 := a.vx
+		_roda(arena, 1, [{"leve": true}])
+		var nome := a.golpe_atual()
+		var v1 := a.vx
+		ok(nome != "" and v1 > v0 * 0.5, "J5: %s, leve correndo (%s) não freia seco" % [id, nome],
+			"vx %.0f → %.0f px/s no 1º tick do golpe" % [v0, v1])
