@@ -56,6 +56,7 @@ var recarga := {"baixo": 0, "lado": 0, "cima": 0}       # ticks que faltam para 
 var recarga_total := {"baixo": 1, "lado": 1, "cima": 1}
 var barra := 0.0            # barrinha do SUPER, 0..1 (etapa 4)
 var sprite: Sprite2D        # o desenho do bicho (etapa 3): quadros dos vídeos, cor do jogador pelo shader
+var rig: ArenaCapivaraRig   # TESTE: a capivara em partes, animada por código (F7; capivara_rig.gd)
 var quadro := ""            # quadro mostrado agora (nome em data/arena_teste/quadros.json)
 var dist := 0.0             # distância corrida (escolhe o quadro da corrida, como nos vídeos)
 var salto_t := 99           # ticks desde o último pulo no ar (cambalhota da ariranha)
@@ -929,6 +930,21 @@ func fora(mapa: ArenaMapa) -> bool:
 ## ar) → pouso → no ar (pela velocidade vertical; ariranha: cambalhota nos pulos no ar) → corre (pela distância
 ## andada) → parado (respirando). Os quadros e números vêm de data/arena_teste/quadros.json.
 func _anima() -> void:
+	if ArenaCapivaraRig.ligado and bicho == "capivara":     # TESTE: em partes, no lugar dos quadros
+		if rig == null:
+			rig = ArenaCapivaraRig.new()
+			rig.show_behind_parent = true
+			add_child(rig)
+			rig.configura(num)
+		if congela == 0:
+			pouso_vis = maxi(0, pouso_vis - 1)
+		rig.visible = not (protege > 0 and (tick / 4) % 2 == 0)
+		rig.atualiza(self)
+		if sprite != null:
+			sprite.visible = false
+		return
+	if rig != null:
+		rig.visible = false
 	var q := ArenaDados.quadros(bicho)
 	if q.is_empty():
 		if sprite != null:

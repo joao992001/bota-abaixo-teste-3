@@ -55,7 +55,7 @@ const GOLPES := {
 ## pousa correndo, para, 3 leves, esquiva para os dois lados, pesado no vazio, pulo + leve no ar, pousa.
 const ANIM := {
 	"dur": 420,
-	"perto": true,
+	"perto": true, "zoom_fixo": 2.6,
 	"lutadores": [{"bicho": "capivara", "x": -700.0, "face": 1, "dano": 0.0}],
 	"roteiro": [
 		[	[20, 60, {"x": 1}], [60, 76, {"x": 1, "pulo": true}], [80, 94, {"x": 1, "pulo": true}], [94, 130, {"x": 1}],

@@ -84,6 +84,7 @@ func _ready() -> void:
 		for id in ["capivara", "tatu", "ariranha"]:
 			for c in ArenaDados.ler("data/arena_teste/rotas_%s.json" % id).get("cenas", []):
 				_demo_lista.append([id, c])
+	ArenaCapivaraRig.ligado = bool(ArenaCapivaraRig.cfg().get("ligado", false))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--boneco="):
 			boneco = a.substr(9)
@@ -91,6 +92,8 @@ func _ready() -> void:
 			lento = int(a.substr(8))
 		if a.begins_with("--perfil="):        # perfil de congelada (F6) desde o começo: atual, media, forte
 			ArenaGolpes.perfil = a.substr(9)
+		if a == "--partes":                   # TESTE: capivara em partes (F7) desde o começo
+			ArenaCapivaraRig.ligado = true
 		if a.begins_with("--arena-foto="):
 			_foto = a.substr(13)
 			debug = "--debug" in OS.get_cmdline_user_args()
@@ -160,6 +163,9 @@ func _physics_process(_dt: float) -> void:
 		recarrega()
 	if _tecla(KEY_F6):
 		_avisa("congelada: " + ArenaGolpes.proximo_perfil())
+	if _tecla(KEY_F7):
+		ArenaCapivaraRig.ligado = not ArenaCapivaraRig.ligado
+		_avisa("capivara: " + ("EM PARTES (teste)" if ArenaCapivaraRig.ligado else "quadros"))
 	if aviso_t > 0:
 		aviso_t -= 1
 	# entrar / sair / trocar de bicho
@@ -254,6 +260,7 @@ func recarrega() -> void:
 	Data.quadros = Data.read_json("data/golpes_quadros.json")
 	ArenaGolpes.recarrega()
 	ArenaDados.recarrega()
+	ArenaCapivaraRig.recarrega()
 	ctrl = ArenaDados.ctrl()
 	for f in lutadores:
 		var p := f.position
@@ -367,6 +374,12 @@ func _camera(na_hora := false) -> void:
 	var sv: Array = mapa.cam.get("sempre_ve", [-640, -620, 640, 120])
 	var dc: Dictionary = mapa.cam.get("demo", {})          # demonstração dos golpes: câmera perto da briga
 	var perto: bool = (not _demo_lista.is_empty() or bool(demo_cena.get("perto", false))) and not dc.is_empty()
+	if demo_cena.has("zoom_fixo"):                         # demo de animação: câmera presa no bicho, zoom fixo
+		var zf := float(demo_cena["zoom_fixo"])
+		cam.position = lutadores[0].position + Vector2(0, -50)
+		cam.zoom = Vector2(zf, zf)
+		cam.offset = imp.deslocamento() / zf
+		return
 	if perto:
 		var f0: ArenaLutador = lutadores[0]
 		sv = [f0.position.x - float(dc["meia_largura"]), f0.position.y - float(dc["altura"]), f0.position.x + float(dc["meia_largura"]), f0.position.y + 40.0]

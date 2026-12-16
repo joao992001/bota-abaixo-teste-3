@@ -1,0 +1,91 @@
+"""Capivara EM PARTES para o teste de animação por código na arena (2026-12-16, pedido do usuário: "o teste da
+capivara em partes, cut-out, animada por código").
+
+Nada é redesenhado: cada peça sai das MESMAS funções do desenho aprovado (capivara.py com o design C do visual.py,
+o mesmo que o piloto e os quadros da arena usam), mas solta: tronco (com colete), cabeça (uma por cara), marreta,
+luva e bota (frente e trás). Braços e pernas não viram imagem: o jogo desenha os tubos de pelo com a mesma conta
+(capivara.tube_pts + ik), na hora, para dobrar cotovelo e joelho.
+
+Cada peça é desenhada nas 4 cores de jogador (são poucas e pequenas). A borda de adesivo do design C é feita no
+jogo por cima do bicho inteiro (um contorno só, não um por peça).
+
+Uso: python3 art/src/personagens/capivara_partes.py
+Saída: game/assets/arena/bichos/capivara_partes/<peça>_<cor>.png e data/arena_teste/capivara_partes.json
+       (onde fica a origem de cada peça, as medidas do esqueleto e as cores do pelo).
+"""
+import json
+import os
+import shutil
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+sys.path.insert(0, os.path.join(AQUI, ".."))
+ROOT = os.path.abspath(os.path.join(AQUI, "../../.."))
+GAME = os.path.join(ROOT, "game/assets/arena/bichos/capivara_partes")
+DADOS = os.path.join(ROOT, "data/arena_teste/capivara_partes.json")
+TMP = "/tmp/claude-0/capivara_partes"
+ESC = 3                                   # 3× (a câmera perto amplia; a peça gira sem borrar)
+CAIXA = (-70, -70, 90, 50)                # em px de jogo em volta da origem da peça; cortada depois pelo alfa
+CARAS = ["normal", "esforco", "forca", "grito", "esquiva", "susto", "apanha"]
+
+
+def pecas(col):
+    import capivara as C
+    out = {"tronco": C.torso_svg(col), "marreta": C.tool_svg(col)}
+    for e in CARAS:
+        out["cabeca_" + e] = C.head_svg(col, e, 0.0, 0.0, (1.2, 0.3))
+    out["luva_f"] = C.paw((0, 0), False, 0.0)
+    out["luva_b"] = C.paw((0, 0), True, 0.0)
+    out["bota_f"] = C.foot((0, 3.5), 0.0, False)          # origem no tornozelo (o desenho põe o pé 3,5 abaixo)
+    out["bota_b"] = C.foot((0, 3.5), 0.0, True)
+    return out
+
+
+def main():
+    import numpy as np
+    from PIL import Image
+    import piloto as P                                  # liga o design C (visual.usa) e dá os filtros de papel
+    import capivara as C
+    from svg import doc, queue, render_all
+    shutil.rmtree(TMP, ignore_errors=True)
+    os.makedirs(TMP)
+    x0, y0, x1, y1 = CAIXA
+    w, h = (x1 - x0) * ESC, (y1 - y0) * ESC
+    nomes = []
+    for i, col in enumerate(C.PLAYER):
+        C._n[0] = 0
+        for nome, corpo in pecas(col).items():
+            body = f'<g filter="url(#rough)"><g transform="scale({ESC}) translate({-x0},{-y0})">{corpo}</g></g>'
+            queue(doc(w, h, body, P.defs()), f"{TMP}/{nome}_{i}.svg", f"{TMP}/{nome}_{i}.png", w, h, 1)
+            if i == 0:
+                nomes.append(nome)
+    render_all()
+    shutil.rmtree(GAME, ignore_errors=True)
+    os.makedirs(GAME)
+    origem = {}
+    for nome in nomes:
+        # o mesmo recorte nas 4 cores (a origem da peça não pode mudar com a cor)
+        als = [np.asarray(Image.open(f"{TMP}/{nome}_{i}.png").convert("RGBA"))[..., 3] for i in range(4)]
+        ys, xs = np.nonzero(np.maximum.reduce(als) > 0)
+        l, t, r, b = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+        for i in range(4):
+            Image.open(f"{TMP}/{nome}_{i}.png").convert("RGBA").crop((l, t, r, b)).save(f"{GAME}/{nome}_{i}.png", optimize=True)
+        origem[nome] = [round(x0 + l / ESC, 2), round(y0 + t / ESC, 2)]
+    man = {
+        "nota": "Gerado por art/src/personagens/capivara_partes.py. origem = canto de cima à esquerda da imagem em px "
+                "de jogo, a partir da origem da peça (tronco: quadril; cabeça: centro; marreta: pegada da frente; "
+                "luva: punho; bota: tornozelo). Imagens em 'escala'×. Medidas do esqueleto e pelo: capivara.py.",
+        "escala": ESC, "origem": origem, "caras": CARAS,
+        "rig": {k: list(v) if isinstance(v, tuple) else v for k, v in C.RIG.items()},
+        "pegadas": [list(g) for g in C.GRIPS],
+        "tronco": [list(p) for p in C.TORSO], "cabeca": [list(p) for p in C.HEAD],
+        "pelo": {"f": C.FUR, "f_sombra": C.FUR_S, "b": C.FUR_B, "b_sombra": C.FUR_BS, "recorte": C.CAST},
+    }
+    with open(DADOS, "w") as fh:
+        json.dump(man, fh, ensure_ascii=False, indent=1)
+    print(f"capivara em partes: {len(nomes)} peças × 4 cores → {os.path.relpath(GAME, ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

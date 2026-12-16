@@ -1,0 +1,154 @@
+{
+ "nota": "TESTE (2026-12-16): capivara em partes animada por código (game/arena/capivara_rig.gd). Só o desenho: caixas, tempos e controle são os mesmos dos quadros. Poses no formato de art/src/personagens/capivara.py (POSES): lean/head em graus, tool = [x, y, ângulo] da pegada, feet = [[x, y, ângulo] de trás, da frente], px de jogo com os pés na origem. parado, corre, pulo, queda, pouso, esquiva(s), apanha e travado são as poses dos vídeos aprovados (quadros_arena.sequencias); rapido, pesado_prep e pesado_golpe são da prancha (capivara.py: POSES); as outras são novas, para o teste. molas: frequência (Hz) e amortecimento de cada caso.",
+ "ligado": false,
+ "molas": {
+  "normal": [
+   9.0,
+   0.55
+  ],
+  "preparo": [
+   11.0,
+   0.6
+  ],
+  "ativo": [
+   26.0,
+   0.7
+  ],
+  "volta": [
+   7.0,
+   0.5
+  ],
+  "esquiva": [
+   18.0,
+   0.65
+  ],
+  "pes_correndo": [
+   30.0,
+   0.9
+  ],
+  "amasso": [
+   5.0,
+   0.28
+  ]
+ },
+ "corrida": {
+  "ciclo_px": 180.0,
+  "apoio": 0.16,
+  "levanta": 11.0,
+  "quica": 6.0,
+  "centro_pes": [
+   -4.0,
+   5.0
+  ],
+  "lean": 13.0,
+  "cabeca_balanca": 3.0,
+  "marreta_balanca": 9.0,
+  "minimo_vx": 60.0,
+  "braco_solto": [
+   [
+    -6,
+    -32
+   ],
+   [
+    20,
+    -43
+   ]
+  ]
+ },
+ "respira": {
+  "ticks": 46,
+  "amasso": 0.022,
+  "cabeca": 1.6
+ },
+ "salto": {
+  "estica": 0.9,
+  "pouso_amassa": 0.0018,
+  "pouso_max": 1.6,
+  "giro_ticks": 22,
+  "giro_graus": 360.0,
+  "giro_centro": [
+   0.0,
+   -34.0
+  ]
+ },
+ "volta_segura": 0.4,
+ "troca_lado_graus": 70.0,
+ "rastro": {
+  "ticks": 5,
+  "largura": 14.0,
+  "opacidade": 0.55
+ },
+ "adesivo": {
+  "raio": 2.0,
+  "sombra": [
+   0.5,
+   1.6
+  ],
+  "sombra_opacidade": 0.25
+ },
+ "golpes": {
+  "cutucao": [
+   "leve_prep",
+   "rapido"
+  ],
+  "batida": [
+   "batida_prep",
+   "batida"
+  ],
+  "reves": [
+   "reves_prep",
+   "reves"
+  ],
+  "gancho": [
+   "gancho_prep",
+   "gancho"
+  ],
+  "rasteira": [
+   "rasteira_prep",
+   "rasteira"
+  ],
+  "ariete": [
+   "leve_prep",
+   "esquiva"
+  ],
+  "meteoro": [
+   "pesado_prep",
+   "pesado_golpe"
+  ]
+ },
+ "por_botao": {
+  "leve": [
+   "leve_prep",
+   "rapido"
+  ],
+  "pesado": [
+   "pesado_prep",
+   "pesado_golpe"
+  ]
+ },
+ "poses": {
+  "parado": {"lean": 8, "head": -1.3, "tool": [16, -36, 20], "feet": [[-10, 0, 5], [12, 0, 0]], "face": "normal"},
+  "corre": {"lean": 19, "dy": 1, "head": -13, "tool": [9, -43, -163], "tool_back": true, "free": "f", "hand_free": [7, -38], "feet": [[-4, 0, 0], [5, 0, 0]], "face": "normal"},
+  "pulo": {"sq": 1.12, "lean": 3.5, "tool": [6.5, -49.5, -116], "tool_back": true, "feet": [[-6.5, -2, 33], [5, -2, 16]], "face": "esforco"},
+  "queda": {"lean": -5, "head": 5, "sq": 1.03, "tool": [-1, -53, -126], "tool_back": true, "free": "f", "hand_free": [25, -42], "feet": [[-9.8, -6, -16], [10.6, -8.9, 20.6]], "face": "normal"},
+  "pouso": {"sq": 0.8, "dy": 7, "lean": 8, "tool": [16, -24, 35], "feet": [[-12, 0, 0], [13, 0, 0]], "face": "esforco"},
+  "encolhe": {"sq": 0.94, "dy": -8, "lean": 24, "head": 10, "tool": [10, -40, -150], "swap": true, "tool_back": true, "feet": [[-8, -16, 50], [6, -18, 40]], "face": "esforco"},
+  "leve_prep": {"lean": -8, "tool": [2, -42, -100], "feet": [[-11, 0, 0], [10, 0, 0]], "face": "esforco"},
+  "rapido": {"lean": 16, "tool": [24, -38, 5], "feet": [[-12, 0, 10], [14, 0, 0]], "face": "esforco"},
+  "batida_prep": {"lean": -12, "sq": 1.05, "tool": [0, -50, -80], "feet": [[-11, 0, 0], [10, 0, 0]], "face": "forca"},
+  "batida": {"lean": 22, "sq": 0.9, "dy": 3, "tool": [24, -30, 50], "feet": [[-13, 0, 10], [15, 0, 0]], "face": "grito"},
+  "reves_prep": {"lean": 10, "tool": [22, -30, 25], "feet": [[-11, 0, 0], [12, 0, 0]], "face": "esforco"},
+  "reves": {"lean": -10, "sq": 1.06, "head": 6, "tool": [12, -48, -70], "feet": [[-13, 0, 0], [11, 0, 0]], "face": "grito"},
+  "gancho_prep": {"lean": 10, "sq": 0.9, "dy": 4, "tool": [4, -18, 160], "feet": [[-13, 0, 0], [12, 0, 0]], "face": "forca"},
+  "gancho": {"lean": -10, "sq": 1.12, "dy": -3, "head": -10, "tool": [16, -54, -75], "feet": [[-9, 0, 20], [10, -2, 0]], "face": "grito", "gira": -1},
+  "rasteira_prep": {"lean": -4, "tool": [4, -44, -130], "tool_back": true, "feet": [[-12, 0, 0], [11, 0, 0]], "face": "esforco"},
+  "rasteira": {"lean": 22, "sq": 0.86, "dy": 7, "tool": [24, -10, 10], "feet": [[-17, 0, 0], [19, 0, 0]], "face": "grito"},
+  "pesado_prep": {"lean": -10, "sq": 1.06, "tool": [-12, -46, 200], "tool_back": true, "feet": [[-13, 0, 0], [12, 0, 0]], "face": "forca"},
+  "pesado_golpe": {"lean": 26, "sq": 0.85, "dy": 6, "tool": [26, -28, 45], "feet": [[-14, 0, 15], [15, 0, 0]], "face": "grito", "gira": 1},
+  "esquiva": {"lean": 62, "dy": 8, "sq": 1.1, "head": -40, "tool": [44, -14, 15], "feet": [[-24, -8, 70], [-18, -3, 60]], "face": "esquiva"},
+  "esquiva_tras": {"lean": -24, "head": -15, "sq": 0.9, "tool": [2, -40, 200], "tool_back": true, "feet": [[-10, 0, 0], [8, -2, 10]], "face": "esquiva"},
+  "esquiva_ar": {"lean": 80, "head": -55, "sq": 1.1, "tool": [44, -30, 5], "feet": [[-26, -14, 80], [-20, -10, 70]], "face": "esquiva"},
+  "apanha": {"lean": -18, "head": -15, "sq": 0.9, "dx": -1.2, "tool": [2, -40, 200], "tool_back": true, "feet": [[-10, 0, 0], [8, -2, 10]], "face": "apanha"},
+  "travado": {"lean": -18, "head": -15, "sq": 0.9, "tool": [4, -56, -100], "tool_back": true, "feet": [[-10, 0, 0], [8, -2, 10]], "face": "susto"}
+ }
+}

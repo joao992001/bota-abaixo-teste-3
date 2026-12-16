@@ -372,6 +372,12 @@ na meta (era 17).
   (mesmos 12 desenhos), golpe e esquiva "em 2s" (cada desenho fica 2 ticks; o 1º de cada fase sai na hora, a caixa
   não muda), pose de pouso visível 5 t (2 t correndo; o controle já está livre) e cambalhota de 360° em 20 t no pulo
   no ar com o desenho encolhido (`roda`). Demo: `--arena-demo=anim`. Regras 144/144.
+- **Teste da capivara em partes (pedido junto do pacote):** F7 / `-- --partes` troca os quadros pela capivara
+  montada em peças do desenho aprovado e animada por código (`game/arena/capivara_rig.gd`, `data/arena_teste/
+  capivara_rig.json`): cada número da pose anda por mola até a pose-alvo; corrida com fase de voo e braço solto
+  balançando, pés sem escorregar; cambalhota encolhida no pulo no ar; pancada que segura 40% da volta; rastro da
+  marreta; borda de adesivo num contorno só (CanvasGroup). Vídeo: antes · hoje · em partes. **Decisão do usuário
+  depois de jogar:** se for o caminho, a J9 vira "poses próprias de cada golpe em partes" e os outros bichos seguem.
 
 ## 6. Ordem e dependências
 ```

@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-14 (ARENA DE TESTE: golpes + kits de capivara, tatu e ariranha; ferramentas F1–F6; plano de jogabilidade J1)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 (ARENA DE TESTE: pacote de combate D2–D9; capivara em partes no F7, esperando o usuário)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -42,6 +42,16 @@ o prompt de execução está no §9 dele). O usuário jogou a arena e achou "bon
   e os itens da J5 de uma vez (resumo no plano §5, "Pacote de combate"; uma linha em `docs/decisoes.md`). Regras
   144/144, sensação 27 de 30. Em seguida, no mesmo pedido: animação simples (corrida mais lenta, poses seguradas,
   giro no pulo duplo) e o **teste da capivara em partes** (cut-out, animada por código) com vídeo lado a lado.
+- **2026-12-16: animação simples + TESTE DA CAPIVARA EM PARTES FEITOS.** Animação simples (`controller.json →
+  animacao`): passo 2× mais longo, golpe/esquiva "em 2s", pouso visível, cambalhota no pulo no ar. Teste em partes:
+  **F7 na arena** (ou `-- --partes`) troca a capivara de quadros pela capivara montada em peças
+  (`game/arena/capivara_rig.gd`; peças de `art/src/personagens/capivara_partes.py` → `game/assets/arena/bichos/
+  capivara_partes/`; poses e molas em `data/arena_teste/capivara_rig.json`; borda de adesivo em `adesivo.gdshader`).
+  Só o desenho: caixas e tempos iguais. Demo de câmera presa: `--arena-demo=anim [--partes]`. Vídeo de 3 lados
+  (antes · hoje · em partes) mandado ao usuário. **Esperando:** ele jogar e dizer se a capivara em partes é o
+  caminho (se sim: golpes com poses próprias, os outros bichos em partes, e o J9 vira isso).
+- **Push com erro 403** (2026-12-16): os commits do pacote de combate em diante ficaram só locais nesta sessão se o
+  push não passou; confira com `git log origin/claude/brave-planck-brqeyk..HEAD`.
 - **Perguntado ao usuário: D2** (J4: corpos se atravessam). Depois J5 (D6, D7) → J6 (D8) → J7 (D9) → J8 → J9 → J10.
   O tamanduá pode entrar agora que a J2 acabou (golpes dele com janelas desde o começo).
 
