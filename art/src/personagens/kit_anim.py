@@ -535,9 +535,11 @@ def corpo_kit(pose, col, px, py, k, face, extra=""):
     if pose.get("_sub"):
         u = pose.get("_u", 0)
         bob = math.sin(u * 0.55) * 1.2
-        head = C.head_svg(col, pose.get("face", "normal"), -14 + 6 * math.sin(u * 0.4), 0, (2.0, 0.2))
+        ear = pose.get("_ear", -14 + 6 * math.sin(u * 0.4))       # _suby/_ear/_rot: o nado novo (tchibum_capivara.py)
+        head = C.head_svg(col, pose.get("face", "normal"), ear, 0, (2.0, 0.2))
+        dy = pose.get("_suby", -2 + bob)
         return (f'<g transform="translate({px:.1f},{py:.1f}) scale({k * face:.3f},{k:.3f})"><g clip-path="url(#sob_agua)">'
-                f'<g transform="translate(0,{-2 + bob:.1f}) rotate(-4)"{extra}>{head}</g></g></g>')
+                f'<g transform="translate(0,{dy:.1f}) rotate({pose.get("_rot", -4)})"{extra}>{head}</g></g></g>')
     sg = pose.get("_gig")
     if sg and sg > 1.01:
         C.ESTILO["marreta"] = E.marreta_gigante(sg)
