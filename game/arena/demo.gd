@@ -130,6 +130,23 @@ const LEVES := {
 	],
 }
 
+## Demonstração do apanhar (processo do movimento, ação 6): -- --arena-demo=apanha. O P1 (a capivara que grava a folha)
+## só apanha; o P2 bate: Cutucão → Batida → Revés, Rasteira, Gancho, Meteoro (do alto) e a Marretada.
+const APANHA := {
+	"dur": 540,
+	"perto": true, "zoom_fixo": 2.0,
+	"lutadores": [{"bicho": "capivara", "x": 420.0, "face": 1, "dano": 20.0},
+		{"bicho": "capivara", "x": 530.0, "face": -1, "dano": 0.0}],
+	"roteiro": [
+		[],
+		[	[40, 41, {"leve": true}], [46, 47, {"leve": true}], [52, 53, {"leve": true}],
+			[110, 129, {"x": -1}], [150, 151, {"leve": true, "y": 1}],
+			[215, 216, {"leve": true, "y": -1}],
+			[300, 306, {"x": -1}], [300, 314, {"pulo": true}], [326, 327, {"leve": true, "y": 1}],
+			[420, 421, {"pesado": true}]],
+	],
+}
+
 static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r in (cena["roteiro"] if not cena.is_empty() else ROTEIRO):

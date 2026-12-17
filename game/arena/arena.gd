@@ -72,7 +72,7 @@ func _ready() -> void:
 	var cenas_demo := {"--arena-demo=golpes": ArenaDemo.GOLPES, "--arena-demo=anim": ArenaDemo.ANIM,
 		"--arena-demo=parado": ArenaDemo.PARADO, "--arena-demo=corrida": ArenaDemo.CORRIDA,
 		"--arena-demo=pulo": ArenaDemo.PULO, "--arena-demo=esquiva": ArenaDemo.ESQUIVA,
-		"--arena-demo=leves": ArenaDemo.LEVES}
+		"--arena-demo=leves": ArenaDemo.LEVES, "--arena-demo=apanha": ArenaDemo.APANHA}
 	for k in cenas_demo:
 		if k in OS.get_cmdline_user_args():
 			demo_cena = cenas_demo[k]
@@ -137,7 +137,7 @@ func _physics_process(_dt: float) -> void:
 		return
 	if demo:
 		tick(ArenaDemo.entradas(_quadros, demo_cena))
-		if demo_log and _quadros % 10 == 0:
+		if demo_log and _quadros % int(OS.get_environment("LOG_CADA") if OS.get_environment("LOG_CADA") != "" else "10") == 0:
 			var l := "t%03d" % _quadros
 			for f in lutadores:
 				l += "  %s (%.0f,%.0f)%s %s" % [f.bicho.left(4), f.position.x, f.position.y, "c" if f.no_chao else "a", f.quadro]

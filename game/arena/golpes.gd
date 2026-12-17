@@ -50,6 +50,8 @@ static func congela_de(g: Dictionary) -> int:
 
 static func registra(txt: String) -> void:
 	registro.append("t%4d %s" % [t, txt])
+	if OS.get_environment("LOG_GOLPES") != "":          # LOG_GOLPES=1: imprime cada linha (para afinar os roteiros das demos)
+		print("G t%4d %s" % [t, txt])
 	if registro.size() > 400:
 		registro.pop_front()
 

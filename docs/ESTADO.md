@@ -9,6 +9,17 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
+**▶▶ ONDE PARAMOS (2026-12-17, depois do vídeo dos leves): o usuário viu `leves_botoes.mp4` e disse que ESTE é o
+grande problema do combate: golpe difícil de reconhecer, marreta indo e voltando rápido para a frente, efeito azul
+estranho (estrela azul no impacto, linhas fracas, retângulo azul na Roda), sem profundidade. Pediu COREOGRAFIA: cada golpe
+começa onde o anterior terminou — leve 1 de cima para baixo; leve 2 puxa de baixo para o lado e bate de lado; leve 3 vira
+o braço e bate de cima para baixo; o pesado sai de onde a marreta parou (já no alto = só puxa e bate); combinações
+(1, 1→2, 1→2→3, pesado, pesado depois de cada leve). Proposta enviada: prancha dessas sequências primeiro (tempos dos
+golpes mantidos), rastro novo no caminho da ponta da marreta + balão no impacto no lugar do azul. ESPERANDO o "sim".
+A ação 6 (apanhar) está PAUSADA: só a cena `--arena-demo=apanha` foi salva (roteiro afinado: Cutucão→Batida→Revés,
+Rasteira, Gancho, Meteoro com quique, Marretada até o andaime; `LOG_GOLPES=1` e `LOG_CADA=N` com `--arena-demo-log`
+imprimem os acertos e as posições).**
+
 **▶▶ ONDE PARAMOS (2026-12-17): a ESQUIVA 2 "SALTO NA MARRETA" foi APROVADA (usuário: "Aprovo, grava o vídeo da
 esquiva com os botões"); vídeo `art/out/arena/esquiva_botoes.mp4` (botões na tela + "ANTES (esquiva 1)" no canto) feito
 e enviado. AGORA: esperando o "sim" das chaves dos 3 leves (`art/out/arena/leves_conferencia.png`, abaixo); com o "sim",
