@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta, APROVADA (ritmo 2×, alcance novo); ação 10, ARÍETE, APROVADO; ação 8, GANCHO, prancha esperando o sim; próxima conversa: docs/PASSAGEM_CAPIVARA.md)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta, APROVADA (ritmo 2×, alcance novo); ação 10, ARÍETE, APROVADO; ação 8, GANCHO, no jogo esperando o sim do vídeo; próxima conversa: docs/PASSAGEM_CAPIVARA.md)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -13,6 +13,8 @@ permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", v
 trabalhar, comandos testados, armadilhas, regras do usuário e o prompt). Objetivo: terminar a capivara (Gancho →
 Rasteira → Aríete → Meteoro → Pilão → kit → SUPER, um por vez, prancha → sim → jogo → vídeo), depois um executável só
 com capivaras (4 lutando) para o usuário jogar; validado, o mesmo processo nos outros bichos.**
+
+**▶▶ ONDE PARAMOS (2026-12-17, AÇÃO 8 GANCHO NO JOGO): prancha aprovada ("Aprovo, leva pro jogo e grava o vídeo"). No jogo: `golpes_arena.py rig › gancho` (18 desenhos, `borra` 4–6, `sombra` 5–9, `fx` poeira 3 e 11), `capivara_rig.json › por_tick` + `gancho`; `capivara_rig.gd`: a sombra só aparece no chão. Teste da marreta dentro da caixa vale para Aríete e Gancho (`autoteste.gd`). Demo `--arena-demo=gancho` (acerta o P2, no vazio, no ar); vídeo ENVIADO `art/out/arena/gancho_botoes.mp4`. PRÓXIMO: o sim do vídeo; depois a prancha da Rasteira (ação 9).**
 
 **▶▶ ONDE PARAMOS (2026-12-17, AÇÃO 8 GANCHO — PRANCHA): o Aríete foi APROVADO no vídeo ("Aprovo, segue para o Gancho"). Prancha do Gancho refeita e ENVIADA: `art/out/arena/gancho_prancha.png` (`art/src/personagens/gancho_capivara.py`: 18 desenhos; `mira_caixa` põe a cabeça da marreta dentro das caixas de hoje nos ticks 4–6; `NO_AR` 5–9 = pulinho com sombra; poeira no 3 e no pouso 11). PRÓXIMO: o sim; depois no jogo como o Aríete (`golpes_arena.py rig` + `por_tick` + flags `sombra`/`fx`, demo `--arena-demo=gancho` chão e ar, vídeo com botões e ANTES, teste da marreta dentro da caixa).**
 

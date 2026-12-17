@@ -610,6 +610,19 @@ def rig():
             k["fx"] = AR.fx(t, q)
         lst.append(k)
     out["ariete"] = lst
+    # ação 8 (2026-12-17): o Gancho (gancho_capivara.py); borra = o arco da marreta subindo no ativo; sombra = pulinho
+    import gancho_capivara as GA
+    lst = []
+    for t, q in enumerate(GA.poses()):
+        k = tick(q)
+        if t in GA.BORRA:
+            k["borra"] = True
+        if t in GA.NO_AR:
+            k["sombra"] = True
+        if GA.fx(t, q):
+            k["fx"] = GA.fx(t, q)
+        lst.append(k)
+    out["gancho"] = lst
     # a finta (ESQUIVA no preparo): o 1º desenho da esquiva sai misturado com a pose em que ela estava
     finta = {"marretada": {}}
     pr = MC.preparo()

@@ -302,7 +302,7 @@ func atualiza(f: ArenaLutador) -> void:
 		reto = bool(kk.get("reto", false))
 		# ação 10 (Aríete): sombra no chão quando os dois pés estão no ar; meia-lua de giz na frente da marreta do
 		# tamanho da velocidade (o passo do desenho); poeira nos pés quando o desenho troca (só no chão)
-		_sombra = bool(kk.get("sombra", false))
+		_sombra = bool(kk.get("sombra", false)) and f.no_chao       # no ar a sombra ficaria nos pés
 		if bool(kk.get("vento", false)) and f.fase_atual() == "ativo" and ge < gl.size():
 			_vento = absf(float(gl[ge].get("dx", 0.0))) * ArenaGolpes.ritmo_de("capivara", g)
 		if kk.has("fx") and _pose_nome != _ultima and f.no_chao:

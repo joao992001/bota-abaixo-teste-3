@@ -181,6 +181,21 @@ const ARIETE := {
 	],
 }
 
+## Demonstração do Gancho (processo do movimento, ação 8): -- --arena-demo=gancho. Leve ▲ no chão acerta o P2 (TOC!,
+## lançado para cima); vira e faz o Gancho no vazio; depois pula e faz o Gancho no ar. Ritmo 2×.
+const GANCHO := {
+	"dur": 330,
+	"perto": true, "zoom_fixo": 2.2,
+	"lutadores": [{"bicho": "capivara", "x": 420.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": 518.0, "face": -1, "dano": 30.0}],
+	"roteiro": [
+		[	[40, 41, {"leve": true, "y": -1}],
+			[130, 134, {"x": -1}], [150, 151, {"leve": true, "y": -1}],
+			[230, 242, {"pulo": true}], [233, 234, {"leve": true, "y": -1}]],
+		[],
+	],
+}
+
 ## Coreografia encadeada (aprovada em 2026-12-17): -- --arena-demo=combo. A capivara no meio faz 1 → P no boneco da
 ## esquerda, vira e faz 1 → 2 → P no da direita; depois volta e faz 1 → 2 → 3 → P no terceiro (à esquerda). Corpo
 ## inteiro + ritmo 2× (2026-12-17): os botões de cada combo se afastam pelas "ancoras". Só o P1 grava a folha.

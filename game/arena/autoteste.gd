@@ -668,30 +668,33 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 		(bruto["cutucao"]["ticks"] as Array).size(), (lin["cutucao"]["ticks"] as Array).size(),
 		(bruto["marretada"]["ticks"] as Array).size(), (lin["marretada"]["ticks"] as Array).size(), t_caixa])
 	ok(andou >= 15.0, "Corpo inteiro: o Cutucão anda para a frente com o corpo (≥ 15 px)", "%.1f px" % andou)
-	# Ação 10 (2026-12-17): o Aríete desenhado tick a tick; no ativo a cabeça da marreta fica dentro da caixa de acerto
-	# (a linha do golpe não mudou) e a meia-lua do vento só aparece no ativo
-	var rig_ar: Array = ArenaDados.ler("data/arena_teste/capivara_golpes_rig.json")["golpes"].get("ariete", [])
-	var lt_ar: Array = bruto["ariete"]["ticks"]
-	var fora_caixa := []
-	var vento_ruim := []
-	for t in mini(rig_ar.size(), lt_ar.size()):
-		var kk: Dictionary = rig_ar[t]
-		var hb: Array = lt_ar[t].get("hb", [])
-		var tl: Array = kk["tool"]
-		var cab := Vector2(float(tl[0]), float(tl[1])) + Vector2(37.0 * float(kk["tsx"]), 0.0).rotated(deg_to_rad(float(tl[2])))
-		if bool(kk.get("vento", false)) != (String(lt_ar[t]["f"]) == "ativo"):
-			vento_ruim.append(t)
-		if hb.is_empty():
-			continue
-		var dentro := false
-		for r in hb:
-			dentro = dentro or Rect2(float(r[0]), float(r[1]), float(r[2]) - float(r[0]), float(r[3]) - float(r[1])).has_point(cab)
-		if not dentro:
-			fora_caixa.append(t)
-	ok("ariete" in (ArenaDados.ler("data/arena_teste/capivara_rig.json")["por_tick"] as Array) and rig_ar.size() == lt_ar.size()
-		and fora_caixa.is_empty() and vento_ruim.is_empty(),
-		"Ação 10: Aríete por tick; no ativo a marreta fica dentro da caixa; vento só no ativo",
-		"%d desenhos / %d ticks · fora da caixa %s · vento errado %s" % [rig_ar.size(), lt_ar.size(), str(fora_caixa), str(vento_ruim)])
+	# Ações 10 e 8 (2026-12-17): Aríete e Gancho desenhados tick a tick; no ativo a cabeça da marreta (com o pulinho,
+	# air) fica dentro da caixa de acerto (a linha do golpe não mudou); a meia-lua do vento só no ativo do Aríete
+	var por_tick: Array = ArenaDados.ler("data/arena_teste/capivara_rig.json")["por_tick"]
+	for gn in ["ariete", "gancho"]:
+		var rig_g: Array = ArenaDados.ler("data/arena_teste/capivara_golpes_rig.json")["golpes"].get(gn, [])
+		var lt_g: Array = bruto[gn]["ticks"]
+		var fora_caixa := []
+		var vento_ruim := []
+		for t in mini(rig_g.size(), lt_g.size()):
+			var kk: Dictionary = rig_g[t]
+			var hb: Array = lt_g[t].get("hb", [])
+			var tl: Array = kk["tool"]
+			var cab := Vector2(float(tl[0]), float(tl[1]) + float(kk.get("air", 0.0))) + \
+				Vector2(37.0 * float(kk["tsx"]), 0.0).rotated(deg_to_rad(float(tl[2])))
+			if bool(kk.get("vento", false)) != (gn == "ariete" and String(lt_g[t]["f"]) == "ativo"):
+				vento_ruim.append(t)
+			if hb.is_empty():
+				continue
+			var dentro := false
+			for r in hb:
+				dentro = dentro or Rect2(float(r[0]), float(r[1]), float(r[2]) - float(r[0]), float(r[3]) - float(r[1])).has_point(cab)
+			if not dentro:
+				fora_caixa.append(t)
+		ok(gn in por_tick and rig_g.size() == lt_g.size() and fora_caixa.is_empty() and vento_ruim.is_empty(),
+			"Ação %s: %s por tick; no ativo a marreta fica dentro da caixa%s" % ["10" if gn == "ariete" else "8", gn,
+			"; vento só no ativo" if gn == "ariete" else ""],
+			"%d desenhos / %d ticks · fora da caixa %s · vento errado %s" % [rig_g.size(), lt_g.size(), str(fora_caixa), str(vento_ruim)])
 	# D7: pulo comum pousa sem trava e pula de novo no tick do pouso; golpe aéreo acaba ao pousar com trava curta
 	for id in ids:
 		a.configura(id, 0, arena.ctrl)

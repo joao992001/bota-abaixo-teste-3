@@ -39,6 +39,7 @@ ROT = ["pisa", "agacha e arrasta", "o quadril sobe", "ESTOURA", "SOBE · TOC!", 
        "desce na frente", "assenta", "guarda"]
 NO_AR = (5, 6, 7, 8, 9)            # o corpo no ar (pulinho): sombra no chão
 POUSO = 11                         # poeira dos dois lados no pouso
+BORRA = (4, 5, 6)                  # o arco de giz da marreta subindo (rastro aprovado; jogo: capivara_rig.gd _borra)
 
 
 def caixa(t):
