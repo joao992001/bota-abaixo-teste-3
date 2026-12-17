@@ -4,10 +4,21 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, NO JOGO — vídeo esperando o sim)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta: prancha esperando o sim)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
+
+**▶▶ ONDE PARAMOS (2026-12-17, ação 7 PRANCHA): o usuário aprovou a ação 6 no vídeo ("Aprovo, segue para a
+Marretada com finta"). Prancha da ação 7 ENVIADA: `art/out/arena/marretada_prancha.png`
+(`art/src/personagens/marretada_capivara.py`): ACERTOU = família do pesado aprovado (PULA E CAI) saindo da guarda,
+16 de preparo, CRÁS! no 16, 34 ticks; ERROU = a marreta CRAVA e fica PRESA nos ticks 18–30 (puxa, respira, PUXA, SAI!,
+passa do ponto, tonta), 47 ticks ≤ 0,8 s; FINTA = esquiva no preparo sai a esquiva aprovada e só o 1º desenho é
+mistura (u 0,55: a marreta desce pela frente, cara "meio"). Tempos, dano e regra da finta NÃO mudam (D6, fora do
+ritmo 2×). ESPERANDO O SIM. Depois do sim: exportar `marretada`/`marretada_erro` por tick para o rig (pôr em
+`capivara_rig.json › por_tick`, caixas da marreta nova como na Emenda via `CB.caixas`, passos ~24 px); mistura da
+finta em `capivara_rig.gd` (1º tick da esquiva após `cancela_golpe`); racha/terra enquanto presa; demo + vídeo com
+botões e ANTES.**
 
 **▶▶ ONDE PARAMOS (2026-12-17, ação 6 NO JOGO): o usuário aprovou a prancha `apanha_prancha.png` ("Aprovo, leva pro
 jogo e grava o vídeo"). No jogo: `apanha_capivara.py rig` → `data/arena_teste/capivara_apanha_rig.json` (as chaves +
