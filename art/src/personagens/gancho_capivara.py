@@ -59,10 +59,10 @@ def mira(p, alvo, a):
     return p
 
 
-def mira_caixa(p, t, a_pref):
+def mira_caixa(p, t, a_pref, linha=None):
     """Acha a cabeça da marreta dentro da caixa de acerto do tick t (encolhida 25%) e o ângulo mais perto de a_pref
     em que as duas mãos alcançam o cabo."""
-    r = LINHA["ticks"][t]["hb"][-1]
+    r = (linha or LINHA)["ticks"][t]["hb"][-1]
     cx, cy, mx, my = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, (r[2] - r[0]) * 0.25, (r[3] - r[1]) * 0.25
     braco = C.RIG["arm"][0] + C.RIG["arm"][1] - 1.0
     melhor = None
@@ -82,7 +82,7 @@ def mira_caixa(p, t, a_pref):
             break
     if melhor is None:
         print("  aviso: tick %d sem pegada que alcance" % t)
-        return mira(p, caixa(t), a_pref)
+        return mira(p, ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2), a_pref)
     p["tool"] = melhor[1]
     return p
 

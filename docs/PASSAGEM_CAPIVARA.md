@@ -7,7 +7,7 @@ Este arquivo é o "como fazemos". Leia inteiro antes de mexer. Depois: o "▶ Re
 1. **Terminar a capivara** (animação e movimento), um golpe por vez, no processo da §1. Ainda estão em 2 poses (sem
    desenho por tick no jogo), nesta ordem sugerida:
    - ~~Gancho (leve ▲)~~ — **feito (ação 8, 2026-12-17)**: `gancho_capivara.py`;
-   - Rasteira (leve ▼);
+   - ~~Rasteira (leve ▼)~~ — **feita (ação 9, 2026-12-17)**: `rasteira_capivara.py`, igual ao vídeo aprovado do chat antigo;
    - ~~Aríete (leve correndo)~~ — **feito (ação 10, 2026-12-17)**: `ariete_capivara.py`;
    - Meteoro (leve ▼ no ar);
    - Pilão (pesado no ar);
@@ -146,5 +146,5 @@ git push origin claude/brave-planck-brqeyk && git push origin claude/brave-planc
 > Continue o Bota-Abaixo no ramo `claude/brave-planck-brqeyk` (espelho `claude/dreamy-franklin-lu4is0`). Leia
 > `docs/PASSAGEM_CAPIVARA.md` inteiro, depois o "▶ Retomar aqui" do `docs/ESTADO.md`. Objetivo: terminar a animação e
 > o movimento da capivara no MESMO processo das 7 ações já aprovadas (prancha de chaves → meu "sim" → jogo → vídeo
-> com botões e ANTES), um golpe por vez, começando pela Rasteira (Gancho e Aríete já estão prontos). Depois, um executável só com capivaras (4 lutando)
+> com botões e ANTES), um golpe por vez, começando pelo Meteoro (Gancho, Rasteira e Aríete já estão prontos). Depois, um executável só com capivaras (4 lutando)
 > para eu jogar. Fale comigo em português simples, relatórios curtos, uma pergunta no fim.

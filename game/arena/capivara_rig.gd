@@ -264,6 +264,7 @@ func atualiza(f: ArenaLutador) -> void:
 	var borra := false
 	var presa := false
 	var reto := false
+	var cima := false
 	var exato := false
 	var ap := false
 	var giro_fixo := false
@@ -300,6 +301,7 @@ func atualiza(f: ArenaLutador) -> void:
 		presa = bool(kk.get("presa", false))
 		_estrelas = bool(kk.get("estrelas", false))
 		reto = bool(kk.get("reto", false))
+		cima = bool(kk.get("cima", false))          # ação 9 (Rasteira): varrida rente ao chão, o arco sobe por trás
 		# ação 10 (Aríete): sombra no chão quando os dois pés estão no ar; meia-lua de giz na frente da marreta do
 		# tamanho da velocidade (o passo do desenho); poeira nos pés quando o desenho troca (só no chão)
 		_sombra = bool(kk.get("sombra", false)) and f.no_chao       # no ar a sombra ficaria nos pés
@@ -473,7 +475,7 @@ func atualiza(f: ArenaLutador) -> void:
 	for r in _riscos:
 		r[2] = int(r[2]) + 1
 	_riscos = _riscos.filter(func(r: Array) -> bool: return int(r[2]) < RISCO_VIDA)
-	_borra(f, borra, reto, c["borrao"])
+	_borra(f, borra, reto, c["borrao"], cima)
 	_racha_tick(f, presa)
 	_corpo.queue_redraw()
 	_fundo.queue_redraw()
@@ -696,9 +698,9 @@ func _desenha_topo() -> void:
 ## Amostras do rastro da marreta: nos ticks marcados "borra" (corpo_capivara.py: BORRA) guarda a marreta mostrada
 ## (pegada, ângulo, encurtamento, com o giro) e onde o corpo estava; cada amostra vive 'vida' ticks. O desenho é o
 ## "arco" (_desenha_rastro_golpe).
-func _borra(f: ArenaLutador, borra: bool, reto: bool, cb: Dictionary) -> void:
+func _borra(f: ArenaLutador, borra: bool, reto: bool, cb: Dictionary, cima := false) -> void:
 	var am := {"g": _gira(Vector2(float(p["tx"]), float(p["ty"]))), "a": float(p["ta"]) + spin, "s": float(p["tsx"]),
-		"xf": global_transform, "t": f.tick, "n": f.golpe_n, "reto": reto}
+		"xf": global_transform, "t": f.tick, "n": f.golpe_n, "reto": reto, "cima": cima}
 	if borra:
 		if (borrao.is_empty() or int(borrao[-1]["n"]) != f.golpe_n) and not _ult_am.is_empty() and \
 				int(_ult_am["n"]) == f.golpe_n:
@@ -901,6 +903,8 @@ func _desenha_rastro_golpe() -> void:
 			soma += q.dot(fs[i])
 			cima += q.dot(Vector2.UP)
 		var lado := signf(soma) if absf(soma) > 0.3 * n else (signf(cima) if cima != 0.0 else 1.0)
+		if bool(tr[-1].get("cima", false)) and cima != 0.0:   # varrida rente ao chão (Rasteira): o arco fica por cima
+			lado = signf(cima)
 		for i in n:
 			nn[i] = (nn[i] as Vector2) * lado
 		var uus := []

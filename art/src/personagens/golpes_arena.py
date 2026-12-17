@@ -623,6 +623,21 @@ def rig():
             k["fx"] = GA.fx(t, q)
         lst.append(k)
     out["gancho"] = lst
+    # ação 9 (2026-12-17): a Rasteira (rasteira_capivara.py), refeita do vídeo aprovado do chat antigo; borra = o arco
+    # da marreta varrendo rente ao chão; fx = poeira da marreta raspando atrás, do pé de trás e da marreta na frente
+    import rasteira_capivara as RA
+    lst = []
+    for t, q in enumerate(RA.poses()):
+        k = tick(q)
+        if t in RA.BORRA:
+            k["borra"] = True
+            k["cima"] = True         # a marreta varre rente ao chão: o arco de giz sobe por trás (vídeo aprovado)
+        if t in RA.RETO:
+            k["reto"] = True
+        if RA.fx(t, q):
+            k["fx"] = RA.fx(t, q)
+        lst.append(k)
+    out["rasteira"] = lst
     # a finta (ESQUIVA no preparo): o 1º desenho da esquiva sai misturado com a pose em que ela estava
     finta = {"marretada": {}}
     pr = MC.preparo()
