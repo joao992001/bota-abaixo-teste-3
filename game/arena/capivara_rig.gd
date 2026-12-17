@@ -14,6 +14,7 @@ static var ligado := false
 static var _cfg := {}
 static var _pc := {}
 static var _gk := {}                # pose de cada tick de cada golpe (capivara_golpes_rig.json, da coreografia aprovada)
+static var _ek := {}                # pose de cada tick de cada esquiva (capivara_esquiva_rig.json, esquiva_arena.py)
 static var folha := ""             # --folha=arquivo: uma linha JSON por tick com a posição de cada parte
 static var _arq: FileAccess
 
@@ -22,6 +23,7 @@ const SUB := 4                     # passos da mola por tick (mola dura fica est
 const CHAVES := ["lean", "dx", "dy", "sq", "head", "tx", "ty", "ta", "b_x", "b_y", "b_a", "f_x", "f_y", "f_a", "hx", "hy",
 	"bend", "ear", "om_x", "om_y", "pe_x", "pe_y", "hdy", "tsx"]
 const INK := Color("#2a1a2e")
+const RISCO_VIDA := 7
 
 var cor_idx := 0
 var p := {}                         # pose mostrada (números)
@@ -62,7 +64,8 @@ var _ecos: Array = []               # [CanvasGroup, Node2D] de cada eco da esqui
 var _eco_snap: Array = []           # retratos do corpo deixados na esquiva (o mais novo primeiro)
 var _esq_tick := -99                # último tick desenhado em esquiva (para saber quando uma começa)
 var _esq_ini := 0                   # tick em que a esquiva atual começou
-var _esq_atras := false             # a esquiva começou com a marreta atrás (correndo): fica no ombro
+var _riscos: Array = []             # riscos de velocidade da esquiva: [ponto no mundo, para onde (±1), idade]
+var _esq_tipo := ""                 # esquiva atual (frente, tras, lugar, ar_frente, ar_tras: capivara_esquiva_rig.json)
 var _spin_c := Vector2.ZERO         # centro do giro do golpe deste tick (_spin_c_on)
 var _spin_c_on := false
 var _decola_t := 99                 # ticks desde que saiu do chão pulando
@@ -72,6 +75,7 @@ static func cfg() -> Dictionary:
 		_cfg = ArenaDados.ler("data/arena_teste/capivara_rig.json")
 		_pc = ArenaDados.ler("data/arena_teste/capivara_partes.json")
 		_gk = ArenaDados.ler("data/arena_teste/capivara_golpes_rig.json").get("golpes", {})
+		_ek = ArenaDados.ler("data/arena_teste/capivara_esquiva_rig.json").get("esquiva", {})
 	return _cfg
 
 static func recarrega() -> void:
@@ -206,6 +210,7 @@ func atualiza(f: ArenaLutador) -> void:
 	var g := f.golpe_atual() if (f.golpe != "" or not f.esp.is_empty()) else ""
 	var ks: Array = _gk.get(g, []) if (g != "" and f.esp.is_empty() and g in c.get("por_tick", [])) else []
 	var crit := false
+	var exato := false
 	_spin_c_on = false
 	if not ks.is_empty():
 		# golpe desenhado tick a tick (coreografia aprovada): cada tick tem a sua pose; a marreta fica exata nos ticks
@@ -249,8 +254,17 @@ func atualiza(f: ArenaLutador) -> void:
 		a = _alvo_pose("encolhe")
 		spin_alvo = -f.giro * (1.0 if f.vx * f.face < 0.0 else -1.0)
 	elif f.esq_t > 0:
-		a = _esquiva(f, c["esquiva"], sl)
-		m = molas["esquiva"]
+		# esquiva "salto na marreta" desenhada tick a tick (esquiva_arena.py): cada tick tem a sua pose, exata
+		var kk := _esquiva_tick(f)
+		a = _pose_tick(kk)
+		m = molas["tick"]
+		exato = true
+		if absf(float(kk["spin"])) > 0.01:
+			spin_alvo = float(kk["spin"])
+			_spin_c = Vector2(float(kk["spin_c"][0]), float(kk["spin_c"][1]))
+			_spin_c_on = true
+		for e in kk.get("fx", []):
+			_solta_fx(f, e)
 	elif not f.no_chao:
 		if _no_chao and f.vy < -100.0:
 			_decola_t = 0                                # saiu do chão pulando
@@ -330,6 +344,11 @@ func atualiza(f: ArenaLutador) -> void:
 		for ch in ["tx", "ty", "ta", "tsx"]:
 			p[ch] = a[ch]
 			v[ch] = 0.0
+	if exato:                                       # esquiva: o corpo e a marreta na pose do tick (marreta fincada
+		for ch in CHAVES:                           # parada no chão); só cabeça, orelhas e capacete atrasam
+			if not ch in ["head", "ear", "hdy"]:
+				p[ch] = a[ch]
+				v[ch] = 0.0
 	# a marreta troca de lado (atrás / na frente do corpo) só perto do lugar: não passa na frente da cara no caminho
 	var tb := bool(a["_tool_back"])
 	if g == "" and tb != bool(flags["tool_back"]) and sin(deg_to_rad(float(p["ta"]))) < -0.5:
@@ -346,6 +365,9 @@ func atualiza(f: ArenaLutador) -> void:
 	if f.silhueta() and idade < 2:
 		scale *= Vector2(1.08, 0.88)
 	_ecos_tick(f, c["esquiva"], mat)
+	for r in _riscos:
+		r[2] = int(r[2]) + 1
+	_riscos = _riscos.filter(func(r: Array) -> bool: return int(r[2]) < RISCO_VIDA)
 	# rastro da marreta no golpe
 	var rr: Dictionary = c["rastro"]
 	if em_golpe:
@@ -472,7 +494,7 @@ func _grava(f: ArenaLutador) -> void:
 		"orelha_f": W.call(o["orelha_f"][0] + Vector2(0, -8).rotated(o["orelha_f"][1])),
 		"cotovelo_f": W.call(o["braco_f"][1]), "mao_f": W.call(o["braco_f"][2]), "mao_b": W.call(o["braco_b"][2]),
 		"joelho_f": W.call(o["perna_f"][1]), "pe_f": W.call(o["perna_f"][2]), "pe_b": W.call(o["perna_b"][2]),
-		"marreta": W.call(_ponta())}
+		"marreta": W.call(Vector2(float(p["tx"]), float(p["ty"])) + Vector2(37.0 * float(p["tsx"]), 0).rotated(deg_to_rad(float(p["ta"]))))}
 	for k in pts:                                   # na tela (px da janela de 1920×1080), para recortar o vídeo
 		var q: Vector2 = pts[k].pop_back()
 		tela[k] = [snappedf(q.x, 0.1), snappedf(q.y, 0.1)]
@@ -555,54 +577,40 @@ func _pose_tick(k: Dictionary) -> Dictionary:
 		"_face": String(k["face"]), "_swap": bool(k.get("swap", false)), "_tool_back": bool(k.get("tool_back", false)),
 		"_free": String(k.get("free", "")), "_gira": 0, "_gira_longe": 0}
 
-## Esquiva (ação 4): 3 tempos — arranca (já no tick do botão), desliza (protegido) e freia (últimos ticks, já sem
-## proteção). No chão: frente, trás ou no lugar; no ar a pose vem da direção (mistura cima, frente, baixo e trás) e o
-## último tempo volta para a pose do ar. Se a marreta já estava atrás (correndo), ela fica no ombro.
-func _esquiva(f: ArenaLutador, es: Dictionary, sl: Dictionary) -> Dictionary:
+## Esquiva "salto na marreta" (2026-12-17): a pose do tick vem de capivara_esquiva_rig.json (esquiva_arena.py).
+## O tipo é escolhido no 1º tick: no chão frente / tras / lugar pela direção; no ar ar_frente / ar_tras (o giro vai
+## para o lado em que ela anda; sem direção para os lados, para a frente).
+func _esquiva_tick(f: ArenaLutador) -> Dictionary:
 	if _esq_tick != f.tick - 1:
 		_esq_ini = f.tick
-		_esq_atras = cos(deg_to_rad(float(p["ta"]))) < -0.3
+		var lado := f.esq_dir * float(f.face)
+		if f.no_chao:
+			_esq_tipo = "lugar" if absf(f.esq_dir) < 0.01 else ("tras" if lado < 0.0 else "frente")
+		else:
+			_esq_tipo = "ar_tras" if lado < -0.01 else "ar_frente"
 	_esq_tick = f.tick
-	var fase := 1
-	if f.tick - _esq_ini < int(es["arranca_ticks"]):
-		fase = 0
-	elif f.esq_t <= int(es["freia_ticks"]):
-		fase = 2
-	if f.no_chao:
-		var tipo := "lugar" if absf(f.esq_dir) < 0.01 else ("tras" if f.esq_dir * float(f.face) < 0.0 else "frente")
-		var a := _alvo_pose(String(es[tipo][fase]))
-		if _esq_atras and es.has("atras_" + tipo):
-			var t: Array = es["atras_" + tipo][fase]
-			a["tx"] = float(t[0])
-			a["ty"] = float(t[1])
-			a["ta"] = float(t[2])
-			a["_tool_back"] = true
-		return a
-	if fase == 2:
-		return _no_ar(f.vy, sl)
-	var ar: Dictionary = es["ar"]
-	var d := Vector2(f.esq_dir * float(f.face), f.esq_dy)
-	if d.length() < 0.1:
-		return _alvo_pose(String(ar["lugar"]))
-	var ang := rad_to_deg(d.angle())                    # 0 frente, 90 baixo, ±180 trás, −90 cima
-	var marcas := [[-180.0, "tras"], [-90.0, "cima"], [0.0, "frente"], [90.0, "baixo"], [180.0, "tras"]]
-	for i in 4:
-		var a1 := float(marcas[i + 1][0])
-		if ang <= a1 + 0.001:
-			var a0 := float(marcas[i][0])
-			var w := clampf((ang - a0) / (a1 - a0), 0.0, 1.0)
-			var mi := _mistura(_alvo_pose(String(ar[marcas[i][1]])), _alvo_pose(String(ar[marcas[i + 1][1]])), w)
-			_pose_nome = String(ar[marcas[i + int(w >= 0.5)][1]])
-			return mi
-	return _alvo_pose(String(ar["frente"]))
+	var ks: Array = _ek[_esq_tipo]
+	var i := clampi(f.esq_dur - 1 - f.esq_t, 0, ks.size() - 1)
+	_pose_nome = "esq_%s_%d" % [_esq_tipo, i]
+	return ks[i]
+
+## Efeito solto por um tick da esquiva: ["poeira", x, y, quantas, para onde] ou ["riscos", x, y, para onde], em px do
+## bicho (x para a frente; para onde: 1 frente, −1 trás, 0 os dois lados).
+func _solta_fx(f: ArenaLutador, e: Array) -> void:
+	if f.arena_ref == null or not ("fx" in f.arena_ref) or f.arena_ref.fx == null:
+		return
+	var fx: ArenaEfeitos = f.arena_ref.fx
+	if String(e[0]) == "poeira":
+		fx.poeira(fx.to_local(to_global(Vector2(float(e[1]), float(e[2])))), int(e[3]), float(e[4]) * float(f.face))
+	elif String(e[0]) == "riscos":                  # atrás do corpo (desenhados no _fundo), parados no mundo
+		_riscos.push_front([to_global(Vector2(float(e[1]), float(e[2]))), float(e[3]) * float(f.face), 0])
 
 ## Ecos da esquiva: enquanto protegido, a cada 'cada' ticks fica um retrato do corpo na cor do jogador, que some em
 ## 'vida' ticks; o corpo fica um pouco transparente só enquanto está protegido (quando volta inteiro, já pode apanhar).
 func _ecos_tick(f: ArenaLutador, es: Dictionary, mat: ShaderMaterial) -> void:
 	var ec: Dictionary = es["eco"]
-	var ctl: Dictionary = Data.ctrl["esquiva"]
-	var esq0 := int(round((float(ctl["duracao"]) - float(ctl["protecao"])) * 60.0))
-	var protegido := f.esq_t > esq0
+	var prot := int(round(float(Data.ctrl["esquiva"]["protecao"]) * 60.0))
+	var protegido := f.esq_t > 0 and f.esq_t > f.esq_dur - prot
 	for s in _eco_snap:
 		s["idade"] = int(s["idade"]) + 1
 	_eco_snap = _eco_snap.filter(func(s: Dictionary) -> bool: return int(s["idade"]) < int(ec["vida"]))
@@ -934,6 +942,17 @@ static func _suave(pts: PackedVector2Array) -> PackedVector2Array:
 	return o
 
 func _desenha_rastro() -> void:
+	for r in _riscos:                               # riscos de velocidade da esquiva (giz creme, parados no mundo)
+		var a := 1.0 - float(r[2]) / RISCO_VIDA
+		var dir: float = r[1]
+		for i in 3:
+			var x0: float = (r[0] as Vector2).x - dir * (i % 2) * 8.0
+			var y: float = (r[0] as Vector2).y + (i - 1) * 12.0
+			var l := (24.0 + 12.0 * (i % 2)) * (1.0 - 0.4 * float(r[2]) / RISCO_VIDA)
+			var q0 := _fundo.to_local(Vector2(x0, y))
+			var q1 := _fundo.to_local(Vector2(x0 - dir * l, y))
+			_fundo.draw_line(q0 + Vector2(1.0, 1.2), q1 + Vector2(1.0, 1.2), Color(INK, 0.22 * a), 3.6, true)
+			_fundo.draw_line(q0, q1, Color("#fffaf0", 0.9 * a), 2.6, true)
 	if rastro.size() < 2:
 		return
 	var rr: Dictionary = cfg()["rastro"]

@@ -42,6 +42,8 @@ var esq_t := 0
 var esq_cd := 0
 var esq_dir := 0.0
 var esq_dy := 0.0
+var esq_dur := 0              # ticks desta esquiva (o corpo do bicho pode ter a sua no chão: corpo.esquiva_chao)
+var esq_num := {}             # vel e vel_final desta esquiva
 var esq_ar := true
 var pouso := 0
 var desce_t := 0
@@ -289,6 +291,9 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 			d = d.normalized()
 		esq_dir = d.x
 		esq_dy = d.y if not no_chao else minf(d.y, 0.0)
+		esq_num = c["esquiva"].duplicate()
+		if no_chao:
+			esq_num.merge(corpo.get("esquiva_chao", {}), true)
 		if not no_chao:
 			esq_ar = false
 		var finta := finta_paga()
@@ -298,7 +303,8 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 			_paga_finta(g_finta, finta)
 		estado = "livre"
 		lancado = false
-		esq_t = int(round(float(c["esquiva"]["duracao"]) * 60.0))
+		esq_dur = int(round(float(esq_num["duracao"]) * 60.0))
+		esq_t = esq_dur
 		esq_cd = int(round(float(c["esquiva"]["recarga"]) * 60.0))
 		_evento("esquiva" if no_chao else "esquiva_ar")
 		pulo_hold = 0
@@ -419,9 +425,9 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		elif golpe != "" and no_chao and golpe_num().get("zera_vx") != "sempre":
 			vx += clampf(-vx, -float(c["decel_ground"]) * DT, float(c["decel_ground"]) * DT)
 	else:
-		var dur := roundf(float(c["esquiva"]["duracao"]) * 60.0)
-		var k := esq_t / dur
-		var v := float(c["esquiva"]["vel"]) * (float(c["esquiva"]["vel_final"]) + (1.0 - float(c["esquiva"]["vel_final"])) * k)
+		var k := float(esq_t) / float(maxi(esq_dur, 1))
+		var vf := float(esq_num["vel_final"])
+		var v := float(esq_num["vel"]) * (vf + (1.0 - vf) * k)
 		vx = esq_dir * v
 		if esq_dy != 0.0:
 			vy = esq_dy * v

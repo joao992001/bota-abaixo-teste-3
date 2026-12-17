@@ -4,14 +4,27 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-16 (ARENA DE TESTE: parado, corrida, pulo e esquiva APROVADOS; ação 5 "3 leves" feita, esperando aprovação)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida e pulo APROVADOS; esquiva REFEITA "salto na marreta", esperando aprovação; 3 leves feitos, esperando aprovação)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**▶▶ ONDE PARAMOS (2026-12-16): AÇÕES 1–4 (PARADO, CORRIDA, PULO, ESQUIVA) APROVADAS (vídeos `parado_antes_agora.mp4`,
-`corrida_botoes.mp4`, `pulo_botoes.mp4`, `esquiva_botoes.mp4` em `art/out/arena/`); AÇÃO 5 "3 LEVES" NO JOGO, PRANCHA
-`art/out/arena/leves_conferencia.png` ESPERANDO O "SIM".**
+**▶▶ ONDE PARAMOS (2026-12-17): o usuário NÃO gostou da esquiva 1 depois de ver o vídeo ("confusa e curta, pouco
+animada, só botou um efeito azul") e escolheu a ESQUIVA 2 "SALTO NA MARRETA". Feita no jogo; prancha
+`art/out/arena/esquiva_conferencia.png` + prévia `art/out/arena/esquiva2_previa.mp4` ESPERANDO O "SIM". Os 3 leves
+(abaixo) ficam esperando o "sim" deles depois da esquiva (o usuário disse que o problema não era nos golpes).**
+- Esquiva 2: `art/src/personagens/esquiva_arena.py` → `data/arena_teste/capivara_esquiva_rig.json` (uma pose por tick;
+  frente = crava a marreta à frente e passa por cima, a cabeça da marreta fica parada no chão; tras = empurra e salta de
+  costas; lugar = sobe na marreta; ar_frente/ar_tras = cambalhota abraçada na marreta). No chão dura 0,27 s e anda ~4
+  blocos (`data/bichos/capivara.json › corpo.esquiva_chao`; no ar fica a comum de `controller.json`; o jogo principal
+  não muda). `lutador.gd`: `esq_dur`/`esq_num` (a esquiva de cada um); `golpes.gd`: protegido = primeiros
+  `protecao` ticks da esquiva (só com `esq_t > 0`). `capivara_rig.gd: _esquiva_tick, _solta_fx` (poeira em
+  `efeitos.gd: poeira`; riscos de velocidade atrás do corpo no `_fundo`), pose exata (sem mola) menos cabeça/orelhas/
+  capacete; eco fraco (2 ecos, 30%) e corpo a 85% só enquanto protegido. Demo: `--arena-demo=esquiva`.
+- Corrigido: a folha (`_grava`) girava a ponta da marreta duas vezes quando o corpo girava.
+- **Próximo:** com o "sim", vídeo da esquiva com os botões; depois o "sim" dos 3 leves e o vídeo deles; ação 6.
+
+**Antes (2026-12-16): AÇÃO 5 "3 LEVES" NO JOGO, prancha `art/out/arena/leves_conferencia.png`, esperando o "sim".**
 - 3 leves (Cutucão → Batida → Revés; no ar, a Roda): cada tick do golpe usa a pose da coreografia aprovada
   (`coreografia.py` → `python3 art/src/personagens/golpes_arena.py rig` → `data/arena_teste/capivara_golpes_rig.json`;
   só os golpes em `capivara_rig.json › por_tick`). `capivara_rig.gd`: `_pose_tick`, mola `tick`, canais novos orelha
@@ -19,9 +32,8 @@ permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", v
   (`spin_c`); no tick com área de golpe (e no anterior) a marreta pula exata para a pose (fica onde a área está).
   Peças do tronco agora dobram até −40 (`capivara_partes.py: CURVAS`). Demo: `--arena-demo=leves` (combo no boneco,
   Cutucão no vazio, combo no vazio, 2 Rodas). Só o P1 grava a folha (`_grava`).
-- **Próximo:** com o "sim", vídeo dos leves com os botões + antes; depois ação 6 (apanhar e voar), ação 7 (Marretada com finta).
 
-**Antes (2026-12-16, madrugada): AÇÃO 4 "ESQUIVA" FEITA (aprovada depois com vídeo).**
+**Antes (2026-12-16, madrugada): AÇÃO 4 "ESQUIVA" 1 (aprovada nas chaves, REJEITADA depois do vídeo em 2026-12-17).**
 - Esquiva (`capivara_rig.gd: _esquiva, _ecos_tick, _pinta, _desenha_eco` + `capivara_rig.json › esquiva` e poses
   `esq_*`): 3 tempos (arranca no tick do botão, desliza, freia nos 2 últimos ticks, já sem proteção). No chão: frente,
   trás, no lugar (abaixa atrás da marreta); correndo, a marreta fica no ombro (`atras_<tipo>`). No ar: pose pela direção

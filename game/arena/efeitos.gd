@@ -82,6 +82,11 @@ func acerto(p: Vector2, cor: Color, pesado: bool) -> void:
 func choque(p: Vector2, pesado: bool) -> void:
 	itens.append({"tipo": "choque", "p": p, "t": 0, "dur": 16, "r": 60.0 if pesado else 40.0})
 
+## Poeira de papel (esquiva da capivara: marreta fincada, pouso, derrapada): n bolinhas creme com sombra bege que
+## crescem, sobem um pouco e andam para 'para' (1 direita, −1 esquerda, 0 os dois lados), sumindo em 12 ticks.
+func poeira(p: Vector2, n: int, para: float) -> void:
+	itens.append({"tipo": "poeira", "p": p, "t": 0, "dur": 12, "n": n, "para": para, "s": int(absf(p.x) * 7.0 + absf(p.y) * 3.0) % 97})
+
 func onda(p: Vector2, face: int) -> void:
 	itens.append({"tipo": "onda", "p": p, "t": 0, "dur": 18, "face": face})
 
@@ -290,6 +295,18 @@ func _draw() -> void:
 					var b := x + (0.0 if sd > 0 else 5.0)
 					draw_polyline(PackedVector2Array([Vector2(b, y - 2.0), Vector2(b + 5.0 * sd, y + 0.5), Vector2(b, y + 3.0)]), Color(INK, op), 1.4)
 					x += 14.0
+			"poeira":
+				var u := sqrt(k)
+				var n: int = it["n"]
+				for i in n:
+					var ai := float(i) * 2.399 + float(it["s"])
+					var lado: float = it["para"] if absf(float(it["para"])) > 0.01 else (-1.0 if i % 2 == 0 else 1.0)
+					var off := Vector2((float(i) - (n - 1) / 2.0) * 6.0 + lado * 40.0 * u * (0.6 + 0.4 * absf(sin(ai))),
+						-4.0 - 12.0 * u * (0.4 + 0.6 * absf(cos(ai))))
+					var r := (4.0 + 2.5 * absf(sin(ai * 1.7))) * (0.6 + 0.8 * u)
+					var op := (1.0 - k) * (1.0 - k)
+					draw_circle(p + off + Vector2(1.2, 1.5), r, Color(0.75, 0.68, 0.58, 0.5 * op))
+					draw_circle(p + off, r, Color(CREME, 0.85 * op))
 			"onda":
 				var a := 1.0 - k
 				for s in [-1, 1]:

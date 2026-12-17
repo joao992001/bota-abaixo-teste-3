@@ -91,7 +91,7 @@ static func resolve(lutadores: Array[ArenaLutador]) -> void:
 			eventos.append([t, "choque", a.num, b.num])
 			choque(a, b)
 	# 2) caixa no corpo (cada grupo de caixas acerta cada um uma vez)
-	var esq0 := int(round((float(Data.ctrl["esquiva"]["duracao"]) - float(Data.ctrl["esquiva"]["protecao"])) * 60.0))
+	var prot := int(round(float(Data.ctrl["esquiva"]["protecao"]) * 60.0))   # protegido nos primeiros ticks da esquiva
 	var acertos := []
 	for a in lutadores:
 		if presos.has(a) or caixas[a].is_empty():
@@ -110,7 +110,7 @@ static func resolve(lutadores: Array[ArenaLutador]) -> void:
 					b.texto("não pega!", Color("#2f7a4f"))
 					registra("%s passa por cima de %s (debaixo d'água)" % [a.numeros(cx[1]).get("nome", "?"), b.nome_log()])
 					break
-				if b.esq_t > esq0:
+				if b.esq_t > 0 and b.esq_t > b.esq_dur - prot:
 					b.texto("esquivou!", Color("#2f7a4f"))
 					registra("%s esquivou de %s" % [b.nome_log(), a.numeros(cx[1]).get("nome", "?")])
 					break
@@ -134,7 +134,7 @@ static func resolve(lutadores: Array[ArenaLutador]) -> void:
 				if feitos.has(b.num) or not toca(r, cb):
 					continue
 				feitos[b.num] = true
-				if b.esq_t > esq0:
+				if b.esq_t > 0 and b.esq_t > b.esq_dur - prot:
 					b.texto("esquivou!", Color("#2f7a4f"))
 					break
 				acertos.append([a, b, a.numeros(cx[1]), r.intersection(cb).get_center()])

@@ -7,7 +7,8 @@
     "pulo_mult": 1.0,
     "pulos_no_ar": 1,
     "voa_mult": 1.0,
-    "esquiva": "padrão (esquiva aprovada da capivara)"
+    "esquiva": "salto na marreta (2026-12-17): finca a marreta e passa por cima; para trás empurra e salta de costas; no lugar sobe na marreta; no ar gira em volta dela",
+    "esquiva_chao": {"nota": "Pedido do usuário (2026-12-17, esquiva curta e confusa): no chão a esquiva da capivara dura mais e vai mais longe (~4 blocos). A proteção é a comum (controller.json › esquiva.protecao); o resto é o pouso. No ar fica a comum.", "duracao": 0.27, "vel": 1200, "vel_final": 0.45}
   },
   "golpes": {
     "cutucao": {
