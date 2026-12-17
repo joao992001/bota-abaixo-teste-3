@@ -150,7 +150,7 @@ const APANHA := {
 ## Coreografia encadeada (aprovada em 2026-12-17): -- --arena-demo=combo. A capivara no meio faz 1 → P no boneco da
 ## esquerda, vira e faz 1 → 2 → P no da direita; depois 1 → 2 → 3 → P no terceiro. Só o P1 grava a folha.
 const COMBO := {
-	"dur": 520,
+	"ancoras": [40, 150, 340], "dur": 520,
 	"perto": true, "zoom_fixo": 2.4,
 	"lutadores": [{"bicho": "capivara", "x": -350.0, "face": -1, "dano": 0.0},
 		{"bicho": "capivara", "x": -460.0, "face": 1, "dano": 0.0},
@@ -171,15 +171,16 @@ static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 	for r in (cena["roteiro"] if not cena.is_empty() else ROTEIRO):
 		var e := {}
 		for item in r:
-			if t < int(item[0]) or t >= int(item[1]):
-				continue
 			var b: Dictionary = item[2]
+			var t0 := _t_ritmo(int(item[0]), b, cena)
+			if t < t0 or t >= t0 + int(item[1]) - int(item[0]):
+				continue
 			for k in b:
 				if k == "pulo":
-					e["pulo"] = t == int(item[0])
+					e["pulo"] = t == t0
 					e["pulo_seg"] = true
 				elif k in ["esquiva", "baixo", "leve", "pesado"]:
-					if t == int(item[0]):
+					if t == t0:
 						e[k] = true
 						if k == "baixo":
 							e["y"] = 1
@@ -187,3 +188,15 @@ static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 					e[k] = b[k]
 		out.append(e)
 	return out
+
+## Ritmo dos golpes (teste): com a cena marcando "ancoras" (o tick em que cada combo começa), os botões de golpe de um
+## combo se afastam K vezes da âncora, para o combo encadear igual com os golpes mais longos. Andar não muda.
+static func _t_ritmo(t: int, b: Dictionary, cena: Dictionary) -> int:
+	var k := ArenaGolpes.ritmo_atual()
+	if absf(k - 1.0) < 0.001 or not (b.has("leve") or b.has("pesado")):
+		return t
+	var an := -1
+	for x in cena.get("ancoras", []):
+		if int(x) <= t:
+			an = int(x)
+	return t if an < 0 else an + int(round(float(t - an) * k))

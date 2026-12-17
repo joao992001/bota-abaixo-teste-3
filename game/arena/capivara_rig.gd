@@ -225,9 +225,18 @@ func atualiza(f: ArenaLutador) -> void:
 	if not ks.is_empty():
 		# golpe desenhado tick a tick (coreografia aprovada): cada tick tem a sua pose; a marreta fica exata nos ticks
 		# que viram caixa de acerto (o do contato e o anterior), o resto chega por uma mola dura (partes atrasam)
-		var i := clampi(f.gt - 1, 0, ks.size() - 1)
+		# ritmo dos golpes (teste, ArenaGolpes.ritmo): o tick do jogo cai entre duas poses desenhadas; mistura as duas,
+		# menos nos ticks da caixa de acerto (a marreta fica exata onde bate)
+		var ge := maxi(f.gt - 1, 0)
+		var u := float(ge) / ArenaGolpes.ritmo_atual()
+		var i := clampi(int(u), 0, ks.size() - 1)
 		var kk: Dictionary = ks[i]
+		var gl: Array = f._gl
+		crit = (ge < gl.size() and not (gl[ge].get("hb", []) as Array).is_empty()) or \
+			(ge + 1 < gl.size() and not (gl[ge + 1].get("hb", []) as Array).is_empty())
 		a = _pose_tick(kk)
+		if not crit and i + 1 < ks.size() and u - float(i) > 0.001:
+			a = _mistura(a, _pose_tick(ks[i + 1]), u - float(i))
 		_pose_nome = "%s_%d" % [gk, i]
 		borra = bool(kk.get("borra", false)) and f.fase_atual() in ["prep", "ativo"]
 		reto = bool(kk.get("reto", false))
@@ -237,9 +246,6 @@ func atualiza(f: ArenaLutador) -> void:
 		_spin_c = Vector2(float(kk["spin_c"][0]), float(kk["spin_c"][1]))
 		_spin_c_on = true
 		scale.x *= float(kk["flip"])
-		var gl: Array = f._gl
-		crit = (i < gl.size() and not (gl[i].get("hb", []) as Array).is_empty()) or \
-			(i + 1 < gl.size() and not (gl[i + 1].get("hb", []) as Array).is_empty())
 	elif g != "":
 		var botao := String(f.golpes.get(g, {}).get("botao", "leve"))
 		var par: Array = c["golpes"].get(g, c["por_botao"].get(botao, c["por_botao"]["leve"]))
@@ -397,7 +403,7 @@ func _borra(f: ArenaLutador, borra: bool, reto: bool, cb: Dictionary) -> void:
 			borrao.append(_ult_am)
 		borrao.append(am)
 	_ult_am = am
-	var vida := int(cb["vida"])
+	var vida := int(round(float(cb["vida"]) * ArenaGolpes.ritmo_atual()))
 	borrao = borrao.filter(func(q: Dictionary) -> bool: return f.tick - int(q["t"]) < vida)
 	_agora_t = f.tick
 
@@ -431,7 +437,7 @@ func _desenha_borrao() -> void:
 		return
 	var cb: Dictionary = cfg()["borrao"]
 	var sub := int(cb["sub"])
-	var vida := float(cb["vida"])
+	var vida := float(cb["vida"]) * ArenaGolpes.ritmo_atual()
 	var cor: Color = Data.COLORS[cor_idx % Data.COLORS.size()]
 	var inv := _frente.get_global_transform().affine_inverse()
 	# as amostras de cada golpe (n) viram um caminho só, com 'sub' pedaços entre um tick e outro

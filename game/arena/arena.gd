@@ -103,6 +103,9 @@ func _ready() -> void:
 			boneco = a.substr(9)
 		if a.begins_with("--lento="):
 			lento = int(a.substr(8))
+		if a.begins_with("--ritmo="):         # TESTE: golpes esticados K vezes (ArenaGolpes.ritmo; 1 = como desenhado)
+			ArenaGolpes.ritmo = float(a.substr(8))
+			ArenaGolpes.recarrega()
 		if a.begins_with("--perfil="):        # perfil de congelada (F6) desde o começo: atual, media, forte
 			ArenaGolpes.perfil = a.substr(9)
 		if a == "--partes":                   # TESTE: capivara em partes (F7) desde o começo

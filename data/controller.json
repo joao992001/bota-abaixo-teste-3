@@ -29,6 +29,7 @@
   "ataque_pesado": {"preparo": 0.4, "ativo": 0.07, "recupera_acerto": 0.16, "recupera_erro": 0.5, "recarga": 0.9, "recarga_cancelada": 0.5, "alcance_px": 70, "mov_mult_preparo": 0.25, "mov_mult_recupera_erro": 0.15, "avanco_px_s": 260},
   "esquiva": {"vel": 1080, "duracao": 0.17, "protecao": 0.13, "recarga": 0.5, "vel_final": 0.35},
   "arremesso": {"sem_controle_base": 0.07, "sem_controle_por": 0.0018, "sem_controle_max": 0.32, "retorno_s": 0.5, "controle_inicial": 0.15, "giro_min_vel": 700},
+  "ritmo_golpes": {"valor": 1.0, "nota": "TESTE 2026-12-17 (usuário: no vídeo real os golpes passam rápido demais para ver; em câmera lenta deu para ver): a linha do tempo de cada golpe esticada K vezes (1 = como desenhado). --ritmo=K troca na linha de comando. Não aprovado: só para os vídeos de comparação."},
   "hitstop": {"rapido": 0.035, "pesado": 0.085, "por_dano": 0.0003, "max": 0.13,
     "nota_arena": "ARENA DE TESTE (plano_jogabilidade J1): congelada do acerto por perfil, troca ao vivo no F6. atual = o 'congela' de cada golpe (data/bichos); os outros: base + (dano do golpe − dano_ref) × por_dano, arredondado, de 1 até max (ticks). leve/pesado = o Cutucão (3%) e a Marretada (14%).",
     "perfil": "media",

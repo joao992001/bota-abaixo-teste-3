@@ -16,7 +16,14 @@ tabela pelo golpe anterior (`lutador.golpe_vem` → `emenda_<golpe>`); pesado em
 (`golpes.json › encadeia`); caixas de acerto novas (mesmo alcance); borrão da cabeça da marreta (`capivara_rig.gd:
 _borra/_desenha_borrao`, `capivara_rig.json › borrao`) e balão com a palavra (`golpes.json › palavra`, `efeitos.gd:
 balao`). Vídeo `art/out/arena/combo_botoes.mp4` (`--arena-demo=combo`: 1→P, 1→2→P, 1→2→3→P) ENVIADO; o usuário pediu
-câmera lenta: `art/out/arena/combo_lento.mp4` (só os 3 combos, ¼, cortado do vídeo acima) ENVIADO, esperando a resposta. Testes: arena 0 falhas em 144; bateria `--autotest` OK. Próximo (se aprovar): voltar à ação 6, apanhar
+câmera lenta: `art/out/arena/combo_lento.mp4` (só os 3 combos, ¼, cortado do vídeo acima) ENVIADO. O usuário: "no vídeo original
+parece que está muito acelerado, não dá para ver nada; em câmera lenta deu para ver, ficou ótimo; esse é o problema".
+Feito um botão de TESTE, `--ritmo=K` (`controller.json › ritmo_golpes`, valor 1 = como está): estica a linha do tempo de
+cada golpe K vezes (`golpes.gd: _estica`; passo dividido; atordoar ×K para os combos seguirem; o rig mistura as poses
+desenhadas no meio, exatas no tick que bate; borrão vive ×K; a demo combo afasta os botões pelas `ancoras`). Vídeo
+`art/out/arena/ritmo_comparacao.mp4`, em velocidade real: A atual 1× · B 1,5× · C 2× (botão→golpe 0,05/0,08/0,10 s;
+combo 1→2→3 0,37/0,50/0,60 s) ENVIADO; esperando a escolha. Com a escolha: valor em `ritmo_golpes` (ou redesenhar os
+tempos na bíblia/golpes.json, a decidir), conferir as cenas do autoteste (rodam no ritmo 1) e registrar em decisoes. Testes: arena 0 falhas em 144; bateria `--autotest` OK. Próximo (se aprovar): voltar à ação 6, apanhar
 (pausada; cena `--arena-demo=apanha` pronta) e depois a ação 7, Marretada com finta (o pesado parado ainda usa as 2
 poses antigas no rig).**
 
