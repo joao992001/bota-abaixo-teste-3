@@ -16,11 +16,40 @@ Este arquivo é o "como fazemos". Leia inteiro antes de mexer. Depois: o "▶ Re
    - ~~o kit: Tchibum (especial ▼), Gêiser (especial ▲), Redemoinho (especial)~~ e ~~o SUPER (Marretão)~~ — **no jogo
      (ação 13, 2026-12-17)**: o desenho do vídeo do kit (`kit_anim.py`), sem prancha nova: `golpes_arena.py rig › kit`
      (um desenho por tick de cada trilha; `sub` = só a cabeça fora d'água; `gig` = marreta gigante, peça `marreta_cab`).
+     **Provisório:** o usuário pediu para REDEFINIR os especiais (§0.1) — esse desenho vira o ANTES dos vídeos novos.
 
    Já prontos e aprovados: parado, corrida, pulo, esquiva, Cutucão → Batida → Revés, Roda, Emenda, apanhar e voar,
    Marretada com finta.
-2. **Executável só com a capivara** (§6): o usuário joga com 4 capivaras lutando e valida a jogabilidade.
+2. **Executável só com a capivara** (§6), depois dos especiais novos (§0.1): o usuário joga com 4 capivaras lutando e valida a jogabilidade.
 3. Validado, **o mesmo processo para os outros bichos** (tatu, ariranha…). Nada de outro bicho antes disso.
+
+## 0.1 PRÓXIMO: redefinir os especiais da capivara (pedido do usuário, 2026-12-17)
+Depois de ver o kit no jogo, o usuário disse: "Precisamos redefinir também as habilidades especiais" e pediu para
+continuar num chat novo, **mudando a arte, a animação e a coreografia dos golpes especiais como fizemos com os golpes
+normais**. Vale para o Tchibum (especial ▼), o Redemoinho (especial ► ou sem direção), o Gêiser (especial ▲) e o
+SUPER Marretão (leve + pesado, barrinha cheia). Ele não respondeu se vale para os outros bichos: **por enquanto só a
+capivara** (o plano é fechar a capivara primeiro).
+- **Como os golpes normais foram feitos** (repita a ordem):
+  1. prancha de **coreografia** do conjunto (como na dos golpes normais: de onde cada golpe sai, para onde vai, como se
+     liga aos outros e às combinações), com **corpo inteiro** (pé, quadril, cabeça, pulinho; estudo Brawl Stars);
+  2. o "sim" dele;
+  3. **um especial por vez**, no processo da §1: prancha de chaves tick a tick → "sim" → jogo → vídeo com botões,
+     ANTES no canto e câmera lenta ×¼.
+- **Arte junto:** os efeitos de cada especial (poça, coluna d'água, anéis e lâmina do giro, jato, área listrada,
+  KABUM, rachadura) entram na prancha, no estilo papel e giz (design C), com rastro de giz e balão da palavra do golpe
+  como nos golpes normais.
+- **Onde está hoje:**
+  - definição e números: `docs/revisoes/especial_capivara.md`;
+  - desenho do vídeo do kit: `art/src/personagens/kit_anim.py` → `art/out/personagens/kit_capivara.mp4`;
+  - no jogo: `golpes_arena.py › kit_poses()` e `rig › kit` → `capivara_golpes_rig.json › kit`;
+  - jogabilidade: `game/arena/bicho_capivara.gd`;
+  - efeitos: `game/arena/efeitos.gd`;
+  - desenho no rig: `capivara_rig.gd` (ramo `kit_trilha`, `_peca_corte`, `marreta_cab`);
+  - demo: `--arena-demo=kit --partes`; vídeo atual (o ANTES): `art/out/arena/kit_botoes.mp4`.
+- **Pergunte antes de mudar:** dano, recarga, alcance, botões e tempos são do plano aprovado. Se o desenho novo pedir
+  outro tempo ou alcance, mostre e pergunte.
+- **A decidir com ele:** o kit hoje NÃO estica com o ritmo 2× dos golpes (`bicho_capivara.gd` chama `mostra` a cada
+  tick). Pergunte se os especiais também vão para o ritmo 2×.
 
 ## 1. O processo de cada ação (uma por entrega; nunca pule passo)
 1. **Prancha de chaves (PNG).**
@@ -149,7 +178,12 @@ git push origin claude/brave-planck-brqeyk && git push origin claude/brave-planc
 
 ## 7. Prompt para o próximo chat
 > Continue o Bota-Abaixo no ramo `claude/brave-planck-brqeyk` (espelho `claude/dreamy-franklin-lu4is0`). Leia
-> `docs/PASSAGEM_CAPIVARA.md` inteiro, depois o "▶ Retomar aqui" do `docs/ESTADO.md`. Objetivo: terminar a animação e
-> o movimento da capivara no MESMO processo das 7 ações já aprovadas (prancha de chaves → meu "sim" → jogo → vídeo
-> com botões e ANTES), um golpe por vez. Todos os golpes, o kit e o SUPER já estão no jogo (ações 8–13); o próximo passo é o executável só com capivaras (4 lutando)
-> para eu jogar. Fale comigo em português simples, relatórios curtos, uma pergunta no fim.
+> `docs/PASSAGEM_CAPIVARA.md` inteiro (principalmente a §0.1), depois o "▶ Retomar aqui" do `docs/ESTADO.md` e
+> `docs/revisoes/especial_capivara.md`. Os golpes normais da capivara estão prontos e aprovados. Agora quero
+> redefinir os ESPECIAIS da capivara — Tchibum, Redemoinho, Gêiser e o SUPER Marretão — mudando a arte, a animação e
+> a coreografia do mesmo jeito que fizemos com os golpes normais: corpo inteiro, ritmo, rastro de giz, efeitos em
+> papel e giz. Comece por uma prancha de coreografia dos 4 (de onde cada um sai, como o corpo se move, como se liga
+> aos outros golpes) e espere meu sim. Depois, um especial por vez: prancha de chaves tick a tick → meu sim → jogo →
+> vídeo com botões, ANTES no canto e câmera lenta. O que está no jogo hoje (desenho do vídeo do kit) é o ANTES. Não
+> mude dano, recarga, alcance, botões ou tempos sem me perguntar. Só a capivara por enquanto; depois, o executável
+> com 4 capivaras lutando. Fale comigo em português simples, relatórios curtos, uma pergunta no fim.

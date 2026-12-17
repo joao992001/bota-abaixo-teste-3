@@ -1,5 +1,9 @@
 # Kit da capivara — especiais + SUPER (definição, 2026-12-14)
 
+> **2026-12-17 — a refazer:** o usuário pediu para redefinir a arte, a animação e a coreografia destes especiais como
+> nos golpes normais. O plano está em `docs/PASSAGEM_CAPIVARA.md` §0.1. Os números abaixo continuam valendo até ele
+> aprovar outros.
+
 **Decidido pelo usuário (2026-12-14):**
 - **Botão ESPECIAL + direção = golpes que só aquele bicho tem.**
   - Para a capivara: ▼ baixo = Tchibum, ► lado = "sai girando, deslizando na água", ▲ cima = o jato d'água.
