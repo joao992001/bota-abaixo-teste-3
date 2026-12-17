@@ -211,6 +211,20 @@ const RASTEIRA := {
 	],
 }
 
+## Demonstração do Meteoro (processo do movimento, ação 11): -- --arena-demo=meteoro. Pula por cima do P2 e faz o
+## Meteoro (▼ leve no ar): BLAM!, cravado; vira e faz o Meteoro no vazio. Ritmo 2×.
+const METEORO := {
+	"dur": 300,
+	"perto": true, "zoom_fixo": 2.0,
+	"lutadores": [{"bicho": "capivara", "x": -150.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": 20.0, "face": -1, "dano": 30.0}],
+	"roteiro": [
+		[	[40, 46, {"pulo": true}], [40, 52, {"x": 1}], [52, 53, {"leve": true, "y": 1}],
+			[150, 154, {"x": -1}], [170, 186, {"pulo": true}], [175, 176, {"leve": true, "y": 1}]],
+		[],
+	],
+}
+
 ## Coreografia encadeada (aprovada em 2026-12-17): -- --arena-demo=combo. A capivara no meio faz 1 → P no boneco da
 ## esquerda, vira e faz 1 → 2 → P no da direita; depois volta e faz 1 → 2 → 3 → P no terceiro (à esquerda). Corpo
 ## inteiro + ritmo 2× (2026-12-17): os botões de cada combo se afastam pelas "ancoras". Só o P1 grava a folha.

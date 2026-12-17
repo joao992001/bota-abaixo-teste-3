@@ -700,7 +700,7 @@ func _desenha_topo() -> void:
 ## "arco" (_desenha_rastro_golpe).
 func _borra(f: ArenaLutador, borra: bool, reto: bool, cb: Dictionary, cima := false) -> void:
 	var am := {"g": _gira(Vector2(float(p["tx"]), float(p["ty"]))), "a": float(p["ta"]) + spin, "s": float(p["tsx"]),
-		"xf": global_transform, "t": f.tick, "n": f.golpe_n, "reto": reto, "cima": cima}
+		"xf": global_transform, "t": f.tick, "n": f.golpe_n, "reto": reto, "cima": cima, "chao": f.no_chao}
 	if borra:
 		if (borrao.is_empty() or int(borrao[-1]["n"]) != f.golpe_n) and not _ult_am.is_empty() and \
 				int(_ult_am["n"]) == f.golpe_n:
@@ -783,6 +783,8 @@ func _cabeca(q0: Dictionary, q1: Dictionary, u: float, sc: float) -> Array:
 	var x0: Transform2D = q0["xf"]
 	var x1: Transform2D = q1["xf"]
 	var chao := lerpf(x0.origin.y, x1.origin.y, u) - 10.0
+	if not bool(q0.get("chao", true)) and not bool(q1.get("chao", true)):
+		chao = INF                                    # no ar (Meteoro): o rastro desce abaixo dos pés
 	if signf(x0.determinant()) != signf(x1.determinant()):
 		# giro (o corpo vira de costas): a cabeça passa em volta do corpo, em linha no mundo, com a curva da volta
 		# (mexer a transformação espelhada com a normal daria uma volta por baixo do chão)

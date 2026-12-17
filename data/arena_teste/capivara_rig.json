@@ -112,7 +112,7 @@
   "sombra_opacidade": 0.25
  },
  "por_tick_nota": "Ação 5 (2026-12-16): estes golpes usam a pose de CADA tick da coreografia aprovada (capivara_golpes_rig.json, gerado por golpes_arena.py rig), com mola 'tick' e a marreta exata nos ticks da caixa de acerto. Os outros ainda usam 'golpes'/'por_botao' (2 poses) até a vez deles. 2026-12-17: Cutucão, Batida, Revés e Emenda são a coreografia encadeada (combo_capivara.py); a Emenda usa a tabela emenda_<golpe anterior> (sai de onde a marreta parou).",
- "por_tick": ["cutucao", "batida", "reves", "roda", "emenda", "marretada", "ariete", "gancho", "rasteira"],
+ "por_tick": ["cutucao", "batida", "reves", "roda", "emenda", "marretada", "ariete", "gancho", "rasteira", "meteoro"],
  "racha_nota": "Ação 7 (2026-12-17): a Marretada errada crava a marreta e racha o chão em volta da cabeça dela (marretada_capivara.py: racha). riscos = [ângulo, comprimento] em px do bicho; torroes = [dx, raio]; some = ticks para sumir depois que a marreta sai.",
  "racha": {"riscos": [[-160, 16], [-120, 12], [-60, 12], [-20, 16]], "torroes": [[-14, 4.5], [13, 5], [20, 3.5]], "cor": "#2a1a2e", "terra": "#b89a6e", "some": 24},
  "vento_nota": "Ação 10 (2026-12-17): o Aríete corta o vento — meia-lua de giz na frente da cabeça da marreta nos ticks do ativo (capivara_golpes_rig.json › vento); raio = raio + por_px × passo do desenho (encolhe quando ela perde velocidade); grossura = fração do raio; abre = meia abertura em graus; afasta = px à frente do meio da cabeça. Nos ticks sombra (os dois pés no ar) uma sombra achatada no chão.",

@@ -638,6 +638,16 @@ def rig():
             k["fx"] = RA.fx(t, q)
         lst.append(k)
     out["rasteira"] = lst
+    # ação 11 (2026-12-17): o Meteoro (meteoro_capivara.py), no ar; borra = o arco da marreta descendo até embaixo
+    # dos pés (no ar o rastro não fica preso acima dos pés: capivara_rig.gd _cabeca)
+    import meteoro_capivara as ME
+    lst = []
+    for t, q in enumerate(ME.poses()):
+        k = tick(q)
+        if t in ME.BORRA:
+            k["borra"] = True
+        lst.append(k)
+    out["meteoro"] = lst
     # a finta (ESQUIVA no preparo): o 1º desenho da esquiva sai misturado com a pose em que ela estava
     finta = {"marretada": {}}
     pr = MC.preparo()

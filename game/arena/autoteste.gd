@@ -668,10 +668,10 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 		(bruto["cutucao"]["ticks"] as Array).size(), (lin["cutucao"]["ticks"] as Array).size(),
 		(bruto["marretada"]["ticks"] as Array).size(), (lin["marretada"]["ticks"] as Array).size(), t_caixa])
 	ok(andou >= 15.0, "Corpo inteiro: o Cutucão anda para a frente com o corpo (≥ 15 px)", "%.1f px" % andou)
-	# Ações 10, 8 e 9 (2026-12-17): Aríete, Gancho e Rasteira desenhados tick a tick; no ativo a cabeça da marreta (com o pulinho,
+	# Ações 10, 8, 9 e 11 (2026-12-17): Aríete, Gancho, Rasteira e Meteoro desenhados tick a tick; no ativo a cabeça da marreta (com o pulinho,
 	# air) fica dentro da caixa de acerto (a linha do golpe não mudou); a meia-lua do vento só no ativo do Aríete
 	var por_tick: Array = ArenaDados.ler("data/arena_teste/capivara_rig.json")["por_tick"]
-	for gn in ["ariete", "gancho", "rasteira"]:
+	for gn in ["ariete", "gancho", "rasteira", "meteoro"]:
 		var rig_g: Array = ArenaDados.ler("data/arena_teste/capivara_golpes_rig.json")["golpes"].get(gn, [])
 		var lt_g: Array = bruto[gn]["ticks"]
 		var fora_caixa := []
@@ -692,7 +692,7 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 			if not dentro:
 				fora_caixa.append(t)
 		ok(gn in por_tick and rig_g.size() == lt_g.size() and fora_caixa.is_empty() and vento_ruim.is_empty(),
-			"Ação %s: %s por tick; no ativo a marreta fica dentro da caixa%s" % [{"ariete": "10", "gancho": "8", "rasteira": "9"}[gn], gn,
+			"Ação %s: %s por tick; no ativo a marreta fica dentro da caixa%s" % [{"ariete": "10", "gancho": "8", "rasteira": "9", "meteoro": "11"}[gn], gn,
 			"; vento só no ativo" if gn == "ariete" else ""],
 			"%d desenhos / %d ticks · fora da caixa %s · vento errado %s" % [rig_g.size(), lt_g.size(), str(fora_caixa), str(vento_ruim)])
 	# D7: pulo comum pousa sem trava e pula de novo no tick do pouso; golpe aéreo acaba ao pousar com trava curta

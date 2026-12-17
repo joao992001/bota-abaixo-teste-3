@@ -9,7 +9,7 @@ Este arquivo é o "como fazemos". Leia inteiro antes de mexer. Depois: o "▶ Re
    - ~~Gancho (leve ▲)~~ — **feito (ação 8, 2026-12-17)**: `gancho_capivara.py`;
    - ~~Rasteira (leve ▼)~~ — **feita (ação 9, 2026-12-17)**: `rasteira_capivara.py`, igual ao vídeo aprovado do chat antigo;
    - ~~Aríete (leve correndo)~~ — **feito (ação 10, 2026-12-17)**: `ariete_capivara.py`;
-   - Meteoro (leve ▼ no ar);
+   - ~~Meteoro (leve ▼ no ar)~~ — **no jogo (ação 11, 2026-12-17)**: `meteoro_capivara.py`;
    - Pilão (pesado no ar);
    - o kit: Tchibum (especial ▼), Gêiser (especial ▲), Redemoinho (especial);
    - o SUPER (Marretão).
@@ -73,7 +73,9 @@ LOG_GOLPES=1 godot --headless --path game --fixed-fps 60 --quit-after N res://ar
 xvfb-run -a godot --path game --resolution 1920x1080 --write-movie agora.avi --fixed-fps 60 --quit-after N res://arena/arena.tscn -- --arena-demo=X --partes
 # ANTES = o commit anterior com a MESMA demo nova
 git worktree add -f $S/antes HEAD; cp game/arena/demo.gd game/arena/arena.gd $S/antes/game/arena/; cp -r game/.godot $S/antes/game/
-(cd $S/antes && godot --headless --path game --import; xvfb-run -a godot --path game --resolution 1920x1080 --write-movie antes.avi ...)
+(cd $S/antes && godot --headless --path game --import; xvfb-run -a godot --path game --resolution 1920x1080 --write-movie antes.avi ... -- --arena-demo=X --partes)
+# ATENÇÃO: o ANTES também leva --partes (sem ele o jogo mostra os "quadros" antigos, não as 2 poses; aconteceu nos
+# vídeos da Rasteira e do Gancho de 2026-12-17)
 git worktree remove --force $S/antes
 # juntar: ANTES no canto de cima à direita (o recorte 390,190 serve com zoom_fixo 2.2; confira no quadro)
 F=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
@@ -146,5 +148,5 @@ git push origin claude/brave-planck-brqeyk && git push origin claude/brave-planc
 > Continue o Bota-Abaixo no ramo `claude/brave-planck-brqeyk` (espelho `claude/dreamy-franklin-lu4is0`). Leia
 > `docs/PASSAGEM_CAPIVARA.md` inteiro, depois o "▶ Retomar aqui" do `docs/ESTADO.md`. Objetivo: terminar a animação e
 > o movimento da capivara no MESMO processo das 7 ações já aprovadas (prancha de chaves → meu "sim" → jogo → vídeo
-> com botões e ANTES), um golpe por vez, começando pelo Meteoro (Gancho, Rasteira e Aríete já estão prontos). Depois, um executável só com capivaras (4 lutando)
+> com botões e ANTES), um golpe por vez, começando pelo Pilão (Gancho, Rasteira, Aríete e Meteoro já estão prontos). Depois, um executável só com capivaras (4 lutando)
 > para eu jogar. Fale comigo em português simples, relatórios curtos, uma pergunta no fim.
