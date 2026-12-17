@@ -15,8 +15,8 @@ coreografia encadeada (`combo_capivara.py` → `golpes_arena.py capivara --sem-i
 tabela pelo golpe anterior (`lutador.golpe_vem` → `emenda_<golpe>`); pesado emenda depois de qualquer leve que acertou
 (`golpes.json › encadeia`); caixas de acerto novas (mesmo alcance); borrão da cabeça da marreta (`capivara_rig.gd:
 _borra/_desenha_borrao`, `capivara_rig.json › borrao`) e balão com a palavra (`golpes.json › palavra`, `efeitos.gd:
-balao`). Vídeo `art/out/arena/combo_botoes.mp4` (`--arena-demo=combo`: 1→P, 1→2→P, 1→2→3→P) ENVIADO, esperando o
-usuário ver. Testes: arena 0 falhas em 144; bateria `--autotest` OK. Próximo (se aprovar): voltar à ação 6, apanhar
+balao`). Vídeo `art/out/arena/combo_botoes.mp4` (`--arena-demo=combo`: 1→P, 1→2→P, 1→2→3→P) ENVIADO; o usuário pediu
+câmera lenta: `art/out/arena/combo_lento.mp4` (só os 3 combos, ¼, cortado do vídeo acima) ENVIADO, esperando a resposta. Testes: arena 0 falhas em 144; bateria `--autotest` OK. Próximo (se aprovar): voltar à ação 6, apanhar
 (pausada; cena `--arena-demo=apanha` pronta) e depois a ação 7, Marretada com finta (o pesado parado ainda usa as 2
 poses antigas no rig).**
 
