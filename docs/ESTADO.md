@@ -4,10 +4,22 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta: prancha esperando o sim)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta, NO JOGO — vídeo esperando o sim + decisão do alcance)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
+
+**▶▶ ONDE PARAMOS (2026-12-17, ação 7 NO JOGO): o usuário aprovou a prancha ("Aprovo, leva pro jogo e grava o
+vídeo"). No jogo: `golpes_arena.py capivara --sem-imagens` (linha da Marretada: `_marretada_nova`, caixas e passo do
+desenho novo nos ticks da D6; o 1º tick do ativo também tem a caixa de onde a marreta estava no alto, para duas
+Marretadas de frente chocarem, D8) e `golpes_arena.py rig` (`marretada`/`marretada_erro` por tick, `presa` 18–30,
+`estrelas` 35–41, `borra` 15–17, e a tabela `finta` = 1º desenho da esquiva por tipo e tick do preparo).
+`capivara_rig.gd`: sem acertar usa `marretada_erro`; `_racha_tick/_desenha_racha` (racha no chão, `capivara_rig.json
+› racha`); finta: `lutador.finta_de` → `_esquiva_tick` devolve a pose misturada e a marreta vem pela frente. Demo
+`--arena-demo=marretada`. Vídeo ENVIADO: `art/out/arena/marretada_botoes.mp4` (botões + ANTES). PENDENTE: a marreta
+nova cai mais longe (alcance da Marretada 37–75 px → 66–116 px, igual à Emenda); 2 cenas antigas dos vídeos C2
+(capivara "Festa a 3" e tatu "Esquiva em bola → Bate-estaca") falham porque lá a Marretada errava e agora acerta.
+Perguntei ao usuário: manter o alcance novo (e afastar o alvo nessas 2 cenas de teste) ou voltar ao antigo.**
 
 **▶▶ ONDE PARAMOS (2026-12-17, ação 7 PRANCHA): o usuário aprovou a ação 6 no vídeo ("Aprovo, segue para a
 Marretada com finta"). Prancha da ação 7 ENVIADA: `art/out/arena/marretada_prancha.png`

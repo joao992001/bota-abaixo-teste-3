@@ -144,6 +144,8 @@ def errou():
 
 
 PRESA = (18, 30)          # ticks em que a marreta está presa no chão (a hora de punir)
+TONTA = (35, 41)          # ticks do erro com estrelinhas rodando na cabeça (jogo: capivara_rig.gd _topo)
+BORRA = (15, 16, 17)      # ticks em que a cabeça da marreta deixa o arco chegando (jogo: rastro)
 
 
 # ---------------------------------------------------------------- finta: a esquiva aprovada, começando da pose do preparo

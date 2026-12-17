@@ -148,6 +148,23 @@ const APANHA := {
 	],
 }
 
+## Demonstração da Marretada com finta (processo do movimento, ação 7): -- --arena-demo=marretada. A Marretada parada
+## acerta o P2; ela vira e erra no vazio (a marreta crava e fica presa); depois duas fintas: esquiva no começo do
+## preparo (agachada) e no alto. A Marretada não estica no ritmo 2× (fora), então não precisa de "ancoras".
+const MARRETADA := {
+	"dur": 440,
+	"perto": true, "zoom_fixo": 2.2,
+	"lutadores": [{"bicho": "capivara", "x": 420.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": 525.0, "face": -1, "dano": 0.0}],
+	"roteiro": [
+		[	[40, 41, {"pesado": true}],
+			[118, 122, {"x": -1}], [150, 151, {"pesado": true}],
+			[262, 263, {"pesado": true}], [266, 267, {"esquiva": true, "x": -1}],
+			[340, 341, {"pesado": true}], [350, 351, {"esquiva": true, "x": -1}]],
+		[],
+	],
+}
+
 ## Coreografia encadeada (aprovada em 2026-12-17): -- --arena-demo=combo. A capivara no meio faz 1 → P no boneco da
 ## esquerda, vira e faz 1 → 2 → P no da direita; depois volta e faz 1 → 2 → 3 → P no terceiro (à esquerda). Corpo
 ## inteiro + ritmo 2× (2026-12-17): os botões de cada combo se afastam pelas "ancoras". Só o P1 grava a folha.

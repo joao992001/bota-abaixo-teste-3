@@ -283,7 +283,7 @@ def caixas(nome_jogo, ks):
     lado o meio é em linha reta). De costas (giro) não acerta; o tick que volta de costas não tem o meio."""
     fr = [dict(CO.DEFP, **{k: v for k, v in q.items() if not k.startswith("_")}) for q in ks] + [dict(CO.DEFP, **GUARDA)]
     hb = CO.hitboxes(nome_jogo.split("_")[0], fr)
-    reto = RETO.get(JOGO[nome_jogo], ())
+    reto = RETO.get(JOGO.get(nome_jogo, ""), ())
     for t in range(len(ks)):
         if not hb[t]:
             continue

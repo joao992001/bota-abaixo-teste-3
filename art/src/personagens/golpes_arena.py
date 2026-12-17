@@ -40,6 +40,35 @@ def _chave(p):
 
 
 # ---------------------------------------------------------------- capivara (animatic.py + coreografia.py)
+def _marretada_nova(ticks, erro):
+    """Ação 7 (aprovada em 2026-12-17): a Marretada parada com o desenho de marretada_capivara.py. Os tempos já são
+    os da D6 (16 de preparo; erro com 21 de volta): a linha antiga é reamostrada para eles (o desenho q antigo fica
+    para quem não usa as partes) e as caixas e o passo vêm do desenho novo. No erro, até o fim do ativo o jogo ainda
+    está na linha do acerto: o passo do erro conta a partir de onde ela chegou ali."""
+    import marretada_capivara as MC
+    ac = MC.acertou()
+    ks = MC.errou() if erro else ac
+    ticks = _reamostra(ticks, "prep", MC.PREP)
+    if erro:
+        ticks = _reamostra(ticks, "volta", MC.VOLTA_ERRO)
+    assert len(ticks) == len(ks), (len(ticks), len(ks))
+    import coreografia as CO
+    em = MC.PREP + MC.ATIVO
+    fr = [dict(CO.DEFP, **{k: v for k, v in q.items() if not k.startswith("_")}) for q in ks]
+    hb = [[] for _ in ks]                             # a cabeça de ferro no tick e no meio do caminho desde o anterior
+    for t in range(MC.PREP, em):
+        hb[t] = [CO.hitbox(CO.lerp(fr[t - 1], fr[t], 0.5)), CO.hitbox(fr[t])]
+    # a descida (do alto ao chão num tick só) começa onde a marreta estava no alto: duas Marretadas de frente se
+    # encontram lá em cima e chocam (D8), como as marretas de verdade
+    hb[MC.PREP].insert(0, CO.hitbox(fr[MC.PREP - 1]))
+    rs = [p["_r"] for p in (ac[:em] + ks[em:] if erro else ks)]
+    for t, tk in enumerate(ticks):
+        tk["dx"] = _r(rs[t] - (rs[t - 1] if t else 0.0))
+        tk["hb"] = [[_r(r[0]), _r(r[1]), _r(r[2]), _r(r[3]), "marretada", "a"] for r in hb[t]]
+    return ticks
+
+
+
 def capivara():
     """A capivara: os golpes da C2 (data/golpes.json) com os quadros e caixas da coreografia, exatamente como o
     animatic.py os toca (Cena.atualiza): pose fr[gt], passo rdx[gt] (parado pelo rival à frente), caixas hb[gt]. O
@@ -77,6 +106,8 @@ def capivara():
                     if t == q0 + CO.PILAO_QUEDA - 1:
                         tk["cai"] = True            # ainda no ar: segura este quadro até pousar
             ticks.append(tk)
+        if nome == "marretada":                       # ação 7 (2026-12-17): o desenho novo (marretada_capivara.py)
+            ticks = _marretada_nova(ticks, erro)
         return ticks
 
     for nome in G:
@@ -553,13 +584,40 @@ def rig():
         for t in CC.RETO.get(base, ()):
             lst[t]["reto"] = True
         out[nome] = lst
+    # ação 7 (2026-12-17): a Marretada parada e o erro (marretada_capivara.py); presa = a marreta presa no chão
+    import marretada_capivara as MC
+    for nome, ks in (("marretada", MC.acertou()), ("marretada_erro", MC.errou())):
+        lst = [tick(q) for q in ks]
+        for t in MC.BORRA:
+            lst[t]["borra"] = True
+        if nome.endswith("erro"):
+            for t in range(MC.PRESA[0], MC.PRESA[1] + 1):
+                lst[t]["presa"] = True
+            for t in range(MC.TONTA[0], MC.TONTA[1] + 1):
+                lst[t]["estrelas"] = True
+        out[nome] = lst
+    # a finta (ESQUIVA no preparo): o 1º desenho da esquiva sai misturado com a pose em que ela estava
+    finta = {"marretada": {}}
+    pr = MC.preparo()
+    for tipo in ("frente", "tras", "lugar"):
+        e0 = MC.ESQ[tipo][0]
+        lst = []
+        for t in range(MC.PREP):
+            p0 = CC.CC.no_chao({k: v for k, v in pr[t].items() if k != "fx"})
+            q = tick(MC.mistura_finta(p0, MC.de_rig(e0), MC.FINTA_U))
+            if e0.get("fx"):
+                q["fx"] = e0["fx"]
+            lst.append(q)
+        finta["marretada"][tipo] = lst
     caminho = os.path.join(DADOS, "capivara_golpes_rig.json")
     with open(caminho, "w", encoding="utf-8") as fh:
         json.dump({"nota": "Gerado por art/src/personagens/golpes_arena.py rig (não editar à mão): a pose de cada tick "
                            "de cada golpe da capivara, da coreografia aprovada (coreografia.py: quadros), nos números "
                            "da capivara em partes. bend = curva; om = ombro; pe = pescoço; hdy = capacete; tsx = marreta "
-                           "em perspectiva; flip = corpo virado no giro; spin/spin_c = giro do corpo.",
-                   "golpes": out}, fh, ensure_ascii=False, separators=(",", ":"))
+                           "em perspectiva; flip = corpo virado no giro; spin/spin_c = giro do corpo. presa = a "
+                           "marreta presa no chão (racha). finta = o 1º desenho da esquiva que cancela o golpe no "
+                           "preparo, por tipo de esquiva e tick do preparo em que ela estava.",
+                   "golpes": out, "finta": finta}, fh, ensure_ascii=False, separators=(",", ":"))
     print("ok:", caminho, {k: len(v) for k, v in out.items()})
 
 

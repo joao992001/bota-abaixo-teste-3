@@ -14,6 +14,7 @@ static var ligado := false
 static var _cfg := {}
 static var _pc := {}
 static var _gk := {}                # pose de cada tick de cada golpe (capivara_golpes_rig.json, da coreografia aprovada)
+static var _fk := {}                # o 1º desenho da esquiva depois de uma finta (capivara_golpes_rig.json › finta)
 static var _ek := {}                # pose de cada tick de cada esquiva (capivara_esquiva_rig.json, esquiva_arena.py)
 static var _ak := {}                # chaves de apanhar e voar (capivara_apanha_rig.json, apanha_capivara.py)
 static var folha := ""             # --folha=arquivo: uma linha JSON por tick com a posição de cada parte
@@ -99,7 +100,9 @@ static func cfg() -> Dictionary:
 	if _cfg.is_empty():
 		_cfg = ArenaDados.ler("data/arena_teste/capivara_rig.json")
 		_pc = ArenaDados.ler("data/arena_teste/capivara_partes.json")
-		_gk = ArenaDados.ler("data/arena_teste/capivara_golpes_rig.json").get("golpes", {})
+		var gr: Dictionary = ArenaDados.ler("data/arena_teste/capivara_golpes_rig.json")
+		_gk = gr.get("golpes", {})
+		_fk = gr.get("finta", {})
 		_ek = ArenaDados.ler("data/arena_teste/capivara_esquiva_rig.json").get("esquiva", {})
 		_ak = ArenaDados.ler("data/arena_teste/capivara_apanha_rig.json").get("apanha", {})
 	return _cfg
@@ -254,9 +257,12 @@ func atualiza(f: ArenaLutador) -> void:
 	var gk := g
 	if g != "" and _gk.has(g + "_" + f.golpe_vem):      # a Emenda sai de onde o golpe anterior deixou a marreta
 		gk = g + "_" + f.golpe_vem
+	elif g != "" and _gk.has(g + "_erro") and not f.acertou_atual():
+		gk = g + "_erro"                              # ação 7: sem acertar, a marreta crava (até o contato é igual)
 	var ks: Array = _gk.get(gk, []) if (g != "" and f.esp.is_empty() and g in c.get("por_tick", [])) else []
 	var crit := false
 	var borra := false
+	var presa := false
 	var reto := false
 	var exato := false
 	var ap := false
@@ -289,6 +295,8 @@ func atualiza(f: ArenaLutador) -> void:
 				a[ch] = float(a[ch]) + air
 		_pose_nome = "%s_%d" % [gk, i]
 		borra = bool(kk.get("borra", false)) and f.fase_atual() in ["prep", "ativo"]
+		presa = bool(kk.get("presa", false))
+		_estrelas = bool(kk.get("estrelas", false))
 		reto = bool(kk.get("reto", false))
 		m = molas["tick"]
 		if absf(float(kk["spin"])) > 0.01:
@@ -436,7 +444,9 @@ func atualiza(f: ArenaLutador) -> void:
 				v[ch] = 0.0
 	# a marreta troca de lado (atrás / na frente do corpo) só perto do lugar: não passa na frente da cara no caminho
 	var tb := bool(a["_tool_back"])
-	if g == "" and tb != bool(flags["tool_back"]) and sin(deg_to_rad(float(p["ta"]))) < -0.5:
+	if _pose_nome.begins_with("finta_"):
+		pass                                        # finta: a marreta vem pela frente (a pancada que não veio)
+	elif g == "" and tb != bool(flags["tool_back"]) and sin(deg_to_rad(float(p["ta"]))) < -0.5:
 		tb = true                                   # passando por cima da cabeça: por trás dela, nunca na frente da cara
 	elif tb != bool(flags["tool_back"]) and absf(float(p["ta"]) - float(a["ta"])) > float(c.get("troca_lado_graus", 70.0)):
 		tb = flags["tool_back"]
@@ -454,6 +464,7 @@ func atualiza(f: ArenaLutador) -> void:
 		r[2] = int(r[2]) + 1
 	_riscos = _riscos.filter(func(r: Array) -> bool: return int(r[2]) < RISCO_VIDA)
 	_borra(f, borra, reto, c["borrao"])
+	_racha_tick(f, presa)
 	_corpo.queue_redraw()
 	_fundo.queue_redraw()
 	_topo.queue_redraw()
@@ -689,6 +700,38 @@ func _borra(f: ArenaLutador, borra: bool, reto: bool, cb: Dictionary) -> void:
 	_agora_t = f.tick
 
 var _agora_t := 0
+
+## Ação 7: a marreta presa no chão (Marretada errada) racha o chão em volta da cabeça dela; a racha fica no mundo
+## e some aos poucos depois que a marreta sai (capivara_rig.json › racha).
+var _racha := {}
+
+func _racha_tick(f: ArenaLutador, presa: bool) -> void:
+	if presa:
+		var g := _gira(Vector2(float(p["tx"]), float(p["ty"])))
+		var cab := g + Vector2(37.0 * float(p["tsx"]), 0.0).rotated(deg_to_rad(float(p["ta"]) + spin))
+		var w := global_transform * cab
+		if _racha.is_empty() or f.tick - int(_racha["ate"]) > 1:
+			_racha = {"p": Vector2(w.x, global_transform.origin.y), "ate": f.tick}
+		_racha["ate"] = f.tick
+	elif not _racha.is_empty() and f.tick - int(_racha["ate"]) > int(cfg()["racha"]["some"]):
+		_racha = {}
+
+func _desenha_racha() -> void:
+	if _racha.is_empty():
+		return
+	var rc: Dictionary = cfg()["racha"]
+	var a := clampf(1.0 - float(_agora_t - int(_racha["ate"])) / float(rc["some"]), 0.0, 1.0)
+	var hp: Vector2 = _racha["p"]
+	var k := absf(global_transform.get_scale().y)
+	for r in rc["riscos"]:                             # [ângulo, comprimento]
+		var ang := deg_to_rad(float(r[0]))
+		var l := float(r[1])
+		var a0 := hp + Vector2(8.0 * k * cos(ang), 2.0)
+		var a1 := a0 + Vector2(l * k * cos(ang), -l * k * sin(ang) * 0.35 + 3.0)
+		_fundo.draw_line(_fundo.to_local(a0), _fundo.to_local(a1), Color(rc["cor"], 0.7 * a), 2.0, true)
+	for t in rc["torroes"]:                            # [dx, raio]
+		var rr := float(t[1])
+		_fundo.draw_circle(_fundo.to_local(hp + Vector2(float(t[0]) * k, -rr * k * 0.6)), rr, Color(rc["terra"], a))
 
 ## A cabeça da marreta (centro, eixo do cabo e meio-tamanhos) no ponto u entre duas amostras, no mundo.
 func _cabeca(q0: Dictionary, q1: Dictionary, u: float, sc: float) -> Array:
@@ -1118,6 +1161,14 @@ func _esquiva_tick(f: ArenaLutador) -> Dictionary:
 	_esq_tick = f.tick
 	var ks: Array = _ek[_esq_tipo]
 	var i := clampi(f.esq_dur - 1 - f.esq_t, 0, ks.size() - 1)
+	# ação 7, finta: o 1º desenho sai da pose do golpe cancelado (a marreta desce pela frente: a pancada que não veio)
+	var fd: Dictionary = f.finta_de
+	if i == 0 and not fd.is_empty() and f.tick - int(fd["tick"]) <= 1 and _fk.has(String(fd["golpe"])):
+		var ft: Array = (_fk[String(fd["golpe"])] as Dictionary).get(_esq_tipo, [])
+		if not ft.is_empty():
+			var j := clampi(int(fd["t"]), 0, ft.size() - 1)
+			_pose_nome = "finta_%s_%d" % [_esq_tipo, j]
+			return ft[j]
 	_pose_nome = "esq_%s_%d" % [_esq_tipo, i]
 	return ks[i]
 
@@ -1470,6 +1521,7 @@ static func _suave(pts: PackedVector2Array) -> PackedVector2Array:
 	return o
 
 func _desenha_rastro() -> void:
+	_desenha_racha()
 	_desenha_rastro_golpe()
 	for r in _riscos:                               # riscos de velocidade da esquiva (giz creme, parados no mundo)
 		var a := 1.0 - float(r[2]) / RISCO_VIDA

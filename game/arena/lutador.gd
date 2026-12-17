@@ -84,6 +84,7 @@ var cd_pesado := 0
 var giro := 0.0
 var hit_t := -99
 var apanha := ""            # desenho de quem apanhou (ArenaGolpes.tipo_apanha): leve, rasteira, voa, amassa
+var finta_de := {}          # a última finta: {golpe, t (o tick do golpe que estava na tela), tick} (o desenho da esquiva)
 var pend: Array = []        # apertos esperando: [botão, direção, ticks que faltam, viu livre, viu recarga, tick do aperto,
                             # lado segurado no aperto (D4)]
 var _golpe_aperto := ["", -1000, -1]   # D3: o aperto que começou o golpe atual [botão, tick do aperto, golpe_n]
@@ -189,6 +190,7 @@ func renasce(p: Vector2) -> void:
 	giro = 0.0
 	hit_t = -99
 	apanha = ""
+	finta_de = {}
 	congela = 0
 	preso = 0
 	semctrl = 0
@@ -300,9 +302,11 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 			esq_ar = false
 		var finta := finta_paga()
 		var g_finta := golpe_atual()
+		var gt_finta := gt
 		cancela_golpe()
 		if finta > 0.0:                       # J5: finta — cancela o pesado no preparo e paga parte da recarga
 			_paga_finta(g_finta, finta)
+			finta_de = {"golpe": g_finta, "t": maxi(gt_finta - 1, 0), "tick": tick}
 		estado = "livre"
 		lancado = false
 		esq_dur = int(round(float(esq_num["duracao"]) * 60.0))
