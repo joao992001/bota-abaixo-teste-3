@@ -4,7 +4,7 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta, APROVADA (ritmo 2×, alcance novo); ação 10, ARÍETE, no jogo esperando o sim do vídeo; próxima conversa: docs/PASSAGEM_CAPIVARA.md)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta, APROVADA (ritmo 2×, alcance novo); ação 10, ARÍETE, APROVADO; ação 8, GANCHO, prancha esperando o sim; próxima conversa: docs/PASSAGEM_CAPIVARA.md)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
@@ -13,6 +13,8 @@ permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", v
 trabalhar, comandos testados, armadilhas, regras do usuário e o prompt). Objetivo: terminar a capivara (Gancho →
 Rasteira → Aríete → Meteoro → Pilão → kit → SUPER, um por vez, prancha → sim → jogo → vídeo), depois um executável só
 com capivaras (4 lutando) para o usuário jogar; validado, o mesmo processo nos outros bichos.**
+
+**▶▶ ONDE PARAMOS (2026-12-17, AÇÃO 8 GANCHO — PRANCHA): o Aríete foi APROVADO no vídeo ("Aprovo, segue para o Gancho"). Prancha do Gancho refeita e ENVIADA: `art/out/arena/gancho_prancha.png` (`art/src/personagens/gancho_capivara.py`: 18 desenhos; `mira_caixa` põe a cabeça da marreta dentro das caixas de hoje nos ticks 4–6; `NO_AR` 5–9 = pulinho com sombra; poeira no 3 e no pouso 11). PRÓXIMO: o sim; depois no jogo como o Aríete (`golpes_arena.py rig` + `por_tick` + flags `sombra`/`fx`, demo `--arena-demo=gancho` chão e ar, vídeo com botões e ANTES, teste da marreta dentro da caixa).**
 
 **▶▶ ONDE PARAMOS (2026-12-17, AÇÃO 10 ARÍETE NO JOGO): um chat paralelo fez Gancho e Rasteira (ações 8 e 9) e a prancha do Aríete, aprovada pelo usuário, mas NADA daquele chat chegou ao GitHub (perdido). O usuário mandou a imagem da prancha aprovada; o Aríete foi refeito por ela: `art/src/personagens/ariete_capivara.py` (21 desenhos, conferência `art/out/arena/ariete_confere.png`), `golpes_arena.py rig` (`ariete` por tick com `vento`, `sombra`, `fx`), `capivara_rig.json` (`por_tick` + `ariete`, bloco `vento`), `capivara_rig.gd` (`_desenha_vento`: meia-lua de giz + sombra; poeira dos pés quando o desenho troca, só no chão). Linha do golpe (tempos, passo, caixas) igual. Demo `--arena-demo=ariete`; vídeo ENVIADO `art/out/arena/ariete_botoes.mp4` (ANTES = 2 poses). PRÓXIMO: o sim do vídeo; depois refazer o Gancho (prancha → sim → jogo → vídeo), depois a Rasteira, Meteoro, Pilão, kit, SUPER.**
 
