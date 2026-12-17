@@ -42,9 +42,10 @@ func _ready() -> void:
 	mapa.carrega(ArenaDados.mapa())
 	fx_atras = ArenaEfeitos.new()            # efeitos ATRÁS dos bichos ("atras": true): a coluna do Tchibum
 	add_child(fx_atras)
-	for i in ArenaDados.BICHOS.size():
+	var elenco := ArenaDados.elenco()
+	for i in elenco.size():
 		var f := ArenaLutador.new()
-		f.configura(ArenaDados.BICHOS[i], i, ctrl)
+		f.configura(elenco[i], i, ctrl)
 		f.nasce = mapa.spawns[i % mapa.spawns.size()]
 		f.face = 1 if f.nasce.x < 0.0 else -1
 		f.renasce(f.nasce)
@@ -109,6 +110,10 @@ func _ready() -> void:
 	ArenaCapivaraRig.ligado = bool(ArenaCapivaraRig.cfg().get("ligado", false))
 	botoes.visible = demo and _demo_lista.is_empty()
 	botoes.lutador = int(demo_cena.get("botoes_de", 0))   # de quem são os botões na tela (apanha: do P2, quem bate)
+	var exe := ArenaDados.exe()
+	if exe.get("partes", false):
+		ArenaCapivaraRig.ligado = true
+	boneco = str(exe.get("boneco", boneco))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--boneco="):
 			boneco = a.substr(9)
@@ -211,11 +216,11 @@ func _physics_process(_dt: float) -> void:
 						Audio.play("menu_ok")
 						break
 		else:
-			if PlayerInput.dev_pressed(dev, "back"):
+			if PlayerInput.dev_pressed(dev, "back") and ArenaDados.exe().is_empty():
 				Audio.play("menu_voltar")
 				get_tree().change_scene_to_file(MENU)
 				return
-			if PlayerInput.dev_pressed(dev, "start"):
+			if PlayerInput.dev_pressed(dev, "start") and ArenaDados.exe().get("troca_bicho", true):
 				var i := (ArenaDados.BICHOS.find(dono.bicho) + 1) % ArenaDados.BICHOS.size()
 				dono.configura(ArenaDados.BICHOS[i], dono.num, ctrl)
 				Audio.play("menu_mover")

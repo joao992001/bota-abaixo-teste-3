@@ -16,12 +16,17 @@ static func _n(arena: Node, k: String) -> float:
 
 static func _alvo(arena: Node, f: ArenaLutador) -> ArenaLutador:
 	var melhor: ArenaLutador = null
+	var todos: bool = ArenaDados.exe().get("bonecos_lutam_entre_si", false)   # executável: bonecos brigam entre si também
 	for o in arena.lutadores:
-		if o == f or o.dono == "":
+		if o == f or (o.dono == "" and not todos):
 			continue
-		if melhor == null or absf(o.position.x - f.position.x) < absf(melhor.position.x - f.position.x):
+		if melhor == null or _dist(o, f, todos) < _dist(melhor, f, todos):
 			melhor = o
 	return melhor
+
+## Distância até o alvo; no executável, quem está em outro andar conta mais longe (senão ficam travados embaixo do andaime).
+static func _dist(o: ArenaLutador, f: ArenaLutador, todos: bool) -> float:
+	return absf(o.position.x - f.position.x) + (3.0 * absf(o.position.y - f.position.y) if todos else 0.0)
 
 static func entrada(arena: Node, f: ArenaLutador, modo: String) -> Dictionary:
 	var t := f.tick

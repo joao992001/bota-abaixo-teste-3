@@ -1,0 +1,9 @@
+{
+  "_doc": "Executável de teste só com capivaras (tools/exportar.sh capivaras copia este arquivo para executavel.json na cópia do build). elenco: quem entra em campo; boneco: o que os lugares sem jogador fazem (luta = bonecos que lutam); partes: capivara em partes (F7) ligada; troca_bicho: START troca de bicho; bonecos_lutam_entre_si: os bonecos brigam entre si, não só com quem joga.",
+  "elenco": ["capivara", "capivara", "capivara", "capivara"],
+  "boneco": "luta",
+  "partes": true,
+  "troca_bicho": false,
+  "bonecos_lutam_entre_si": true,
+  "nome": "Bota-Abaixo-Capivaras"
+}

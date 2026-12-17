@@ -3,6 +3,8 @@
 # out/build/linux/Bota-Abaixo.x86_64 e o instalador out/Instalar-Bota-Abaixo.exe (NSIS).
 # Use a MESMA versão da Godot do editor (4.5+: controles via SDL3; DualShock/DualSense funcionam):
 #   GODOT=/caminho/do/godot-4.7.1 tools/exportar.sh
+#   tools/exportar.sh capivaras   → build de teste: abre direto na Arena de teste com 4 capivaras
+#                                   (data/arena_teste/executavel_capivaras.json), sem instalador
 # Exporta numa cópia temporária do projeto (a Godot não reescreve os arquivos do repositório).
 set -e
 GODOT="${GODOT:-godot}"
@@ -14,12 +16,18 @@ tar --exclude=./game/.godot --exclude=./game/override.cfg --exclude=./out --excl
 # mapas e regras ficam fora do projeto Godot: vão para dentro só na cópia
 cp -r data "$TMP/game/data"
 cp -r levels "$TMP/game/levels"
+NOME="Bota-Abaixo"
+if [ "$1" = "capivaras" ]; then
+	cp data/arena_teste/executavel_capivaras.json "$TMP/game/data/arena_teste/executavel.json"
+	sed -i 's|^run/main_scene=.*|run/main_scene="res://arena/arena.tscn"|' "$TMP/game/project.godot"
+	NOME="Bota-Abaixo-Capivaras"
+fi
 mkdir -p out/build/windows out/build/linux
 "$GODOT" --headless --path "$TMP/game" --import > /dev/null 2>&1 || true
 "$GODOT" --headless --path "$TMP/game" --import > /dev/null 2>&1 || true
-"$GODOT" --headless --path "$TMP/game" --export-release "Windows" "$ROOT/out/build/windows/Bota-Abaixo.exe"
-"$GODOT" --headless --path "$TMP/game" --export-release "Linux" "$ROOT/out/build/linux/Bota-Abaixo.x86_64"
-if command -v makensis > /dev/null; then
+"$GODOT" --headless --path "$TMP/game" --export-release "Windows" "$ROOT/out/build/windows/$NOME.exe"
+"$GODOT" --headless --path "$TMP/game" --export-release "Linux" "$ROOT/out/build/linux/$NOME.x86_64"
+if [ "$NOME" = "Bota-Abaixo" ] && command -v makensis > /dev/null; then
 	makensis -V2 tools/instalador.nsi
 fi
 ls -la out/build/windows out/build/linux out/*.exe 2>/dev/null || true

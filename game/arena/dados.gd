@@ -11,7 +11,18 @@ extends RefCounted
 const BICHOS := ["capivara", "ariranha", "tatu", "tamandua"]
 const CORES := [Color("#2f8ff0"), Color("#5fd35f"), Color("#ff6fb5"), Color("#ffd23f")]
 
-static var primeiro_dev := ""   # quem confirmou no menu (vira o jogador 1)
+static var primeiro_dev := ""
+
+## Executável de teste (tools/exportar.sh capivaras): data/arena_teste/executavel.json só existe na cópia do build.
+static func exe() -> Dictionary:
+	if not FileAccess.file_exists("res://data/arena_teste/executavel.json"):
+		return {}
+	return ler("data/arena_teste/executavel.json")
+
+## Quem entra em campo: os 4 bichos, ou o elenco do executável (ex.: 4 capivaras).
+static func elenco() -> Array:
+	var e: Array = exe().get("elenco", [])
+	return e if e.size() == BICHOS.size() else BICHOS   # quem confirmou no menu (vira o jogador 1)
 
 static func ler(rel: String) -> Dictionary:
 	var d = Data.read_json(rel)

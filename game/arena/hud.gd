@@ -49,7 +49,7 @@ func _draw() -> void:
 		_cartao(arena.lutadores[i], Rect2(xs[i], CARD_Y, CARD_W, CARD_H))
 	Kit.text(self, Vector2(0, 62), "ARENA DE TESTE", 30, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 8)
 	var ajuda := "◄► anda · PULAR (segure = mais alto) · LEVE · PESADO · ESPECIAL + direção · LEVE+PESADO = SUPER · " \
-		+ "ESQUIVA + direção · START troca de bicho · VOLTAR sai"
+		+ "ESQUIVA + direção" + ("" if not ArenaDados.exe().is_empty() else " · START troca de bicho · VOLTAR sai")
 	Kit.text(self, Vector2(0, 1030), ajuda, 20, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 7)
 	var pf: Dictionary = ArenaGolpes.perfis().get(ArenaGolpes.perfil_atual(), {})
 	var ferr := "F1 caixas · F2 câmera lenta (1/%d) · F3 boneco: %s · F4 zera · F5 recarrega os números · F6 congelada: %s · F7 capivara: %s · F8 botões" % [
