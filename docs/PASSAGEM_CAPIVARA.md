@@ -10,7 +10,9 @@ Este arquivo é o "como fazemos". Leia inteiro antes de mexer. Depois: o "▶ Re
    - ~~Rasteira (leve ▼)~~ — **feita (ação 9, 2026-12-17)**: `rasteira_capivara.py`, igual ao vídeo aprovado do chat antigo;
    - ~~Aríete (leve correndo)~~ — **feito (ação 10, 2026-12-17)**: `ariete_capivara.py`;
    - ~~Meteoro (leve ▼ no ar)~~ — **no jogo (ação 11, 2026-12-17)**: `meteoro_capivara.py`;
-   - Pilão (pesado no ar);
+   - ~~Pilão (pesado no ar)~~ — **no jogo (ação 12, 2026-12-17)**: o desenho do piloto (`coreografia.py`), que já
+     existia; só foi ligado (`por_tick`) — **antes de desenhar um golpe, confira se ele já existe no piloto
+     (`coreografia.py`) ou no vídeo do kit (`kit_anim.py` → `kit_capivara.mp4`)**;
    - o kit: Tchibum (especial ▼), Gêiser (especial ▲), Redemoinho (especial);
    - o SUPER (Marretão).
 
@@ -148,5 +150,5 @@ git push origin claude/brave-planck-brqeyk && git push origin claude/brave-planc
 > Continue o Bota-Abaixo no ramo `claude/brave-planck-brqeyk` (espelho `claude/dreamy-franklin-lu4is0`). Leia
 > `docs/PASSAGEM_CAPIVARA.md` inteiro, depois o "▶ Retomar aqui" do `docs/ESTADO.md`. Objetivo: terminar a animação e
 > o movimento da capivara no MESMO processo das 7 ações já aprovadas (prancha de chaves → meu "sim" → jogo → vídeo
-> com botões e ANTES), um golpe por vez, começando pelo Pilão (Gancho, Rasteira, Aríete e Meteoro já estão prontos). Depois, um executável só com capivaras (4 lutando)
+> com botões e ANTES), um golpe por vez, começando pelo kit (Gancho, Rasteira, Aríete, Meteoro e Pilão já estão prontos; o kit já está animado no vídeo `kit_capivara.mp4`). Depois, um executável só com capivaras (4 lutando)
 > para eu jogar. Fale comigo em português simples, relatórios curtos, uma pergunta no fim.

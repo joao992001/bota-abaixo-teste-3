@@ -1194,7 +1194,8 @@ func _pose_tick(k: Dictionary) -> Dictionary:
 		"om_x": float(k["om"][0]), "om_y": float(k["om"][1]), "pe_x": float(k["pe"][0]), "pe_y": float(k["pe"][1]),
 		"hdy": float(k["hdy"]), "tsx": float(k["tsx"]),
 		"_face": String(k["face"]), "_swap": bool(k.get("swap", false)), "_tool_back": bool(k.get("tool_back", false)),
-		"_free": String(k.get("free", "")), "_gira": 0, "_gira_longe": 0, "_air": float(k.get("air", 0.0))}
+		"_free": String(k.get("free", "")), "_gira": 0, "_gira_longe": int(k.get("gira_longe", 0)),
+		"_air": float(k.get("air", 0.0))}
 
 ## Esquiva "salto na marreta" (2026-12-17): a pose do tick vem de capivara_esquiva_rig.json (esquiva_arena.py).
 ## O tipo é escolhido no 1º tick: no chão frente / tras / lugar pela direção; no ar ar_frente / ar_tras (o giro vai

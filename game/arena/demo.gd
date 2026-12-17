@@ -225,6 +225,20 @@ const METEORO := {
 	],
 }
 
+## Demonstração do Pilão (processo do movimento, ação 12): -- --arena-demo=pilao. Pula, para no ar em cima do P2,
+## despenca e crava; depois um Pilão no vazio ao lado dele: a onda sai dos dois lados no pouso.
+const PILAO := {
+	"dur": 360,
+	"perto": true, "zoom_fixo": 2.0,
+	"lutadores": [{"bicho": "capivara", "x": -150.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": 20.0, "face": -1, "dano": 30.0}],
+	"roteiro": [
+		[	[40, 52, {"pulo": true}], [40, 56, {"x": 1}], [56, 57, {"pesado": true}],
+			[170, 176, {"x": 1}], [196, 204, {"pulo": true}], [204, 205, {"pesado": true}]],
+		[],
+	],
+}
+
 ## Coreografia encadeada (aprovada em 2026-12-17): -- --arena-demo=combo. A capivara no meio faz 1 → P no boneco da
 ## esquerda, vira e faz 1 → 2 → P no da direita; depois volta e faz 1 → 2 → 3 → P no terceiro (à esquerda). Corpo
 ## inteiro + ritmo 2× (2026-12-17): os botões de cada combo se afastam pelas "ancoras". Só o P1 grava a folha.

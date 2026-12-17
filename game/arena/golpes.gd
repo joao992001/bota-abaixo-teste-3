@@ -43,6 +43,8 @@ static func _estica(d: Dictionary, k: float, bicho := "") -> Dictionary:
 		if gd.has("erro"):
 			gd["erro"]["em"] = int(round(float(gd["erro"]["em"]) * k))
 			gd["erro"]["ticks"] = _estica_ticks(gd["erro"]["ticks"], k)
+		if gd.has("pousa"):                 # Pilão: pousou → o 1º tick da onda (esticado junto)
+			gd["pousa"] = {"ate": int(round(float(gd["pousa"]["ate"]) * k)), "vai": int(round(float(gd["pousa"]["vai"]) * k))}
 	return o
 
 static func _estica_ticks(ts: Array, k: float) -> Array:

@@ -648,6 +648,12 @@ def rig():
             k["borra"] = True
         lst.append(k)
     out["meteoro"] = lst
+    # ação 12 (2026-12-17): o Pilão é o do piloto (refino 4, aprovado no vídeo das 7 cenas), já desenhado tick a tick
+    # na coreografia; só ganha o arco de giz quando a marreta vem por cima, pela frente (8) e a poeira dos dois lados no pouso (16)
+    for t in (CO.G["pilao"]["prep"],):
+        out["pilao"][t]["borra"] = True
+        out["pilao"][t]["gira_longe"] = 1    # de trás da cabeça até embaixo dos pés pela FRENTE (GIRO_LONGO do piloto)
+    out["pilao"][CO.G["pilao"]["prep"] + CO.PILAO_QUEDA]["fx"] = [["poeira", -20.0, 0, 3, -1], ["poeira", 34.0, 0, 3, 1]]
     # a finta (ESQUIVA no preparo): o 1º desenho da esquiva sai misturado com a pose em que ela estava
     finta = {"marretada": {}}
     pr = MC.preparo()

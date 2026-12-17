@@ -671,7 +671,7 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 	# Ações 10, 8, 9 e 11 (2026-12-17): Aríete, Gancho, Rasteira e Meteoro desenhados tick a tick; no ativo a cabeça da marreta (com o pulinho,
 	# air) fica dentro da caixa de acerto (a linha do golpe não mudou); a meia-lua do vento só no ativo do Aríete
 	var por_tick: Array = ArenaDados.ler("data/arena_teste/capivara_rig.json")["por_tick"]
-	for gn in ["ariete", "gancho", "rasteira", "meteoro"]:
+	for gn in ["ariete", "gancho", "rasteira", "meteoro", "pilao"]:
 		var rig_g: Array = ArenaDados.ler("data/arena_teste/capivara_golpes_rig.json")["golpes"].get(gn, [])
 		var lt_g: Array = bruto[gn]["ticks"]
 		var fora_caixa := []
@@ -684,17 +684,25 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 				Vector2(37.0 * float(kk["tsx"]), 0.0).rotated(deg_to_rad(float(tl[2])))
 			if bool(kk.get("vento", false)) != (gn == "ariete" and String(lt_g[t]["f"]) == "ativo"):
 				vento_ruim.append(t)
-			if hb.is_empty():
-				continue
+			if hb.is_empty() or String(hb[0][4]) == "pilao_onda":
+				continue                      # a onda do Pilão sai dos dois lados no chão (não é a marreta)
 			var dentro := false
 			for r in hb:
 				dentro = dentro or Rect2(float(r[0]), float(r[1]), float(r[2]) - float(r[0]), float(r[3]) - float(r[1])).has_point(cab)
 			if not dentro:
 				fora_caixa.append(t)
 		ok(gn in por_tick and rig_g.size() == lt_g.size() and fora_caixa.is_empty() and vento_ruim.is_empty(),
-			"Ação %s: %s por tick; no ativo a marreta fica dentro da caixa%s" % [{"ariete": "10", "gancho": "8", "rasteira": "9", "meteoro": "11"}[gn], gn,
+			"Ação %s: %s por tick; no ativo a marreta fica dentro da caixa%s" % [{"ariete": "10", "gancho": "8", "rasteira": "9", "meteoro": "11", "pilao": "12"}[gn], gn,
 			"; vento só no ativo" if gn == "ariete" else ""],
 			"%d desenhos / %d ticks · fora da caixa %s · vento errado %s" % [rig_g.size(), lt_g.size(), str(fora_caixa), str(vento_ruim)])
+	# Ação 12 (2026-12-17): no ritmo 2× o pouso do Pilão vai para o 1º tick da onda (a linha esticada leva o "pousa" junto)
+	var pz: Dictionary = lin["pilao"].get("pousa", {})
+	var lp: Array = lin["pilao"]["ticks"]
+	var vai := int(pz.get("vai", -1))
+	var onda_ok := vai > 0 and vai < lp.size() and not (lp[vai]["hb"] as Array).is_empty() and \
+		String(lp[vai]["hb"][0][4]) == "pilao_onda" and ((lp[vai - 1].get("hb", []) as Array).is_empty() or \
+		String(lp[vai - 1]["hb"][0][4]) != "pilao_onda") and int(pz.get("ate", -1)) >= vai
+	ok(onda_ok, "Ação 12: Pilão no ritmo — pousou vai para o 1º tick da onda", "pousa %s · %d ticks" % [str(pz), lp.size()])
 	# D7: pulo comum pousa sem trava e pula de novo no tick do pouso; golpe aéreo acaba ao pousar com trava curta
 	for id in ids:
 		a.configura(id, 0, arena.ctrl)

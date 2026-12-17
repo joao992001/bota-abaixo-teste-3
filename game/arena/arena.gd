@@ -76,7 +76,7 @@ func _ready() -> void:
 		"--arena-demo=combo": ArenaDemo.COMBO, "--arena-demo=marretada": ArenaDemo.MARRETADA,
 		"--arena-demo=ariete": ArenaDemo.ARIETE,
 		"--arena-demo=gancho": ArenaDemo.GANCHO, "--arena-demo=rasteira": ArenaDemo.RASTEIRA,
-		"--arena-demo=meteoro": ArenaDemo.METEORO}
+		"--arena-demo=meteoro": ArenaDemo.METEORO, "--arena-demo=pilao": ArenaDemo.PILAO}
 	for k in cenas_demo:
 		if k in OS.get_cmdline_user_args():
 			demo_cena = cenas_demo[k]
