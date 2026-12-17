@@ -102,23 +102,31 @@ static func _tchibum(f: ArenaLutador, e: Dictionary) -> void:
 			f.mostra("tch_prep", t)
 			f.position.x += f.face * float(N(f)["tch_prep_passo"])
 			if t == 2:
-				e["poca"] = _fx(f, {"tipo": "poca", "t": 0, "dur": 100000, "x": f.position.x + f.face * 24.0, "y": y0, "cor": f.num})
+				e["poca"] = _fx(f, {"tipo": "poca", "t": 0, "dur": 100000, "x": f.position.x + f.face * 24.0, "y": y0, "cor": f.num,
+					"papel": true, "atras": true})
 			if t == int(q["prep"]) - 1:
 				e["fase_k"] = "sub"
 				e["t0"] = t + 1
-				_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x + f.face * 18.0, y0), "n": 12, "seed": t})
+				# TCHIBUM! (prancha aprovada em 2026-12-17): a coroa de papel e o balão na entrada da água
+				_fx(f, {"tipo": "coroa", "t": 0, "dur": 18, "p": Vector2(f.position.x + f.face * 4.0, y0), "seed": t, "papel": true, "atras": true})
+				var bl: Array = N(f)["tch_balao"]
+				_fx(f, {"tipo": "balao", "t": 0, "dur": 16, "p": Vector2(f.position.x + f.face * float(bl[0]), y0 + float(bl[1])),
+					"cor": Data.COLORS[f.num % Data.COLORS.size()], "txt": "TCHIBUM!", "r": 30.0, "face": f.face, "quem": f.num,
+					"s": int(absf(f.position.x) * 13.0) % 997})
 		"sub":
 			e["fase"] = "ativo"
 			var u: int = t - int(e["t0"])
 			f.position.x += f.face * float(q["vel"])
 			e["poca"]["x"] = f.position.x
+			e["poca"]["nada"] = f.face                 # a esteira de giz atrás da cabeça
 			f.mostra("tch_sub", u)
 			if u % 6 == 0:
-				_fx(f, {"tipo": "anel", "t": 0, "dur": 16, "p": Vector2(f.position.x, y0)})
+				_fx(f, {"tipo": "anel", "t": 0, "dur": 16, "p": Vector2(f.position.x, y0), "papel": true, "atras": true})
 			if (e["solta"] and u >= int(q["min"])) or u >= int(q["max"]) - 1:
 				e["fase_k"] = "estouro"
 				e["t1"] = t + 1
-				_fx(f, {"tipo": "coluna", "t": -1, "dur": 26, "p": Vector2(f.position.x, y0), "seed": t})
+				e["poca"].erase("nada")
+				_fx(f, {"tipo": "coluna", "t": -1, "dur": 26, "p": Vector2(f.position.x, y0), "seed": t, "papel": true, "atras": true})
 		"estouro":
 			e["fase"] = "ativo"
 			var u: int = t - int(e["t1"])
@@ -134,8 +142,8 @@ static func _tchibum(f: ArenaLutador, e: Dictionary) -> void:
 			e["fase"] = "volta"
 			var u: int = t - int(e["t2"])
 			f.mostra("tch_volta", u)
-			if u == 9:
-				_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x, y0), "n": 8, "seed": t})
+			if u == 9:                                 # pousa amassando na poça: pingos de papel
+				_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x, y0), "n": 10, "seed": t, "papel": true})
 			if u >= int(q["volta"]) - 1:
 				_fim(f)
 				return

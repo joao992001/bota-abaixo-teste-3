@@ -170,6 +170,17 @@ def trilhas():
     return {"tch_prep": pr, "tch_sub": [nado(u) for u in range(NMAX)], "tch_est": ev[:ATIVO], "tch_volta": ev[ATIVO:]}
 
 
+# o que o jogo faz em cada tick além da pose (capivara_rig.gd › kit): borra = o arco de giz da marreta; corte = o
+# corpo some da linha d'água (y nos pés) para baixo; fx = poeira; espuma = o colchão de espuma debaixo dos pés
+MARCAS = {
+    "tch_prep": {3: {"fx": [["poeira", -24.0, 0, 2, -1]]}, 5: {"borra": True}, 6: {"borra": True}, 7: {"borra": True},
+                 8: {"corte": 0.0}, 9: {"corte": 0.0}},
+    "tch_sub": {u: {"corte": 0.0} for u in range(NMAX)},
+    "tch_est": {0: {"corte": 0.0, "espuma": True}, 1: {"espuma": True}, 2: {"espuma": True}, 3: {"espuma": True}},
+    "tch_volta": {0: {"espuma": True}, 1: {"espuma": True}, 2: {"espuma": True}, 3: {"espuma": True}},
+}
+
+
 # ---------------------------------------------------------------- conferências
 def mundo(p, q):
     """Um ponto do corpo (local, antes do giro) no lugar em que ele aparece (giro em volta de spin_c e o pulinho)."""
@@ -265,7 +276,7 @@ def efeitos(fase, i, p, total=None):
             rx = {2: 20, 3: 32}.get(i, 42)
             atras += ES.poca(POCA_X - p["_r"], rx)
         if i == 3:
-            frente += ES.poeira(-16, -1, 2)
+            frente += ES.poeira(-24, -1, 2)
         if i >= 5 and i != 9:
             frente += ""
         if i == 9:                                            # a coroa fica atrás: as pernas aparecem por cima

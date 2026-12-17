@@ -126,6 +126,8 @@ func _coluna(x: float, y: float, topo: float, larg: float) -> void:
 
 func _agua(it: Dictionary) -> void:
 	var idade: int = it["t"]
+	if it.get("papel", false) and _agua_papel(it):     # Tchibum novo (2026-12-17): água em papel e giz
+		return
 	match it["tipo"]:
 		"poca":
 			var sc := minf(1.0, 0.35 + idade / 4.0) * _some(it, 10.0)
@@ -247,6 +249,143 @@ func _agua(it: Dictionary) -> void:
 
 const OURO := Color("#ffd84a")
 
+# ---------------------------------------------------------------- água em papel e giz (design C)
+# Especial 1, TCHIBUM (prancha aprovada em 2026-12-17: art/out/arena/tchibum_prancha.png, tchibum_capivara.py): a poça
+# que abre e a esteira do nado, o anel de giz, a coroa do mergulho, a coluna d'água de papel e os pingos. Só os itens
+# com "papel": true (os outros especiais continuam com a água antiga até serem refeitos).
+
+## Recorte de papel: sombra de tinta deslocada, borda creme e o miolo na cor.
+func _papel(pts: PackedVector2Array, cor: Color, a := 1.0, borda := 2.2) -> void:
+	if pts.size() < 3:
+		return
+	var sh := PackedVector2Array()
+	for q in pts:
+		sh.append(q + Vector2(1.6, 2.2))
+	draw_colored_polygon(sh, Color(INK, 0.2 * a))
+	var ob := Geometry2D.offset_polygon(pts, borda)
+	if not ob.is_empty():
+		draw_colored_polygon(ob[0], Color(CREME, a))
+	draw_colored_polygon(pts, Color(cor, a))
+
+func _elipse(c: Vector2, rx: float, ry: float, n := 28) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in n:
+		var t := TAU * i / n
+		pts.append(c + Vector2(cos(t) * rx, sin(t) * ry))
+	return pts
+
+func _giz(pts: PackedVector2Array, a: float, w := 2.2) -> void:
+	draw_polyline(pts, Color(CREME, 0.95 * a), w, true)
+
+func _curva(p0: Vector2, c: Vector2, p1: Vector2, n := 8) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in n + 1:
+		var u := float(i) / n
+		pts.append(p0.lerp(c, u).lerp(c.lerp(p1, u), u))
+	return pts
+
+## Pingos de papel (gota azul com borda creme) voando de c.
+func _gotas_papel(c: Vector2, seed_: int, n: int, idade: int, vmin: float, vmax: float, a0: float, a1: float, vida := 22) -> void:
+	var rnd := RandomNumberGenerator.new()
+	rnd.seed = seed_
+	for i in n:
+		var a := deg_to_rad(rnd.randf_range(a0, a1))
+		var v := rnd.randf_range(vmin, vmax)
+		var r := rnd.randf_range(2.2, 3.8) * (1.0 - 0.45 * idade / vida)
+		var q := c + Vector2(cos(a) * v * idade, sin(a) * v * idade + 0.5 * 0.75 * idade * idade)
+		if q.y > c.y + 1.0 or idade > vida:
+			continue
+		draw_circle(q + Vector2(0.8, 1.1), r + 1.3, Color(INK, 0.18))
+		draw_circle(q, r + 1.3, CREME)
+		draw_circle(q, r, AGUA)
+
+## true = desenhou (tipo com versão de papel).
+func _agua_papel(it: Dictionary) -> bool:
+	var idade: int = it["t"]
+	match it["tipo"]:
+		"poca":                                    # abre em 3 ticks; borda na cor de quem fez; brilho de giz
+			var sc := minf(1.0, 0.45 + 0.55 * (idade + 1) / 3.0) * _some(it, 10.0)
+			var rx := 42.0 * sc
+			if rx < 2.0:
+				return true
+			var ry := rx * 0.26
+			var c := Vector2(it["x"], it["y"])
+			draw_colored_polygon(_elipse(c + Vector2(0, 3.0), rx + 3.0, ry + 2.0), Data.COLORS[int(it["cor"]) % Data.COLORS.size()])
+			_papel(_elipse(c + Vector2(0, 1.5), rx, ry), AGUA_D)
+			draw_colored_polygon(_elipse(c, rx * 0.93, ry * 0.78), AGUA)
+			_giz(_curva(c + Vector2(-0.6 * rx, -0.2 * ry), c + Vector2(-0.25 * rx, -0.62 * ry), c + Vector2(0.12 * rx, -0.34 * ry)), 0.9 * sc, 2.0)
+			if it.has("nada") and not it.has("t_fim"):          # esteira de quem nada escondida: arcos de giz + bolhas
+				var sd := float(it["nada"])
+				for i in 3:
+					var x := c.x - sd * (16.0 + 15.0 * i)
+					var h := 9.0 - 2.0 * i
+					_giz(_curva(Vector2(x, c.y - 1.0), Vector2(x - sd * 6.0, c.y - h), Vector2(x - sd * 12.0, c.y - 1.0)),
+						0.9 - 0.22 * i, 2.4 - 0.4 * i)
+				for b in [[22.0, 16.0, 3.4], [34.0, 24.0, 2.6], [12.0, 28.0, 2.2]]:
+					var by := c.y - fmod(float(b[1]) + idade * 1.5, 30.0)
+					draw_arc(Vector2(c.x - sd * float(b[0]), by), float(b[2]), 0, TAU, 12, Color(CREME, 0.9), 1.7, true)
+			return true
+		"anel":                                    # anel de giz que abre na água
+			var u := idade / 16.0
+			var rx := 26.0 + 26.0 * u
+			var pts := _elipse(it["p"] + Vector2(0, 0.5), rx, 6.0 + 5.0 * u, 36)
+			pts.append(pts[0])
+			_giz(pts, 1.0 - u, 2.4 * (1.0 - u) + 0.6)
+			return true
+		"espirra":
+			var fr: int = it.get("frente", 0)
+			var a0 := -170.0 if fr == 0 else (-80.0 if fr > 0 else -160.0)
+			var a1 := -10.0 if fr == 0 else (-20.0 if fr > 0 else -100.0)
+			_gotas_papel(it["p"], int(it["seed"]), int(it["n"]), idade, 4.0, 9.0, a0, a1)
+			return true
+		"coroa":                                   # a coroa do mergulho: pula em 2 ticks e afunda
+			var c: Vector2 = it["p"]
+			var cresce: float = [0.55, 1.0, 1.06][mini(idade, 2)]
+			var hk := cresce * maxf(0.0, 1.0 - maxf(0.0, idade - 3.0) / 11.0)
+			if hk > 0.05:
+				var pts := PackedVector2Array([c + Vector2(-38.0 * cresce, 2.0)])
+				for i in 10:
+					var u := i / 9.0
+					var y := -(22.0 + 16.0 * sin(PI * u)) * hk if i % 2 == 1 else -6.0 * hk
+					pts.append(c + Vector2((u - 0.5) * 70.0 * cresce, y))
+				pts.append(c + Vector2(38.0 * cresce, 2.0))
+				_papel(pts, AGUA)
+			_gotas_papel(c + Vector2(0, -24.0), int(it["seed"]), 10, idade, 4.0, 8.0, -160.0, -20.0)
+			return true
+		"coluna":                                  # coluna d'água de papel, da altura da caixa (efeitos antigos: 126)
+			var h := 126.0 * minf(1.0, (idade + 1) / 3.0) if idade < 7 else 126.0 * maxf(0.0, 1.0 - (idade - 7) / 9.0)
+			var b0: Vector2 = it["p"]
+			var sd := float(int(it["seed"]) % 7)
+			if h > 4.0 and idade < 16:
+				var w0 := 60.0 if idade < 8 else 48.0
+				var w1 := 44.0 if idade < 8 else 34.0
+				var L := PackedVector2Array()
+				var R := PackedVector2Array()
+				for i in 11:
+					var u := i / 10.0
+					var y := b0.y - h * u
+					var w := (w0 + (w1 - w0) * u) / 2.0 + 2.6 * sin(u * 9.0 + sd + idade * 0.7)
+					L.append(Vector2(b0.x - w, y))
+					R.append(Vector2(b0.x + w + 1.5 * sin(u * 7.0 + sd), y))
+				var pts := L.duplicate()
+				for i in range(R.size() - 1, -1, -1):
+					pts.append(R[i])
+				_papel(pts, AGUA)
+				draw_colored_polygon(PackedVector2Array([b0 + Vector2(-w1 * 0.18, -h + 4.0), b0 + Vector2(-w0 * 0.2, 0.0),
+					b0 + Vector2(w0 * 0.05, 0.0), b0 + Vector2(w1 * 0.02, -h + 4.0)]), Color(AGUA_L, 0.8))
+				for j in 3:                                    # riscos de giz subindo
+					var xx := b0.x + (j - 1) * w0 * 0.22
+					var ya := b0.y - fmod(14.0 + j * 31.0 + idade * 9.0, maxf(20.0, h - 18.0)) - 4.0
+					_giz(PackedVector2Array([Vector2(xx, ya), Vector2(xx + 1.0, ya - 18.0)]), 0.85, 2.0)
+				var topo := b0.y - h
+				for e in [[-w1 * 0.4, 2.0, 7.0], [0.0, -2.0, 8.5], [w1 * 0.42, 1.0, 6.5], [-w1 * 0.1, 4.0, 6.0]]:
+					draw_circle(Vector2(b0.x + float(e[0]), topo + float(e[1])) + Vector2(1.2, 1.6), float(e[2]) + 1.6, Color(INK, 0.18))
+					draw_circle(Vector2(b0.x + float(e[0]), topo + float(e[1])), float(e[2]) + 1.6, CREME)
+					draw_circle(Vector2(b0.x + float(e[0]), topo + float(e[1])), float(e[2]), Color("#f4efe4"))
+			_gotas_papel(b0 + Vector2(0, -minf(h, 120.0)), int(it["seed"]), 12, idade, 5.0, 10.0, -165.0, -15.0)
+			return true
+	return false
+
 func _estrela_irr(rnd: RandomNumberGenerator, n: int, r_out: float, r_in: float, giro: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	for i in 2 * n:
@@ -326,7 +465,7 @@ func _draw() -> void:
 					var d := Vector2(cos(ang), sin(ang))
 					draw_line(p + d * r * 0.4, p + d * r, Color(INK, a), 6.0)
 					draw_line(p + d * r * 0.4, p + d * r, Color(CREME, a), 3.0)
-			"poca", "anel", "lamina", "espirra", "coluna", "jato", "giro", "zona", "racha", "kabum", "lascas", "pof":
+			"poca", "anel", "lamina", "espirra", "coluna", "jato", "giro", "zona", "racha", "kabum", "lascas", "pof", "coroa":
 				_agua(it)       # capivara: kit da água (kit_anim.py: fx_atras / fx_frente)
 			"berro":      # ariranha: 3 arcos brancos saindo da boca (um lado ou os dois)
 				var idade: int = it["t"]

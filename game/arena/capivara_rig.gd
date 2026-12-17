@@ -97,6 +97,9 @@ var _estrelas := false
 var _tum_t := -99
 var _tick_vis := 0
 var _sub := INF                     # kit: Tchibum nadando = y do centro da cabeça (só ela, cortada na água); INF = não
+var _subr := -4.0                   # kit: Tchibum nadando = inclinação da cabeça (graus)
+var _corte := INF                   # kit: Tchibum = o corpo some da linha d'água (y local, nos pés) para baixo
+var _espuma := INF                  # kit: Tchibum em cima da coluna = altura dos pés (a espuma fica debaixo deles)
 var _gig := 1.0                     # kit: Marretão = quanto a cabeça da marreta inchou
 
 static func cfg() -> Dictionary:
@@ -144,6 +147,9 @@ func configura(n: int) -> void:
 	add_child(_grupo)
 	_corpo = Node2D.new()
 	_corpo.draw.connect(_desenha)
+	# o giro do corpo é posto na hora do desenho (_desenha): sem a suavização de física ele não chega 1 tick atrasado
+	# (no Tchibum o 1º tick do nado saía com o giro do mergulho: o capacete de ponta-cabeça fora d'água)
+	_corpo.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_grupo.add_child(_corpo)
 	_topo = Node2D.new()
 	_topo.draw.connect(_desenha_topo)
@@ -278,7 +284,10 @@ func atualiza(f: ArenaLutador) -> void:
 	_sombra = false
 	_vento = 0.0
 	_sub = INF
+	_subr = -4.0
 	_gig = 1.0
+	_corte = INF
+	_espuma = INF
 	if not ks.is_empty():
 		# golpe desenhado tick a tick (coreografia aprovada): cada tick tem a sua pose; a marreta fica exata nos ticks
 		# que viram caixa de acerto (o do contato e o anterior), o resto chega por uma mola dura (partes atrasam)
@@ -338,10 +347,22 @@ func atualiza(f: ArenaLutador) -> void:
 		spin_alvo = float(kk["spin"])
 		giro_fixo = true
 		_spin_c = Vector2(float(kk["spin_c"][0]), float(kk["spin_c"][1]))
+		if f.kit_trilha.begins_with("tch_"):          # Tchibum: o giro é em volta do centro JÁ no pulinho (como no
+			_spin_c.y += air                          # desenho: gira e depois sobe); os outros ainda como no vídeo do kit
 		_spin_c_on = true
 		scale.x *= float(kk["flip"])
 		_sub = float(kk.get("sub", INF))           # Tchibum nadando: só a cabeça fora d'água, boiando
+		_subr = float(kk.get("subr", -4.0))
 		_gig = float(kk.get("gig", 1.0))           # Marretão: a cabeça da marreta inchada
+		# Tchibum (prancha aprovada em 2026-12-17, tchibum_capivara.py › MARCAS): arco de giz no mergulho, o corpo
+		# cortado na linha d'água, poeira no empurrão e a espuma debaixo dos pés em cima da coluna
+		borra = bool(kk.get("borra", false)) and f.fase_atual() in ["prep", "ativo"]
+		_corte = float(kk.get("corte", INF))
+		if bool(kk.get("espuma", false)):
+			_espuma = air
+		if kk.has("fx") and _pose_nome != _ultima and f.no_chao:
+			for e in kk["fx"]:
+				_solta_fx(f, e)
 	elif g != "":
 		var botao := String(f.golpes.get(g, {}).get("botao", "leve"))
 		var par: Array = c["golpes"].get(g, c["por_botao"].get(botao, c["por_botao"]["leve"]))
@@ -691,6 +712,12 @@ func _apanha_fx(f: ArenaLutador, kk: Dictionary, nome: String) -> void:
 
 ## Na frente do corpo e fora da tinta de quem apanha: estrelinhas rodando na cabeça (tonta) e o tum do capacete.
 func _desenha_topo() -> void:
+	if _espuma != INF and not p.is_empty():            # Tchibum em cima da coluna: espuma de papel debaixo dos pés
+		for e in [[-14.0, 2.0, 7.0], [-4.0, 4.0, 8.5], [8.0, 3.0, 8.0], [16.0, 1.0, 6.0]]:
+			var q := Vector2(float(e[0]), _espuma + float(e[1]))
+			_topo.draw_circle(q + Vector2(1.2, 1.6), float(e[2]) + 1.6, Color(INK, 0.18))
+			_topo.draw_circle(q, float(e[2]) + 1.6, Color("#fffaf0"))
+			_topo.draw_circle(q, float(e[2]), Color("#f4efe4"))
 	var ca: Dictionary = cfg().get("apanhar", {})
 	var ct: Dictionary = ca.get("tum", {})
 	var tum_k := _tick_vis - _tum_t
@@ -733,7 +760,7 @@ func _borra(f: ArenaLutador, borra: bool, reto: bool, cb: Dictionary, cima := fa
 			borrao.append(_ult_am)
 		borrao.append(am)
 	_ult_am = am
-	var vida := int(round(float(cb["vida"]) * ArenaGolpes.ritmo_de("capivara")))
+	var vida := int(round(float(cb["vida"]) * (1.0 if not f.esp.is_empty() else ArenaGolpes.ritmo_de("capivara"))))  # kit: 1×
 	borrao = borrao.filter(func(q: Dictionary) -> bool: return f.tick - int(q["t"]) < vida)
 	_agora_t = f.tick
 
@@ -1440,15 +1467,15 @@ func _monta() -> Dictionary:
 	var hc := neck + Vector2(float(rig["head_c"][0]), float(rig["head_c"][1])).rotated(hang)
 	if _sub != INF:                                        # Tchibum nadando: a cabeça boia na água (kit_anim.corpo_kit)
 		hc = Vector2(0.0, _sub)
-		hang = deg_to_rad(-4.0)
+		hang = deg_to_rad(_subr)
 	o["cabeca"] = [hc, hang]
 	o["sub"] = _sub
 	o["gig"] = _gig
 	# capacete (gira e escorrega sobre o alto da cabeça) e orelhas (saem dos furos do capacete)
 	var gc: Array = _pc["giro_chapeu"]
 	var piv := Vector2(float(gc[1]), float(gc[2]))
-	var hr := deg_to_rad(_hel.x * float(cfg()["camadas"]["capacete"]["giro"]))
-	var hel := _hel + Vector2(0.0, float(p["hdy"]))
+	var hr := deg_to_rad(_hel.x * float(cfg()["camadas"]["capacete"]["giro"])) if _sub == INF else 0.0
+	var hel := (_hel if _sub == INF else Vector2.ZERO) + Vector2(0.0, float(p["hdy"]))  # nadando: o capacete fica na cabeça
 	var helq := func(q: Vector2) -> Vector2: return hc + (piv + (q - piv).rotated(hr) + hel).rotated(hang)
 	o["capacete"] = [helq.call(Vector2.ZERO), hang + hr]
 	var orls: Array = _pc["orelhas"]
@@ -1527,6 +1554,13 @@ func _desenha() -> void:
 	_corpo.rotation = x.get_rotation()
 	_corpo.scale = _esc
 	_tela = _corpo
+	# Tchibum: o corpo some da linha d'água para baixo (adesivo.gdshader › corte, em fração da tela)
+	var mat := _grupo.material as ShaderMaterial
+	var cu := 2.0
+	if _corte != INF:
+		var tela := get_viewport().get_final_transform() * get_global_transform_with_canvas()
+		cu = (tela * Vector2(0.0, _corte)).y / float(get_window().size.y)
+	mat.set_shader_parameter("corte", cu)
 	_pinta(_monta(), flags, _tronco_nome())
 
 ## Giro do corpo (cambalhota) em volta do centro de giro.

@@ -11,6 +11,7 @@ uniform int efeito = 0;
 uniform float clarao = 0.0;
 uniform vec4 eco = vec4(0.0);        // eco da esquiva: o bicho inteiro nesta cor (alfa > 0 liga)
 uniform float opac = 1.0;            // transparência do todo (corpo protegido na esquiva, eco sumindo)
+uniform float corte = 2.0;           // Tchibum: some daqui para baixo (fração da altura da tela; > 1 = nada some)
 const vec3 INK = vec3(0.1647, 0.1020, 0.1804);
 const vec3 CREME = vec3(1.0, 0.98, 0.94);
 
@@ -49,4 +50,7 @@ void fragment() {
 	o = vec4(mix(o.rgb, CREME, borda), borda + o.a * (1.0 - borda));
 	o = vec4(mix(o.rgb, rgb, c.a), c.a + o.a * (1.0 - c.a));
 	COLOR = vec4(o.rgb, o.a * opac);
+	if (SCREEN_UV.y > corte) {
+		COLOR.a = 0.0;
+	}
 }

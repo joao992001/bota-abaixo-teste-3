@@ -255,6 +255,24 @@ const KIT := {
 	],
 }
 
+## Especial 1, TCHIBUM (prancha aprovada em 2026-12-17, tchibum_capivara.py): -- --arena-demo=tchibum. 1) mergulha,
+## nada até debaixo do P2 e estoura; 2) vai até o P3, Cutucão que acerta e já emenda o Tchibum (a emenda aprovada:
+## especial depois de um leve que acertou), quando a recarga de 240 ticks acaba.
+const TCHIBUM := {
+	"dur": 470,
+	"perto": true, "zoom_fixo": 2.0,
+	"lutadores": [{"bicho": "capivara", "x": -450.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": -250.0, "face": -1, "dano": 20.0},
+		{"bicho": "capivara", "x": 60.0, "face": -1, "dano": 20.0}],
+	"roteiro": [
+		[	[40, 41, {"especial": true, "y": 1}], [41, 78, {"especial_seg": true}], [78, 79, {"especial_seg": false}],
+			[160, 188, {"x": 1}],
+			[300, 301, {"leve": true}], [312, 313, {"especial": true, "y": 1}], [313, 330, {"especial_seg": true}],
+			[330, 331, {"especial_seg": false}]],
+		[], [],
+	],
+}
+
 ## Coreografia encadeada (aprovada em 2026-12-17): -- --arena-demo=combo. A capivara no meio faz 1 → P no boneco da
 ## esquerda, vira e faz 1 → 2 → P no da direita; depois volta e faz 1 → 2 → 3 → P no terceiro (à esquerda). Corpo
 ## inteiro + ritmo 2× (2026-12-17): os botões de cada combo se afastam pelas "ancoras". Só o P1 grava a folha.

@@ -22,6 +22,7 @@ var demo := false     # --arena-demo: os botões vêm do roteiro de demo.gd (ví
 var demo_log := false
 var demo_cena := {}   # --arena-demo=golpes: ArenaDemo.GOLPES (quem entra, onde, os botões)
 var fx: ArenaEfeitos
+var fx_atras: ArenaEfeitos        # efeitos atrás dos bichos (a coluna e a poça do Tchibum)
 var imp := ArenaImpacto.new()   # som, vibração, tremor e coice do acerto (plano_jogabilidade J1)
 # ---- ferramentas de treino (etapa 5): F2 câmera lenta · F3 boneco · F4 zera · F5 recarrega os números
 const LENTOS := [1, 2, 4, 8]
@@ -39,6 +40,8 @@ func _ready() -> void:
 	mapa = ArenaMapa.new()
 	add_child(mapa)
 	mapa.carrega(ArenaDados.mapa())
+	fx_atras = ArenaEfeitos.new()            # efeitos ATRÁS dos bichos ("atras": true): a coluna do Tchibum
+	add_child(fx_atras)
 	for i in ArenaDados.BICHOS.size():
 		var f := ArenaLutador.new()
 		f.configura(ArenaDados.BICHOS[i], i, ctrl)
@@ -77,7 +80,7 @@ func _ready() -> void:
 		"--arena-demo=ariete": ArenaDemo.ARIETE,
 		"--arena-demo=gancho": ArenaDemo.GANCHO, "--arena-demo=rasteira": ArenaDemo.RASTEIRA,
 		"--arena-demo=meteoro": ArenaDemo.METEORO, "--arena-demo=pilao": ArenaDemo.PILAO,
-		"--arena-demo=kit": ArenaDemo.KIT}
+		"--arena-demo=kit": ArenaDemo.KIT, "--arena-demo=tchibum": ArenaDemo.TCHIBUM}
 	for k in cenas_demo:
 		if k in OS.get_cmdline_user_args():
 			demo_cena = cenas_demo[k]
@@ -254,6 +257,7 @@ func _demo_cenas() -> void:
 		var id: String = _demo_lista[_demo_i][0]
 		var c: Dictionary = _demo_lista[_demo_i][1]
 		fx.itens.clear()
+		fx_atras.itens.clear()
 		_demo = ArenaCena.prepara(self, _todos, c, id)
 		_demo_folga = 40
 		titulo = "%s · %s" % [NOME_BICHO.get(id, id), c["nome"]]
@@ -351,6 +355,7 @@ func tick(entradas: Array[Dictionary]) -> void:
 	imp.passo()
 	fx.rastros(lutadores)
 	fx.passo()
+	fx_atras.passo()
 	for f in lutadores:
 		if f.fora(mapa):
 			imp.som("ko", f.num)
@@ -432,7 +437,10 @@ func texto(p: Vector2, txt: String, cor_t: Color) -> void:
 
 func fx_acerto(a: ArenaLutador, b: ArenaLutador, ponto: Vector2, g: Dictionary, d: float, pesado: bool) -> void:
 	var palavra = g.get("palavra")
-	if palavra != null and String(palavra) != "":       # design C: balão com a palavra do golpe no lugar da estrela
+	if g.get("nome", "") == "Tchibum":                   # Tchibum (2026-12-17): pingos de papel no lugar da estrela
+		fx.itens.append({"tipo": "espirra", "t": 0, "dur": 22, "p": ponto, "n": 14, "seed": int(absf(ponto.x)) % 97,
+			"papel": true})
+	elif palavra != null and String(palavra) != "":     # design C: balão com a palavra do golpe no lugar da estrela
 		fx.balao(ponto + Vector2(24.0 * a.face, -48.0), Data.COLORS[a.num % Data.COLORS.size()], String(palavra), pesado,
 			a.face, a.num)
 	else:
@@ -450,7 +458,7 @@ func evento(f: ArenaLutador, tipo: String) -> void:
 
 ## Efeito próprio de um golpe (onda do Berro, faixa do Bando...): o dicionário fica vivo, o golpe pode mudá-lo.
 func efeito(d: Dictionary) -> void:
-	fx.itens.append(d)
+	(fx_atras if d.get("atras", false) else fx).itens.append(d)
 
 func fx_onda(f: ArenaLutador) -> void:
 	fx.onda(f.position, f.face)

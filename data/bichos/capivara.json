@@ -457,6 +457,14 @@
               "volta_meia"
             ],
             "rajada": true
+          },
+          "especial": {
+            "fases": [
+              "segura",
+              "volta"
+            ],
+            "so_acerto": true,
+            "nota": "Especiais (coreografia aprovada em 2026-12-17): um especial sai logo depois de um leve que ACERTOU, na segura e na volta; o SUPER continua só parado."
           }
         }
       },
@@ -524,6 +532,10 @@
         4
       ],
       "tch_levanta": -80.0,
+      "tch_balao": [
+        -6.0,
+        -118.0
+      ],
       "caixa_redemoinho": [
         4,
         -74,

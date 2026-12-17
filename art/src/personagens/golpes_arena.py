@@ -174,7 +174,7 @@ def capivara():
         poses.setdefault(q, p)
         return q
 
-    for nome_t, lst in kit_poses().items():
+    for nome_t, lst in kit_poses(quadros=True).items():
         trilhas[nome_t] = [nome_pose(p) for p in lst]
     E_ = KA.ESP
     M_ = E_["marretao"]
@@ -193,6 +193,7 @@ def capivara():
         "armadura_tudo": True, "armadura_texto": "NÃO PARA!",
         # números escritos direto no código do vídeo (CenaKit._tchibum, _redemoinho, _geiser, _marretao, acerta, empurra)
         "tch_prep_passo": 3.0, "caixa_tchibum": [-30, -124, 30, 4], "tch_levanta": -80.0,
+        "tch_balao": [-6.0, -118.0],     # o balão TCHIBUM! na entrada da água (tchibum_prancha.png, 2026-12-17)
         "caixa_redemoinho": [4, -74, 72, 0], "red_arrasta": 80.0, "red_freia": 8.0,
         "caixa_jato": [-72, -48, 72, 4], "caixa_jato_topo": [-30, -10, 30, 0], "gei_sai_vy": -60.0,
         "mar_zona_x0": 20.0, "caixa_marretao": [-110, 4], "parede": CO.G_ENCOSTA,
@@ -516,15 +517,21 @@ def _v2(q, d=(0, 0)):
 
 
 
-def kit_poses():
-    """As poses de cada tick de cada trilha do KIT (kit_anim.py), as mesmas dos quadros e da capivara em partes."""
+def kit_poses(quadros=False):
+    """As poses de cada tick de cada trilha do KIT (kit_anim.py), as da capivara em partes. quadros=True: as dos
+    quadros (imagens, F7 desligado), que ficam no desenho do vídeo do kit até as imagens serem refeitas."""
     import kit_anim as KA
     E_ = KA.ESP
     t = {}
-    t["tch_prep"] = [KA.chaves(KA.TCH_PREP, i) for i in range(E_["tchibum"]["prep"])]
-    t["tch_sub"] = [dict(KA.GUARDA, _sub=True, _u=u, face="normal") for u in range(E_["tchibum"]["max"])]
-    t["tch_est"] = [KA.chaves(KA.TCH_EST, u) for u in range(E_["tchibum"]["ativo"])]
-    t["tch_volta"] = [KA.chaves(KA.TCH_VOLTA, u) for u in range(E_["tchibum"]["volta"])]
+    if quadros:
+        t["tch_prep"] = [KA.chaves(KA.TCH_PREP, i) for i in range(E_["tchibum"]["prep"])]
+        t["tch_sub"] = [dict(KA.GUARDA, _sub=True, _u=u, face="normal") for u in range(E_["tchibum"]["max"])]
+        t["tch_est"] = [KA.chaves(KA.TCH_EST, u) for u in range(E_["tchibum"]["ativo"])]
+        t["tch_volta"] = [KA.chaves(KA.TCH_VOLTA, u) for u in range(E_["tchibum"]["volta"])]
+    else:
+        # especial 1, TCHIBUM (prancha tick a tick aprovada em 2026-12-17: tchibum_capivara.py)
+        import tchibum_capivara as TC
+        t.update(TC.trilhas())
     t["red_prep"] = [KA.chaves(KA.RED_PREP, i) for i in range(E_["redemoinho"]["prep"])]
     t["red_gira"] = [KA.pose_gira(u) for u in range(8)]
     t["red_volta"] = [KA.chaves(KA.RED_VOLTA, u) for u in range(E_["redemoinho"]["volta"])]
@@ -689,12 +696,18 @@ def rig():
             k = tick({c: v for c, v in q.items() if not c.startswith("_")})
             if q.get("_sub"):
                 u = q.get("_u", 0)
-                k["sub"] = round(1.2 * _m.sin(u * 0.55) - 2.0, 2)               # kit_anim.corpo_kit: a cabeça boia
-                k["ear"] = round(-14 + 6 * _m.sin(u * 0.4), 1)
+                k["sub"] = round(q.get("_suby", 1.2 * _m.sin(u * 0.55) - 2.0), 2)  # kit_anim.corpo_kit: a cabeça boia
+                k["ear"] = round(q.get("_ear", -14 + 6 * _m.sin(u * 0.4)), 1)
+                k["subr"] = q.get("_rot", -4)
             if q.get("_gig") and q["_gig"] > 1.01:
                 k["gig"] = round(q["_gig"], 3)
             kl.append(k)
         kit[nome_t] = kl
+    # Tchibum (2026-12-17): arco de giz no mergulho, corpo cortado na linha d'água, poeira no empurrão, espuma nos pés
+    import tchibum_capivara as TC
+    for nome_t, marcas in TC.MARCAS.items():
+        for i, m in marcas.items():
+            kit[nome_t][i].update(m)
     caminho = os.path.join(DADOS, "capivara_golpes_rig.json")
     with open(caminho, "w", encoding="utf-8") as fh:
         json.dump({"nota": "Gerado por art/src/personagens/golpes_arena.py rig (não editar à mão): a pose de cada tick "
