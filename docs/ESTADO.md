@@ -4,10 +4,15 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta, APROVADA (ritmo 2×, alcance novo) — as 7 ações da capivara PRONTAS; esperando o próximo passo)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta, APROVADA (ritmo 2×, alcance novo) — as 7 ações da capivara PRONTAS; próxima conversa: docs/PASSAGEM_CAPIVARA.md)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
+
+**▶▶▶ PRÓXIMA CONVERSA (2026-12-17, pedido do usuário): leia primeiro `docs/PASSAGEM_CAPIVARA.md` (o jeito de
+trabalhar, comandos testados, armadilhas, regras do usuário e o prompt). Objetivo: terminar a capivara (Gancho →
+Rasteira → Aríete → Meteoro → Pilão → kit → SUPER, um por vez, prancha → sim → jogo → vídeo), depois um executável só
+com capivaras (4 lutando) para o usuário jogar; validado, o mesmo processo nos outros bichos.**
 
 **▶▶ ONDE PARAMOS (2026-12-17, AS 7 AÇÕES DA CAPIVARA PRONTAS): o usuário aprovou a Marretada no ritmo 2× com o
 alcance novo ("Isso aí, muito bom, gostei"). As 2 cenas antigas (C2) em que a Marretada errava agora começam com o

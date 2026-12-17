@@ -65,7 +65,9 @@ Detalhes: `docs/revisoes/estrategia_personagem_animacao.md` e `protocolo_combate
 JOGO → MODO → MAPA → NÍVEL → CENA → ELEMENTOS. **Engenhoca** = o que o código chama de *spell* (A20). Evento = do
 mapa, vale em todas as cenas; o que é de uma cena só é **perigo da cena** (A14). Interface = **"Canteiro vivo"** (A21).
 
-## 6. Passagem de bastão (quando o usuário disser "faz a passagem" ou antes de a conversa acabar)
+## 6. Passagem de bastão
+Modelo de passagem que funcionou (2026-12-17): `docs/PASSAGEM_CAPIVARA.md` (processo, comandos testados, armadilhas, regras do usuário, prompt).
+ (quando o usuário disser "faz a passagem" ou antes de a conversa acabar)
 1. Reescreva o **"▶ Retomar aqui"** do `docs/ESTADO.md`: o que foi feito agora (commits), o que está pela metade,
    **o próximo passo exato** e as decisões que esperam o usuário. Curto; detalhes nos arquivos apontados.
 2. Registre decisões novas (A##) e avaliações pendentes.
