@@ -1166,7 +1166,7 @@ func _esquiva_tick(f: ArenaLutador) -> Dictionary:
 	if i == 0 and not fd.is_empty() and f.tick - int(fd["tick"]) <= 1 and _fk.has(String(fd["golpe"])):
 		var ft: Array = (_fk[String(fd["golpe"])] as Dictionary).get(_esq_tipo, [])
 		if not ft.is_empty():
-			var j := clampi(int(fd["t"]), 0, ft.size() - 1)
+			var j := clampi(int(float(fd["t"]) / ArenaGolpes.ritmo_de("capivara", String(fd["golpe"]))), 0, ft.size() - 1)
 			_pose_nome = "finta_%s_%d" % [_esq_tipo, j]
 			return ft[j]
 	_pose_nome = "esq_%s_%d" % [_esq_tipo, i]

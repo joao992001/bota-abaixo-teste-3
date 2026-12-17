@@ -614,7 +614,7 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 	var ids := ["capivara", "tatu", "ariranha"]
 	arena.lutadores = [a] as Array[ArenaLutador]
 	# D6: pesado errado mais curto (até poder agir) e recarga 40 na capivara
-	var metas := {"capivara": [48, "marretada"], "tatu": [54, "britadeira"]}
+	var metas := {"tatu": [54, "britadeira"]}           # a capivara saiu daqui na ação 7 (Marretada 2×, abaixo)
 	for id in metas:
 		a.configura(id, 0, arena.ctrl)
 		a.renasce(Vector2(x0, -2))
@@ -622,11 +622,23 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 		var t_livre := _roda(arena, 120, [{"pesado": true}], func(): return a.livre_total())
 		ok(t_livre <= int(metas[id][0]), "D6: %s errado, do botão até poder agir ≤ %d t" % [metas[id][1], metas[id][0]],
 			"%d t" % t_livre)
+	# Ação 7 (2026-12-17, usuário: o pesado prepara e libera; errou, fica mais vulnerável): a Marretada no ritmo 2×;
+	# errando, nem esquiva nem pulo tiram ela do golpe
+	a.configura("capivara", 0, arena.ctrl)
+	a.renasce(Vector2(x0, -2))
+	_roda(arena, 12, [{}])
+	_roda(arena, 1, [{"pesado": true}])
+	var t_segura := _roda(arena, 120, [{}], func(): return a.fase_atual() == "segura")
+	_roda(arena, 1, [{"esquiva": true, "x": 1}])
+	var preso_esq := a.golpe_atual() == "marretada"
+	var t_erro := 2 + t_segura + _roda(arena, 200, [{}], func(): return a.livre_total())
+	ok(a.erro or preso_esq, "Ação 7: errou a Marretada, a esquiva não tira ela do golpe", "golpe depois da esquiva: %s" % preso_esq)
+	ok(t_erro >= 90, "Ação 7: Marretada errada, do botão até poder agir ≥ 90 t (ritmo 2×)", "%d t" % t_erro)
 	a.configura("capivara", 0, arena.ctrl)
 	ok(int(a.golpes["marretada"]["recarga"]) == 40 and a.recarga_pesado() == 40, "D6: recarga do pesado da capivara 40 t",
 		"Marretada %s · regra %d" % [a.golpes["marretada"]["recarga"], a.recarga_pesado()])
-	# Ritmo C + corpo inteiro (2026-12-17): os golpes da capivara 2× mais longos (menos a Marretada, que fica como está
-	# e mantém o erro ≤ 48 t acima); o golpe anda para a frente com o corpo (corpo_capivara.py)
+	# Ritmo C + corpo inteiro (2026-12-17): os golpes da capivara 2× mais longos (a Marretada também, desde a ação 7);
+	# o golpe anda para a frente com o corpo (corpo_capivara.py)
 	var bruto: Dictionary = ArenaDados.ler("data/arena_teste/golpes_capivara.json")["golpes"]
 	var lin: Dictionary = ArenaGolpes.linhas("capivara")["golpes"]
 	var kr := ArenaGolpes.ritmo_de("capivara")
@@ -638,9 +650,9 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 	_roda(arena, 80, [{}], func(): return a.livre_total())
 	var andou := (a.position.x - px0) * float(a.face)
 	ok(absf(kr - 2.0) < 0.001 and (lin["cutucao"]["ticks"] as Array).size() == 2 * (bruto["cutucao"]["ticks"] as Array).size()
-		and (lin["marretada"]["ticks"] as Array).size() == (bruto["marretada"]["ticks"] as Array).size()
+		and (lin["marretada"]["ticks"] as Array).size() == 2 * (bruto["marretada"]["ticks"] as Array).size()
 		and t_caixa >= 6 and t_caixa <= 8,
-		"Ritmo C: golpes da capivara 2× (Cutucão do botão à caixa ~6 t); a Marretada não estica",
+		"Ritmo C: golpes da capivara 2× (Cutucão do botão à caixa ~6 t); a Marretada também (ação 7)",
 		"ritmo %.1f · Cutucão %d → %d ticks · Marretada %d → %d · caixa em %d t" % [kr,
 		(bruto["cutucao"]["ticks"] as Array).size(), (lin["cutucao"]["ticks"] as Array).size(),
 		(bruto["marretada"]["ticks"] as Array).size(), (lin["marretada"]["ticks"] as Array).size(), t_caixa])
@@ -721,7 +733,11 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 			_roda(arena, 12, [{}, {}])
 			ArenaGolpes.eventos = []
 			# o leve sai a tempo de as caixas se encontrarem no ativo do outro (pesado: preparo 16 t; leve: 3 t)
-			var tb: int = maxi(0, int(a.golpes[a.resolve(cs[0], "")]["prep"]) - int(b.golpes[b.resolve(cs[1], "")]["prep"]))
+			# (no ritmo de cada golpe: desde a ação 7 a Marretada também é 2×)
+			var ga := a.resolve(cs[0], "")
+			var gb := b.resolve(cs[1], "")
+			var tb: int = maxi(0, int(round(float(a.golpes[ga]["prep"]) * ArenaGolpes.ritmo_de("capivara", ga))) -
+				int(round(float(b.golpes[gb]["prep"]) * ArenaGolpes.ritmo_de("capivara", gb))))
 			for t in 40:
 				_roda(arena, 1, [{cs[0]: t == 0}, {cs[1]: t == tb}])
 			var ch := 0
@@ -738,6 +754,27 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 		"choques %d · dano %.0f%% / %.0f%% (a %d px)" % [ll[0], ll[1], ll[2], ll[3]])
 	ok(pp[0] >= 1, "D8: Marretada × Marretada continua chocando", "choques %d (a %d px)" % [pp[0], pp[3]])
 	ok(pl[1] == 0.0 and pl[2] > 0.0, "D8: Marretada × Cutucão: o pesado atropela", "dano %.0f%% / %.0f%% (a %d px)" % [pl[1], pl[2], pl[3]])
+	# Ação 7 (2026-12-17): acertou a Marretada, não fica vulnerável (sai pela esquiva, que não é finta), mas o próximo
+	# golpe prepara de novo (o leve não encadeia)
+	a.configura("capivara", 0, arena.ctrl)
+	b.configura("capivara", 1, arena.ctrl)
+	a.renasce(Vector2(x0, -2))
+	b.renasce(Vector2(x0 + 100.0, -2))
+	a.face = 1
+	b.face = -1
+	a.dano = 0.0
+	b.dano = 0.0
+	_roda(arena, 12, [{}, {}])
+	_roda(arena, 1, [{"pesado": true}, {}])
+	_roda(arena, 120, [{}, {}], func(): return a.acertou_atual() and a.fase_atual() == "segura")
+	var g_acerto := a.golpe_atual()
+	_roda(arena, 1, [{"leve": true}, {}])
+	var g_leve := a.golpe_atual()
+	_roda(arena, 1, [{"esquiva": true, "x": -1}, {}])
+	ok(g_acerto == "marretada" and g_leve == "marretada" and a.golpe_atual() == "" and a.esq_t > 0 and a.finta_de.is_empty(),
+		"Ação 7: acertou a Marretada → o leve não encadeia; a esquiva sai (não é finta)",
+		"no acerto: %s · depois do leve: %s · depois da esquiva: '%s' (esquiva %d, finta %s)" % [g_acerto, g_leve,
+		a.golpe_atual(), a.esq_t, str(a.finta_de)])
 	arena.lutadores = [a] as Array[ArenaLutador]
 	# J5 finta: a esquiva no preparo do pesado cancela e paga metade da recarga
 	for id in metas:

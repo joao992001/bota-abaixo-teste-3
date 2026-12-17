@@ -4,10 +4,20 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta, NO JOGO — vídeo esperando o sim + decisão do alcance)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta, NO JOGO e no ritmo 2× dos leves — vídeo esperando o sim + decisão do alcance)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
+
+**▶▶ ONDE PARAMOS (2026-12-17, Marretada no RITMO dos leves): o usuário achou a Marretada rápida demais ("trazer
+esse mesmo padrão pro ataque pesado"; prepara e libera; errou = mais vulnerável; acertou = não fica vulnerável, mas o
+próximo golpe prepara de novo). Feito: `controller.json › ritmo_golpes.fora` vazio (a Marretada também 2×: preparo
+32 t, acerto 68 t, erro 94 t, marreta presa ~26 t); `data/bichos/capivara.json › regras_golpe.janelas.por_botao.pesado`:
+acertou, sai por esquiva ou pulo na segura e na volta (leve/pesado não encadeiam); a finta (paga metade da recarga)
+só no preparo (`lutador.finta_paga`); `capivara_rig.gd` acha o desenho da finta pelo ritmo. Testes da ação 7 em
+`autoteste.gd › _pacote`. Demo `--arena-demo=marretada` com os tempos 2×. Vídeo ENVIADO:
+`art/out/arena/marretada_ritmo_botoes.mp4` (ANTES = a versão 1×). Continua PENDENTE o alcance (2 cenas antigas C2
+falham, ver abaixo): proposta = manter o alcance novo e afastar o alvo nessas 2 cenas de teste.**
 
 **▶▶ ONDE PARAMOS (2026-12-17, ação 7 NO JOGO): o usuário aprovou a prancha ("Aprovo, leva pro jogo e grava o
 vídeo"). No jogo: `golpes_arena.py capivara --sem-imagens` (linha da Marretada: `_marretada_nova`, caixas e passo do

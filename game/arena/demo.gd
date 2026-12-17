@@ -150,17 +150,17 @@ const APANHA := {
 
 ## Demonstração da Marretada com finta (processo do movimento, ação 7): -- --arena-demo=marretada. A Marretada parada
 ## acerta o P2; ela vira e erra no vazio (a marreta crava e fica presa); depois duas fintas: esquiva no começo do
-## preparo (agachada) e no alto. A Marretada não estica no ritmo 2× (fora), então não precisa de "ancoras".
+## preparo (agachada, desenho 4) e no alto (desenho 10). Ritmo 2× (como os leves, 2026-12-17): cada desenho dura 2 ticks.
 const MARRETADA := {
-	"dur": 440,
+	"dur": 470,
 	"perto": true, "zoom_fixo": 2.2,
 	"lutadores": [{"bicho": "capivara", "x": 420.0, "face": 1, "dano": 0.0},
 		{"bicho": "capivara", "x": 525.0, "face": -1, "dano": 0.0}],
 	"roteiro": [
 		[	[40, 41, {"pesado": true}],
-			[118, 122, {"x": -1}], [150, 151, {"pesado": true}],
-			[262, 263, {"pesado": true}], [266, 267, {"esquiva": true, "x": -1}],
-			[340, 341, {"pesado": true}], [350, 351, {"esquiva": true, "x": -1}]],
+			[140, 144, {"x": -1}], [170, 171, {"pesado": true}],
+			[290, 291, {"pesado": true}], [299, 300, {"esquiva": true, "x": -1}],
+			[380, 381, {"pesado": true}], [401, 402, {"esquiva": true, "x": -1}]],
 		[],
 	],
 }

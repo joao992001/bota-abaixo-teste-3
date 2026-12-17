@@ -421,20 +421,28 @@
       "por_botao": {
         "pesado": {
           "esquiva": {
-            "fases": [
+            "no_erro": [
               "prep"
             ],
+            "fases": [
+              "segura",
+              "volta"
+            ],
+            "so_acerto": true,
             "paga_recarga": 0.5,
-            "nota": "J5 finta (bíblia §3): a esquiva no preparo do pesado cancela e paga metade da recarga."
+            "nota": "J5 finta (bíblia §3): a esquiva no preparo do pesado cancela e paga metade da recarga (só no preparo). Ação 7 (2026-12-17): acertou, sai por esquiva na segura e na volta (não fica vulnerável); errou, não sai."
           },
           "pulo": {
             "fases": [
-              "segura"
+              "segura",
+              "volta"
             ],
-            "so_acerto": true
+            "so_acerto": true,
+            "nota": "Ação 7 (2026-12-17): acertou, sai pelo pulo na segura e na volta."
           },
           "leve": false,
-          "pesado": false
+          "pesado": false,
+          "nota": "Ação 7 (2026-12-17, usuário): o pesado prepara e libera; acertando não fica vulnerável (esquiva/pulo), mas o próximo golpe prepara de novo (leve/pesado não encadeiam); errando fica preso."
         },
         "leve": {
           "leve": {

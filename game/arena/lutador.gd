@@ -84,7 +84,7 @@ var cd_pesado := 0
 var giro := 0.0
 var hit_t := -99
 var apanha := ""            # desenho de quem apanhou (ArenaGolpes.tipo_apanha): leve, rasteira, voa, amassa
-var finta_de := {}          # a última finta: {golpe, t (o tick do golpe que estava na tela), tick} (o desenho da esquiva)
+var finta_de := {}          # a última finta: {golpe, t (o tick do golpe na tela, já no ritmo), tick} (o desenho da esquiva)
 var pend: Array = []        # apertos esperando: [botão, direção, ticks que faltam, viu livre, viu recarga, tick do aperto,
                             # lado segurado no aperto (D4)]
 var _golpe_aperto := ["", -1000, -1]   # D3: o aperto que começou o golpe atual [botão, tick do aperto, golpe_n]
@@ -669,7 +669,8 @@ func rajada(botao: String, novo: String) -> bool:
 ## J5 (finta, bíblia §3): a janela da esquiva no golpe atual paga parte da recarga (paga_recarga)? 0 = não.
 func finta_paga() -> float:
 	var j: Variant = janela(golpe_atual(), "esquiva")
-	return float(j.get("paga_recarga", 0.0)) if j is Dictionary and pode_cancelar("esquiva") else 0.0
+	# finta = só no preparo (ação 7: depois de acertar, a esquiva também sai, mas não é finta)
+	return float(j.get("paga_recarga", 0.0)) if j is Dictionary and pode_cancelar("esquiva") and fase_atual() == "prep" else 0.0
 
 ## Pode começar esta ação: livre e sem golpe, ou num golpe cuja janela deixa sair por ela.
 ## D3 (aprovada 2026-12-14): SUPER com folga, em qualquer ordem, sem botão novo. Um leve e um pesado apertados a até
