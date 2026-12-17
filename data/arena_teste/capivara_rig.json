@@ -88,18 +88,10 @@
  "volta_segura": 0.4,
  "troca_lado_graus": 70.0,
  "borrao": {
-  "estilo": "arco",
-  "nota_estilo": "2026-12-17: o usuário reprovou a faixa ('traço azul disforme', 'quadrado azul em cima do martelo'). Propostas: arco (meia-lua de giz branco do lado de fora da volta da marreta), riscos (3 riscos de giz do lado de fora), nada (só o balão); faixa = a antiga. Em arco/riscos: vida = ticks da tabela (× ritmo) até o rastro inteiro sumir, rabo_vida = idade máxima de cada pedaço (o rabo encolhe), min_px = o quanto a cabeça precisa andar para deixar rastro, folga_px = onde a ponta para antes da cabeça da marreta, fora/dentro = as duas bordas da meia-lua, em px para fora do caminho da cabeça (fora = a borda nítida), cheio = parte cheia a partir de fora (o resto some), rabo = quão fino é o rabo, linhas = [para fora px, começo 0–1, largura]; giro_* = o redemoinho do giro (leve 3): amostras até a volta inteira (ticks da tabela), folga além do alcance, sobe = px acima da altura média da marreta, achata = altura/largura do oval, fora/dentro = a faixa.",
   "arco": {"vida": 7, "rabo_vida": 4, "min_px": 30, "folga_px": 14, "fora": 44, "dentro": -2, "cheio": 0.7, "rabo": 0.4, "op": 1.0, "sombra": 0.22, "sombra_desloca": [2, 3], "giro_amostras": 4, "giro_folga": 8, "giro_achata": 0.3, "giro_sobe": 12, "giro_fora": 18, "giro_dentro": -2},
-  "riscos": {"vida": 7, "rabo_vida": 4, "min_px": 30, "folga_px": 14, "linhas": [[38, 0.0, 7], [24, 0.2, 6], [10, 0.45, 5]], "sombra": 0.25, "sombra_desloca": [1, 1.5], "giro_amostras": 4, "giro_folga": 8, "giro_achata": 0.3, "giro_sobe": 12},
-  "nota": "Coreografia encadeada (aprovada em 2026-12-17, art/out/arena/combo_prancha.png): no lugar do risco creme, a cabeça da marreta borrada no caminho que fez nos ticks marcados 'borra' (capivara_golpes_rig.json). vida = ticks até sumir (o rabo some primeiro); sub = pedaços entre um tick e outro; rabo = tamanho da cabeça no rabo (1 = inteira na ponta); op_rabo = opacidade no rabo; borda/miolo = tamanho da faixa na cor do jogador e do miolo creme (× cabeça); folga_sub = pedaços cortados da ponta (a cabeça da marreta continua à vista).",
+  "nota": "Rastro do golpe = ARCO (aprovado em 2026-12-17, art/out/arena/rastro_prancha.png; a faixa azul foi reprovada: 'disforme', 'quadrado azul em cima do martelo'): meia-lua de giz branco atrás do corpo, do lado de fora da volta da marreta; no Giro, redemoinho oval em volta do bicho. vida = ticks que cada amostra da marreta fica guardada; sub = pedaços entre um tick e outro. arco: vida = ticks da tabela (× ritmo) até o rastro inteiro sumir, rabo_vida = idade máxima de cada pedaço (o rabo encolhe), min_px = o quanto a cabeça precisa andar para deixar rastro, folga_px = onde a ponta para antes da cabeça da marreta, fora/dentro = as duas bordas da meia-lua em px para fora do caminho da cabeça (fora = a borda nítida), cheio = parte cheia a partir de fora (o resto some), rabo = quão fino é o rabo; giro_* = o redemoinho: amostras até a volta inteira (ticks da tabela), folga além do alcance, sobe = px acima da altura média da marreta, achata = altura/largura do oval, fora/dentro = a faixa.",
   "vida": 8,
-  "sub": 12,
-  "rabo": 0.2,
-  "op_rabo": 0.1,
-  "borda": 1.12,
-  "miolo": 0.55,
-  "folga_sub": 3
+  "sub": 12
  },
  "adesivo": {
   "raio": 2.0,

@@ -179,7 +179,8 @@ O que falhar corrige o **número**, não o desenho. Número aprovado só muda co
 - **O que procurar:**
   - dois bonecos ocupando o mesmo lugar;
   - texto longe de quem fala ou fora da tela;
-  - efeito tapando o golpe;
+  - efeito tapando o golpe (rastro da marreta: o ARCO aprovado em 2026-12-17 fica atrás do corpo, do lado de fora da
+    volta, nunca na cara nem em cima do martelo; nada de faixa na cor do jogador — `capivara_rig.gd: _arco`);
   - marreta atravessando o corpo;
   - pé patinando;
   - giro que não parece giro;

@@ -4,10 +4,16 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro APROVADO; rastro do golpe: 3 propostas na prancha, esperando a escolha)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; agora ação 6, apanhar e voar)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
+
+**▶▶ ONDE PARAMOS (2026-12-17, rastro ARCO aprovado → ação 6): o usuário escolheu o ARCO ("Gostei do arco, grava o
+vídeo e segue para apanhar"). Só o arco ficou no código (`capivara_rig.gd: _desenha_rastro_golpe`, `_arco`,
+`_redemoinho`; `capivara_rig.json › borrao.arco`); a faixa azul e os riscos saíram. Vídeo ENVIADO:
+`art/out/arena/rastro_botoes.mp4` (botões + "ANTES (faixa azul)" no canto). AGORA: ação 6, apanhar e voar
+(`--arena-demo=apanha` existe) — chaves/prancha → sim → jogo → vídeo.**
 
 **▶▶ ONDE PARAMOS (2026-12-17, rastro do golpe): o usuário APROVOU o corpo inteiro ("as movimentações estão muito
 boas, a coreografia está muito boa, o ritmo está muito bom"), mas não gostou dos EFEITOS: "esse traço azul meio

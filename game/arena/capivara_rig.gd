@@ -34,7 +34,6 @@ var spin := 0.0
 var fase_corre := 0.0
 var borrao: Array = []              # a marreta nos ticks do golpe que deixam borrão (_borra; o mais novo no fim)
 var _ult_am := {}                   # a marreta do tick anterior (o começo do borrão)
-var _frente: Node2D                 # na frente do corpo: o borrão da marreta
 var _no_chao := true
 var _vy := 0.0
 var _salto := 99
@@ -115,9 +114,6 @@ func configura(n: int) -> void:
 	_corpo = Node2D.new()
 	_corpo.draw.connect(_desenha)
 	_grupo.add_child(_corpo)
-	_frente = Node2D.new()
-	_frente.draw.connect(_desenha_borrao)
-	add_child(_frente)
 	_poe(_alvo_pose("parado"), true)
 
 # ---------------------------------------------------------------- a pose-alvo de cada tick
@@ -396,12 +392,11 @@ func atualiza(f: ArenaLutador) -> void:
 	_borra(f, borra, reto, c["borrao"])
 	_corpo.queue_redraw()
 	_fundo.queue_redraw()
-	_frente.queue_redraw()
 	_grava(f)
 
-## Borrão da marreta (coreografia encadeada, aprovada em 2026-12-17; combo_capivara.py: lua): nos ticks marcados
-## "borra" a cabeça da marreta deixa um borrão do caminho que fez desde o tick anterior. Guarda a marreta mostrada
-## (pegada, ângulo, encurtamento, com o giro) e onde o corpo estava; some do rabo para a ponta em 'vida' ticks.
+## Amostras do rastro da marreta: nos ticks marcados "borra" (corpo_capivara.py: BORRA) guarda a marreta mostrada
+## (pegada, ângulo, encurtamento, com o giro) e onde o corpo estava; cada amostra vive 'vida' ticks. O desenho é o
+## "arco" (_desenha_rastro_golpe).
 func _borra(f: ArenaLutador, borra: bool, reto: bool, cb: Dictionary) -> void:
 	var am := {"g": _gira(Vector2(float(p["tx"]), float(p["ty"]))), "a": float(p["ta"]) + spin, "s": float(p["tsx"]),
 		"xf": global_transform, "t": f.tick, "n": f.golpe_n, "reto": reto}
@@ -447,18 +442,6 @@ func _cabeca(q0: Dictionary, q1: Dictionary, u: float, sc: float) -> Array:
 	var w := xf * c
 	return [Vector2(w.x, minf(w.y, chao)), eixo, 11.0 * sc * maxf(absf(s), 0.35), 16.5 * sc]
 
-## O ponto da cabeça mais longe na direção d (um lado do borrão).
-static func _apoio(cab: Array, d: Vector2, k: float) -> Vector2:
-	var e: Vector2 = cab[1]
-	var w := Vector2(-e.y, e.x)
-	return (cab[0] as Vector2) + e * signf(e.dot(d)) * float(cab[2]) * k + w * signf(w.dot(d)) * float(cab[3]) * k
-
-## Estilo do rastro do golpe (capivara_rig.json › borrao.estilo): "faixa" = a faixa na cor do jogador na frente do corpo
-## (2026-12-17, reprovada: "traço azul disforme" e "quadrado azul em cima do martelo"); "arco" = meia-lua de giz branco
-## atrás do corpo; "riscos" = 3 riscos de giz atrás do corpo; "nada" = sem rastro (só o balão).
-func _estilo() -> String:
-	return str(cfg()["borrao"].get("estilo", "faixa"))
-
 ## As amostras de cada golpe (n) viram um caminho só, com 'sub' pedaços entre um tick e outro.
 func _trilhas() -> Array:
 	var trilhas := []
@@ -489,56 +472,15 @@ func _pegada(q0: Dictionary, q1: Dictionary, u: float) -> Vector2:
 		return (x0 * (q0["g"] as Vector2)).lerp(x1 * (q1["g"] as Vector2), u)
 	return x0.interpolate_with(x1, u) * (q0["g"] as Vector2).lerp(q1["g"], u)
 
-func _desenha_borrao() -> void:
-	if borrao.size() < 2 or _estilo() != "faixa":
-		return
-	var cb: Dictionary = cfg()["borrao"]
-	var sub := int(cb["sub"])
-	var vida := float(cb["vida"]) * ArenaGolpes.ritmo_de("capivara")
-	var cor: Color = Data.COLORS[cor_idx % Data.COLORS.size()]
-	var inv := _frente.get_global_transform().affine_inverse()
-	for tr in _trilhas():
-		if tr.size() < 2:
-			continue
-		var pts := _pedacos(tr, sub)
-		var n := pts.size() - int(cb["folga_sub"])     # a ponta para antes da cabeça (ela continua à vista)
-		if n < 3:
-			continue
-		var cabs := []
-		var ops := []
-		for i in n:
-			var uu := float(i) / float(n - 1)
-			var sc := float(cb["rabo"]) + (1.0 - float(cb["rabo"])) * pow(uu, 0.8)
-			cabs.append(_cabeca(pts[i][0], pts[i][1], float(pts[i][2]), sc))
-			var vivo := clampf(1.0 - float(pts[i][3]) / vida, 0.0, 1.0)
-			ops.append(lerpf(float(cb["op_rabo"]), 1.0, uu) * vivo)
-		for camada in [[cor, float(cb["borda"])], [CREME, float(cb["miolo"])]]:
-			var lados := []
-			for i in n:
-				var a: Vector2 = cabs[maxi(i - 1, 0)][0]
-				var b: Vector2 = cabs[mini(i + 1, n - 1)][0]
-				var m := (b - a).normalized()
-				var nn := Vector2(-m.y, m.x)
-				lados.append([inv * _apoio(cabs[i], nn, camada[1]), inv * _apoio(cabs[i], -nn, camada[1])])
-			for i in range(1, n):
-				var c0 := Color(camada[0], ops[i - 1])
-				var c1 := Color(camada[0], ops[i])
-				var q0: Vector2 = lados[i - 1][0]
-				var q1: Vector2 = lados[i][0]
-				var q2: Vector2 = lados[i][1]
-				var q3: Vector2 = lados[i - 1][1]
-				_frente.draw_primitive(PackedVector2Array([q0, q1, q2]), PackedColorArray([c0, c1, c1]), PackedVector2Array())
-				_frente.draw_primitive(PackedVector2Array([q0, q2, q3]), PackedColorArray([c0, c1, c0]), PackedVector2Array())
-
-## Rastro cartoon do golpe: ATRÁS do corpo (a cara e a marreta ficam sempre por cima) e do lado de FORA da volta da
+## Rastro do golpe = "arco" (aprovado em 2026-12-17, art/out/arena/rastro_prancha.png; no lugar da faixa azul
+## reprovada): meia-lua de giz branco ATRÁS do corpo (a cara e a marreta ficam sempre por cima) e do lado de FORA da volta da
 ## marreta (da mão para a cabeça e além), então aparece em volta do bicho; a ponta para 'folga_px' antes da cabeça da
 ## marreta. Só aparece se a cabeça andou de verdade ('min_px'): marreta quase parada não deixa nada.
 func _desenha_rastro_golpe() -> void:
-	var est := _estilo()
-	if borrao.size() < 2 or not (est in ["arco", "riscos"]):
+	if borrao.size() < 2:
 		return
 	var cb: Dictionary = cfg()["borrao"]
-	var ce: Dictionary = cb[est]
+	var ce: Dictionary = cb["arco"]
 	var vida := float(ce["vida"]) * ArenaGolpes.ritmo_de("capivara")
 	var inv := _fundo.get_global_transform().affine_inverse()
 	for tr in _trilhas():
@@ -549,7 +491,7 @@ func _desenha_rastro_golpe() -> void:
 			if signf((tr[i]["xf"] as Transform2D).determinant()) != signf((tr[i - 1]["xf"] as Transform2D).determinant()):
 				gira = true
 		if gira:
-			_redemoinho(tr, est, ce, vida, inv)
+			_redemoinho(tr, ce, vida, inv)
 			continue
 		var pts := _pedacos(tr, int(cb["sub"]))
 		var ponta: Vector2 = _cabeca(pts[-1][0], pts[-1][1], float(pts[-1][2]), 1.0)[0]
@@ -603,15 +545,12 @@ func _desenha_rastro_golpe() -> void:
 			if i > 0:
 				acc += (cs[i] as Vector2).distance_to(cs[i - 1])
 			uus.append(acc / maxf(comp, 0.001))
-		if est == "arco":
-			_arco(cs, nn, uus, ops, ce, inv)
-		else:
-			_riscos_golpe(cs, nn, uus, ops, ce, inv)
+		_arco(cs, nn, uus, ops, ce, inv)
 
 ## Giro (leve 3): a cabeça da marreta dá a volta no corpo, então o rastro é um redemoinho oval em volta do bicho, na
 ## altura média da marreta, que cresce a cada tick do giro ('giro_amostras' = ticks da tabela até a volta completa) e
 ## afina no rabo. Atrás do corpo, como os outros.
-func _redemoinho(tr: Array, est: String, ce: Dictionary, vida: float, inv: Transform2D) -> void:
+func _redemoinho(tr: Array, ce: Dictionary, vida: float, inv: Transform2D) -> void:
 	var ult: Dictionary = tr[-1]
 	var vivo := clampf(1.0 - float(_agora_t - int(ult["t"])) / vida, 0.0, 1.0)
 	if vivo <= 0.0:
@@ -646,11 +585,7 @@ func _redemoinho(tr: Array, est: String, ce: Dictionary, vida: float, inv: Trans
 	var cg := ce.duplicate()
 	cg["fora"] = ce.get("giro_fora", 18.0)
 	cg["dentro"] = ce.get("giro_dentro", -2.0)
-	if est == "arco":
-		_arco(cs, nn, uus, ops, cg, inv)
-	else:
-		cg["linhas"] = (ce["linhas"] as Array).map(func(l: Array) -> Array: return [float(l[0]) * 0.4, l[1], l[2]])
-		_riscos_golpe(cs, nn, uus, ops, cg, inv)
+	_arco(cs, nn, uus, ops, cg, inv)
 
 ## Faixa de quadriláteros ao longo do caminho: a[i]/b[i] = as duas bordas, ca[i]/cb[i] = as cores delas.
 func _faixa_fundo(a: Array, b: Array, ca: Array, cb2: Array) -> void:
@@ -693,33 +628,6 @@ func _arco(cs: Array, nn: Array, uus: Array, ops: Array, ce: Dictionary, inv: Tr
 	_faixa_fundo(s_ext, s_inn, c_s, c_s0)
 	_faixa_fundo(ext, mei, c_a, c_a)
 	_faixa_fundo(mei, inn, c_a, c_0)
-
-## "riscos": 3 riscos de giz creme com sombra (os mesmos da esquiva), em alturas e tamanhos diferentes.
-func _riscos_golpe(cs: Array, nn: Array, uus: Array, ops: Array, ce: Dictionary, inv: Transform2D) -> void:
-	var de := Vector2(ce["sombra_desloca"][0], ce["sombra_desloca"][1])
-	for r in ce["linhas"]:                          # [deslocamento para fora (px), começo (0 = rabo), largura]
-		var dsl := float(r[0])
-		var ini := float(r[1])
-		var lg := float(r[2])
-		for camada in [[INK, float(ce["sombra"]), de, lg + 1.2], [CREME, 1.0, Vector2.ZERO, lg]]:
-			var a := []
-			var b := []
-			var ca := []
-			var cb2 := []
-			for i in cs.size():
-				var u: float = uus[i]
-				if u < ini:
-					continue
-				var k := (u - ini) / maxf(1.0 - ini, 0.001)
-				var w: float = camada[3] * 0.5 * pow(k, 0.6) * (1.0 - 0.6 * smoothstep(0.9, 1.0, u))
-				var c: Vector2 = (cs[i] as Vector2) + (nn[i] as Vector2) * dsl + camada[2]
-				a.append(inv * (c + (nn[i] as Vector2) * w))
-				b.append(inv * (c - (nn[i] as Vector2) * w))
-				var col := Color(camada[0], float(camada[1]) * ops[i] * lerpf(0.7, 1.0, k))
-				ca.append(col)
-				cb2.append(col)
-			if a.size() >= 2:
-				_faixa_fundo(a, b, ca, cb2)
 
 ## Onda da respiração: 0 = ar solto (embaixo), 1 = peito cheio. Enche mais depressa do que solta (enche em 'enche'
 ## da volta), com começo e fim macios.
