@@ -228,7 +228,7 @@ func atualiza(f: ArenaLutador) -> void:
 		# ritmo dos golpes (teste, ArenaGolpes.ritmo): o tick do jogo cai entre duas poses desenhadas; mistura as duas,
 		# menos nos ticks da caixa de acerto (a marreta fica exata onde bate)
 		var ge := maxi(f.gt - 1, 0)
-		var u := float(ge) / ArenaGolpes.ritmo_atual()
+		var u := float(ge) / ArenaGolpes.ritmo_de("capivara")
 		var i := clampi(int(u), 0, ks.size() - 1)
 		var kk: Dictionary = ks[i]
 		var gl: Array = f._gl
@@ -403,7 +403,7 @@ func _borra(f: ArenaLutador, borra: bool, reto: bool, cb: Dictionary) -> void:
 			borrao.append(_ult_am)
 		borrao.append(am)
 	_ult_am = am
-	var vida := int(round(float(cb["vida"]) * ArenaGolpes.ritmo_atual()))
+	var vida := int(round(float(cb["vida"]) * ArenaGolpes.ritmo_de("capivara")))
 	borrao = borrao.filter(func(q: Dictionary) -> bool: return f.tick - int(q["t"]) < vida)
 	_agora_t = f.tick
 
@@ -437,7 +437,7 @@ func _desenha_borrao() -> void:
 		return
 	var cb: Dictionary = cfg()["borrao"]
 	var sub := int(cb["sub"])
-	var vida := float(cb["vida"]) * ArenaGolpes.ritmo_atual()
+	var vida := float(cb["vida"]) * ArenaGolpes.ritmo_de("capivara")
 	var cor: Color = Data.COLORS[cor_idx % Data.COLORS.size()]
 	var inv := _frente.get_global_transform().affine_inverse()
 	# as amostras de cada golpe (n) viram um caminho só, com 'sub' pedaços entre um tick e outro

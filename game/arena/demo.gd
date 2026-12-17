@@ -172,7 +172,7 @@ static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 		var e := {}
 		for item in r:
 			var b: Dictionary = item[2]
-			var t0 := _t_ritmo(int(item[0]), b, cena)
+			var t0 := _t_ritmo(int(item[0]), b, cena, out.size())
 			if t < t0 or t >= t0 + int(item[1]) - int(item[0]):
 				continue
 			for k in b:
@@ -191,8 +191,9 @@ static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 
 ## Ritmo dos golpes (teste): com a cena marcando "ancoras" (o tick em que cada combo começa), os botões de golpe de um
 ## combo se afastam K vezes da âncora, para o combo encadear igual com os golpes mais longos. Andar não muda.
-static func _t_ritmo(t: int, b: Dictionary, cena: Dictionary) -> int:
-	var k := ArenaGolpes.ritmo_atual()
+static func _t_ritmo(t: int, b: Dictionary, cena: Dictionary, quem: int) -> int:
+	var ls: Array = cena.get("lutadores", [])
+	var k := ArenaGolpes.ritmo_de(String(ls[quem].get("bicho", "capivara")) if quem < ls.size() else "capivara")
 	if absf(k - 1.0) < 0.001 or not (b.has("leve") or b.has("pesado")):
 		return t
 	var an := -1

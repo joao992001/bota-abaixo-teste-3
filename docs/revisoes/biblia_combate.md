@@ -65,6 +65,7 @@ Como ler a tabela:
 - **atordoa** = ticks em que o atingido não age.
 - **lança** = sem controle = 0,07 s + 0,0018 s × Amassômetro %, até 0,32 s; depois, o controle volta aos poucos.
 - **Força do arremesso:** força + % × força_por, **no ângulo do golpe**; lançado cai com gravidade ×0,55 e boia no topo.
+- **Ritmo C (aprovado 2026-12-17):** no jogo cada tick desta tabela vale 2 (`controller.json › ritmo_golpes`), ligado junto com a coreografia de corpo inteiro.
 - **Números exatos: `data/golpes.json`** (a C2 ajustou Rasteira, Roda e o passo dos encadeados; ver `coreografia_c2.md`).
 
 **Regras do pesado (continuam como hoje):**

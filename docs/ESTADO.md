@@ -9,6 +9,18 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
+**▶▶ ONDE PARAMOS (2026-12-17, corpo inteiro): RITMO C APROVADO ("O ritmo é esse": golpes da capivara 2× mais longos;
+`controller.json › ritmo_golpes.por_bicho` — ainda 1 no jogo, liga junto com a coreografia nova porque com 2× caem 7
+verificações da arena: cenas antigas dos vídeos, D6 Marretada errada 95 t > 48, D8 pesado × leve; refazer na mesma
+etapa). Depois o usuário disse que a COREOGRAFIA ainda não está certa: no ataque o boneco fica parado e só mexe braço e
+marreta; quer o corpo inteiro (anda para a frente, pé, cabeça, giro, pulo, cair no chão; cartoon "bagunçadinho,
+organizado"; estudar Brawl Stars — vídeo do YouTube não abre daqui). Prancha ENVIADA: `art/out/arena/corpo_prancha.png`
+(`art/src/personagens/corpo_capivara.py`; `… folha` = todos os ticks no mundo): leve 1 PISA E BATE · leve 2 TORCE E
+VARRE · leve 3 GIRO (de costas no meio) · pesado PULA E CAI; nota com o que muda (golpes andam ~20–25 px; Marretada
+errada continua ≤ 0,8 s). ESPERANDO O SIM. Com o sim: levar ao jogo como a coreografia anterior (JOGO/caixas/borra
+apontando para corpo_capivara; passo da raiz → dx da linha do tempo; pulos → vy), ligar capivara 2.0, refazer as 7
+verificações, demo combo + vídeo com botões e ANTES.**
+
 **▶▶ ONDE PARAMOS (2026-12-17, coreografia no jogo): o usuário aprovou a prancha `art/out/arena/combo_prancha.png` e a
 regra nova ("Aprovo, leva pro jogo e grava o vídeo"). FEITO: Cutucão/Batida/Revés/Emenda da capivara em partes usam a
 coreografia encadeada (`combo_capivara.py` → `golpes_arena.py capivara --sem-imagens` e `… rig`); a Emenda escolhe a

@@ -14,20 +14,22 @@ static var eventos: Array = []              # [t, "comeca", num, golpe] · [t, "
 static func linhas(bicho: String) -> Dictionary:
 	if not _linhas.has(bicho):
 		var d: Dictionary = ArenaDados.ler("data/arena_teste/golpes_%s.json" % bicho)
-		if absf(ritmo_atual() - 1.0) > 0.001:
-			d = _estica(d, ritmo_atual())
+		if absf(ritmo_de(bicho) - 1.0) > 0.001:
+			d = _estica(d, ritmo_de(bicho))
 		_linhas[bicho] = d
 	return _linhas[bicho]
 
-# ---- ritmo dos golpes (TESTE 2026-12-17, controller.json → ritmo_golpes; --ritmo=K): a linha do tempo de cada golpe
-# esticada K vezes (1 = como desenhado). Cada tick desenhado vira ~K ticks: o passo (dx, dy) é dividido, o pulinho (vy)
-# fica só no 1º; o atordoar de quem apanha estica junto, para os combos continuarem. O rig mistura as poses no meio.
-static var ritmo := 0.0                     # 0 = o de controller.json
+# ---- ritmo dos golpes (APROVADO 2026-12-17, opção C: golpes 2× mais longos; controller.json → ritmo_golpes): a linha
+# do tempo de cada golpe esticada K vezes (1 = como desenhado na bíblia). Cada tick desenhado vira ~K ticks: o passo
+# (dx, dy) é dividido, o pulinho (vy) fica só no 1º; o atordoar de quem apanha estica junto, para os combos continuarem.
+# O rig mistura as poses desenhadas no meio. Por bicho (por_bicho); --ritmo=K troca todos (teste).
+static var ritmo := 0.0                     # > 0: --ritmo=K vale para todos os bichos
 
-static func ritmo_atual() -> float:
-	if ritmo <= 0.0:
-		ritmo = float(Data.ctrl.get("ritmo_golpes", {}).get("valor", 1.0))
-	return ritmo
+static func ritmo_de(bicho: String) -> float:
+	if ritmo > 0.0:
+		return ritmo
+	var r: Dictionary = Data.ctrl.get("ritmo_golpes", {})
+	return float(r.get("por_bicho", {}).get(bicho, r.get("valor", 1.0)))
 
 static func _estica(d: Dictionary, k: float) -> Dictionary:
 	var o: Dictionary = d.duplicate(true)
@@ -291,7 +293,7 @@ static func _acerta_comum(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto
 	var sem_ctrl := b.preso > 0 or b.semctrl > 0 or b.estado in ["lancado", "preso"]
 	b.seq = b.seq + 1 if sem_ctrl else 1
 	if b.golpe != "" and b.golpe_num().get("botao") == "pesado" and \
-			b.gt <= int(round(float(b.golpe_num().get("prep", 0)) * (ritmo_atual() if b.esp.is_empty() else 1.0))):
+			b.gt <= int(round(float(b.golpe_num().get("prep", 0)) * (ritmo_de(b.bicho) if b.esp.is_empty() else 1.0))):
 		b.texto("INTERROMPIDO!", Color("#c98a00"))
 		registra("%s: %s INTERROMPIDO" % [b.nome_log(), b.golpe_num().get("nome", "")])
 	b.para_golpe()
@@ -307,7 +309,7 @@ static func _acerta_comum(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto
 	b.semctrl = 0
 	var atordoa = g.get("atordoa")
 	if atordoa != null:
-		b.preso = int(pr["preso_depois"]) if prot else int(round(float(atordoa) * (ritmo_atual() if a.esp.is_empty() else 1.0)))
+		b.preso = int(pr["preso_depois"]) if prot else int(round(float(atordoa) * (ritmo_de(a.bicho) if a.esp.is_empty() else 1.0)))
 		b.estado = "preso"
 	else:
 		var sc := minf(float(ca["sem_controle_base"]) + b.dano * float(ca["sem_controle_por"]), float(ca["sem_controle_max"]))
