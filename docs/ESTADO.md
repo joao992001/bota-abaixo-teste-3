@@ -15,7 +15,13 @@ estranho (estrela azul no impacto, linhas fracas, retângulo azul na Roda), sem 
 começa onde o anterior terminou — leve 1 de cima para baixo; leve 2 puxa de baixo para o lado e bate de lado; leve 3 vira
 o braço e bate de cima para baixo; o pesado sai de onde a marreta parou (já no alto = só puxa e bate); combinações
 (1, 1→2, 1→2→3, pesado, pesado depois de cada leve). Proposta enviada: prancha dessas sequências primeiro (tempos dos
-golpes mantidos), rastro novo no caminho da ponta da marreta + balão no impacto no lugar do azul. ESPERANDO o "sim".
+golpes mantidos), rastro novo no caminho da ponta da marreta + balão no impacto no lugar do azul. O usuário disse "Sim,
+pode seguir com a prancha": FEITA e enviada — `art/out/arena/combo_prancha.png`, gerada por
+`art/src/personagens/combo_capivara.py` (uma pose por tick de leve1/leve2/leve3 e do pesado saindo de cada leve;
+`no_chao` e `confere` garantem marreta fora do chão e mãos no cabo; `lua()` = a cabeça da marreta borrada no caminho,
+por cima do corpo). ESPERANDO o "sim" da prancha e da mudança de regra (pesado emenda depois de QUALQUER leve; hoje só
+depois do leve 2). Com o sim: levar as poses para o jogo (tabela por tick como `capivara_golpes_rig.json`, Emenda
+escolhida pelo golpe anterior, rastro novo em `capivara_rig.gd`, balão no acerto) e gravar o vídeo com botões + ANTES.
 A ação 6 (apanhar) está PAUSADA: só a cena `--arena-demo=apanha` foi salva (roteiro afinado: Cutucão→Batida→Revés,
 Rasteira, Gancho, Meteoro com quique, Marretada até o andaime; `LOG_GOLPES=1` e `LOG_CADA=N` com `--arena-demo-log`
 imprimem os acertos e as posições).**
