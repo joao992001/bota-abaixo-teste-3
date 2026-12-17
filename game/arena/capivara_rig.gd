@@ -16,6 +16,7 @@ static var _pc := {}
 static var _gk := {}                # pose de cada tick de cada golpe (capivara_golpes_rig.json, da coreografia aprovada)
 static var _fk := {}                # o 1º desenho da esquiva depois de uma finta (capivara_golpes_rig.json › finta)
 static var _ek := {}                # pose de cada tick de cada esquiva (capivara_esquiva_rig.json, esquiva_arena.py)
+static var _kk := {}                # o KIT por tick (capivara_golpes_rig.json › kit: trilha → poses)
 static var _ak := {}                # chaves de apanhar e voar (capivara_apanha_rig.json, apanha_capivara.py)
 static var folha := ""             # --folha=arquivo: uma linha JSON por tick com a posição de cada parte
 static var _arq: FileAccess
@@ -95,6 +96,8 @@ var _esc := Vector2.ONE             # escala do corpo inteiro (amassa / estica),
 var _estrelas := false
 var _tum_t := -99
 var _tick_vis := 0
+var _sub := INF                     # kit: Tchibum nadando = y do centro da cabeça (só ela, cortada na água); INF = não
+var _gig := 1.0                     # kit: Marretão = quanto a cabeça da marreta inchou
 
 static func cfg() -> Dictionary:
 	if _cfg.is_empty():
@@ -103,6 +106,7 @@ static func cfg() -> Dictionary:
 		var gr: Dictionary = ArenaDados.ler("data/arena_teste/capivara_golpes_rig.json")
 		_gk = gr.get("golpes", {})
 		_fk = gr.get("finta", {})
+		_kk = gr.get("kit", {})
 		_ek = ArenaDados.ler("data/arena_teste/capivara_esquiva_rig.json").get("esquiva", {})
 		_ak = ArenaDados.ler("data/arena_teste/capivara_apanha_rig.json").get("apanha", {})
 	return _cfg
@@ -273,6 +277,8 @@ func atualiza(f: ArenaLutador) -> void:
 	_spin_c_on = false
 	_sombra = false
 	_vento = 0.0
+	_sub = INF
+	_gig = 1.0
 	if not ks.is_empty():
 		# golpe desenhado tick a tick (coreografia aprovada): cada tick tem a sua pose; a marreta fica exata nos ticks
 		# que viram caixa de acerto (o do contato e o anterior), o resto chega por uma mola dura (partes atrasam)
@@ -316,6 +322,26 @@ func atualiza(f: ArenaLutador) -> void:
 		_spin_c = Vector2(float(kk["spin_c"][0]), float(kk["spin_c"][1]))
 		_spin_c_on = true
 		scale.x *= float(kk["flip"])
+	elif g != "" and not f.esp.is_empty() and _kk.has(f.kit_trilha):
+		# o KIT (kit_anim.py, vídeo kit_capivara.mp4 aprovado; no jogo em 2026-12-17): a pose de cada tick da trilha
+		# que o lutador mostra (bicho_capivara.gd › mostra), exata; giro, corpo virado e pulinho (air) do desenho
+		var lt: Array = _kk[f.kit_trilha]
+		var kk: Dictionary = lt[clampi(f.kit_i, 0, lt.size() - 1)]
+		a = _pose_tick(kk)
+		m = molas["tick"]
+		exato = true
+		_pose_nome = "%s_%d" % [f.kit_trilha, clampi(f.kit_i, 0, lt.size() - 1)]
+		var air := float(a.get("_air", 0.0))
+		if air != 0.0:
+			for ch in ["dy", "b_y", "f_y", "ty", "hy"]:
+				a[ch] = float(a[ch]) + air
+		spin_alvo = float(kk["spin"])
+		giro_fixo = true
+		_spin_c = Vector2(float(kk["spin_c"][0]), float(kk["spin_c"][1]))
+		_spin_c_on = true
+		scale.x *= float(kk["flip"])
+		_sub = float(kk.get("sub", INF))           # Tchibum nadando: só a cabeça fora d'água, boiando
+		_gig = float(kk.get("gig", 1.0))           # Marretão: a cabeça da marreta inchada
 	elif g != "":
 		var botao := String(f.golpes.get(g, {}).get("botao", "leve"))
 		var par: Array = c["golpes"].get(g, c["por_botao"].get(botao, c["por_botao"]["leve"]))
@@ -1412,7 +1438,12 @@ func _monta() -> Dictionary:
 	var neck: Vector2 = T.call([float(nq[0]) + float(p["pe_x"]), float(nq[1]) + float(p["pe_y"])])
 	var hang := lean + deg_to_rad(bend + float(p["head"]))
 	var hc := neck + Vector2(float(rig["head_c"][0]), float(rig["head_c"][1])).rotated(hang)
+	if _sub != INF:                                        # Tchibum nadando: a cabeça boia na água (kit_anim.corpo_kit)
+		hc = Vector2(0.0, _sub)
+		hang = deg_to_rad(-4.0)
 	o["cabeca"] = [hc, hang]
+	o["sub"] = _sub
+	o["gig"] = _gig
 	# capacete (gira e escorrega sobre o alto da cabeça) e orelhas (saem dos furos do capacete)
 	var gc: Array = _pc["giro_chapeu"]
 	var piv := Vector2(float(gc[1]), float(gc[2]))
@@ -1440,6 +1471,19 @@ func _peca(nome: String, pos: Vector2, ang: float, esc := Vector2.ONE) -> void:
 	var org: Array = _pc["origem"][nome]
 	_tela.draw_set_transform(pos, ang, esc / e)
 	_tela.draw_texture(_tex(nome), Vector2(float(org[0]), float(org[1])) * e)
+	_tela.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## Peça cortada na linha da água (y_agua, no corpo): só as linhas da imagem acima dela (a cabeça quase não gira).
+func _peca_corte(nome: String, pos: Vector2, ang: float, y_agua: float) -> void:
+	var e := float(_pc["escala"])
+	var org: Array = _pc["origem"][nome]
+	var tex := _tex(nome)
+	var h := clampf((y_agua - pos.y - float(org[1])) * e, 0.0, float(tex.get_height()))
+	if h <= 0.0:
+		return
+	_tela.draw_set_transform(pos, ang, Vector2.ONE / e)
+	_tela.draw_texture_rect_region(tex, Rect2(Vector2(float(org[0]), float(org[1])) * e, Vector2(tex.get_width(), h)),
+		Rect2(0.0, 0.0, tex.get_width(), h))
 	_tela.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## Membro em curva (capivara.py: tube_pts), em pedaços convexos: volume de papel = sombra inteira e, por cima, o tom
@@ -1510,7 +1554,19 @@ func _pinta(o: Dictionary, fl: Dictionary, tr: String) -> void:
 	var cfs := Color(String(pelo["f_sombra"]))
 	var cb := Color(String(pelo["b"]))
 	var cbs := Color(String(pelo["b_sombra"]))
-	var marreta := func() -> void: _peca("marreta", o["G"], o["A"], Vector2(float(o.get("tsx", 1.0)), 1.0))
+	var marreta := func() -> void:
+		_peca("marreta", o["G"], o["A"], Vector2(float(o.get("tsx", 1.0)), 1.0))
+		var sg := float(o.get("gig", 1.0))
+		if sg > 1.01:                                  # Marretão: a cabeça incha para fora das mãos (cabo igual)
+			var cab: Vector2 = o["G"] + Vector2((27.0 + 10.4 * sg) * float(o.get("tsx", 1.0)), 0.0).rotated(o["A"])
+			_peca("marreta_cab", cab, o["A"], Vector2(sg * float(o.get("tsx", 1.0)), sg))
+	if float(o.get("sub", INF)) != INF:                # Tchibum nadando: só a cabeça, o capacete e as orelhas
+		var hs: Array = o["cabeca"]
+		_peca_corte("cabeca_" + String(fl["face"]), hs[0], hs[1], -0.8)
+		_peca("capacete", o["capacete"][0], o["capacete"][1])
+		_peca("orelha_b", o["orelha_b"][0], o["orelha_b"][1])
+		_peca("orelha_f", o["orelha_f"][0], o["orelha_f"][1])
+		return
 	var mao := func(lado: String) -> void:
 		var br: Array = o["braco_" + lado]
 		_peca("luva_" + lado, br[2], (br[2] - br[1]).angle())

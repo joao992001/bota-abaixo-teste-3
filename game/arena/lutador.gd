@@ -116,6 +116,8 @@ var _mapa: ArenaMapa
 var _bola := {}             # desenho de bola girando (tatu): {giro, sx, sy}
 var _uid := 0
 var _gq := ""               # quadro do golpe neste tick
+var kit_trilha := ""        # trilha do kit mostrada neste tick (mostra) e o índice nela
+var kit_i := 0
 var _gl: Array = []         # linha do tempo em uso
 
 ## Quanto do especial ▼/►/▲ já recarregou (0..1), para o placar: recarga do kit do bicho (regras_golpe.esp).
@@ -890,6 +892,8 @@ func fisica(g_mult := 1.0, vmax := -1.0) -> void:
 func mostra(trilha: String, i: int) -> void:
 	var tr: Array = ArenaGolpes.linhas(bicho)["trilhas"][trilha]
 	_gq = tr[clampi(i, 0, tr.size() - 1)]
+	kit_trilha = trilha                 # a capivara em partes desenha a pose deste tick da trilha (kit)
+	kit_i = i
 	_bola = {}
 
 func mostra_bola(giro_b: float, sx := 1.0, sy := 1.0) -> void:

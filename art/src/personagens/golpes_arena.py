@@ -174,28 +174,10 @@ def capivara():
         poses.setdefault(q, p)
         return q
 
+    for nome_t, lst in kit_poses().items():
+        trilhas[nome_t] = [nome_pose(p) for p in lst]
     E_ = KA.ESP
-    trilhas["tch_prep"] = [nome_pose(KA.chaves(KA.TCH_PREP, t)) for t in range(E_["tchibum"]["prep"])]
-    trilhas["tch_sub"] = [nome_pose(dict(KA.GUARDA, _sub=True, _u=u, face="normal")) for u in range(E_["tchibum"]["max"])]
-    trilhas["tch_est"] = [nome_pose(KA.chaves(KA.TCH_EST, u)) for u in range(E_["tchibum"]["ativo"])]
-    trilhas["tch_volta"] = [nome_pose(KA.chaves(KA.TCH_VOLTA, u)) for u in range(E_["tchibum"]["volta"])]
-    trilhas["red_prep"] = [nome_pose(KA.chaves(KA.RED_PREP, t)) for t in range(E_["redemoinho"]["prep"])]
-    trilhas["red_gira"] = [nome_pose(KA.pose_gira(u)) for u in range(8)]
-    trilhas["red_volta"] = [nome_pose(KA.chaves(KA.RED_VOLTA, u)) for u in range(E_["redemoinho"]["volta"])]
-    trilhas["gei_prep"] = [nome_pose(KA.chaves(KA.GEI_PREP, t)) for t in range(E_["geiser"]["prep"])]
-    trilhas["gei_sobe"] = [nome_pose(KA.chaves(KA.GEI_SOBE, u)) for u in range(E_["geiser"]["sobe"])]
     M_ = E_["marretao"]
-    trilhas["mar_prep"] = [nome_pose(dict(KA.chaves(KA.MAR_PREP, t), _gig=KA.escala_marreta(t))) for t in range(M_["prep"])]
-    trilhas["mar_ativo"] = [nome_pose(dict(KA.chaves(KA.MAR_ATIVO, u), _gig=M_["escala"])) for u in range(M_["ativo"])]
-    lst = []
-    for u in range(M_["volta"]):
-        p = KA.chaves(KA.MAR_VOLTA, u)
-        sg = KA.desincha(u)
-        p["_gig"] = sg
-        if u < 20:                                    # a cabeça gigante fica no chão enquanto desincha
-            p["tool"] = (20, -(16.3 * sg + 1), 4 + (46 * (u - 10) / 10 if u >= 10 else 0))
-        lst.append(nome_pose(p))
-    trilhas["mar_volta"] = lst
     for k, v in KA.GOLPE.items():
         base = E_.get(k, E_["redemoinho"])
         num[k] = dict({c: v.get(c) for c in NUMEROS}, tipo="kit", prep=base.get("prep", 0), ativo=base.get("ativo", 0),
@@ -533,6 +515,35 @@ def _v2(q, d=(0, 0)):
     return [_r(q[0], 1), _r(q[1], 1)]
 
 
+
+def kit_poses():
+    """As poses de cada tick de cada trilha do KIT (kit_anim.py), as mesmas dos quadros e da capivara em partes."""
+    import kit_anim as KA
+    E_ = KA.ESP
+    t = {}
+    t["tch_prep"] = [KA.chaves(KA.TCH_PREP, i) for i in range(E_["tchibum"]["prep"])]
+    t["tch_sub"] = [dict(KA.GUARDA, _sub=True, _u=u, face="normal") for u in range(E_["tchibum"]["max"])]
+    t["tch_est"] = [KA.chaves(KA.TCH_EST, u) for u in range(E_["tchibum"]["ativo"])]
+    t["tch_volta"] = [KA.chaves(KA.TCH_VOLTA, u) for u in range(E_["tchibum"]["volta"])]
+    t["red_prep"] = [KA.chaves(KA.RED_PREP, i) for i in range(E_["redemoinho"]["prep"])]
+    t["red_gira"] = [KA.pose_gira(u) for u in range(8)]
+    t["red_volta"] = [KA.chaves(KA.RED_VOLTA, u) for u in range(E_["redemoinho"]["volta"])]
+    t["gei_prep"] = [KA.chaves(KA.GEI_PREP, i) for i in range(E_["geiser"]["prep"])]
+    t["gei_sobe"] = [KA.chaves(KA.GEI_SOBE, u) for u in range(E_["geiser"]["sobe"])]
+    M_ = E_["marretao"]
+    t["mar_prep"] = [dict(KA.chaves(KA.MAR_PREP, i), _gig=KA.escala_marreta(i)) for i in range(M_["prep"])]
+    t["mar_ativo"] = [dict(KA.chaves(KA.MAR_ATIVO, u), _gig=M_["escala"]) for u in range(M_["ativo"])]
+    lst = []
+    for u in range(M_["volta"]):
+        p = KA.chaves(KA.MAR_VOLTA, u)
+        sg = KA.desincha(u)
+        p["_gig"] = sg
+        if u < 20:                                    # a cabeça gigante fica no chão enquanto desincha
+            p["tool"] = (20, -(16.3 * sg + 1), 4 + (46 * (u - 10) / 10 if u >= 10 else 0))
+        lst.append(p)
+    t["mar_volta"] = lst
+    return t
+
 def pose_rig(q):
     """Uma pose do formato da coreografia (Q, curva...) nos números da capivara em partes (capivara_rig.gd
     _pose_tick). Também usada por apanha_capivara.py."""
@@ -667,6 +678,23 @@ def rig():
                 q["fx"] = e0["fx"]
             lst.append(q)
         finta["marretada"][tipo] = lst
+    # o KIT (kit_anim.py, aprovado no vídeo kit_capivara.mp4; levado para o jogo em 2026-12-17): a pose de cada tick de
+    # cada trilha (lutador.mostra); sub = só a cabeça fora d'água (Tchibum, u = tick nadando); gig = a cabeça da
+    # marreta inchada (Marretão)
+    import math as _m
+    kit = {}
+    for nome_t, lst in kit_poses().items():
+        kl = []
+        for q in lst:
+            k = tick({c: v for c, v in q.items() if not c.startswith("_")})
+            if q.get("_sub"):
+                u = q.get("_u", 0)
+                k["sub"] = round(1.2 * _m.sin(u * 0.55) - 2.0, 2)               # kit_anim.corpo_kit: a cabeça boia
+                k["ear"] = round(-14 + 6 * _m.sin(u * 0.4), 1)
+            if q.get("_gig") and q["_gig"] > 1.01:
+                k["gig"] = round(q["_gig"], 3)
+            kl.append(k)
+        kit[nome_t] = kl
     caminho = os.path.join(DADOS, "capivara_golpes_rig.json")
     with open(caminho, "w", encoding="utf-8") as fh:
         json.dump({"nota": "Gerado por art/src/personagens/golpes_arena.py rig (não editar à mão): a pose de cada tick "
@@ -675,8 +703,8 @@ def rig():
                            "em perspectiva; flip = corpo virado no giro; spin/spin_c = giro do corpo. presa = a "
                            "marreta presa no chão (racha). finta = o 1º desenho da esquiva que cancela o golpe no "
                            "preparo, por tipo de esquiva e tick do preparo em que ela estava.",
-                   "golpes": out, "finta": finta}, fh, ensure_ascii=False, separators=(",", ":"))
-    print("ok:", caminho, {k: len(v) for k, v in out.items()})
+                   "golpes": out, "finta": finta, "kit": kit}, fh, ensure_ascii=False, separators=(",", ":"))
+    print("ok:", caminho, {k: len(v) for k, v in out.items()}, "kit:", {k: len(v) for k, v in kit.items()})
 
 
 if __name__ == "__main__":

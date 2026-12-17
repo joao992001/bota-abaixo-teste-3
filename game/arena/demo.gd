@@ -239,6 +239,22 @@ const PILAO := {
 	],
 }
 
+## Demonstração do KIT da capivara (2026-12-17, o desenho do vídeo kit_capivara.mp4): -- --arena-demo=kit.
+## ▼ Tchibum (mergulha, nada por baixo do P2, solta o botão: estoura), ► Redemoinho, ▲ Gêiser e ★ Marretão (SUPER).
+const KIT := {
+	"dur": 620,
+	"perto": true, "zoom_fixo": 2.0,
+	"lutadores": [{"bicho": "capivara", "x": -450.0, "face": 1, "dano": 0.0, "barra": 1.0},
+		{"bicho": "capivara", "x": -250.0, "face": -1, "dano": 20.0}],
+	"roteiro": [
+		[	[40, 41, {"especial": true, "y": 1}], [41, 84, {"especial_seg": true}], [84, 85, {"especial_seg": false}],
+			[150, 165, {"x": -1}], [180, 183, {"x": 1}], [200, 201, {"especial": true}],
+			[270, 288, {"x": 1}], [320, 321, {"especial": true, "y": -1}],
+			[440, 441, {"leve": true, "pesado": true}]],
+		[],
+	],
+}
+
 ## Coreografia encadeada (aprovada em 2026-12-17): -- --arena-demo=combo. A capivara no meio faz 1 → P no boneco da
 ## esquerda, vira e faz 1 → 2 → P no da direita; depois volta e faz 1 → 2 → 3 → P no terceiro (à esquerda). Corpo
 ## inteiro + ritmo 2× (2026-12-17): os botões de cada combo se afastam pelas "ancoras". Só o P1 grava a folha.

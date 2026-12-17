@@ -1,5 +1,5 @@
 {
- "nota": "Gerado por art/src/personagens/capivara_partes.py. origem = canto de cima à esquerda da imagem em px de jogo, a partir da origem da peça (tronco e tronco_<i>: quadril; cabeça e capacete: centro da cabeça; orelha: furo do capacete; marreta: pegada da frente; luva: punho; bota: tornozelo). tronco_<i> = tronco dobrado curvas[i] graus (capivara.curva_fn, giro sobre curva_piv). Orelhas: [x, y, ângulo, de trás] no capacete, que gira giro_chapeu = [graus, x, y] na cabeça. Imagens em 'escala'×. Medidas do esqueleto e pelo: capivara.py.",
+ "nota": "Gerado por art/src/personagens/capivara_partes.py. origem = canto de cima à esquerda da imagem em px de jogo, a partir da origem da peça (tronco e tronco_<i>: quadril; cabeça e capacete: centro da cabeça; orelha: furo do capacete; marreta: pegada da frente; marreta_cab: meio da cabeça da marreta; luva: punho; bota: tornozelo). tronco_<i> = tronco dobrado curvas[i] graus (capivara.curva_fn, giro sobre curva_piv). Orelhas: [x, y, ângulo, de trás] no capacete, que gira giro_chapeu = [graus, x, y] na cabeça. Imagens em 'escala'×. Medidas do esqueleto e pelo: capivara.py.",
  "escala": 3,
  "origem": {
   "tronco": [
@@ -141,6 +141,10 @@
   "cabeca_tonto": [
    -20.33,
    -20.0
+  ],
+  "marreta_cab": [
+   -11.0,
+   -17.0
   ]
  },
  "caras": [

@@ -703,6 +703,27 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 		String(lp[vai]["hb"][0][4]) == "pilao_onda" and ((lp[vai - 1].get("hb", []) as Array).is_empty() or \
 		String(lp[vai - 1]["hb"][0][4]) != "pilao_onda") and int(pz.get("ate", -1)) >= vai
 	ok(onda_ok, "Ação 12: Pilão no ritmo — pousou vai para o 1º tick da onda", "pousa %s · %d ticks" % [str(pz), lp.size()])
+	# Ação 13 (2026-12-17): o kit (Tchibum, Redemoinho, Gêiser, Marretão) com o desenho do vídeo do kit (kit_anim.py),
+	# um desenho por tick de cada trilha; no Tchibum só a cabeça fora d'água; no Marretão a marreta cresce
+	var kit_rig: Dictionary = ArenaDados.ler("data/arena_teste/capivara_golpes_rig.json").get("kit", {})
+	var trilhas_k: Dictionary = ArenaDados.ler("data/arena_teste/golpes_capivara.json")["trilhas"]
+	var kit_ruim := []
+	for tn in trilhas_k:
+		if not kit_rig.has(tn) or (kit_rig[tn] as Array).size() != (trilhas_k[tn] as Array).size():
+			kit_ruim.append(tn)
+	var sub_ok := kit_rig.has("tch_sub") and (kit_rig["tch_sub"] as Array).all(func(k): return k.has("sub"))
+	var gig_max := 1.0
+	for k in kit_rig.get("mar_prep", []):
+		gig_max = maxf(gig_max, float(k.get("gig", 1.0)))
+	a.renasce(Vector2(x0, -2))
+	_roda(arena, 12, [{}])
+	_roda(arena, 1, [{"especial": true, "y": 1, "especial_seg": true}])
+	_roda(arena, 20, [{"especial_seg": true}])
+	var trilha_jogo := a.kit_trilha
+	_roda(arena, 200, [{}], func(): return a.livre_total())
+	ok(kit_ruim.is_empty() and sub_ok and gig_max > 2.0 and trilha_jogo == "tch_sub",
+		"Ação 13: kit da capivara por tick (as 12 trilhas do vídeo do kit); Tchibum só com a cabeça fora d'água; marreta do Marretão cresce",
+		"trilhas erradas %s · cabeça na água %s · marreta ×%.1f · no jogo, 20 t depois de mergulhar: %s" % [str(kit_ruim), sub_ok, gig_max, trilha_jogo])
 	# D7: pulo comum pousa sem trava e pula de novo no tick do pouso; golpe aéreo acaba ao pousar com trava curta
 	for id in ids:
 		a.configura(id, 0, arena.ctrl)

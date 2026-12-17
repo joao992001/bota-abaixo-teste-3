@@ -55,7 +55,17 @@ def pecas(col):
     for e in CARAS_FIM:                               # tonto (apanhar, 2026-12-17): olho em espiral
         out["cabeca_" + e] = C.head_svg(col, e, 0.0, 0.0, (1.2, 0.3))
     C.ESTILO["chapeu"] = chapeu
-    return out
+    out["marreta_cab"] = cabeca_marreta(col)          # kit (Marretão): só a cabeça da marreta, para inchar sem o cabo
+    return out                                        # (peças novas sempre no fim: o giz das outras não muda)
+
+
+def cabeca_marreta(col):
+    """Só a cabeça da marreta do design C (origem: o meio da cabeça; deitada como na marreta, +x = para fora)."""
+    import capivara as C
+    m = C.tool_svg(col)
+    ini = '<g transform="translate(37.5,0) rotate(90)">'
+    assert ini in m, "a marreta mudou: ache a cabeça de novo"
+    return '<g transform="rotate(90)">' + m[m.index(ini) + len(ini):]
 
 
 def main():
@@ -92,7 +102,7 @@ def main():
     man = {
         "nota": "Gerado por art/src/personagens/capivara_partes.py. origem = canto de cima à esquerda da imagem em px "
                 "de jogo, a partir da origem da peça (tronco e tronco_<i>: quadril; cabeça e capacete: centro da cabeça; "
-                "orelha: furo do capacete; marreta: pegada da frente; luva: punho; bota: tornozelo). tronco_<i> = tronco "
+                "orelha: furo do capacete; marreta: pegada da frente; marreta_cab: meio da cabeça da marreta; luva: punho; bota: tornozelo). tronco_<i> = tronco "
                 "dobrado curvas[i] graus (capivara.curva_fn, giro sobre curva_piv). Orelhas: [x, y, ângulo, de trás] no "
                 "capacete, que gira giro_chapeu = [graus, x, y] na cabeça. Imagens em 'escala'×. Medidas do esqueleto e pelo: capivara.py.",
         "escala": ESC, "origem": origem, "caras": CARAS + CARAS_FIM,

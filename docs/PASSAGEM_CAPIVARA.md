@@ -13,8 +13,9 @@ Este arquivo é o "como fazemos". Leia inteiro antes de mexer. Depois: o "▶ Re
    - ~~Pilão (pesado no ar)~~ — **no jogo (ação 12, 2026-12-17)**: o desenho do piloto (`coreografia.py`), que já
      existia; só foi ligado (`por_tick`) — **antes de desenhar um golpe, confira se ele já existe no piloto
      (`coreografia.py`) ou no vídeo do kit (`kit_anim.py` → `kit_capivara.mp4`)**;
-   - o kit: Tchibum (especial ▼), Gêiser (especial ▲), Redemoinho (especial);
-   - o SUPER (Marretão).
+   - ~~o kit: Tchibum (especial ▼), Gêiser (especial ▲), Redemoinho (especial)~~ e ~~o SUPER (Marretão)~~ — **no jogo
+     (ação 13, 2026-12-17)**: o desenho do vídeo do kit (`kit_anim.py`), sem prancha nova: `golpes_arena.py rig › kit`
+     (um desenho por tick de cada trilha; `sub` = só a cabeça fora d'água; `gig` = marreta gigante, peça `marreta_cab`).
 
    Já prontos e aprovados: parado, corrida, pulo, esquiva, Cutucão → Batida → Revés, Roda, Emenda, apanhar e voar,
    Marretada com finta.
@@ -150,5 +151,5 @@ git push origin claude/brave-planck-brqeyk && git push origin claude/brave-planc
 > Continue o Bota-Abaixo no ramo `claude/brave-planck-brqeyk` (espelho `claude/dreamy-franklin-lu4is0`). Leia
 > `docs/PASSAGEM_CAPIVARA.md` inteiro, depois o "▶ Retomar aqui" do `docs/ESTADO.md`. Objetivo: terminar a animação e
 > o movimento da capivara no MESMO processo das 7 ações já aprovadas (prancha de chaves → meu "sim" → jogo → vídeo
-> com botões e ANTES), um golpe por vez, começando pelo kit (Gancho, Rasteira, Aríete, Meteoro e Pilão já estão prontos; o kit já está animado no vídeo `kit_capivara.mp4`). Depois, um executável só com capivaras (4 lutando)
+> com botões e ANTES), um golpe por vez. Todos os golpes, o kit e o SUPER já estão no jogo (ações 8–13); o próximo passo é o executável só com capivaras (4 lutando)
 > para eu jogar. Fale comigo em português simples, relatórios curtos, uma pergunta no fim.
