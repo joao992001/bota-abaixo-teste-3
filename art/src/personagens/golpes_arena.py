@@ -596,6 +596,20 @@ def rig():
             for t in range(MC.TONTA[0], MC.TONTA[1] + 1):
                 lst[t]["estrelas"] = True
         out[nome] = lst
+    # ação 10 (2026-12-17): o Aríete (ariete_capivara.py); vento = a meia-lua de giz na frente da marreta; sombra = os
+    # dois pés no ar (quica); fx = poeira nos pés (só no chão)
+    import ariete_capivara as AR
+    lst = []
+    for t, q in enumerate(AR.poses()):
+        k = tick(q)
+        if t in AR.VENTO:
+            k["vento"] = True
+        if t in AR.QUICA:
+            k["sombra"] = True
+        if AR.fx(t, q):
+            k["fx"] = AR.fx(t, q)
+        lst.append(k)
+    out["ariete"] = lst
     # a finta (ESQUIVA no preparo): o 1º desenho da esquiva sai misturado com a pose em que ela estava
     finta = {"marretada": {}}
     pr = MC.preparo()

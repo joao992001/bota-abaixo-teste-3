@@ -270,6 +270,8 @@ func atualiza(f: ArenaLutador) -> void:
 	var ap_esc := Vector2.ONE
 	_estrelas = false
 	_spin_c_on = false
+	_sombra = false
+	_vento = 0.0
 	if not ks.is_empty():
 		# golpe desenhado tick a tick (coreografia aprovada): cada tick tem a sua pose; a marreta fica exata nos ticks
 		# que viram caixa de acerto (o do contato e o anterior), o resto chega por uma mola dura (partes atrasam)
@@ -298,6 +300,14 @@ func atualiza(f: ArenaLutador) -> void:
 		presa = bool(kk.get("presa", false))
 		_estrelas = bool(kk.get("estrelas", false))
 		reto = bool(kk.get("reto", false))
+		# ação 10 (Aríete): sombra no chão quando os dois pés estão no ar; meia-lua de giz na frente da marreta do
+		# tamanho da velocidade (o passo do desenho); poeira nos pés quando o desenho troca (só no chão)
+		_sombra = bool(kk.get("sombra", false))
+		if bool(kk.get("vento", false)) and f.fase_atual() == "ativo" and ge < gl.size():
+			_vento = absf(float(gl[ge].get("dx", 0.0))) * ArenaGolpes.ritmo_de("capivara", g)
+		if kk.has("fx") and _pose_nome != _ultima and f.no_chao:
+			for e in kk["fx"]:
+				_solta_fx(f, e)
 		m = molas["tick"]
 		if absf(float(kk["spin"])) > 0.01:
 			spin_alvo = float(kk["spin"])
@@ -704,6 +714,8 @@ var _agora_t := 0
 ## Ação 7: a marreta presa no chão (Marretada errada) racha o chão em volta da cabeça dela; a racha fica no mundo
 ## e some aos poucos depois que a marreta sai (capivara_rig.json › racha).
 var _racha := {}
+var _sombra := false                   # ação 10: os dois pés no ar (Aríete quicando): sombra no chão
+var _vento := 0.0                      # ação 10: velocidade do Aríete (px por desenho); 0 = sem meia-lua
 
 func _racha_tick(f: ArenaLutador, presa: bool) -> void:
 	if presa:
@@ -732,6 +744,37 @@ func _desenha_racha() -> void:
 	for t in rc["torroes"]:                            # [dx, raio]
 		var rr := float(t[1])
 		_fundo.draw_circle(_fundo.to_local(hp + Vector2(float(t[0]) * k, -rr * k * 0.6)), rr, Color(rc["terra"], a))
+
+## Ação 10 (Aríete): sombra no chão quando quica; "cortar o vento": meia-lua de giz na frente da cabeça da
+## marreta, do tamanho da velocidade (capivara_rig.json › vento).
+func _desenha_vento() -> void:
+	var vc: Dictionary = cfg().get("vento", {})
+	if vc.is_empty() or p.is_empty():
+		return
+	if _sombra:
+		var sx := float(p.get("dx", 0.0))
+		_fundo.draw_set_transform(Vector2(sx, 1.0), 0.0, Vector2(1.0, float(vc["sombra_achata"])))
+		_fundo.draw_circle(Vector2.ZERO, float(vc["sombra_raio"]), Color(INK, float(vc["sombra_op"])))
+		_fundo.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if _vento <= 0.0:
+		return
+	var c := _ponta() + Vector2(float(vc["afasta"]), 0.0)
+	var r := float(vc["raio"]) + float(vc["por_px"]) * _vento
+	var w := float(vc["grossura"]) * r
+	var ab := deg_to_rad(float(vc["abre"]))
+	var pts := PackedVector2Array()
+	var n := 14
+	for i in n + 1:                                    # borda de fora
+		var a := -ab + 2.0 * ab * float(i) / float(n)
+		pts.append(c + Vector2(cos(a), sin(a)) * r)
+	for i in range(n, -1, -1):                         # borda de dentro: o mesmo arco, recuado (fina nas pontas)
+		var a := -ab + 2.0 * ab * float(i) / float(n)
+		pts.append(c - Vector2(w, 0.0) + Vector2(cos(a), sin(a)) * r)
+	var sb := PackedVector2Array()
+	for q in pts:
+		sb.append(q + Vector2(1.2, 1.4))
+	_fundo.draw_colored_polygon(sb, Color(INK, float(vc["sombra"])))
+	_fundo.draw_colored_polygon(pts, Color(String(vc["cor"]), float(vc["op"])))
 
 ## A cabeça da marreta (centro, eixo do cabo e meio-tamanhos) no ponto u entre duas amostras, no mundo.
 func _cabeca(q0: Dictionary, q1: Dictionary, u: float, sc: float) -> Array:
@@ -1522,6 +1565,7 @@ static func _suave(pts: PackedVector2Array) -> PackedVector2Array:
 
 func _desenha_rastro() -> void:
 	_desenha_racha()
+	_desenha_vento()
 	_desenha_rastro_golpe()
 	for r in _riscos:                               # riscos de velocidade da esquiva (giz creme, parados no mundo)
 		var a := 1.0 - float(r[2]) / RISCO_VIDA

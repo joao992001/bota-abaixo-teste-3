@@ -165,6 +165,22 @@ const MARRETADA := {
 	],
 }
 
+## Demonstração do Aríete (processo do movimento, ação 10): -- --arena-demo=ariete. Corre e aperta o leve: o Aríete
+## acerta o P2 (PUF!); vira, corre e faz o Aríete no vazio (corre quicando, freia, a cabeça passa); de novo para a
+## direita. Ritmo 2×: cada desenho dura 2 ticks.
+const ARIETE := {
+	"dur": 400,
+	"perto": true, "zoom_fixo": 2.2,
+	"lutadores": [{"bicho": "capivara", "x": 120.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": 470.0, "face": -1, "dano": 30.0}],
+	"roteiro": [
+		[	[40, 66, {"x": 1}], [66, 67, {"leve": true}],
+			[150, 186, {"x": -1}], [186, 187, {"leve": true}],
+			[270, 300, {"x": 1}], [300, 301, {"leve": true}]],
+		[],
+	],
+}
+
 ## Coreografia encadeada (aprovada em 2026-12-17): -- --arena-demo=combo. A capivara no meio faz 1 → P no boneco da
 ## esquerda, vira e faz 1 → 2 → P no da direita; depois volta e faz 1 → 2 → 3 → P no terceiro (à esquerda). Corpo
 ## inteiro + ritmo 2× (2026-12-17): os botões de cada combo se afastam pelas "ancoras". Só o P1 grava a folha.

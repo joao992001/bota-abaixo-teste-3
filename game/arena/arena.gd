@@ -73,7 +73,8 @@ func _ready() -> void:
 		"--arena-demo=parado": ArenaDemo.PARADO, "--arena-demo=corrida": ArenaDemo.CORRIDA,
 		"--arena-demo=pulo": ArenaDemo.PULO, "--arena-demo=esquiva": ArenaDemo.ESQUIVA,
 		"--arena-demo=leves": ArenaDemo.LEVES, "--arena-demo=apanha": ArenaDemo.APANHA,
-		"--arena-demo=combo": ArenaDemo.COMBO, "--arena-demo=marretada": ArenaDemo.MARRETADA}
+		"--arena-demo=combo": ArenaDemo.COMBO, "--arena-demo=marretada": ArenaDemo.MARRETADA,
+		"--arena-demo=ariete": ArenaDemo.ARIETE}
 	for k in cenas_demo:
 		if k in OS.get_cmdline_user_args():
 			demo_cena = cenas_demo[k]

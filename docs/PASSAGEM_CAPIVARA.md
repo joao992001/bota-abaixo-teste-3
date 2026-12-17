@@ -8,7 +8,7 @@ Este arquivo é o "como fazemos". Leia inteiro antes de mexer. Depois: o "▶ Re
    desenho por tick no jogo), nesta ordem sugerida:
    - Gancho (leve ▲);
    - Rasteira (leve ▼);
-   - Aríete (leve correndo);
+   - ~~Aríete (leve correndo)~~ — **feito (ação 10, 2026-12-17)**: `ariete_capivara.py`;
    - Meteoro (leve ▼ no ar);
    - Pilão (pesado no ar);
    - o kit: Tchibum (especial ▼), Gêiser (especial ▲), Redemoinho (especial);
@@ -86,6 +86,9 @@ git push origin claude/brave-planck-brqeyk && git push origin claude/brave-planc
 ```
 
 ## 3. Armadilhas que já aconteceram (não repetir)
+- **Trabalho perdido (2026-12-17):** um chat paralelo fez Gancho e Rasteira (ações 8 e 9) e a prancha do Aríete e
+  NADA chegou ao GitHub. Commit e push nos 2 ramos ao fim de CADA entrega, prancha incluída, antes de mandar ao
+  usuário. O Aríete foi refeito a partir da imagem da prancha que o usuário guardou.
 - **Caixas de acerto:**
   - `CO.hitboxes` usa os tempos antigos da C2. Calcule as caixas nos ticks do desenho novo (`_marretada_nova`).
   - Golpe que muda alcance pode quebrar a D8 (pesado × pesado choca) e as cenas antigas C2. Conte ao usuário.
@@ -124,8 +127,8 @@ git push origin claude/brave-planck-brqeyk && git push origin claude/brave-planc
 ## 5. Mapa dos arquivos da capivara
 | Onde | O quê |
 |---|---|
-| `art/src/personagens/` | `combo_capivara.py` (CC: K-base, `confere`, `ombro`, `no_chao`, `ponta`, NUM) · `corpo_capivara.py` (CB: `K`, `entre`, `guarda`, `volta`, caixas, passos) · `esquiva_arena.py` · `apanha_capivara.py` · `marretada_capivara.py` · `golpes_arena.py` (rig e linhas do jogo) · `coreografia.py` (CO) · `capivara_partes.py` (peças PNG) |
-| `data/arena_teste/` | `capivara_rig.json` (config do rig: `por_tick`, molas, apanhar, racha, borrão) · gerados: `capivara_golpes_rig.json`, `capivara_esquiva_rig.json`, `capivara_apanha_rig.json`, `capivara_partes.json`, `golpes_capivara.json` · `gabarito_regras.json` |
+| `art/src/personagens/` | `combo_capivara.py` (CC: K-base, `confere`, `ombro`, `no_chao`, `ponta`, NUM) · `corpo_capivara.py` (CB: `K`, `entre`, `guarda`, `volta`, caixas, passos) · `esquiva_arena.py` · `apanha_capivara.py` · `marretada_capivara.py` · `ariete_capivara.py` · `golpes_arena.py` (rig e linhas do jogo) · `coreografia.py` (CO) · `capivara_partes.py` (peças PNG) |
+| `data/arena_teste/` | `capivara_rig.json` (config do rig: `por_tick`, molas, apanhar, racha, vento, borrão) · gerados: `capivara_golpes_rig.json`, `capivara_esquiva_rig.json`, `capivara_apanha_rig.json`, `capivara_partes.json`, `golpes_capivara.json` · `gabarito_regras.json` |
 | `data/` | `bichos/capivara.json` (números, janelas `regras_golpe`) · `controller.json` (`ritmo_golpes`) |
 | `game/arena/` | `capivara_rig.gd` (desenho) · `lutador.gd` (estado, física, finta) · `golpes.gd` (acertos, ritmo) · `demo.gd` · `arena.gd` · `botoes.gd` · `autoteste.gd` |
 
@@ -143,5 +146,5 @@ git push origin claude/brave-planck-brqeyk && git push origin claude/brave-planc
 > Continue o Bota-Abaixo no ramo `claude/brave-planck-brqeyk` (espelho `claude/dreamy-franklin-lu4is0`). Leia
 > `docs/PASSAGEM_CAPIVARA.md` inteiro, depois o "▶ Retomar aqui" do `docs/ESTADO.md`. Objetivo: terminar a animação e
 > o movimento da capivara no MESMO processo das 7 ações já aprovadas (prancha de chaves → meu "sim" → jogo → vídeo
-> com botões e ANTES), um golpe por vez, começando pelo Gancho. Depois, um executável só com capivaras (4 lutando)
+> com botões e ANTES), um golpe por vez, começando pelo Gancho (o Aríete já está pronto). Depois, um executável só com capivaras (4 lutando)
 > para eu jogar. Fale comigo em português simples, relatórios curtos, uma pergunta no fim.
