@@ -24,5 +24,19 @@
     "Rosa"
    ]
   ]
+ },
+ "capivara|7 · Festa a 3": {
+  "decisao": "ação 7 alcance",
+  "nota": "Ação 7 (2026-12-17, aprovado: \"Isso aí, muito bom, gostei\"): a Marretada nova alcança mais longe (até ~115 px, como a Emenda). No vídeo ela errava; aqui o alvo começa mais longe para ela continuar errando e o erro ser punido como no vídeo.",
+  "x": {
+   "Rosa": 140.0
+  }
+ },
+ "tatu|ESQUIVA EM BOLA → BATE-ESTACA": {
+  "decisao": "ação 7 alcance",
+  "nota": "Ação 7 (2026-12-17, aprovado: \"Isso aí, muito bom, gostei\"): a Marretada nova alcança mais longe (até ~115 px, como a Emenda). No vídeo ela errava; aqui o alvo começa mais longe para ela continuar errando e o erro ser punido como no vídeo.",
+  "x": {
+   "Rosa": 95.0
+  }
  }
 }

@@ -270,6 +270,7 @@ static func _rotas(arena: Node, a: ArenaLutador, b: ArenaLutador, id: String) ->
 ## · "D9 rajada": enquanto os golpes acertam, a ordem é a do vídeo; depois de um golpe no vazio (ou no fim da rota),
 ##   a rajada (leve → leve mesmo errando) segue apertando — os acertos daí em diante são da regra nova;
 ## · "D8 troca" etc.: a cena tem gabarito próprio em data/arena_teste/gabarito_regras.json (com a nota da decisão).
+## · "x" no gabarito: a cena começa com aqueles lutadores em outro x (ação 7: o alcance novo da Marretada).
 static func _confere(reg: Array, video: Array, chave := "") -> String:
 	var g := _ordem(reg)
 	var v := _ordem(video)
@@ -334,7 +335,17 @@ static func _cenas(arena: Node, todos: Array[ArenaLutador], id: String) -> void:
 	var atr: Array[Dictionary] = arena.mapa.atravessaveis
 	var vazio: Array[Dictionary] = []
 	arena.mapa.atravessaveis = vazio
-	for c in dados.get("cenas", []):
+	var gabs: Dictionary = ArenaDados.ler("data/arena_teste/gabarito_regras.json")
+	for c0 in dados.get("cenas", []):
+		var c: Dictionary = c0
+		# ação 7 (2026-12-17): a cena com "x" no gabarito começa com esses lutadores em outro lugar (o alcance novo da
+		# Marretada acertaria quem no vídeo estava fora dela; afastado, o erro continua sendo punido como no vídeo)
+		var ajx: Dictionary = gabs.get("%s|%s" % [id, c0["nome"]], {}).get("x", {})
+		if not ajx.is_empty():
+			c = c0.duplicate(true)
+			for l in c["lutadores"]:
+				if ajx.has(l["nome"]):
+					l["x"] = float(ajx[l["nome"]])
 		var cena := ArenaCena.prepara(arena, todos, c, id)
 		var fs := cena.fs
 		var nomes := cena.nomes

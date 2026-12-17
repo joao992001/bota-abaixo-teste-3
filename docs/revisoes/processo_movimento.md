@@ -131,6 +131,8 @@ Por isso o usuário achou que eles tinham "menos quadros, mas mais assertivos".
 6. apanhar e voar;
 7. Marretada, com finta.
 
+**As 7 ficaram prontas em 2026-12-17** (todas aprovadas em vídeo; ver `docs/decisoes.md`).
+
 Cada ação é 1 entrega: prancha de chaves → "sim" → jogo → vídeo lado a lado. **Até essas 7 ficarem boas, nada de
 outro bicho, de tamanduá ou de golpe novo.** Depois, o esqueleto e as camadas servem para todos: cada bicho novo só
 precisa das peças e das chaves dele.

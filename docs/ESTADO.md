@@ -4,10 +4,18 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta, NO JOGO e no ritmo 2× dos leves — vídeo esperando o sim + decisão do alcance)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, APROVADA; ação 7, Marretada com finta, APROVADA (ritmo 2×, alcance novo) — as 7 ações da capivara PRONTAS; esperando o próximo passo)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
+
+**▶▶ ONDE PARAMOS (2026-12-17, AS 7 AÇÕES DA CAPIVARA PRONTAS): o usuário aprovou a Marretada no ritmo 2× com o
+alcance novo ("Isso aí, muito bom, gostei"). As 2 cenas antigas (C2) em que a Marretada errava agora começam com o
+alvo mais longe (`data/arena_teste/gabarito_regras.json › x`; `autoteste.gd › _cenas`), e continuam iguais ao vídeo
+(erra e é punida). Arena: 0 falhas em 147. Fatia da capivara (processo_movimento §7) COMPLETA: parado, corrida, pulo,
+esquiva, 3 leves, apanhar e voar, Marretada com finta. Ainda em 2 poses (sem desenho por tick): Gancho, Rasteira,
+Aríete, Meteoro, Pilão, o kit (Tchibum, Gêiser, Redemoinho) e o SUPER. PRÓXIMO: o usuário escolhe — seguir a capivara
+(os golpes que faltam, um por vez, no mesmo processo) ou levar o esqueleto e as camadas para outro bicho.**
 
 **▶▶ ONDE PARAMOS (2026-12-17, Marretada no RITMO dos leves): o usuário achou a Marretada rápida demais ("trazer
 esse mesmo padrão pro ataque pesado"; prepara e libera; errou = mais vulnerável; acertou = não fica vulnerável, mas o
