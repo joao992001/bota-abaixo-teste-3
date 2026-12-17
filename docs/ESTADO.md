@@ -4,15 +4,16 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida e pulo APROVADOS; esquiva REFEITA "salto na marreta", esperando aprovação; 3 leves feitos, esperando aprovação)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo e esquiva 2 "salto na marreta" APROVADOS, com vídeo; 3 leves feitos, esperando aprovação)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**▶▶ ONDE PARAMOS (2026-12-17): o usuário NÃO gostou da esquiva 1 depois de ver o vídeo ("confusa e curta, pouco
-animada, só botou um efeito azul") e escolheu a ESQUIVA 2 "SALTO NA MARRETA". Feita no jogo; prancha
-`art/out/arena/esquiva_conferencia.png` + prévia `art/out/arena/esquiva2_previa.mp4` ESPERANDO O "SIM". Os 3 leves
-(abaixo) ficam esperando o "sim" deles depois da esquiva (o usuário disse que o problema não era nos golpes).**
+**▶▶ ONDE PARAMOS (2026-12-17): a ESQUIVA 2 "SALTO NA MARRETA" foi APROVADA (usuário: "Aprovo, grava o vídeo da
+esquiva com os botões"); vídeo `art/out/arena/esquiva_botoes.mp4` (botões na tela + "ANTES (esquiva 1)" no canto) feito
+e enviado. AGORA: esperando o "sim" das chaves dos 3 leves (`art/out/arena/leves_conferencia.png`, abaixo); com o "sim",
+vídeo dos leves com os botões (`--arena-demo=leves`) e depois a ação 6, apanhar. (A esquiva 1 foi rejeitada depois do
+vídeo: "confusa e curta, pouco animada, só botou um efeito azul".)**
 - Esquiva 2: `art/src/personagens/esquiva_arena.py` → `data/arena_teste/capivara_esquiva_rig.json` (uma pose por tick;
   frente = crava a marreta à frente e passa por cima, a cabeça da marreta fica parada no chão; tras = empurra e salta de
   costas; lugar = sobe na marreta; ar_frente/ar_tras = cambalhota abraçada na marreta). No chão dura 0,27 s e anda ~4
@@ -22,7 +23,7 @@ animada, só botou um efeito azul") e escolheu a ESQUIVA 2 "SALTO NA MARRETA". F
   `efeitos.gd: poeira`; riscos de velocidade atrás do corpo no `_fundo`), pose exata (sem mola) menos cabeça/orelhas/
   capacete; eco fraco (2 ecos, 30%) e corpo a 85% só enquanto protegido. Demo: `--arena-demo=esquiva`.
 - Corrigido: a folha (`_grava`) girava a ponta da marreta duas vezes quando o corpo girava.
-- **Próximo:** com o "sim", vídeo da esquiva com os botões; depois o "sim" dos 3 leves e o vídeo deles; ação 6.
+- **Próximo:** o "sim" dos 3 leves e o vídeo deles; depois ação 6 (apanhar) e ação 7 (Marretada com finta).
 
 **Antes (2026-12-16): AÇÃO 5 "3 LEVES" NO JOGO, prancha `art/out/arena/leves_conferencia.png`, esperando o "sim".**
 - 3 leves (Cutucão → Batida → Revés; no ar, a Roda): cada tick do golpe usa a pose da coreografia aprovada
