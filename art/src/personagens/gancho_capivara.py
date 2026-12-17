@@ -1,10 +1,10 @@
-"""Ação 8 do processo do movimento: o GANCHO, leve ▲ (proposta para aprovação, 2026-12-17).
+"""Ação 8 do processo do movimento: o GANCHO, leve ▲ (2026-12-17).
 
-Refeito nesta conversa (o Gancho do chat paralelo não chegou ao GitHub). Família do corpo inteiro aprovado
-(corpo_capivara.py): o pé da frente pisa, ela agacha fundo e arrasta a marreta rente ao chão na frente; o quadril
-sobe primeiro (peito e cabeça ficam); ESTOURA para cima num pulinho, a marreta sobe pela frente — TOC! — e passa por
-cima da cabeça; no alto fica esticada e arqueada, o capacete pula; cai, amassa no pouso e a marreta volta por cima
-para a guarda.
+O usuário escolheu o Gancho do chat paralelo (aprovado lá; o trabalho não chegou ao GitHub, só o vídeo dele):
+o pé da frente pisa e a marreta vai para TRÁS e para baixo; agacha e se inclina com a marreta deitada no chão lá
+atrás; ESTOURA para cima e a marreta passa por BAIXO do corpo; sobe pela frente — TOC! — num pulinho e passa por
+cima da cabeça; no alto o capacete pula; cai, amassa no pouso e a marreta volta por cima para a guarda. (A primeira
+versão desta conversa arrastava a marreta na frente; foi trocada.)
 
 Muda só o desenho. Não mudam: tempos (preparo 4 · ativo 3 · segura 3 · volta 8 = 18 desenhos; ×2 no jogo), dano,
 lançamento (80°, para cima), os 13 px que ela anda, as caixas de acerto e o TOC!. No ar usa os mesmos desenhos.
@@ -34,7 +34,7 @@ LINHA = json.load(open(os.path.join(ROOT, "data/arena_teste/golpes_capivara.json
 ANDOU = []
 for _t in LINHA["ticks"][:N]:
     ANDOU.append((ANDOU[-1] if ANDOU else 0) + _t.get("dx", 0))
-ROT = ["pisa", "agacha e arrasta", "o quadril sobe", "ESTOURA", "SOBE · TOC!", "por cima", "passa do ponto",
+ROT = ["pisa, marreta atrás", "agacha, marreta no chão", "agacha mais", "ESTOURA por baixo", "SOBE · TOC!", "por cima", "passa do ponto",
        "no alto", "o capacete pula", "desce", "pousa", "AMASSA", "quica", "a marreta volta", "por cima",
        "desce na frente", "assenta", "guarda"]
 NO_AR = (5, 6, 7, 8, 9)            # o corpo no ar (pulinho): sombra no chão
@@ -91,18 +91,18 @@ def poses():
     r = ANDOU
     T0, F0 = -10, 12                                   # pés da guarda no mundo
     ks = [
-        # 0 pisa: o pé da frente dá um passo, a marreta cai na frente
-        K(r[0], 12, 1, 5, 0.9, 8, 14, (T0, 0, 4), (F0 + 8, -7, -14), "esforco", 10, mao=(8, 6), a=62,
-          ombro=(2, 2)),
-        # 1 agacha fundo e arrasta a marreta rente ao chão, na frente; a cabeça olha o chão
-        K(r[1], 24, 2, 11, 0.76, 18, 26, (T0, 0, 0), (F0 + 10, 0, 0), "esforco", 22, chao=(34, 1, 0.95),
-          ombro=(3, 3), pescoco=(2, 2)),
-        # 2 o quadril sobe primeiro (peito e cabeça ficam baixos); o pé de trás vem junto
-        K(r[2], 34, 3, 1, 0.98, 26, 32, (T0 + 6, -2, 10), (F0 + 10, 0, 0), "esforco", 26, chao=(22, 1, 1.0),
-          ombro=(4, 3), pescoco=(2, 2)),
-        # 3 ESTOURA: as pernas empurram, a marreta sai do chão
-        K(r[3], 14, 2, 1, 1.02, 10, 10, (T0 + 12, 0, 16), (F0 + 10, 0, -4), "grito", 10, chao=(12, 2, 0.9),
-          ombro=(4, 0), pescoco=(2, 0)),
+        # 0 pisa: o pé da frente dá um passo e a marreta vai para trás e para baixo (Gancho do chat antigo, aprovado)
+        K(r[0], 8, 0, 3, 0.94, 4, 8, (T0, 0, 4), (F0 + 8, -7, -14), "esforco", 10, mao=(-12, 8), a=140,
+          tool_back=True, ombro=(-3, 1)),
+        # 1 agacha e se inclina; a marreta lá atrás, deitada no chão; a cabeça olha para a frente
+        K(r[1], 24, 2, 10, 0.8, 8, 16, (T0 - 2, 0, 4), (F0 + 10, 0, 0), "esforco", 20, chao=(152, 0, -0.95),
+          tool_back=True, ombro=(-2, 2), pescoco=(1, 1)),
+        # 2 agacha mais fundo, o pé de trás escorrega para trás; a marreta continua no chão atrás
+        K(r[2], 30, 3, 12, 0.76, 10, 18, (T0 - 8, 0, 10), (F0 + 10, 0, 0), "esforco", 24, chao=(156, 0, -1.05),
+          tool_back=True, ombro=(-2, 2), pescoco=(2, 1)),
+        # 3 ESTOURA: as pernas empurram, o corpo sobe e a marreta passa por BAIXO do corpo, rente ao chão
+        K(r[3], 12, 3, 2, 1.0, 8, 6, (T0 + 4, 0, 12), (F0 + 10, 0, -2), "grito", 8, chao=(96, 2, 0.25),
+          ombro=(2, 1), pescoco=(1, 0)),
         # 4 SOBE · TOC!: estica para cima, a marreta sobe pela frente
         K(r[4], 8, 3, -5, 1.16, -2, -8, (T0 + 12, -4, 34), (F0 + 10, -1, 10), "grito", -24, ombro=(8, -3),
           pescoco=(1, -2), air=-4),
@@ -157,6 +157,9 @@ def poses():
 
 def fx(t, p):
     """Efeitos soltos no tick t (formato do jogo: capivara_rig.gd _solta_fx)."""
+    if t == 1:                                         # a marreta bate no chão lá atrás
+        hx, _ = CC.ponta(p)
+        return [["poeira", round(hx, 1), 0, 2, -1]]
     if t == 3:
         return [["poeira", round(p["feet"][0][0] - 4, 1), 0, 2, -1]]
     if t == POUSO:
