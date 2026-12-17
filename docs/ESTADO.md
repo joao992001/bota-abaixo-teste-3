@@ -12,8 +12,14 @@ permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", v
 **▶▶ ONDE PARAMOS (2026-12-17, rastro ARCO aprovado → ação 6): o usuário escolheu o ARCO ("Gostei do arco, grava o
 vídeo e segue para apanhar"). Só o arco ficou no código (`capivara_rig.gd: _desenha_rastro_golpe`, `_arco`,
 `_redemoinho`; `capivara_rig.json › borrao.arco`); a faixa azul e os riscos saíram. Vídeo ENVIADO:
-`art/out/arena/rastro_botoes.mp4` (botões + "ANTES (faixa azul)" no canto). AGORA: ação 6, apanhar e voar
-(`--arena-demo=apanha` existe) — chaves/prancha → sim → jogo → vídeo.**
+`art/out/arena/rastro_botoes.mp4` (botões + "ANTES (faixa azul)" no canto). AÇÃO 6, APANHAR E VOAR: prancha das
+chaves ENVIADA, `art/out/arena/apanha_prancha.png` (`art/src/personagens/apanha_capivara.py`): 1 apanha de leve
+(tranco, capacete pula, recua, TUM, cambaleia, sacode), 2 perde o pé (Rasteira/Roda: senta tonta, levanta na marreta),
+3 voa (dobra, estica, cambalhota rápida, estrela devagar no alto, pirueta quando volta o controle, pousa de mau jeito),
+4 amassa e quica (Meteoro/Pilão: panqueca, quica esticada). Só desenho: tempos e caixas não mudam. ESPERANDO O SIM.
+Com o sim: exportar as poses por tick (como `esquiva_arena.py` → json), escolher a reação no rig pelo estado
+(preso/semctrl/quica/pouso, ângulo do golpe e velocidade), escala do corpo (`esc`) no nó, demo `--arena-demo=apanha`
+(pôr "ancoras": os golpes do P2 estão em 2×) e vídeo com botões + ANTES.**
 
 **▶▶ ONDE PARAMOS (2026-12-17, rastro do golpe): o usuário APROVOU o corpo inteiro ("as movimentações estão muito
 boas, a coreografia está muito boa, o ritmo está muito bom"), mas não gostou dos EFEITOS: "esse traço azul meio
