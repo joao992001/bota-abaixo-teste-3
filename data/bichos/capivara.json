@@ -563,6 +563,22 @@
       ],
       "gei_cola": 7,
       "gei_afunda": 14.0,
+      "mar_tremor": [
+        -63.0,
+        -100.0
+      ],
+      "mar_cabeca": [
+        87.0,
+        -12.0
+      ],
+      "mar_pof": [
+        48.0,
+        -22.0
+      ],
+      "mar_balao": [
+        118.0,
+        -96.0
+      ],
       "mar_zona_x0": 20.0,
       "caixa_marretao": [
         -110,

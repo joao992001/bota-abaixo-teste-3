@@ -273,6 +273,21 @@ const REDEMOINHO := {
 	],
 }
 
+## SUPER, MARRETÃO (prancha aprovada em 2026-12-17, marretao_capivara.py): -- --arena-demo=marretao. P1 com a barrinha
+## cheia faz o Marretão; o P3 bate nela no preparo e ela NÃO PARA; o KABUM! pega o P3 e o P2 (os dois na área).
+const MARRETAO := {
+	"dur": 300,
+	"perto": true, "zoom_fixo": 2.0,
+	"lutadores": [{"bicho": "capivara", "x": -250.0, "face": 1, "dano": 0.0, "barra": 1.0},
+		{"bicho": "capivara", "x": -70.0, "face": -1, "dano": 20.0},
+		{"bicho": "capivara", "x": -165.0, "face": -1, "dano": 20.0}],
+	"roteiro": [
+		[	[40, 41, {"leve": true, "pesado": true}]],
+		[],
+		[	[50, 51, {"leve": true}]],
+	],
+}
+
 ## Especial 3, GÊISER (prancha aprovada em 2026-12-17, geiser_capivara.py): -- --arena-demo=geiser. 1) o jato acerta o
 ## P2 ao lado e ela cai livre; 2) anda até o P3, o jato acerta e, no alto, ela emenda o Meteoro (leve ▼).
 const GEISER := {

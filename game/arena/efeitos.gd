@@ -70,7 +70,7 @@ func passo() -> void:
 		it["t"] += 1
 		if it.get("acaba", false) and not it.has("t_fim"):     # a faixa do Bando: some em 8 ticks depois do fim
 			it["t_fim"] = it["t"]
-			it["dur"] = it["t"] + int(it.get("some_em", {"poca": 10, "lamina": 20, "jato": 12, "giro": 4, "zona": 1}.get(it["tipo"], 8)))
+			it["dur"] = it["t"] + int(it.get("some_em", {"poca": 10, "lamina": 20, "jato": 12, "giro": 4, "zona": 1, "racha": 10}.get(it["tipo"], 8)))
 	itens = itens.filter(func(it): return it["t"] < it["dur"])
 	queue_redraw()
 
@@ -521,6 +521,96 @@ func _agua_papel(it: Dictionary) -> bool:
 				var p0: Vector2 = f.position + Vector2(float(r[0]), -40.0 + float(r[1]))
 				_giz(PackedVector2Array([p0, p0 + Vector2(0.0, float(r[2]))]), 0.9 * a, 2.6)
 			return true
+		"zona":                                    # Marretão: a área de fita de obra (amarela com listras de tinta)
+			if it.has("t_fim"):
+				return true
+			var fc := float(it.get("face", 1))
+			var y: float = it["y"]
+			var tras: float = it["x0"] if fc > 0 else it["x1"]
+			var frente: float = it["x1"] if fc > 0 else it["x0"]
+			var fim := lerpf(tras, frente, minf(1.0, (idade + 1) / 3.0))       # desenrola em 3 ticks
+			var xa := minf(tras, fim)
+			var xb := maxf(tras, fim)
+			if xb - xa < 4.0:
+				return true
+			_papel(PackedVector2Array([Vector2(xa, y - 3.0), Vector2(xb, y - 3.0), Vector2(xb, y + 6.0), Vector2(xa, y + 6.0)]), OURO)
+			var x := xa + 2.0
+			while x < xb - 6.0:
+				var x2 := minf(x + 13.0, xb)
+				draw_colored_polygon(PackedVector2Array([Vector2(x, y + 6.0), Vector2(x + 6.0, y - 3.0), Vector2(x2, y - 3.0),
+					Vector2(minf(x + 7.0, xb), y + 6.0)]), Color(INK, 0.85))
+				x += 16.0
+			if idade >= 2:                         # risco de giz na ponta da frente: até aqui
+				_giz(PackedVector2Array([Vector2(frente + fc * 4.0, y - 14.0), Vector2(frente + fc * 4.0, y + 4.0)]), 0.95, 2.4)
+			return true
+		"tremor":                                  # Marretão: NÃO PARA! riscos de giz tremendo em volta da marreta
+			var f: Node2D = it["dono"]
+			if not is_instance_valid(f):
+				return true
+			var c: Vector2 = f.position + Vector2(it["off"])
+			var sg := 1.0 if idade % 2 == 0 else -1.0
+			for r in [[-46.0, -10.0, 100.0], [44.0, -6.0, 80.0], [-40.0, 22.0, 110.0], [40.0, 26.0, 70.0]]:
+				var a := deg_to_rad(float(r[2]))
+				var p0 := c + Vector2(float(r[0]) + sg * 1.5, float(r[1]))
+				var d := Vector2(cos(a), sin(a)) * 6.0
+				_giz(PackedVector2Array([p0, p0 + d, p0 + d + Vector2(-5.0 * cos(a + 1.0), 5.0), p0 + d * 2.0 + Vector2(-5.0 * cos(a + 1.0), 5.0)]), 0.9, 2.2)
+			return true
+		"racha":                                   # Marretão: o chão racha onde a marreta crava (riscos de tinta)
+			var op := _some(it, 10.0)
+			var cx: float = it["x"]
+			var y: float = it["y"]
+			var fc := float(it.get("face", 1))
+			var rnd := RandomNumberGenerator.new()
+			rnd.seed = 11
+			for r in [[-170.0, 46.0], [-150.0, 30.0], [-20.0, 52.0], [-35.0, 34.0], [-95.0, 18.0]]:
+				var a := deg_to_rad(float(r[0]))
+				var l := float(r[1]) * minf(1.0, (idade + 1) / 2.0)
+				var x1 := cx + fc * l * cos(a)
+				var y1 := y + 6.0 - l * 0.12 * absf(sin(a))
+				var mx := (cx + x1) / 2.0 + rnd.randf_range(-4.0, 4.0)
+				draw_polyline(PackedVector2Array([Vector2(cx, y + 3.0), Vector2(mx, y + 4.0 + rnd.randf_range(-2.0, 2.0)),
+					Vector2(x1, y1 + 2.0)]), Color(INK, 0.8 * op), 2.4, true)
+			return true
+		"lascas":                                  # Marretão: lascas de papel do chão voando do KABUM!
+			var rnd := RandomNumberGenerator.new()
+			rnd.seed = int(it["seed"])
+			for i in 9:
+				var vx := rnd.randf_range(-5.0, 5.0)
+				var vy := rnd.randf_range(-11.0, -5.0)
+				var ang := rnd.randf_range(0.0, PI) + idade * 0.4
+				var sz := rnd.randf_range(3.5, 6.5)
+				var q: Vector2 = it["p"] + Vector2(vx * idade, vy * idade + 0.45 * idade * idade)
+				if q.y > it["p"].y + 2.0:
+					continue
+				var pts := PackedVector2Array()
+				for v in [Vector2(-sz, -sz * 0.6), Vector2(sz * 0.8, -sz), Vector2(sz, sz * 0.5), Vector2(-sz * 0.6, sz)]:
+					pts.append(q + v.rotated(ang))
+				_papel(pts, Color("#d9c7a6"), 1.0, 1.4)
+			return true
+		"suor":                                    # Marretão presa: gotas de suor saindo da cabeça
+			var f: Node2D = it["dono"]
+			if not is_instance_valid(f):
+				return true
+			var fc := float(f.face)
+			var c: Vector2 = f.position + Vector2(20.0 * fc, -80.0)
+			var a := clampf(float(int(it["dur"]) - idade) / 4.0, 0.0, 1.0)
+			for g in [[0.0, -1.2, 2.6], [1.0, -0.6, 2.2], [-0.8, -0.8, 2.0]]:
+				var q := c + Vector2(float(g[0]) * fc * idade * 1.4, float(g[1]) * idade * 1.6 + 0.15 * idade * idade)
+				draw_circle(q + Vector2(0.8, 1.0), float(g[2]) + 1.2, Color(INK, 0.18 * a))
+				draw_circle(q, float(g[2]) + 1.2, Color(AGUA, a))
+				draw_circle(q, float(g[2]), Color(Color.WHITE, a))
+			return true
+		"pof":                                     # Marretão: o pof da marreta desinchando, nuvenzinha de papel creme
+			var u := idade / 14.0
+			var a := 1.0 - 0.75 * u
+			var c: Vector2 = it["p"]
+			for d in [[-10.0, 2.0, 9.0], [2.0, -4.0, 11.0], [13.0, 3.0, 8.0], [0.0, 8.0, 8.0]]:
+				var q := c + Vector2(float(d[0]), float(d[1])) * (1.0 + 0.6 * u)
+				var r := float(d[2]) * (1.0 + 0.6 * u)
+				draw_circle(q + Vector2(1.2, 1.6), r + 1.6, Color(INK, 0.18 * a))
+				draw_circle(q, r + 1.6, Color(CREME, a))
+				draw_circle(q, r, Color(Color("#f4efe4"), a))
+			return true
 	return false
 
 ## Gotas de papel paradas em volta de c (o respingo de um tick; o seed muda a cada 2 ticks).
@@ -614,7 +704,7 @@ func _draw() -> void:
 					var d := Vector2(cos(ang), sin(ang))
 					draw_line(p + d * r * 0.4, p + d * r, Color(INK, a), 6.0)
 					draw_line(p + d * r * 0.4, p + d * r, Color(CREME, a), 3.0)
-			"poca", "anel", "lamina", "espirra", "coluna", "jato", "giro", "zona", "racha", "kabum", "lascas", "pof", "coroa", "tontura", "espuma", "riscos":
+			"poca", "anel", "lamina", "espirra", "coluna", "jato", "giro", "zona", "racha", "kabum", "lascas", "pof", "coroa", "tontura", "espuma", "riscos", "tremor", "suor":
 				_agua(it)       # capivara: kit da água (kit_anim.py: fx_atras / fx_frente)
 			"berro":      # ariranha: 3 arcos brancos saindo da boca (um lado ou os dois)
 				var idade: int = it["t"]

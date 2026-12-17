@@ -169,10 +169,11 @@ def trilhas():
 
 
 # o que o jogo faz em cada tick além da pose (capivara_rig.gd › kit): borra = rastro ARCO; fx = poeira
+# ["poeira", x, y, quantas, para onde]
 MARCAS = {
-    "mar_prep": {1: {"fx": [["poeira", -20.0, 0, 0.8, -1], ["poeira", 20.0, 0, 0.8, 1]]},
-                 22: {"fx": [["poeira", -10.0, 0, 1.2, -1], ["poeira", 10.0, 0, 1.2, 1]]}, 23: {"borra": True}},
-    "mar_ativo": {0: {"borra": True}, 1: {"borra": True, "fx": [["poeira", -26.0, 0, 1.6, -1]]}},
+    "mar_prep": {1: {"fx": [["poeira", -20.0, 0, 2, -1], ["poeira", 20.0, 0, 2, 1]]},
+                 22: {"fx": [["poeira", -10.0, 0, 3, -1], ["poeira", 10.0, 0, 3, 1]]}, 23: {"borra": True}},
+    "mar_ativo": {0: {"borra": True}, 1: {"borra": True, "fx": [["poeira", 126.0, 0, 3, 1], ["poeira", -26.0, 0, 2, -1]]}},
     "mar_volta": {},
 }
 

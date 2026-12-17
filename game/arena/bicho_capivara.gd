@@ -14,7 +14,7 @@ static func _fx(f: ArenaLutador, d: Dictionary) -> Dictionary:
 	return d
 
 static func _fim_fx(e: Dictionary) -> void:
-	for k in ["poca", "lam", "zona", "jato", "giro", "giro_a", "espuma", "riscos"]:
+	for k in ["poca", "lam", "zona", "jato", "giro", "giro_a", "espuma", "riscos", "racha"]:
 		var d: Dictionary = e.get(k, {})
 		if not d.is_empty() and not d.has("acaba"):
 			d["acaba"] = true
@@ -273,35 +273,48 @@ static func _geiser(f: ArenaLutador, e: Dictionary) -> void:
 		_fim(f, true)
 
 ## ★ Marretão (SUPER): a marreta incha (aguenta golpe e não para), crava e faz KABUM! na faixa toda.
+## Prancha aprovada em 2026-12-17 (marretao_capivara.py): efeitos em papel e giz.
 static func _marretao(f: ArenaLutador, e: Dictionary) -> void:
 	var m: Dictionary = N(f)["marretao"]
 	var t: int = e["t"]
 	var prep := int(m["prep"])
 	var ativo := int(m["ativo"])
 	var y0: float = e["y0"]
+	var fc := float(f.face)
 	e["armadura"] = t < prep
 	e["parede"] = float(N(f)["parede"]) if f.no_chao else 0.0
 	if t < prep:
 		e["fase"] = "prep"
 		f.mostra("mar_prep", t)
-		if t == 2:
-			var a := f.position.x + f.face * float(N(f)["mar_zona_x0"])
-			var b := f.position.x + f.face * (float(N(f)["mar_zona_x0"]) + float(m["alcance"]))
+		if t == 2:            # SUPER!: a área de fita de obra no chão (atrás dos bichos)
+			var a := f.position.x + fc * float(N(f)["mar_zona_x0"])
+			var b := f.position.x + fc * (float(N(f)["mar_zona_x0"]) + float(m["alcance"]))
 			e["zx0"] = minf(a, b)
 			e["zx1"] = maxf(a, b)
-			e["zona"] = _fx(f, {"tipo": "zona", "t": 0, "dur": 100000, "x0": e["zx0"], "x1": e["zx1"], "y": y0, "cor": f.num, "some": true})
+			e["zona"] = _fx(f, {"tipo": "zona", "t": 0, "dur": 100000, "x0": e["zx0"], "x1": e["zx1"], "y": y0, "cor": f.num,
+				"face": f.face, "papel": true, "atras": true})
+		if t == 13:           # NÃO PARA!: treme segurando a marreta gigante (riscos de giz em volta da cabeça dela)
+			var tr: Array = N(f)["mar_tremor"]
+			_fx(f, {"tipo": "tremor", "t": 0, "dur": 7, "dono": f, "off": Vector2(fc * float(tr[0]), float(tr[1])),
+				"papel": true})
 		return
+	var cab: Array = N(f)["mar_cabeca"]
+	var hx := f.position.x + fc * float(cab[0])
 	if t < prep + ativo:
 		e["fase"] = "ativo"
 		var u := t - prep
 		f.mostra("mar_ativo", u)
 		var x0: float = e["zx0"]
 		var x1: float = e["zx1"]
-		if u == 1:
+		if u == 1:            # KABUM!: racha onde a marreta crava, lascas de papel, balão
 			e["zona"]["acaba"] = true
-			_fx(f, {"tipo": "racha", "t": 0, "dur": 60, "x0": x0, "x1": x1, "y": y0, "seed": t})
-			_fx(f, {"tipo": "kabum", "t": 0, "dur": 16, "p": Vector2(x0 + (x1 - x0) * (0.78 if f.face > 0 else 0.22), y0 - 150.0), "cor": f.num})
-			_fx(f, {"tipo": "lascas", "t": 0, "dur": 24, "p": Vector2((x0 + x1) / 2.0, y0), "seed": t})
+			e["racha"] = _fx(f, {"tipo": "racha", "t": 0, "dur": 100000, "x": hx, "y": y0, "face": f.face, "papel": true,
+				"atras": true})
+			_fx(f, {"tipo": "lascas", "t": 0, "dur": 26, "p": Vector2(hx, y0), "seed": 11, "papel": true})
+			var bl: Array = N(f)["mar_balao"]
+			_fx(f, {"tipo": "balao", "t": 0, "dur": 18, "p": Vector2(f.position.x + fc * float(bl[0]), y0 + float(bl[1])),
+				"cor": Data.COLORS[f.num % Data.COLORS.size()], "txt": "KABUM!", "r": 34.0, "face": f.face, "quem": f.num,
+				"s": 6})
 			if f.arena_ref != null and f.arena_ref.has_method("tremor"):
 				f.arena_ref.tremor(14)
 		if u >= 1:
@@ -311,8 +324,17 @@ static func _marretao(f: ArenaLutador, e: Dictionary) -> void:
 	e["fase"] = "volta"
 	var u := t - prep - ativo
 	f.mostra("mar_volta", u)
-	if u == 14:
-		_fx(f, {"tipo": "pof", "t": 0, "dur": 14, "p": Vector2(f.position.x + f.face * 60.0, y0 - 20.0)})
+	if e.has("racha"):
+		if u == 14:           # a marreta solta: a racha fica, apagando até o 30
+			e["racha"]["x"] = f.position.x + fc * 66.0
+		if u == 20:
+			e["racha"]["acaba"] = true
+	if u == 4 or u == 8:      # presa, sua
+		_fx(f, {"tipo": "suor", "t": 0, "dur": 12, "dono": f, "seed": u, "papel": true})
+	if u == 14:               # pof!: a marreta desincha e solta
+		var pf: Array = N(f)["mar_pof"]
+		_fx(f, {"tipo": "pof", "t": 0, "dur": 14, "p": Vector2(f.position.x + fc * float(pf[0]), y0 + float(pf[1])),
+			"papel": true})
 	if u >= int(m["volta"]) - 1:
 		_fim(f)
 
