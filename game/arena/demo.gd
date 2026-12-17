@@ -273,6 +273,22 @@ const REDEMOINHO := {
 	],
 }
 
+## Especial 3, GÊISER (prancha aprovada em 2026-12-17, geiser_capivara.py): -- --arena-demo=geiser. 1) o jato acerta o
+## P2 ao lado e ela cai livre; 2) anda até o P3, o jato acerta e, no alto, ela emenda o Meteoro (leve ▼).
+const GEISER := {
+	"dur": 470,
+	"perto": true, "zoom_fixo": 2.0,
+	"lutadores": [{"bicho": "capivara", "x": -250.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": -190.0, "face": -1, "dano": 20.0},
+		{"bicho": "capivara", "x": 140.0, "face": -1, "dano": 20.0}],
+	"roteiro": [
+		[	[40, 41, {"especial": true, "y": -1}],
+			[150, 186, {"x": 1}],
+			[300, 301, {"especial": true, "y": -1}], [323, 324, {"leve": true, "y": 1}]],
+		[], [],
+	],
+}
+
 const TCHIBUM := {
 	"dur": 470,
 	"perto": true, "zoom_fixo": 2.0,

@@ -314,6 +314,12 @@ func _agua_papel(it: Dictionary) -> bool:
 			_papel(_elipse(c + Vector2(0, 1.5), rx, ry), AGUA_D)
 			draw_colored_polygon(_elipse(c, rx * 0.93, ry * 0.78), AGUA)
 			_giz(_curva(c + Vector2(-0.6 * rx, -0.2 * ry), c + Vector2(-0.25 * rx, -0.62 * ry), c + Vector2(0.12 * rx, -0.34 * ry)), 0.9 * sc, 2.0)
+			if it.get("ferve", false) and not it.has("t_fim"):     # Gêiser: a poça ferve (bolhas de giz subindo)
+				for i in 7:
+					var bx := c.x + (fmod(37.0 * (i + 1), 14.0) / 14.0 - 0.5) * 1.4 * rx
+					var by := c.y - 4.0 - fmod(i * 7.0 + idade * 2.5, 22.0)
+					var br := 2.2 + fmod(i * 1.7, 2.4)
+					draw_arc(Vector2(bx, by), br, 0, TAU, 12, Color(CREME, 0.95), 1.8, true)
 			if it.has("nada") and not it.has("t_fim"):          # esteira de quem nada escondida: arcos de giz + bolhas
 				var sd := float(it["nada"])
 				for i in 3:
@@ -452,7 +458,82 @@ func _agua_papel(it: Dictionary) -> bool:
 					draw_circle(Vector2(b0.x + float(e[0]), topo + float(e[1])), float(e[2]), Color("#f4efe4"))
 			_gotas_papel(b0 + Vector2(0, -minf(h, 120.0)), int(it["seed"]), 12, idade, 5.0, 10.0, -165.0, -15.0)
 			return true
+		"jato":                                    # Gêiser: o jato de papel; vai junto dos pés, depois afunda e quebra
+			var b0 := Vector2(it["x"], it["y"])
+			var topo: float = float(it["topo"]) + 4.0
+			var w0 := 46.0
+			var w1 := 34.0
+			if it.has("t_fim"):
+				var q := minf(1.0, float(idade - int(it["t_fim"])) / 12.0)
+				topo *= (1.0 - q)
+				w0 *= (1.0 - 0.4 * q)
+				w1 *= (1.0 - 0.4 * q)
+			if topo > -6.0:
+				return true
+			var sd := 5.0
+			var yb := b0.y + topo * float(it.get("quebra", 0.0))       # a parte de baixo que já virou gotas
+			var L := PackedVector2Array()
+			var R := PackedVector2Array()
+			for i in 11:
+				var u := i / 10.0
+				var y := lerpf(yb, b0.y + topo, u)
+				var w := (w0 + (w1 - w0) * u) / 2.0 + 2.6 * sin(u * 9.0 + sd + idade * 0.7)
+				L.append(Vector2(b0.x - w, y))
+				R.append(Vector2(b0.x + w + 1.5 * sin(u * 7.0 + sd + idade * 0.5), y))
+			var pts := L.duplicate()
+			for i in range(R.size() - 1, -1, -1):
+				pts.append(R[i])
+			_papel(pts, AGUA)
+			var yt := b0.y + topo
+			draw_colored_polygon(PackedVector2Array([Vector2(b0.x - w1 * 0.18, yt + 4.0), Vector2(b0.x - w0 * 0.2, yb),
+				Vector2(b0.x + w0 * 0.05, yb), Vector2(b0.x + w1 * 0.02, yt + 4.0)]), Color(AGUA_L, 0.8))
+			for j in 3:                                    # riscos de giz subindo
+				var xx := b0.x + (j - 1) * w0 * 0.22
+				var ya := yb - fmod(14.0 + j * 31.0 + idade * 9.0, maxf(20.0, yb - yt - 18.0)) - 4.0
+				_giz(PackedVector2Array([Vector2(xx, ya), Vector2(xx + 1.0, ya - 18.0)]), 0.85, 2.0)
+			for e in [[-w1 * 0.4, 2.0, 7.0], [0.0, -2.0, 8.5], [w1 * 0.42, 1.0, 6.5], [-w1 * 0.1, 4.0, 6.0]]:
+				var ec := Vector2(b0.x + float(e[0]), yt + float(e[1]))
+				draw_circle(ec + Vector2(1.2, 1.6), float(e[2]) + 1.6, Color(INK, 0.18))
+				draw_circle(ec, float(e[2]) + 1.6, CREME)
+				draw_circle(ec, float(e[2]), Color("#f4efe4"))
+			_respingo(Vector2(b0.x, yt), 50 + idade / 2, 8, 10.0, 30.0, -170.0, -10.0)
+			if float(it.get("quebra", 0.0)) > 0.0:
+				_respingo(Vector2(b0.x, yb - 10.0), 60 + idade / 2, 7, 4.0, 26.0, -120.0, -60.0)
+			return true
+		"espuma":                                  # Gêiser: a espuma nos pés dela enquanto vai em cima do jato
+			var c: Vector2 = it["p"]
+			var a := _some(it, 6.0)
+			if a <= 0.0:
+				return true
+			for e in [[-14.0, 2.0, 7.0], [-4.0, 4.0, 8.5], [8.0, 3.0, 8.0], [16.0, 1.0, 6.0]]:
+				var ec := c + Vector2(float(e[0]), float(e[1]))
+				draw_circle(ec + Vector2(1.2, 1.6), float(e[2]) * a + 1.6, Color(INK, 0.18 * a))
+				draw_circle(ec, float(e[2]) * a + 1.6, Color(CREME, a))
+				draw_circle(ec, float(e[2]) * a, Color(Color("#f4efe4"), a))
+			_respingo(c, 70 + idade / 2, 6, 12.0, 30.0, -200.0, 20.0)
+			return true
+		"riscos":                                  # Gêiser: subindo rápido, riscos de giz dos dois lados
+			var f: Node2D = it["dono"]
+			if not is_instance_valid(f):
+				return true
+			var a := clampf(float(int(it["dur"]) - idade) / 3.0, 0.0, 1.0)
+			for r in [[-30.0, 0.0, 34.0], [-40.0, 18.0, 24.0], [30.0, 8.0, 30.0], [40.0, 26.0, 22.0]]:
+				var p0: Vector2 = f.position + Vector2(float(r[0]), -40.0 + float(r[1]))
+				_giz(PackedVector2Array([p0, p0 + Vector2(0.0, float(r[2]))]), 0.9 * a, 2.6)
+			return true
 	return false
+
+## Gotas de papel paradas em volta de c (o respingo de um tick; o seed muda a cada 2 ticks).
+func _respingo(c: Vector2, seed_: int, n: int, r0: float, r1: float, a0: float, a1: float) -> void:
+	var rnd := RandomNumberGenerator.new()
+	rnd.seed = seed_
+	for i in n:
+		var a := deg_to_rad(a0 + (a1 - a0) * (i + rnd.randf_range(0.15, 0.85)) / n)
+		var q := c + Vector2(cos(a), sin(a)) * rnd.randf_range(r0, r1)
+		var r := rnd.randf_range(2.0, 3.2)
+		draw_circle(q + Vector2(0.8, 1.1), r + 1.3, Color(INK, 0.18))
+		draw_circle(q, r + 1.3, CREME)
+		draw_circle(q, r, AGUA)
 
 func _estrela_irr(rnd: RandomNumberGenerator, n: int, r_out: float, r_in: float, giro: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
@@ -533,7 +614,7 @@ func _draw() -> void:
 					var d := Vector2(cos(ang), sin(ang))
 					draw_line(p + d * r * 0.4, p + d * r, Color(INK, a), 6.0)
 					draw_line(p + d * r * 0.4, p + d * r, Color(CREME, a), 3.0)
-			"poca", "anel", "lamina", "espirra", "coluna", "jato", "giro", "zona", "racha", "kabum", "lascas", "pof", "coroa", "tontura":
+			"poca", "anel", "lamina", "espirra", "coluna", "jato", "giro", "zona", "racha", "kabum", "lascas", "pof", "coroa", "tontura", "espuma", "riscos":
 				_agua(it)       # capivara: kit da água (kit_anim.py: fx_atras / fx_frente)
 			"berro":      # ariranha: 3 arcos brancos saindo da boca (um lado ou os dois)
 				var idade: int = it["t"]

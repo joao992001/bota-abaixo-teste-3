@@ -14,7 +14,7 @@ static func _fx(f: ArenaLutador, d: Dictionary) -> Dictionary:
 	return d
 
 static func _fim_fx(e: Dictionary) -> void:
-	for k in ["poca", "lam", "zona", "jato", "giro", "giro_a"]:
+	for k in ["poca", "lam", "zona", "jato", "giro", "giro_a", "espuma", "riscos"]:
 		var d: Dictionary = e.get(k, {})
 		if not d.is_empty() and not d.has("acaba"):
 			d["acaba"] = true
@@ -219,19 +219,49 @@ static func _geiser(f: ArenaLutador, e: Dictionary) -> void:
 	if t < prep:
 		e["fase"] = "prep"
 		f.mostra("gei_prep", t)
-		if t == 0:
-			e["poca"] = _fx(f, {"tipo": "poca", "t": 0, "dur": 100000, "x": f.position.x, "y": y0, "cor": f.num, "bolhas": true})
+		if t == 0:            # prancha aprovada (geiser_capivara.py): a poça de papel que abre e ferve, atrás dela
+			e["poca"] = _fx(f, {"tipo": "poca", "t": 0, "dur": 100000, "x": f.position.x, "y": y0, "cor": f.num,
+				"papel": true, "atras": true})
+		if t == 1:            # CRAVA a marreta na frente: pingos
+			_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x + f.face * 28.0, y0 - 4.0), "n": 8,
+				"seed": 21, "papel": true})
+		if t == 3:            # treme, a água vai estourar
+			_fx(f, {"tipo": "espirra", "t": 0, "dur": 16, "p": Vector2(f.position.x, y0 - 6.0), "n": 6, "seed": 30,
+				"papel": true})
+		e["poca"]["ferve"] = t >= 2
 		return
 	e["fase"] = "ativo"
 	var u := t - prep
-	if u == 0:
-		e["jato"] = _fx(f, {"tipo": "jato", "t": 0, "dur": 100000, "x": f.position.x, "y": y0, "topo": 0.0})
+	var cola := int(N(f)["gei_cola"])
+	if u == 0:            # XUÁ!: o jato de papel (atrás), a espuma nos pés (na frente), os riscos de subida e o balão
+		e["jato"] = _fx(f, {"tipo": "jato", "t": 0, "dur": 100000, "x": x0, "y": y0, "topo": 0.0, "quebra": 0.0,
+			"papel": true, "atras": true})
+		e["espuma"] = _fx(f, {"tipo": "espuma", "t": 0, "dur": 100000, "p": f.position, "papel": true})
+		e["riscos"] = _fx(f, {"tipo": "riscos", "t": 0, "dur": 10, "dono": f, "papel": true})
+		_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(x0, y0 - 4.0), "n": 12, "seed": 5, "papel": true})
+		var bl: Array = N(f)["gei_balao"]
+		_fx(f, {"tipo": "balao", "t": 0, "dur": 16, "p": Vector2(x0 + f.face * float(bl[0]), y0 + float(bl[1])),
+			"cor": Data.COLORS[f.num % Data.COLORS.size()], "txt": "XUÁ!", "r": 28.0, "face": f.face, "quem": f.num,
+			"s": int(absf(x0) * 13.0) % 997})
+	if u == 4:
+		e["poca"]["ferve"] = false
 	var sobe := float(g["sobe"])
 	var yy: float = y0 - float(g["alt"]) * (1.0 - pow(1.0 - minf(1.0, (u + 1) / sobe), 2.0))
 	f.vy = (yy - f.position.y) * 60.0
 	f.position.y = yy
 	f.no_chao = absf(yy - y0) < 0.01
-	e["jato"]["topo"] = yy - y0
+	if u <= cola:         # o jato vai junto dos pés
+		e["jato"]["topo"] = yy - y0
+		e["espuma"]["p"] = Vector2(f.position.x, yy)
+		if u == cola:
+			e["topo_cola"] = yy - y0
+	else:                 # ela solta o jato: a coluna afunda e quebra em gotas por baixo
+		e["jato"]["topo"] = minf(0.0, float(e["topo_cola"]) + float(N(f)["gei_afunda"]) * (u - cola))
+		e["jato"]["quebra"] = minf(0.8, 0.12 * (u - cola))
+		if u == cola + 1:
+			e["espuma"]["acaba"] = true
+			_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(x0, y0 + float(e["topo_cola"])), "n": 10,
+				"seed": 80, "papel": true})
 	f.mostra("gei_sobe", u)
 	if u < int(g["jato"]):
 		var a: Array = N(f)["caixa_jato"]

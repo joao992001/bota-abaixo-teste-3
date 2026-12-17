@@ -557,6 +557,12 @@
         0
       ],
       "gei_sai_vy": -60.0,
+      "gei_balao": [
+        46.0,
+        -36.0
+      ],
+      "gei_cola": 7,
+      "gei_afunda": 14.0,
       "mar_zona_x0": 20.0,
       "caixa_marretao": [
         -110,

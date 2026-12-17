@@ -196,6 +196,8 @@ def capivara():
         "tch_balao": [-6.0, -118.0],     # o balão TCHIBUM! na entrada da água (tchibum_prancha.png, 2026-12-17)
         "caixa_redemoinho": [4, -74, 72, 0], "red_arrasta": 80.0, "red_freia": 8.0,
         "caixa_jato": [-72, -48, 72, 4], "caixa_jato_topo": [-30, -10, 30, 0], "gei_sai_vy": -60.0,
+        "gei_balao": [46.0, -36.0],      # o balão XUÁ! no estouro do jato (geiser_prancha.png, 2026-12-17)
+        "gei_cola": 7, "gei_afunda": 14.0,   # o jato vai junto dos pés até este tick; depois afunda (px/tick)
         "mar_zona_x0": 20.0, "caixa_marretao": [-110, 4], "parede": CO.G_ENCOSTA,
         "nota": "kit_anim.py: números do kit da capivara (a lógica está em game/arena/bicho_capivara.gd)"}
     return poses, golpes, num, entradas, regras, trilhas
@@ -531,14 +533,16 @@ def kit_poses(quadros=False):
         t["red_prep"] = [KA.chaves(KA.RED_PREP, i) for i in range(E_["redemoinho"]["prep"])]
         t["red_gira"] = [KA.pose_gira(u % 8) for u in range(E_["redemoinho"]["ativo"])]   # o jogo mostra o tick u
         t["red_volta"] = [KA.chaves(KA.RED_VOLTA, u) for u in range(E_["redemoinho"]["volta"])]
+        t["gei_prep"] = [KA.chaves(KA.GEI_PREP, i) for i in range(E_["geiser"]["prep"])]
+        t["gei_sobe"] = [KA.chaves(KA.GEI_SOBE, u) for u in range(E_["geiser"]["sobe"])]
     else:
-        # especial 1, TCHIBUM, e 2, REDEMOINHO (pranchas tick a tick aprovadas em 2026-12-17)
+        # especiais 1 TCHIBUM, 2 REDEMOINHO e 3 GÊISER (pranchas tick a tick aprovadas em 2026-12-17)
+        import geiser_capivara as GS
         import redemoinho_capivara as RD
         import tchibum_capivara as TC
         t.update(TC.trilhas())
         t.update(RD.trilhas())
-    t["gei_prep"] = [KA.chaves(KA.GEI_PREP, i) for i in range(E_["geiser"]["prep"])]
-    t["gei_sobe"] = [KA.chaves(KA.GEI_SOBE, u) for u in range(E_["geiser"]["sobe"])]
+        t.update(GS.trilhas())
     M_ = E_["marretao"]
     t["mar_prep"] = [dict(KA.chaves(KA.MAR_PREP, i), _gig=KA.escala_marreta(i)) for i in range(M_["prep"])]
     t["mar_ativo"] = [dict(KA.chaves(KA.MAR_ATIVO, u), _gig=M_["escala"]) for u in range(M_["ativo"])]
@@ -706,10 +710,11 @@ def rig():
             kl.append(k)
         kit[nome_t] = kl
     # Tchibum (2026-12-17): arco de giz no mergulho, corpo cortado na linha d'água, poeira no empurrão, espuma nos pés
-    # Redemoinho (2026-12-17): poeira no passo do preparo
+    # Redemoinho (2026-12-17): poeira no passo do preparo; Gêiser (2026-12-17): poeira quando crava a marreta
+    import geiser_capivara as GS
     import redemoinho_capivara as RD
     import tchibum_capivara as TC
-    for marcas_ in (TC.MARCAS, RD.MARCAS):
+    for marcas_ in (TC.MARCAS, RD.MARCAS, GS.MARCAS):
         for nome_t, marcas in marcas_.items():
             for i, m in marcas.items():
                 kit[nome_t][i].update(m)

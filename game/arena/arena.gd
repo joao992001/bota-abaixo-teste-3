@@ -80,7 +80,8 @@ func _ready() -> void:
 		"--arena-demo=ariete": ArenaDemo.ARIETE,
 		"--arena-demo=gancho": ArenaDemo.GANCHO, "--arena-demo=rasteira": ArenaDemo.RASTEIRA,
 		"--arena-demo=meteoro": ArenaDemo.METEORO, "--arena-demo=pilao": ArenaDemo.PILAO,
-		"--arena-demo=kit": ArenaDemo.KIT, "--arena-demo=tchibum": ArenaDemo.TCHIBUM, "--arena-demo=redemoinho": ArenaDemo.REDEMOINHO}
+		"--arena-demo=kit": ArenaDemo.KIT, "--arena-demo=tchibum": ArenaDemo.TCHIBUM, "--arena-demo=redemoinho": ArenaDemo.REDEMOINHO,
+		"--arena-demo=geiser": ArenaDemo.GEISER}
 	for k in cenas_demo:
 		if k in OS.get_cmdline_user_args():
 			demo_cena = cenas_demo[k]
@@ -437,7 +438,7 @@ func texto(p: Vector2, txt: String, cor_t: Color) -> void:
 
 func fx_acerto(a: ArenaLutador, b: ArenaLutador, ponto: Vector2, g: Dictionary, d: float, pesado: bool) -> void:
 	var palavra = g.get("palavra")
-	if g.get("nome", "") == "Tchibum":                   # Tchibum (2026-12-17): pingos de papel no lugar da estrela
+	if g.get("nome", "") in ["Tchibum", "Gêiser"]:      # Tchibum e Gêiser (2026-12-17): pingos de papel no lugar da estrela
 		fx.itens.append({"tipo": "espirra", "t": 0, "dur": 22, "p": ponto, "n": 14, "seed": int(absf(ponto.x)) % 97,
 			"papel": true})
 	elif palavra != null and String(palavra) != "":     # design C: balão com a palavra do golpe no lugar da estrela

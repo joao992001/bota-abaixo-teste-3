@@ -118,13 +118,13 @@ def confere():
 
 
 # ---------------------------------------------------------------- efeitos (coordenadas do bicho no chão, k=1)
-COLA = 7                           # até este tick o jato vai junto dos pés; depois ela solta e a coluna afunda
+COLA = ES.REGRA.get("gei_cola", 7)                          # até este tick o jato vai junto dos pés; depois ela solta e a coluna afunda
 
 
 def topo_jato(u):
     if u <= COLA:
         return altura(u)
-    return max(0.0, altura(COLA) - 14 * (u - COLA))
+    return max(0.0, altura(COLA) - ES.REGRA.get("gei_afunda", 14.0) * (u - COLA))
 
 
 def espuma(y, i, n=6):
