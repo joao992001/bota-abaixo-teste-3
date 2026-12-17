@@ -4,10 +4,21 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; agora ação 6, apanhar e voar)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro e rastro ARCO APROVADOS; ação 6, apanhar e voar, NO JOGO — vídeo esperando o sim)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
+
+**▶▶ ONDE PARAMOS (2026-12-17, ação 6 NO JOGO): o usuário aprovou a prancha `apanha_prancha.png` ("Aprovo, leva pro
+jogo e grava o vídeo"). No jogo: `apanha_capivara.py rig` → `data/arena_teste/capivara_apanha_rig.json` (as chaves +
+`esc` + efeitos); `golpes.gd: tipo_apanha` guarda em `lutador.apanha` leve / rasteira (preso, ângulo ≥ 60) / voa /
+amassa (ângulo < −30); `capivara_rig.gd: _apanha_comeca/_apanhando/_apanha_chave` escolhem a chave pelo estado
+(congelada = IMPACTO; preso, voo, quique, pouso; tempos em `capivara_rig.json › apanhar`); `_topo` desenha estrelinhas
+e o "tum" fora da tinta. Rosto novo "tonto" (`capivara_partes.py`, desenhado depois das outras peças: nada mais
+mudou; o fim da Marretada errada, que era "tonto" na coreografia aprovada, agora usa ele). Voo: o desenho segue com
+o controle de volta enquanto sobe/está no alto (cambalhota |vy| ≥ 320, estrela no alto), pirueta ao cair, pousa
+sempre em pé. Demo `--arena-demo=apanha` com "ancoras" (P2 em x 505; os 7 golpes acertam). Vídeo ENVIADO:
+`art/out/arena/apanha_botoes.mp4` (botões + ANTES). ESPERANDO O SIM; depois, ação 7: Marretada com finta.**
 
 **▶▶ ONDE PARAMOS (2026-12-17, rastro ARCO aprovado → ação 6): o usuário escolheu o ARCO ("Gostei do arco, grava o
 vídeo e segue para apanhar"). Só o arco ficou no código (`capivara_rig.gd: _desenha_rastro_golpe`, `_arco`,

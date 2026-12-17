@@ -98,6 +98,7 @@ func _ready() -> void:
 				_demo_lista.append([id, c])
 	ArenaCapivaraRig.ligado = bool(ArenaCapivaraRig.cfg().get("ligado", false))
 	botoes.visible = demo and _demo_lista.is_empty()
+	botoes.lutador = int(demo_cena.get("botoes_de", 0))   # de quem são os botões na tela (apanha: do P2, quem bate)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--boneco="):
 			boneco = a.substr(9)

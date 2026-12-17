@@ -137,6 +137,10 @@
   "bota_b": [
    -7.33,
    -5.33
+  ],
+  "cabeca_tonto": [
+   -20.33,
+   -20.0
   ]
  },
  "caras": [
@@ -148,7 +152,8 @@
   "grito",
   "esquiva",
   "susto",
-  "apanha"
+  "apanha",
+  "tonto"
  ],
  "rig": {
   "hip_h": 22,

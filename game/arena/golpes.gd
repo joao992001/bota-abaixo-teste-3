@@ -283,6 +283,14 @@ static func acerta(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vecto
 	a.barra = minf(1.0, a.barra + ganho)
 	b.barra = minf(1.0, b.barra + 0.05)
 
+## Como quem apanha reage no desenho (ação 6, aprovada em 2026-12-17; só o desenho): preso pelos pés (ângulo alto) =
+## "rasteira" (perde o pé), preso = "leve"; lançado para baixo = "amassa" (e quica); lançado = "voa".
+static func tipo_apanha(g: Dictionary) -> String:
+	var ang := float(g["angulo"])
+	if g.get("atordoa") != null:
+		return "rasteira" if ang >= 60.0 else "leve"
+	return "amassa" if ang < -30.0 else "voa"
+
 static func _acerta_comum(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto: Vector2, mult: float) -> void:
 	var arr: Dictionary = gj()["arremesso"]
 	var pr: Dictionary = gj()["protecao"]
@@ -332,6 +340,7 @@ static func _acerta_comum(a: ArenaLutador, b: ArenaLutador, g: Dictionary, ponto
 		b.no_chao = false
 	b.face = -a.face
 	b.hit_t = b.tick
+	b.apanha = tipo_apanha(g)
 	b.anima_agora()
 	var pesado: bool = g.get("botao") == "pesado"
 	a.fx_acerto(b, ponto, g, dano, pesado)

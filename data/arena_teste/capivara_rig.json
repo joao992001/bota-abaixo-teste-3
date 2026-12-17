@@ -93,6 +93,16 @@
   "vida": 8,
   "sub": 12
  },
+ "apanhar": {
+  "nota": "Ação 6, APANHAR e VOAR (aprovada em 2026-12-17; chaves em capivara_apanha_rig.json, de apanha_capivara.py). Ticks do jogo (não esticam com o ritmo dos golpes). leve: recua → máximo → tum → cambaleia (vai e volta) e sacode nos últimos ticks presa. rasteira: no ar enquanto voa, senta, tonta, levanta nos últimos. voa: estica, cambalhota subindo ou caindo depressa (|vy| ≥ estrela_vy), estrela no alto; o voo segue com o controle de volta até cair mais depressa que cai_vy (ou pular, esquivar, golpear); aí a pirueta, pousa de mau jeito e se ajeita. amassa: amassa na congelada (panqueca na metade dela), quica esticada, sobe girando e depois é o voo. esc_suave = quanto a escala do corpo anda por tick até a da chave.",
+  "leve": {"recua": 3, "maximo": 3, "tum": 3, "cambaleia": 5, "sacode": 2},
+  "rasteira": {"senta": 4, "tonta": 6, "levanta": 4, "pronta": 2},
+  "voa": {"estica": 4, "estrela_vy": 320, "cai_vy": 320, "estrela": 5, "pirueta": 8, "pousa": 4, "ajeita": 5},
+  "amassa": {"quica": 4, "sobe": 4},
+  "esc_suave": 0.5,
+  "estrelas": {"raio": 22, "achata": 0.32, "tam": 5.5, "graus_tick": 9, "sobe": 28},
+  "tum": {"vida": 8, "raio": [17, 27], "sobe": 14}
+ },
  "adesivo": {
   "raio": 2.0,
   "sombra": [

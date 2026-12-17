@@ -29,6 +29,7 @@ TMP = "/tmp/claude-0/capivara_partes"
 ESC = 3                                   # 3× (a câmera perto amplia; a peça gira sem borrar)
 CAIXA = (-70, -70, 90, 50)                # em px de jogo em volta da origem da peça; cortada depois pelo alfa
 CARAS = ["normal", "meio", "fecha", "esforco", "forca", "grito", "esquiva", "susto", "apanha"]   # meio/fecha: piscada
+CARAS_FIM = ["tonto"]      # desenhadas depois das outras peças (o rabisco do giz das outras não muda)
 CURVAS = list(range(-40, 21, 4))   # dobra do tronco (capivara.curva_fn), em graus: o jogo usa a mais perto
 
 
@@ -50,6 +51,10 @@ def pecas(col):
     out["luva_b"] = C.paw((0, 0), True, 0.0)
     out["bota_f"] = C.foot((0, 3.5), 0.0, False)          # origem no tornozelo (o desenho põe o pé 3,5 abaixo)
     out["bota_b"] = C.foot((0, 3.5), 0.0, True)
+    C.ESTILO["chapeu"] = lambda *a, **k: ""
+    for e in CARAS_FIM:                               # tonto (apanhar, 2026-12-17): olho em espiral
+        out["cabeca_" + e] = C.head_svg(col, e, 0.0, 0.0, (1.2, 0.3))
+    C.ESTILO["chapeu"] = chapeu
     return out
 
 
@@ -90,7 +95,7 @@ def main():
                 "orelha: furo do capacete; marreta: pegada da frente; luva: punho; bota: tornozelo). tronco_<i> = tronco "
                 "dobrado curvas[i] graus (capivara.curva_fn, giro sobre curva_piv). Orelhas: [x, y, ângulo, de trás] no "
                 "capacete, que gira giro_chapeu = [graus, x, y] na cabeça. Imagens em 'escala'×. Medidas do esqueleto e pelo: capivara.py.",
-        "escala": ESC, "origem": origem, "caras": CARAS,
+        "escala": ESC, "origem": origem, "caras": CARAS + CARAS_FIM,
         "rig": {k: list(v) if isinstance(v, tuple) else v for k, v in C.RIG.items()},
         "pegadas": [list(g) for g in C.GRIPS],
         "curvas": CURVAS, "curva_piv": [0.0, -9.0],

@@ -14,6 +14,8 @@ Os ticks são de 1/60 s contados do acerto (os primeiros ficam na congelada do a
 estica com o ritmo dos golpes: é o tempo do jogo (atordoar e sem-controle já vêm dos números de cada golpe).
 
 Uso: python3 art/src/personagens/apanha_capivara.py → art/out/arena/apanha_prancha.png
+     python3 art/src/personagens/apanha_capivara.py rig → data/arena_teste/capivara_apanha_rig.json (o jogo;
+     aprovado em 2026-12-17)
 """
 import json
 import math
@@ -357,6 +359,44 @@ def prancha(saida=os.path.join(ROOT, "art/out/arena/apanha_prancha.png")):
     print("ok:", saida, W, H)
 
 
+# ---------------------------------------------------------------- para o jogo
+# efeitos de cada pose (no tick em que a pose começa): poeira [x, y, quantas, para onde] (px do bicho; 1 frente,
+# −1 trás, 0 os dois lados); estrelas = estrelinhas rodando na cabeça; tum = o capacete batendo de volta
+FX = {("leve", 3): {"tum": True},
+      ("rasteira", 2): {"poeira": [-10, 0, 4, -1]}, ("rasteira", 3): {"estrelas": True},
+      ("rasteira", 4): {"estrelas": True},
+      ("voa", "estrela"): {"estrelas": True}, ("voa", "estrela2"): {"estrelas": True},
+      ("voa", "pousa"): {"poeira": [0, 0, 5, 0]},
+      ("amassa", 1): {"poeira": [0, 0, 6, 0]}}
+
+
+def rig():
+    import golpes_arena as GA
+
+    def k(grupo, chave, p):
+        q = GA.pose_rig({kk: v for kk, v in p.items() if kk != "esc"})
+        e = p.get("esc", (1.0, 1.0))
+        q["esc"] = [round(e[0], 3), round(e[1], 3)]
+        q.update(FX.get((grupo, chave), {}))
+        return q
+
+    out = {"leve": [k("leve", i, p) for i, p in enumerate(leve())],
+           "rasteira": [k("rasteira", i, p) for i, p in enumerate(rasteira())],
+           "voa": {n: k("voa", n, p) for n, p in voa().items()},
+           "amassa": [k("amassa", i, p) for i, p in enumerate(amassa())]}
+    caminho = os.path.join(ROOT, "data/arena_teste/capivara_apanha_rig.json")
+    with open(caminho, "w", encoding="utf-8") as fh:
+        json.dump({"nota": "Gerado por art/src/personagens/apanha_capivara.py rig (não editar à mão): as chaves de "
+                           "APANHAR e VOAR aprovadas em 2026-12-17, nos números da capivara em partes (como "
+                           "capivara_golpes_rig.json) + esc = escala do corpo inteiro (amassa/estica) e os efeitos "
+                           "(poeira, estrelas, tum). Quando cada chave entra: capivara_rig.json › apanhar.",
+                   "apanha": out}, fh, ensure_ascii=False, separators=(",", ":"))
+    print("ok:", caminho, {n: len(v) for n, v in out.items()})
+
+
 if __name__ == "__main__":
     V.usa("C")
-    prancha()
+    if len(sys.argv) > 1 and sys.argv[1] == "rig":
+        rig()
+    else:
+        prancha()

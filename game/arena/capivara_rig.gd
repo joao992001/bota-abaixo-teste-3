@@ -15,6 +15,7 @@ static var _cfg := {}
 static var _pc := {}
 static var _gk := {}                # pose de cada tick de cada golpe (capivara_golpes_rig.json, da coreografia aprovada)
 static var _ek := {}                # pose de cada tick de cada esquiva (capivara_esquiva_rig.json, esquiva_arena.py)
+static var _ak := {}                # chaves de apanhar e voar (capivara_apanha_rig.json, apanha_capivara.py)
 static var folha := ""             # --folha=arquivo: uma linha JSON por tick com a posição de cada parte
 static var _arq: FileAccess
 
@@ -71,6 +72,28 @@ var _esq_tipo := ""                 # esquiva atual (frente, tras, lugar, ar_fre
 var _spin_c := Vector2.ZERO         # centro do giro do golpe deste tick (_spin_c_on)
 var _spin_c_on := false
 var _decola_t := 99                 # ticks desde que saiu do chão pulando
+# ---- apanhar e voar (ação 6, aprovada em 2026-12-17): capivara_rig.json › apanhar
+var _topo: Node2D                   # na frente do corpo, fora da tinta de quem apanha: estrelinhas e o tum
+var _ap_hit := -99                  # hit_t do acerto mostrado
+var _ap_tipo := ""                  # leve, rasteira, voa, amassa (ArenaGolpes.tipo_apanha)
+var _ap_ini := -1                   # 1º tick depois da congelada do acerto (-1: ainda congelada)
+var _ap_cong0 := 0                  # congelada do acerto (o amassa vira panqueca na metade)
+var _ap_lado := 1.0                 # 1: voa para trás (gira para trás); -1: para a frente
+var _ap_spin := 0.0                 # giro acumulado do voo (graus)
+var _ap_chao_t := -99               # rasteira: tick em que sentou
+var _ap_quica_t := -99              # amassa: tick do quique
+var _ap_quica_ant := false
+var _ap_sil_ant := false
+var _ap_voo_ant := false
+var _ap_voando := false             # voou (para pousar de mau jeito)
+var _ap_fim_t := -99                # tick em que o controle voltou no ar (pirueta)
+var _ap_pir0 := 0.0                 # giro no começo da pirueta
+var _ap_pousa_t := -99              # tick em que pousou depois de voar
+var _ap_chave := ""                 # chave do tick anterior (os efeitos saem quando a chave entra)
+var _esc := Vector2.ONE             # escala do corpo inteiro (amassa / estica), em volta dos pés
+var _estrelas := false
+var _tum_t := -99
+var _tick_vis := 0
 
 static func cfg() -> Dictionary:
 	if _cfg.is_empty():
@@ -78,6 +101,7 @@ static func cfg() -> Dictionary:
 		_pc = ArenaDados.ler("data/arena_teste/capivara_partes.json")
 		_gk = ArenaDados.ler("data/arena_teste/capivara_golpes_rig.json").get("golpes", {})
 		_ek = ArenaDados.ler("data/arena_teste/capivara_esquiva_rig.json").get("esquiva", {})
+		_ak = ArenaDados.ler("data/arena_teste/capivara_apanha_rig.json").get("apanha", {})
 	return _cfg
 
 static func recarrega() -> void:
@@ -114,6 +138,9 @@ func configura(n: int) -> void:
 	_corpo = Node2D.new()
 	_corpo.draw.connect(_desenha)
 	_grupo.add_child(_corpo)
+	_topo = Node2D.new()
+	_topo.draw.connect(_desenha_topo)
+	add_child(_topo)
 	_poe(_alvo_pose("parado"), true)
 
 # ---------------------------------------------------------------- a pose-alvo de cada tick
@@ -191,14 +218,29 @@ func atualiza(f: ArenaLutador) -> void:
 	var so: Array = ad.get("sombra", [0.5, 1.6])
 	mat.set_shader_parameter("sombra", Vector2(float(so[0]) * float(f.face), float(so[1])) * k_tela)
 	mat.set_shader_parameter("sombra_op", float(ad.get("sombra_opacidade", 0.25)))
+	_tick_vis = f.tick
+	_apanha_comeca(f)
 	if f.congela > 0:                                   # congelada: a pose para; quem apanha treme
+		if f.silhueta() and _ap_hit == f.hit_t:         # na pose do IMPACTO (amassa: vira panqueca na metade)
+			var ki := _apanha_impacto(f)
+			_poe(_pose_tick(ki), true)
+			spin = float(ki["spin"]) * _ap_lado
+			_spin_c = Vector2(float(ki["spin_c"][0]), float(ki["spin_c"][1]))
+			_spin_c_on = true
+			var ei: Array = ki["esc"]
+			_esc = Vector2(float(ei[0]), float(ei[1]))
+			_apanha_fx(f, ki, _pose_nome)
+			_estrelas = false
 		if f.silhueta() or f.travado > 0:
 			var tp := float(imp.get("treme_px", 3.0)) * (1.0 if f.tick % 2 == 0 else -1.0)
 			position = Vector2(tp * float(f.face), 0.0) if f.no_chao else Vector2(0.0, tp)
 		_corpo.queue_redraw()
 		_fundo.queue_redraw()
+		_topo.queue_redraw()
 		_grava(f)
 		return
+	if _ap_hit == f.hit_t and _ap_ini < 0:
+		_ap_ini = f.tick
 	var molas: Dictionary = c["molas"]
 	var m: Array = molas["normal"]
 	var a: Dictionary
@@ -217,6 +259,10 @@ func atualiza(f: ArenaLutador) -> void:
 	var borra := false
 	var reto := false
 	var exato := false
+	var ap := false
+	var giro_fixo := false
+	var ap_esc := Vector2.ONE
+	_estrelas = false
 	_spin_c_on = false
 	if not ks.is_empty():
 		# golpe desenhado tick a tick (coreografia aprovada): cada tick tem a sua pose; a marreta fica exata nos ticks
@@ -269,11 +315,20 @@ func atualiza(f: ArenaLutador) -> void:
 			m = molas["volta"]
 	elif f.travado > 0:
 		a = _alvo_pose("travado")
-	elif f.silhueta() and f.no_chao and f.estado == "preso":
-		a = _alvo_pose("apanha")
-	elif f.silhueta() or (f.lancado and not f.no_chao and Vector2(f.vx, f.vy).length() > 300.0):
-		a = _alvo_pose("encolhe")
-		spin_alvo = -f.giro * (1.0 if f.vx * f.face < 0.0 else -1.0)
+	elif _apanhando(f):
+		# apanhar e voar (ação 6): a chave do tick (capivara_apanha_rig.json), por uma mola dura
+		var kk := _apanha_chave(f)
+		a = _pose_tick(kk)
+		m = molas["tick"]
+		ap = true
+		spin_alvo = float(kk["_giro"])
+		giro_fixo = true                                # o giro é o da chave (em pé = 0, sem a volta macia)
+		_spin_c = Vector2(float(kk["spin_c"][0]), float(kk["spin_c"][1]))
+		_spin_c_on = true
+		var ek: Array = kk["esc"]
+		ap_esc = Vector2(float(ek[0]), float(ek[1]))
+		_estrelas = bool(kk.get("estrelas", false))
+		_apanha_fx(f, kk, _pose_nome)
 	elif f.esq_t > 0:
 		# esquiva "salto na marreta" desenhada tick a tick (esquiva_arena.py): cada tick tem a sua pose, exata
 		var kk := _esquiva_tick(f)
@@ -307,8 +362,13 @@ func atualiza(f: ArenaLutador) -> void:
 			var b := _no_ar(_vy_hist[atr], sl)          # marreta e cabeça seguem o vy de alguns ticks antes
 			for ch in ["head", "tx", "ty", "ta"]:
 				a[ch] = b[ch]
-	elif f.pouso > 0 or f.pouso_vis > 0:
+	elif (f.pouso > 0 or f.pouso_vis > 0) and f.tick - _ap_pousa_t >= int(c["apanhar"]["voa"]["pousa"]) + \
+			int(c["apanhar"]["voa"]["ajeita"]):
 		a = _alvo_pose("pouso")
+	elif f.tick - _ap_pousa_t < int(c["apanhar"]["voa"]["pousa"]) + int(c["apanhar"]["voa"]["ajeita"]) and \
+			f.vx * float(f.face) < float(cr["minimo_vx"]):
+		a = _pose_tick(_ak["voa"]["ajeita"])         # pousou de mau jeito: se ajeita (escorregando; correr corta)
+		_pose_nome = "ap_ajeita"
 	elif not pos_esq and (f.vx * float(f.face) < -float(cr["minimo_vx"]) or (_ultima == "vira" and \
 			absf(f.vx) <= float(cr["minimo_vx"]) and acc_x > 0.0)):
 		# virou correndo: já olha para o outro lado e ainda escorrega (e segue na virada até arrancar)
@@ -325,6 +385,10 @@ func atualiza(f: ArenaLutador) -> void:
 	else:
 		a = _alvo_pose("parado")
 		_parado(a, f, c["camadas"])
+	_ap_sil_ant = f.silhueta()
+	_esc = _esc.lerp(ap_esc, float(c["apanhar"]["esc_suave"]))
+	if _esc.distance_to(Vector2.ONE) < 0.004:
+		_esc = Vector2.ONE
 	# saída do chão estica, chegada amassa (empurrão na mola do amasso)
 	if _no_chao and not f.no_chao and f.vy < -100.0:
 		v["sq"] += float(sl["estica"]) * 6.0
@@ -358,7 +422,7 @@ func atualiza(f: ArenaLutador) -> void:
 		elif g == "" and not correndo and ch in ["tx", "ty", "ta"]:
 			mm = molas["marreta"]                   # fora do golpe, a marreta é pesada: chega atrasada e passa um pouco
 		elif ch == "sq":
-			mm = molas["amasso"] if (g == "" and f.esq_t <= 0) else m
+			mm = molas["amasso"] if (g == "" and f.esq_t <= 0 and not ap) else m
 		_mola(ch, float(a[ch]), mm)
 	p["sq"] = clampf(float(p["sq"]), 0.6, 1.4)
 	if crit:                                        # a marreta onde a caixa de acerto está, sem atraso
@@ -379,7 +443,7 @@ func atualiza(f: ArenaLutador) -> void:
 	flags = {"face": a["_face"], "swap": a["_swap"], "tool_back": tb, "free": a["_free"]}
 	_secundarias(f, c["camadas"])
 	_ultima = _pose_nome
-	if spin_alvo != 0.0:
+	if giro_fixo or spin_alvo != 0.0:
 		spin = spin_alvo
 	else:
 		spin = lerpf(wrapf(spin, -180.0, 180.0), 0.0, 0.5) if absf(spin) > 0.5 else 0.0
@@ -392,7 +456,221 @@ func atualiza(f: ArenaLutador) -> void:
 	_borra(f, borra, reto, c["borrao"])
 	_corpo.queue_redraw()
 	_fundo.queue_redraw()
+	_topo.queue_redraw()
 	_grava(f)
+
+# ---------------------------------------------------------------- apanhar e voar (ação 6, aprovada em 2026-12-17)
+## Começa a reação num acerto novo e acompanha o que acontece depois (quique, pouso, o controle voltando no ar).
+func _apanha_comeca(f: ArenaLutador) -> void:
+	if f.silhueta() and f.hit_t != _ap_hit:           # acerto novo: começa na congelada, no IMPACTO
+		_ap_hit = f.hit_t
+		_ap_tipo = f.apanha if f.apanha != "" else ("leve" if f.preso > 0 else "voa")
+		_ap_ini = -1 if f.congela > 0 else f.tick
+		_ap_cong0 = maxi(f.congela, 1)
+		_ap_lado = 1.0 if f.vx * float(f.face) <= 0.0 else -1.0
+		_ap_spin = 0.0
+		_ap_chao_t = -99
+		_ap_quica_t = -99
+		_ap_quica_ant = f.quica
+		_ap_voando = false
+		_ap_fim_t = -99
+		_ap_pousa_t = -99
+		_ap_chave = ""
+	if f.congela > 0 or _ap_hit != f.hit_t or not _ap_tipo in ["voa", "amassa"]:
+		return
+	if f.quica:
+		_ap_quica_ant = true
+	elif _ap_quica_ant:
+		_ap_quica_ant = false
+		if f.vy < 0.0:                                   # quicou neste tick (ainda no chão; sobe no próximo)
+			_ap_quica_t = f.tick
+	if not f.no_chao and (f.silhueta() or f.lancado):
+		_ap_voando = true
+	elif f.no_chao and _ap_voando and f.tick != _ap_quica_t:
+		_ap_voando = false
+		_ap_pousa_t = f.tick
+	var voo := _ap_voo(f)
+	if _ap_voo_ant and not voo and not f.no_chao and _ap_fim_t < 0:
+		_ap_fim_t = f.tick                               # acabou o voo sem controle: pirueta e fica em pé
+		_ap_pir0 = _ap_spin
+	_ap_voo_ant = voo
+
+## O voo (estica, cambalhota, estrela): sem controle, ou com o controle de volta enquanto ainda sobe ou está no alto
+## (até cair mais depressa que cai_vy) e sem ter feito nada (pulo, esquiva e golpe cortam o voo).
+func _ap_voo(f: ArenaLutador) -> bool:
+	if f.silhueta():
+		return true
+	return f.lancado and not f.no_chao and _ap_fim_t < 0 and f.esq_t <= 0 and f.golpe == "" and \
+		f.salto_t >= f.tick - f.hit_t and f.vy < float(cfg()["apanhar"]["voa"]["cai_vy"])
+
+## Ainda reagindo: sem controle, na pirueta (no ar) ou pousando de mau jeito.
+func _apanhando(f: ArenaLutador) -> bool:
+	if _ap_hit != f.hit_t or _ap_ini < 0:
+		return false
+	if f.silhueta():
+		return true
+	var cv: Dictionary = cfg()["apanhar"]["voa"]
+	if f.esq_t > 0 or f.salto_t < f.tick - f.hit_t:
+		return false
+	if _ap_tipo in ["voa", "amassa"] and _ap_voo(f):
+		return true
+	if not f.no_chao and f.tick - _ap_fim_t < int(cv["pirueta"]):
+		return true
+	return f.no_chao and f.tick - _ap_pousa_t < int(cv["pousa"])
+
+## Uma chave de capivara_apanha_rig.json (grupo leve/rasteira/amassa: índice; voa: nome).
+func _ap_k(grupo: String, chave) -> Dictionary:
+	_pose_nome = "ap_%s_%s" % [grupo, str(chave)]
+	return _ak[grupo][chave]
+
+## A pose do IMPACTO (na congelada do acerto). Amassa no chão: vira panqueca na metade da congelada.
+func _apanha_impacto(f: ArenaLutador) -> Dictionary:
+	match _ap_tipo:
+		"leve":
+			return _ap_k("leve", 0)
+		"rasteira":
+			return _ap_k("rasteira", 0)
+		"amassa":
+			return _ap_k("amassa", 1 if (f.no_chao and f.congela <= _ap_cong0 / 2) else 0)
+	return _ap_k("voa", "dobra")
+
+## Giro que volta a ficar em pé: o "em pé" mais perto, sem voltar para trás mais que 60°.
+static func _ap_para_pe(s: float, dirg: float, vel: float) -> float:
+	var alvo := snappedf(s, 360.0)
+	if (alvo - s) * dirg < 0.0 and absf(alvo - s) > 60.0:
+		alvo += 360.0 * dirg
+	return move_toward(s, alvo, vel)
+
+## A chave deste tick depois da congelada; _giro = o giro do corpo inteiro (graus).
+func _apanha_chave(f: ArenaLutador) -> Dictionary:
+	var ca: Dictionary = cfg()["apanhar"]
+	var n := f.tick - _ap_ini
+	var kk: Dictionary
+	var giro := 0.0
+	if _ap_tipo == "leve":
+		var cl: Dictionary = ca["leve"]
+		var sac := int(cl["sacode"])
+		var r := int(cl["recua"])
+		var mx := r + int(cl["maximo"])
+		var tm := mx + int(cl["tum"])
+		if f.preso > 0 and f.preso <= 3 * sac:          # os últimos ticks presa: sacode a cabeça
+			kk = _ap_k("leve", 6 + (3 * sac - f.preso) / sac)
+		elif n < r:
+			kk = _ap_k("leve", 1)
+		elif n < mx:
+			kk = _ap_k("leve", 2)
+		elif n < tm:
+			kk = _ap_k("leve", 3)
+		else:
+			kk = _ap_k("leve", 4 + ((n - tm) / int(cl["cambaleia"])) % 2)
+		giro = float(kk["spin"]) * _ap_lado
+	elif _ap_tipo == "rasteira":
+		var cr: Dictionary = ca["rasteira"]
+		if not f.no_chao and _ap_chao_t < 0:
+			kk = _ap_k("rasteira", 1)                    # no ar, deitada de costas
+		else:
+			if _ap_chao_t < 0:
+				_ap_chao_t = f.tick
+			var mm := f.tick - _ap_chao_t
+			var pr := int(cr["pronta"])
+			if f.preso > 0 and f.preso <= pr:
+				kk = _ap_k("rasteira", 6)
+			elif f.preso > 0 and f.preso <= pr + int(cr["levanta"]):
+				kk = _ap_k("rasteira", 5)
+			elif mm < int(cr["senta"]):
+				kk = _ap_k("rasteira", 2)
+			else:
+				kk = _ap_k("rasteira", 3 + ((mm - int(cr["senta"])) / int(cr["tonta"])) % 2)
+		giro = float(kk["spin"]) * _ap_lado
+	else:
+		var cv: Dictionary = ca["voa"]
+		var cm: Dictionary = ca["amassa"]
+		var q := f.tick - _ap_quica_t
+		var dirg := -_ap_lado
+		var am := _ap_tipo == "amassa"
+		if am and f.quica:                              # ainda vai quicar: amassada caindo, panqueca no chão
+			kk = _ap_k("amassa", 1 if f.no_chao else 0)
+		elif am and q == 0:
+			kk = _ap_k("amassa", 1)                      # PANQUECA no quique
+		elif am and q >= 1 and q <= int(cm["quica"]):
+			kk = _ap_k("amassa", 2)                      # quica esticada
+		elif am and q > int(cm["quica"]) and q <= int(cm["quica"]) + int(cm["sobe"]):
+			kk = _ap_k("amassa", 3)                      # sobe girando
+			_ap_spin = move_toward(_ap_spin, float(kk["spin"]) * _ap_lado, float(f.giros[0]))
+		elif f.no_chao:
+			kk = _ap_k("voa", "pousa")                   # pousou de mau jeito (ou escorrega sem controle): em pé
+			_ap_spin = snappedf(_ap_spin, 360.0)
+		elif _ap_voo(f):
+			if not am and n < int(cv["estica"]):
+				kk = _ap_k("voa", "estica")
+				_ap_spin = float(kk["spin"]) * _ap_lado
+			elif absf(f.vy) >= float(cv["estrela_vy"]):
+				kk = _ap_k("voa", "bola")                # subindo ou caindo depressa: cambalhota
+				_ap_spin += dirg * float(f.giros[0])
+			else:                                       # no alto (devagar): estrela, os braços rodando
+				var ate := fposmod(-_ap_spin * dirg, 360.0)    # quanto falta para ficar em pé, girando para o mesmo lado
+				if ate > 60.0 and 360.0 - ate > 60.0:
+					kk = _ap_k("voa", "bola")            # ainda longe de em pé: rola até perto e abre a estrela
+					_ap_spin += dirg * float(f.giros[0])
+				else:
+					kk = _ap_k("voa", "estrela" if (n / int(cv["estrela"])) % 2 == 0 else "estrela2")
+					_ap_spin = _ap_para_pe(_ap_spin, dirg, float(f.giros[0]))
+		else:                                           # o controle voltou no ar: pirueta e fica em pé
+			var pir := int(cv["pirueta"])
+			var u := clampf(float(f.tick - _ap_fim_t + 1) / float(pir), 0.0, 1.0)
+			var alvo := snappedf(_ap_pir0, 360.0)
+			while (alvo - _ap_pir0) * dirg < 180.0:
+				alvo += 360.0 * dirg
+			_ap_spin = lerpf(_ap_pir0, alvo, 1.0 - (1.0 - u) * (1.0 - u))
+			kk = _ap_k("voa", "pirueta" if u < 0.6 else "queda")
+		giro = _ap_spin
+	var o := kk.duplicate()
+	o["_giro"] = giro
+	return o
+
+## Efeitos que saem quando a chave entra: poeira, o tum do capacete.
+func _apanha_fx(f: ArenaLutador, kk: Dictionary, nome: String) -> void:
+	if nome == _ap_chave:
+		return
+	_ap_chave = nome
+	if kk.has("poeira"):
+		var e: Array = ["poeira"]
+		e.append_array(kk["poeira"])
+		_solta_fx(f, e)
+	if bool(kk.get("tum", false)):
+		_tum_t = _tick_vis
+
+## Na frente do corpo e fora da tinta de quem apanha: estrelinhas rodando na cabeça (tonta) e o tum do capacete.
+func _desenha_topo() -> void:
+	var ca: Dictionary = cfg().get("apanhar", {})
+	var ct: Dictionary = ca.get("tum", {})
+	var tum_k := _tick_vis - _tum_t
+	if _pc.is_empty() or p.is_empty() or not (_estrelas or tum_k < int(ct.get("vida", 0))):
+		return
+	var o := _monta()
+	var x := _corpo_xf()
+	var hc: Vector2 = o["capacete"][0]
+	if _estrelas:
+		var ce: Dictionary = ca["estrelas"]
+		var c0 := x * ((hc + Vector2(0.0, -float(ce["sobe"]))) * _esc)
+		var tam := float(ce["tam"])
+		for i in 3:
+			var an := deg_to_rad(float(_tick_vis) * float(ce["graus_tick"]) + 120.0 * float(i))
+			var cc := c0 + Vector2(cos(an), sin(an) * float(ce["achata"])) * float(ce["raio"])
+			var pts := PackedVector2Array()
+			for j in 10:
+				var r := tam * (1.0 if j % 2 == 0 else 0.45)
+				pts.append(cc + Vector2(0, -r).rotated(deg_to_rad(36.0 * float(j))))
+			_topo.draw_colored_polygon(pts, Color("#ffd23f"))
+			pts.append(pts[0])
+			_topo.draw_polyline(pts, INK, 1.2, true)
+	if tum_k < int(ct.get("vida", 0)):
+		var al := 1.0 - float(tum_k) / float(ct["vida"])
+		var c1 := x * ((hc + Vector2(0.0, -float(ct["sobe"]))) * _esc)
+		var rr: Array = ct["raio"]
+		for g in [-60.0, -90.0, -120.0]:
+			var d := Vector2.from_angle(deg_to_rad(g))
+			_topo.draw_line(c1 + d * float(rr[0]), c1 + d * float(rr[1]), Color(INK, al), 2.4, true)
 
 ## Amostras do rastro da marreta: nos ticks marcados "borra" (corpo_capivara.py: BORRA) guarda a marreta mostrada
 ## (pegada, ângulo, encurtamento, com o giro) e onde o corpo estava; cada amostra vive 'vida' ticks. O desenho é o
@@ -1102,6 +1380,7 @@ func _desenha() -> void:
 	var x := _corpo_xf()
 	_corpo.position = x.origin
 	_corpo.rotation = x.get_rotation()
+	_corpo.scale = _esc
 	_tela = _corpo
 	_pinta(_monta(), flags, _tronco_nome())
 

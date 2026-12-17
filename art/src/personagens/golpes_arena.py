@@ -497,40 +497,45 @@ def gera(bicho, imagens=True):
     print("ok:", os.path.join(DADOS, f"golpes_{bicho}.json"), "e", p)
 
 
+def _v2(q, d=(0, 0)):
+    q = q or d
+    return [_r(q[0], 1), _r(q[1], 1)]
+
+
+def pose_rig(q):
+    """Uma pose do formato da coreografia (Q, curva...) nos números da capivara em partes (capivara_rig.gd
+    _pose_tick). Também usada por apanha_capivara.py."""
+    import coreografia as CO
+    caras = json.load(open(os.path.join(DADOS, "capivara_partes.json"), encoding="utf-8"))["caras"]
+    troca = {"segura": "forca", "brilho": "esforco", "satisfeito": "meio"}   # rostos que a capivara em partes não tem
+    p = dict(CO.DEFP, **q)
+    if p.get("face", "normal") not in caras:
+        p["face"] = troca.get(p["face"], "esforco")
+    k = {"lean": _r(p["lean"], 1), "dx": _r(p.get("dx", 0), 1), "dy": _r(p.get("dy", 0), 1),
+         "sq": _r(p.get("sq", 1), 3), "bend": _r(p.get("curva", 0), 1), "head": _r(p.get("head", 0), 1),
+         "tool": [_r(p["tool"][0], 1), _r(p["tool"][1], 1), _r(p["tool"][2], 1)],
+         "tsx": _r(p.get("tool_sx", 1), 3), "feet": [[_r(c, 1) for c in f] for f in p["feet"]],
+         "face": p.get("face", "normal"), "ear": _r(p.get("ear", 0), 1), "om": _v2(p.get("ombro")),
+         "pe": _v2(p.get("pescoco")), "hdy": _r(p.get("helmet_dy", 0), 1), "flip": _r(p.get("flip", 1), 2),
+         "spin": _r(p.get("spin", 0), 1), "spin_c": _v2(p.get("spin_c"), CO.SPIN_C),
+         "air": _r(p.get("air", 0), 1)}
+    if p.get("tool_back"):
+        k["tool_back"] = True
+    if p.get("swap"):
+        k["swap"] = True
+    if p.get("free"):
+        k["free"] = p["free"]
+        k["hand_free"] = _v2(p.get("hand_free"))
+    return k
+
+
 def rig():
     """data/arena_teste/capivara_golpes_rig.json: a pose de CADA tick de cada golpe da capivara (os mesmos quadros
     da coreografia aprovada que viram desenho e caixa de acerto na arena), nos números da capivara em partes
     (game/arena/capivara_rig.gd). O jogo só usa os golpes listados em capivara_rig.json › por_tick."""
     import animatic as AN
     import coreografia as CO
-
-    def v2(q, d=(0, 0)):
-        q = q or d
-        return [_r(q[0], 1), _r(q[1], 1)]
-
-    caras = json.load(open(os.path.join(DADOS, "capivara_partes.json"), encoding="utf-8"))["caras"]
-    troca = {"segura": "forca", "brilho": "esforco", "satisfeito": "meio"}   # rostos que a capivara em partes não tem
-
-    def tick(q):
-        p = dict(CO.DEFP, **q)
-        if p.get("face", "normal") not in caras:
-            p["face"] = troca.get(p["face"], "esforco")
-        k = {"lean": _r(p["lean"], 1), "dx": _r(p.get("dx", 0), 1), "dy": _r(p.get("dy", 0), 1),
-             "sq": _r(p.get("sq", 1), 3), "bend": _r(p.get("curva", 0), 1), "head": _r(p.get("head", 0), 1),
-             "tool": [_r(p["tool"][0], 1), _r(p["tool"][1], 1), _r(p["tool"][2], 1)],
-             "tsx": _r(p.get("tool_sx", 1), 3), "feet": [[_r(c, 1) for c in f] for f in p["feet"]],
-             "face": p.get("face", "normal"), "ear": _r(p.get("ear", 0), 1), "om": v2(p.get("ombro")),
-             "pe": v2(p.get("pescoco")), "hdy": _r(p.get("helmet_dy", 0), 1), "flip": _r(p.get("flip", 1), 2),
-             "spin": _r(p.get("spin", 0), 1), "spin_c": v2(p.get("spin_c"), CO.SPIN_C),
-             "air": _r(p.get("air", 0), 1)}
-        if p.get("tool_back"):
-            k["tool_back"] = True
-        if p.get("swap"):
-            k["swap"] = True
-        if p.get("free"):
-            k["free"] = p["free"]
-            k["hand_free"] = v2(p.get("hand_free"))
-        return k
+    tick = pose_rig
 
     out = {}
     for nome in CO.ORDEM:

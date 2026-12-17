@@ -71,7 +71,7 @@ func _draw() -> void:
 	var hx := 36.0
 	var hy := 560.0
 	Kit.chunk(self, Rect2(hx - 14.0, hy - 50.0, 330.0, 48.0 + LINHAS * 36.0), Color("#fffaf0"), 18, 5, 6.0)
-	Kit.text(self, Vector2(hx, hy - 16.0), "BOTÕES (ticks)", 22, Kit.INK)
+	Kit.text(self, Vector2(hx, hy - 16.0), "BOTÕES (ticks)" if lutador == 0 else "BOTÕES DO P%d" % (lutador + 1), 22, Kit.INK)
 	for i in _hist.size():
 		var h: Array = _hist[i]
 		var yy := hy + 26.0 + i * 36.0

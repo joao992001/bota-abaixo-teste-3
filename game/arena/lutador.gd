@@ -83,6 +83,7 @@ var paira := 0
 var cd_pesado := 0
 var giro := 0.0
 var hit_t := -99
+var apanha := ""            # desenho de quem apanhou (ArenaGolpes.tipo_apanha): leve, rasteira, voa, amassa
 var pend: Array = []        # apertos esperando: [botão, direção, ticks que faltam, viu livre, viu recarga, tick do aperto,
                             # lado segurado no aperto (D4)]
 var _golpe_aperto := ["", -1000, -1]   # D3: o aperto que começou o golpe atual [botão, tick do aperto, golpe_n]
@@ -187,6 +188,7 @@ func renasce(p: Vector2) -> void:
 	desce_t = 0
 	giro = 0.0
 	hit_t = -99
+	apanha = ""
 	congela = 0
 	preso = 0
 	semctrl = 0
