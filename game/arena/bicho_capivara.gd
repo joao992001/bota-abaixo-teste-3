@@ -14,7 +14,7 @@ static func _fx(f: ArenaLutador, d: Dictionary) -> Dictionary:
 	return d
 
 static func _fim_fx(e: Dictionary) -> void:
-	for k in ["poca", "lam", "zona", "jato", "giro"]:
+	for k in ["poca", "lam", "zona", "jato", "giro", "giro_a"]:
 		var d: Dictionary = e.get(k, {})
 		if not d.is_empty() and not d.has("acaba"):
 			d["acaba"] = true
@@ -160,20 +160,28 @@ static func _redemoinho(f: ArenaLutador, e: Dictionary) -> void:
 	if t < prep:
 		e["fase"] = "prep"
 		f.mostra("red_prep", t)
-		if t == 2:
+		if t == 2:            # prancha aprovada (redemoinho_capivara.py): lâmina d'água de papel, atrás dos lutadores
 			e["lam"] = _fx(f, {"tipo": "lamina", "t": 0, "dur": 100000, "x0": f.position.x - f.face * 20.0,
-				"x1": f.position.x + f.face * 20.0, "y": y0})
-			_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x, y0), "n": 8, "seed": t})
+				"x1": f.position.x + f.face * 20.0, "y": y0, "papel": true, "atras": true})
+			_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x, y0), "n": 8, "seed": t, "papel": true})
 		return
 	if t < prep + ativo:
 		e["fase"] = "ativo"
 		var u := t - prep
-		if u == 0:
-			e["giro"] = _fx(f, {"tipo": "giro", "t": 0, "dur": 100000, "dono": f})
+		if u == 0:            # o redemoinho de giz: a metade da câmera na frente dela, a de trás atrás
+			e["giro"] = _fx(f, {"tipo": "giro", "t": 0, "dur": 100000, "dono": f, "papel": true, "metade": 1})
+			e["giro_a"] = _fx(f, {"tipo": "giro", "t": 0, "dur": 100000, "dono": f, "papel": true, "metade": -1,
+				"atras": true})
 		f.position.x += f.face * vel
 		if e.has("lam"):
 			e["lam"]["x1"] = f.position.x + f.face * 20.0
-		f.mostra("red_gira", u % 8)
+		f.mostra("red_gira", u)                       # um desenho por tick do giro (3 voltas diferentes)
+		for k in ["giro", "giro_a"]:
+			e[k]["fi"] = 45.0 * (u % 8)               # a cabeça do rastro vai com a marreta (0 = na frente)
+			e[k]["u"] = u
+		if u % 4 == 2:                                # pingos que saem dos pés deslizando, para trás
+			_fx(f, {"tipo": "espirra", "t": 0, "dur": 18, "p": Vector2(f.position.x - f.face * 14.0, y0 - 2.0), "n": 4,
+				"seed": 70 + u, "frente": -int(f.face), "papel": true, "atras": true})
 		var bat: Array = r["batidas"]
 		if float(u) in bat or u in bat:
 			var ultima: bool = u == int(bat[bat.size() - 1])
@@ -188,12 +196,16 @@ static func _redemoinho(f: ArenaLutador, e: Dictionary) -> void:
 	var u := t - prep - ativo
 	if u == 0 and e.has("giro"):
 		e["giro"]["acaba"] = true
+		e["giro_a"]["acaba"] = true
 	f.position.x += f.face * vel * maxf(0.0, 1.0 - u / float(N(f)["red_freia"]))
 	if e.has("lam"):
 		e["lam"]["x1"] = f.position.x + f.face * 20.0
 	f.mostra("red_volta", u)
 	if u == 0:
-		_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x + f.face * 24.0, y0), "n": 10, "seed": t, "frente": f.face})
+		_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x + f.face * 24.0, y0), "n": 10, "seed": t,
+			"frente": f.face, "papel": true})
+	if u == 3:                                        # tonta de tanto girar: espiral de giz em cima da cabeça
+		_fx(f, {"tipo": "tontura", "t": 0, "dur": 10, "dono": f, "papel": true})
 	if u >= int(r["volta"]) - 1:
 		_fim(f)
 

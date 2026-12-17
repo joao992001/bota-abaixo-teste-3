@@ -332,6 +332,74 @@ func _agua_papel(it: Dictionary) -> bool:
 			pts.append(pts[0])
 			_giz(pts, 1.0 - u, 2.4 * (1.0 - u) + 0.6)
 			return true
+		"lamina":                                  # Redemoinho: a lâmina d'água de papel rente ao chão + riscos de giz
+			var op := _some(it, 20.0)
+			var x0: float = minf(it["x0"], it["x1"])
+			var x1: float = maxf(it["x0"], it["x1"])
+			if x1 - x0 < 6.0 or op <= 0.0:
+				return true
+			var y: float = it["y"]
+			var pts := PackedVector2Array()
+			for i in 13:
+				pts.append(Vector2(lerpf(x0, x1, i / 12.0), y + 1.0 - 3.5 * sin(PI * i / 12.0)))
+			for i in range(12, -1, -1):
+				pts.append(Vector2(lerpf(x0, x1, i / 12.0), y + 1.0 + 1.5 * sin(PI * i / 12.0)))
+			_papel(pts, AGUA, op)
+			var x := x0 + 12.0
+			while x < x1 - 22.0:
+				_giz(PackedVector2Array([Vector2(x, y - 1.0), Vector2(x + 12.0, y - 1.5)]), 0.85 * op, 2.0)
+				x += 34.0
+			return true
+		"giro":                                    # Redemoinho: faixa oval de giz em volta da cintura, da cauda fina
+			var f: Node2D = it["dono"]             # até a cabeça da marreta (grossa); metade 1 = a da câmera (na
+			if not is_instance_valid(f) or not it.has("fi"):   # frente dela), −1 = a de longe (atrás, fx_atras)
+				return true
+			var u_: int = it.get("u", 0)
+			var op := _some(it, 4.0) * (1.0 if u_ < 20 else maxf(0.25, 1.0 - 0.15 * (u_ - 19)))
+			var fc := float(f.face)
+			var c: Vector2 = f.position + Vector2(4.0 * fc, -40.0)
+			var fi := float(it["fi"])
+			var lado := int(it["metade"])
+			var n := 28
+			var pp := PackedVector2Array()
+			var nn := PackedVector2Array()
+			for j in n + 1:
+				var th := deg_to_rad(fi - 288.0 * (1.0 - float(j) / n))
+				pp.append(c + Vector2(58.0 * cos(th) * fc, 16.0 * sin(th)))
+				nn.append(Vector2(-16.0 * cos(th), -58.0 * sin(th) * fc).normalized())
+			for j in n:
+				var thm := deg_to_rad(fi - 288.0 * (1.0 - (j + 0.5) / n))
+				if (sin(thm) > 0.0) != (lado > 0):
+					continue
+				var q0 := float(j) / n
+				var q1 := float(j + 1) / n
+				var w0 := (2.0 + 9.0 * q0) / 2.0
+				var w1 := (2.0 + 9.0 * q1) / 2.0
+				var quad := PackedVector2Array([pp[j] + nn[j] * w0, pp[j + 1] + nn[j + 1] * w1, pp[j + 1] - nn[j + 1] * w1,
+					pp[j] - nn[j] * w0])
+				var sh := PackedVector2Array()
+				for v in quad:
+					sh.append(v + Vector2(0.0, 2.5))
+				draw_colored_polygon(sh, Color(INK, 0.2 * q1 * op))
+				draw_colored_polygon(quad, Color(CREME, (0.3 + 0.68 * q1) * op))
+			return true
+		"tontura":                                 # tonta depois do giro: espiral de giz em cima da cabeça
+			var f: Node2D = it["dono"]
+			if not is_instance_valid(f):
+				return true
+			var c: Vector2 = f.position + Vector2(6.0 * float(f.face), -100.0)
+			var pts := PackedVector2Array()
+			for i in 24:
+				var tt := i * 0.25
+				var ang := tt * 1.9 + idade * 0.5
+				pts.append(c + Vector2((3.0 + 2.2 * tt) * cos(ang), (3.0 + 2.2 * tt) * sin(ang) * 0.45))
+			var a := clampf(float(int(it["dur"]) - idade) / 3.0, 0.0, 1.0)
+			var sh := PackedVector2Array()
+			for v in pts:
+				sh.append(v + Vector2(1.0, 1.5))
+			draw_polyline(sh, Color(INK, 0.2 * a), 2.2, true)
+			_giz(pts, a, 2.2)
+			return true
 		"espirra":
 			var fr: int = it.get("frente", 0)
 			var a0 := -170.0 if fr == 0 else (-80.0 if fr > 0 else -160.0)
@@ -465,7 +533,7 @@ func _draw() -> void:
 					var d := Vector2(cos(ang), sin(ang))
 					draw_line(p + d * r * 0.4, p + d * r, Color(INK, a), 6.0)
 					draw_line(p + d * r * 0.4, p + d * r, Color(CREME, a), 3.0)
-			"poca", "anel", "lamina", "espirra", "coluna", "jato", "giro", "zona", "racha", "kabum", "lascas", "pof", "coroa":
+			"poca", "anel", "lamina", "espirra", "coluna", "jato", "giro", "zona", "racha", "kabum", "lascas", "pof", "coroa", "tontura":
 				_agua(it)       # capivara: kit da água (kit_anim.py: fx_atras / fx_frente)
 			"berro":      # ariranha: 3 arcos brancos saindo da boca (um lado ou os dois)
 				var idade: int = it["t"]

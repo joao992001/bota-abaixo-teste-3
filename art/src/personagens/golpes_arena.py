@@ -528,13 +528,15 @@ def kit_poses(quadros=False):
         t["tch_sub"] = [dict(KA.GUARDA, _sub=True, _u=u, face="normal") for u in range(E_["tchibum"]["max"])]
         t["tch_est"] = [KA.chaves(KA.TCH_EST, u) for u in range(E_["tchibum"]["ativo"])]
         t["tch_volta"] = [KA.chaves(KA.TCH_VOLTA, u) for u in range(E_["tchibum"]["volta"])]
+        t["red_prep"] = [KA.chaves(KA.RED_PREP, i) for i in range(E_["redemoinho"]["prep"])]
+        t["red_gira"] = [KA.pose_gira(u % 8) for u in range(E_["redemoinho"]["ativo"])]   # o jogo mostra o tick u
+        t["red_volta"] = [KA.chaves(KA.RED_VOLTA, u) for u in range(E_["redemoinho"]["volta"])]
     else:
-        # especial 1, TCHIBUM (prancha tick a tick aprovada em 2026-12-17: tchibum_capivara.py)
+        # especial 1, TCHIBUM, e 2, REDEMOINHO (pranchas tick a tick aprovadas em 2026-12-17)
+        import redemoinho_capivara as RD
         import tchibum_capivara as TC
         t.update(TC.trilhas())
-    t["red_prep"] = [KA.chaves(KA.RED_PREP, i) for i in range(E_["redemoinho"]["prep"])]
-    t["red_gira"] = [KA.pose_gira(u) for u in range(8)]
-    t["red_volta"] = [KA.chaves(KA.RED_VOLTA, u) for u in range(E_["redemoinho"]["volta"])]
+        t.update(RD.trilhas())
     t["gei_prep"] = [KA.chaves(KA.GEI_PREP, i) for i in range(E_["geiser"]["prep"])]
     t["gei_sobe"] = [KA.chaves(KA.GEI_SOBE, u) for u in range(E_["geiser"]["sobe"])]
     M_ = E_["marretao"]
@@ -704,10 +706,13 @@ def rig():
             kl.append(k)
         kit[nome_t] = kl
     # Tchibum (2026-12-17): arco de giz no mergulho, corpo cortado na linha d'água, poeira no empurrão, espuma nos pés
+    # Redemoinho (2026-12-17): poeira no passo do preparo
+    import redemoinho_capivara as RD
     import tchibum_capivara as TC
-    for nome_t, marcas in TC.MARCAS.items():
-        for i, m in marcas.items():
-            kit[nome_t][i].update(m)
+    for marcas_ in (TC.MARCAS, RD.MARCAS):
+        for nome_t, marcas in marcas_.items():
+            for i, m in marcas.items():
+                kit[nome_t][i].update(m)
     caminho = os.path.join(DADOS, "capivara_golpes_rig.json")
     with open(caminho, "w", encoding="utf-8") as fh:
         json.dump({"nota": "Gerado por art/src/personagens/golpes_arena.py rig (não editar à mão): a pose de cada tick "

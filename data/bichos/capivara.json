@@ -311,7 +311,7 @@
       "forca": 0,
       "forca_por": 0.0,
       "reacao": "encolhe",
-      "palavra": null,
+      "palavra": "TUM!",
       "tipo": "kit"
     },
     "redemoinho_fim": {
@@ -328,7 +328,7 @@
       "forca": 760,
       "forca_por": 8.0,
       "reacao": "lancado",
-      "palavra": null,
+      "palavra": "PLAFT!",
       "tipo": "kit"
     },
     "geiser": {

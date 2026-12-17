@@ -258,6 +258,21 @@ const KIT := {
 ## Especial 1, TCHIBUM (prancha aprovada em 2026-12-17, tchibum_capivara.py): -- --arena-demo=tchibum. 1) mergulha,
 ## nada até debaixo do P2 e estoura; 2) vai até o P3, Cutucão que acerta e já emenda o Tchibum (a emenda aprovada:
 ## especial depois de um leve que acertou), quando a recarga de 240 ticks acaba.
+## Redemoinho (prancha aprovada 2026-12-17, redemoinho_capivara.py): P1 gira em P2 (TUM, TUM, PLAFT!); depois anda
+## até P2, um Cutucão que acerta e o Redemoinho emendado (P3 fica longe, olhando).
+const REDEMOINHO := {
+	"dur": 470,
+	"perto": true, "zoom_fixo": 2.0,
+	"lutadores": [{"bicho": "capivara", "x": -420.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": -340.0, "face": -1, "dano": 20.0},
+		{"bicho": "capivara", "x": 440.0, "face": -1, "dano": 20.0}],
+	"roteiro": [
+		[	[40, 41, {"especial": true, "x": 1}], [200, 213, {"x": 1}],
+			[300, 301, {"leve": true}], [312, 313, {"especial": true, "x": 1}]],
+		[], [],
+	],
+}
+
 const TCHIBUM := {
 	"dur": 470,
 	"perto": true, "zoom_fixo": 2.0,
