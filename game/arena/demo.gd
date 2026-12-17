@@ -147,6 +147,25 @@ const APANHA := {
 	],
 }
 
+## Coreografia encadeada (aprovada em 2026-12-17): -- --arena-demo=combo. A capivara no meio faz 1 → P no boneco da
+## esquerda, vira e faz 1 → 2 → P no da direita; depois 1 → 2 → 3 → P no terceiro. Só o P1 grava a folha.
+const COMBO := {
+	"dur": 520,
+	"perto": true, "zoom_fixo": 2.4,
+	"lutadores": [{"bicho": "capivara", "x": -350.0, "face": -1, "dano": 0.0},
+		{"bicho": "capivara", "x": -460.0, "face": 1, "dano": 0.0},
+		{"bicho": "capivara", "x": -240.0, "face": -1, "dano": 0.0},
+		{"bicho": "capivara", "x": 210.0, "face": -1, "dano": 0.0}],
+	"roteiro": [
+		[	[40, 41, {"leve": true}], [46, 47, {"pesado": true}],
+			[120, 127, {"x": 1}],
+			[150, 151, {"leve": true}], [156, 157, {"leve": true}], [162, 163, {"pesado": true}],
+			[250, 290, {"x": 1}],
+			[340, 341, {"leve": true}], [346, 347, {"leve": true}], [352, 353, {"leve": true}], [364, 365, {"pesado": true}]],
+		[], [], [],
+	],
+}
+
 static func entradas(t: int, cena: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for r in (cena["roteiro"] if not cena.is_empty() else ROTEIRO):

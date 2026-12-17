@@ -9,22 +9,21 @@ Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão 
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**▶▶ ONDE PARAMOS (2026-12-17, depois do vídeo dos leves): o usuário viu `leves_botoes.mp4` e disse que ESTE é o
-grande problema do combate: golpe difícil de reconhecer, marreta indo e voltando rápido para a frente, efeito azul
-estranho (estrela azul no impacto, linhas fracas, retângulo azul na Roda), sem profundidade. Pediu COREOGRAFIA: cada golpe
-começa onde o anterior terminou — leve 1 de cima para baixo; leve 2 puxa de baixo para o lado e bate de lado; leve 3 vira
-o braço e bate de cima para baixo; o pesado sai de onde a marreta parou (já no alto = só puxa e bate); combinações
-(1, 1→2, 1→2→3, pesado, pesado depois de cada leve). Proposta enviada: prancha dessas sequências primeiro (tempos dos
-golpes mantidos), rastro novo no caminho da ponta da marreta + balão no impacto no lugar do azul. O usuário disse "Sim,
-pode seguir com a prancha": FEITA e enviada — `art/out/arena/combo_prancha.png`, gerada por
-`art/src/personagens/combo_capivara.py` (uma pose por tick de leve1/leve2/leve3 e do pesado saindo de cada leve;
-`no_chao` e `confere` garantem marreta fora do chão e mãos no cabo; `lua()` = a cabeça da marreta borrada no caminho,
-por cima do corpo). ESPERANDO o "sim" da prancha e da mudança de regra (pesado emenda depois de QUALQUER leve; hoje só
-depois do leve 2). Com o sim: levar as poses para o jogo (tabela por tick como `capivara_golpes_rig.json`, Emenda
-escolhida pelo golpe anterior, rastro novo em `capivara_rig.gd`, balão no acerto) e gravar o vídeo com botões + ANTES.
-A ação 6 (apanhar) está PAUSADA: só a cena `--arena-demo=apanha` foi salva (roteiro afinado: Cutucão→Batida→Revés,
-Rasteira, Gancho, Meteoro com quique, Marretada até o andaime; `LOG_GOLPES=1` e `LOG_CADA=N` com `--arena-demo-log`
-imprimem os acertos e as posições).**
+**▶▶ ONDE PARAMOS (2026-12-17, coreografia no jogo): o usuário aprovou a prancha `art/out/arena/combo_prancha.png` e a
+regra nova ("Aprovo, leva pro jogo e grava o vídeo"). FEITO: Cutucão/Batida/Revés/Emenda da capivara em partes usam a
+coreografia encadeada (`combo_capivara.py` → `golpes_arena.py capivara --sem-imagens` e `… rig`); a Emenda escolhe a
+tabela pelo golpe anterior (`lutador.golpe_vem` → `emenda_<golpe>`); pesado emenda depois de qualquer leve que acertou
+(`golpes.json › encadeia`); caixas de acerto novas (mesmo alcance); borrão da cabeça da marreta (`capivara_rig.gd:
+_borra/_desenha_borrao`, `capivara_rig.json › borrao`) e balão com a palavra (`golpes.json › palavra`, `efeitos.gd:
+balao`). Vídeo `art/out/arena/combo_botoes.mp4` (`--arena-demo=combo`: 1→P, 1→2→P, 1→2→3→P) ENVIADO, esperando o
+usuário ver. Testes: arena 0 falhas em 144; bateria `--autotest` OK. Próximo (se aprovar): voltar à ação 6, apanhar
+(pausada; cena `--arena-demo=apanha` pronta) e depois a ação 7, Marretada com finta (o pesado parado ainda usa as 2
+poses antigas no rig).**
+
+**▶▶ ANTES (2026-12-17, depois do vídeo dos leves): o usuário achou o combate ilegível (marreta indo e voltando, efeito
+azul estranho) e pediu COREOGRAFIA encadeada; a prancha `combo_prancha.png` foi feita e aprovada (ver acima). A ação 6
+(apanhar) está PAUSADA: só a cena `--arena-demo=apanha` foi salva (Cutucão→Batida→Revés, Rasteira, Gancho, Meteoro com
+quique, Marretada até o andaime; `LOG_GOLPES=1` e `LOG_CADA=N` com `--arena-demo-log` imprimem acertos e posições).**
 
 **▶▶ ONDE PARAMOS (2026-12-17): a ESQUIVA 2 "SALTO NA MARRETA" foi APROVADA (usuário: "Aprovo, grava o vídeo da
 esquiva com os botões"); vídeo `art/out/arena/esquiva_botoes.mp4` (botões na tela + "ANTES (esquiva 1)" no canto) feito

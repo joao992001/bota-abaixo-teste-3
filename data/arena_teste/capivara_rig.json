@@ -87,10 +87,15 @@
  },
  "volta_segura": 0.4,
  "troca_lado_graus": 70.0,
- "rastro": {
-  "ticks": 5,
-  "largura": 14.0,
-  "opacidade": 0.55
+ "borrao": {
+  "nota": "Coreografia encadeada (aprovada em 2026-12-17, art/out/arena/combo_prancha.png): no lugar do risco creme, a cabeça da marreta borrada no caminho que fez nos ticks marcados 'borra' (capivara_golpes_rig.json). vida = ticks até sumir (o rabo some primeiro); sub = pedaços entre um tick e outro; rabo = tamanho da cabeça no rabo (1 = inteira na ponta); op_rabo = opacidade no rabo; borda/miolo = tamanho da faixa na cor do jogador e do miolo creme (× cabeça); folga_sub = pedaços cortados da ponta (a cabeça da marreta continua à vista).",
+  "vida": 8,
+  "sub": 12,
+  "rabo": 0.2,
+  "op_rabo": 0.1,
+  "borda": 1.12,
+  "miolo": 0.55,
+  "folga_sub": 3
  },
  "adesivo": {
   "raio": 2.0,
@@ -100,8 +105,8 @@
   ],
   "sombra_opacidade": 0.25
  },
- "por_tick_nota": "Ação 5 (2026-12-16): estes golpes usam a pose de CADA tick da coreografia aprovada (capivara_golpes_rig.json, gerado por golpes_arena.py rig), com mola 'tick' e a marreta exata nos ticks da caixa de acerto. Os outros ainda usam 'golpes'/'por_botao' (2 poses) até a vez deles.",
- "por_tick": ["cutucao", "batida", "reves", "roda"],
+ "por_tick_nota": "Ação 5 (2026-12-16): estes golpes usam a pose de CADA tick da coreografia aprovada (capivara_golpes_rig.json, gerado por golpes_arena.py rig), com mola 'tick' e a marreta exata nos ticks da caixa de acerto. Os outros ainda usam 'golpes'/'por_botao' (2 poses) até a vez deles. 2026-12-17: Cutucão, Batida, Revés e Emenda são a coreografia encadeada (combo_capivara.py); a Emenda usa a tabela emenda_<golpe anterior> (sai de onde a marreta parou).",
+ "por_tick": ["cutucao", "batida", "reves", "roda", "emenda"],
  "golpes": {
   "cutucao": [
    "leve_prep",

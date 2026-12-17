@@ -72,7 +72,8 @@ func _ready() -> void:
 	var cenas_demo := {"--arena-demo=golpes": ArenaDemo.GOLPES, "--arena-demo=anim": ArenaDemo.ANIM,
 		"--arena-demo=parado": ArenaDemo.PARADO, "--arena-demo=corrida": ArenaDemo.CORRIDA,
 		"--arena-demo=pulo": ArenaDemo.PULO, "--arena-demo=esquiva": ArenaDemo.ESQUIVA,
-		"--arena-demo=leves": ArenaDemo.LEVES, "--arena-demo=apanha": ArenaDemo.APANHA}
+		"--arena-demo=leves": ArenaDemo.LEVES, "--arena-demo=apanha": ArenaDemo.APANHA,
+		"--arena-demo=combo": ArenaDemo.COMBO}
 	for k in cenas_demo:
 		if k in OS.get_cmdline_user_args():
 			demo_cena = cenas_demo[k]
@@ -421,7 +422,12 @@ func texto(p: Vector2, txt: String, cor_t: Color) -> void:
 	fx.texto(p, txt, cor_t)
 
 func fx_acerto(a: ArenaLutador, b: ArenaLutador, ponto: Vector2, g: Dictionary, d: float, pesado: bool) -> void:
-	fx.acerto(ponto, Data.COLORS[a.num % Data.COLORS.size()], pesado)
+	var palavra = g.get("palavra")
+	if palavra != null and String(palavra) != "":       # design C: balão com a palavra do golpe no lugar da estrela
+		fx.balao(ponto + Vector2(24.0 * a.face, -48.0), Data.COLORS[a.num % Data.COLORS.size()], String(palavra), pesado,
+			a.face, a.num)
+	else:
+		fx.acerto(ponto, Data.COLORS[a.num % Data.COLORS.size()], pesado)
 	fx.texto(b.position + Vector2(0, -150), "%d%%" % roundi(b.dano), Color("#b3261e"), "dano%d" % b.num)
 	imp.acerto(a, b, d, pesado)
 

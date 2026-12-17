@@ -3,6 +3,7 @@ extends Node2D
 ## Textos e efeitos dos golpes na arena (etapa 4): estrela do acerto na cor de quem bateu, faísca do choque,
 ## poeira da onda do Pilão e textos curtos ("recarregando", "quica!", o dano). Tudo dura poucos ticks.
 
+const Kit := preload("res://ui/kit.gd")
 const INK := Color("#2a1a2e")
 const AGUA := Color("#86d6e8")
 const AGUA_D := Color("#4aa9c6")
@@ -19,6 +20,8 @@ var rastro_pontos := 0       # quantos pontos de rastro já foram gravados (auto
 func rastros(lutadores: Array) -> void:
 	_rt += 1
 	for f in lutadores:
+		if f.rig != null and f.rig.visible:    # a capivara em partes desenha o próprio borrão (capivara_rig.gd)
+			continue
 		var cx: Array = f.caixas_mundo()
 		if cx.is_empty() and not f.esp.is_empty() and f.golpes.get(String(f.esp["golpe"]), {}).get("tipo", "") == "mov":
 			cx = f.esp_hbs
@@ -78,6 +81,14 @@ func texto(p: Vector2, txt: String, cor: Color, chave := "") -> void:
 
 func acerto(p: Vector2, cor: Color, pesado: bool) -> void:
 	itens.append({"tipo": "estrela", "p": p, "t": 0, "dur": 14 if pesado else 9, "cor": cor, "r": 46.0 if pesado else 30.0})
+
+## Balão de quadrinho com a palavra do golpe (design C, aprovado em 2026-12-14; coreografia encadeada 2026-12-17):
+## borda irregular creme com sombra na cor de quem bateu, estrela amarela atrás, linhas de impacto e a palavra em
+## tinta. Pula para o tamanho em 3 ticks e some nos últimos 4. face = para onde o golpe foi (o balão inclina para lá).
+func balao(p: Vector2, cor: Color, txt: String, pesado: bool, face: int, quem: int) -> void:
+	itens = itens.filter(func(it): return not (it["tipo"] == "balao" and int(it["quem"]) == quem))   # um por vez
+	itens.append({"tipo": "balao", "p": p, "t": 0, "dur": 16 if pesado else 10, "cor": cor, "txt": txt,
+		"r": 32.0 if pesado else 25.0, "face": face, "quem": quem, "s": int(absf(p.x) * 13.0 + absf(p.y) * 7.0) % 997})
 
 func choque(p: Vector2, pesado: bool) -> void:
 	itens.append({"tipo": "choque", "p": p, "t": 0, "dur": 16, "r": 60.0 if pesado else 40.0})
@@ -234,6 +245,50 @@ func _agua(it: Dictionary) -> void:
 			for d in [[0, 0, 7], [9, -5, 5], [-8, -6, 5], [4, 8, 4]]:
 				draw_circle(it["p"] + Vector2(d[0], d[1]) * (1.0 + 2.0 * u), d[2] * (1.0 + u), Color(CREME, 0.95 * (1.0 - u)))
 
+const OURO := Color("#ffd84a")
+
+func _estrela_irr(rnd: RandomNumberGenerator, n: int, r_out: float, r_in: float, giro: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 2 * n:
+		var rr := r_out * rnd.randf_range(0.78, 1.18) if i % 2 == 0 else r_in * rnd.randf_range(0.85, 1.1)
+		var a := deg_to_rad(i * 180.0 / n + giro + rnd.randf_range(-6.0, 6.0))
+		pts.append(Vector2(cos(a), sin(a)) * rr)
+	return pts
+
+func _balao(it: Dictionary) -> void:
+	var idade: int = it["t"]
+	var sc: float = [0.55, 1.2, 1.06, 1.0][mini(idade, 3)]
+	var a := clampf(float(int(it["dur"]) - idade) / 4.0, 0.0, 1.0)
+	var R: float = float(it["r"]) * sc
+	var cor: Color = it["cor"]
+	var rnd := RandomNumberGenerator.new()
+	rnd.seed = int(it["s"])
+	var incl := deg_to_rad(-8.0 * float(it["face"]))
+	var c: Vector2 = it["p"]
+	for i in 14:                                   # linhas de impacto em volta
+		var ang := deg_to_rad(i * 360.0 / 14.0 + rnd.randf_range(-8.0, 8.0))
+		var r0 := R * 1.35
+		var r1 := R * rnd.randf_range(1.7, 1.95)
+		var d := Vector2(cos(ang) * 1.3, sin(ang))
+		draw_line(c + d * r0, c + d * r1, Color(INK, 0.7 * a), 1.8, true)
+	var bal := _estrela_irr(rnd, 12, R, R * 0.74, rnd.randf_range(0.0, 20.0))
+	var est := _estrela_irr(rnd, 10, R * 1.3, R * 0.82, 0.0)
+	draw_set_transform(c, incl, Vector2(1.3, 1.0))
+	draw_colored_polygon(est, Color(OURO, a))
+	draw_set_transform(c + Vector2(1.8, 2.2), incl, Vector2(1.3, 1.0))
+	draw_colored_polygon(bal, Color(cor, a))
+	draw_set_transform(c, incl, Vector2(1.3, 1.0))
+	draw_colored_polygon(bal, Color(CREME, a))
+	var fonte: Font = Kit.font()
+	var tam := int(R * 0.56)
+	var txt: String = it["txt"]
+	draw_set_transform(c, incl)
+	var w := fonte.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var base := Vector2(-w / 2.0, tam * 0.36)
+	draw_string(fonte, base + Vector2(1.2, 1.4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(cor, a))
+	draw_string(fonte, base, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(INK, a))
+	draw_set_transform(Vector2.ZERO)
+
 func _estrela(c: Vector2, r: float, pontas: int, giro: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	for i in pontas * 2:
@@ -255,6 +310,8 @@ func _draw() -> void:
 				var a := 1.0 - k * k
 				draw_string_outline(f, y, it["txt"], HORIZONTAL_ALIGNMENT_CENTER, 240, 26, 8, Color(CREME, a))
 				draw_string(f, y, it["txt"], HORIZONTAL_ALIGNMENT_CENTER, 240, 26, Color(it["cor"], a))
+			"balao":
+				_balao(it)
 			"estrela":
 				var r: float = it["r"] * (0.6 + 0.6 * sqrt(k))
 				var a := 1.0 - k

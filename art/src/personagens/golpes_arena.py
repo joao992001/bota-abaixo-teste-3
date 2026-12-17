@@ -28,7 +28,7 @@ OUT = os.path.join(ROOT, "art/out/game/arena/golpes")
 GAME = QA.GAME
 DADOS = os.path.join(ROOT, "data/arena_teste")
 NUMEROS = ("nome", "botao", "prep", "ativo", "segura", "volta", "congela", "atordoa", "dano", "angulo", "forca",
-           "forca_por", "reacao")
+           "forca_por", "reacao", "palavra")
 
 
 def _r(v, n=2):
@@ -47,11 +47,15 @@ def capivara():
     pousar, pula para o quadro da onda (as caixas da onda acertam com os números da onda)."""
     import animatic as AN
     import coreografia as CO
+    import combo_capivara as CC
     G = AN.G
     poses, golpes = {}, {}
+    jogo = CC.no_jogo()
 
     def linha(nome, erro=False):
         fr, hb, (rdx, rdy) = AN.golpe_dados(nome, erro)
+        if nome in CC.JOGO and not erro:              # coreografia encadeada (2026-12-17): caixas do desenho novo
+            hb = CC.caixas(nome, jogo[nome])
         g = G[nome]
         n = CO.total(nome, erro)
         ticks = []
@@ -503,30 +507,46 @@ def rig():
         q = q or d
         return [_r(q[0], 1), _r(q[1], 1)]
 
+    caras = json.load(open(os.path.join(DADOS, "capivara_partes.json"), encoding="utf-8"))["caras"]
+    troca = {"segura": "forca", "brilho": "esforco", "satisfeito": "meio"}   # rostos que a capivara em partes não tem
+
+    def tick(q):
+        p = dict(CO.DEFP, **q)
+        if p.get("face", "normal") not in caras:
+            p["face"] = troca.get(p["face"], "esforco")
+        k = {"lean": _r(p["lean"], 1), "dx": _r(p.get("dx", 0), 1), "dy": _r(p.get("dy", 0), 1),
+             "sq": _r(p.get("sq", 1), 3), "bend": _r(p.get("curva", 0), 1), "head": _r(p.get("head", 0), 1),
+             "tool": [_r(p["tool"][0], 1), _r(p["tool"][1], 1), _r(p["tool"][2], 1)],
+             "tsx": _r(p.get("tool_sx", 1), 3), "feet": [[_r(c, 1) for c in f] for f in p["feet"]],
+             "face": p.get("face", "normal"), "ear": _r(p.get("ear", 0), 1), "om": v2(p.get("ombro")),
+             "pe": v2(p.get("pescoco")), "hdy": _r(p.get("helmet_dy", 0), 1), "flip": _r(p.get("flip", 1), 2),
+             "spin": _r(p.get("spin", 0), 1), "spin_c": v2(p.get("spin_c"), CO.SPIN_C),
+             "air": _r(p.get("air", 0), 1)}
+        if p.get("tool_back"):
+            k["tool_back"] = True
+        if p.get("swap"):
+            k["swap"] = True
+        if p.get("free"):
+            k["free"] = p["free"]
+            k["hand_free"] = v2(p.get("hand_free"))
+        return k
+
     out = {}
     for nome in CO.ORDEM:
         for erro in ((False, True) if nome == "marretada" else (False,)):
             fr = AN.golpe_dados(nome, erro)[0][:CO.total(nome, erro)]
-            ks = []
-            for q in fr:
-                p = dict(CO.DEFP, **q)
-                k = {"lean": _r(p["lean"], 1), "dx": _r(p.get("dx", 0), 1), "dy": _r(p.get("dy", 0), 1),
-                     "sq": _r(p.get("sq", 1), 3), "bend": _r(p.get("curva", 0), 1), "head": _r(p.get("head", 0), 1),
-                     "tool": [_r(p["tool"][0], 1), _r(p["tool"][1], 1), _r(p["tool"][2], 1)],
-                     "tsx": _r(p.get("tool_sx", 1), 3), "feet": [[_r(c, 1) for c in f] for f in p["feet"]],
-                     "face": p.get("face", "normal"), "ear": _r(p.get("ear", 0), 1), "om": v2(p.get("ombro")),
-                     "pe": v2(p.get("pescoco")), "hdy": _r(p.get("helmet_dy", 0), 1), "flip": _r(p.get("flip", 1), 2),
-                     "spin": _r(p.get("spin", 0), 1), "spin_c": v2(p.get("spin_c"), CO.SPIN_C),
-                     "air": _r(p.get("air", 0), 1)}
-                if p.get("tool_back"):
-                    k["tool_back"] = True
-                if p.get("swap"):
-                    k["swap"] = True
-                if p.get("free"):
-                    k["free"] = p["free"]
-                    k["hand_free"] = v2(p.get("hand_free"))
-                ks.append(k)
-            out[nome + ("_erro" if erro else "")] = ks
+            out[nome + ("_erro" if erro else "")] = [tick(q) for q in fr]
+    # coreografia encadeada (combo_capivara.py, aprovada em 2026-12-17): leves e Emenda (uma por golpe anterior).
+    # borra = a cabeça da marreta deixa o borrão chegando neste tick; reto = chega em linha reta (varrida de lado)
+    import combo_capivara as CC
+    for nome, ks in CC.no_jogo().items():
+        base = CC.JOGO[nome]
+        lst = [tick(q) for q in ks]
+        for t in CC.borra(base):
+            lst[t]["borra"] = True
+        for t in CC.RETO.get(base, ()):
+            lst[t]["reto"] = True
+        out[nome] = lst
     caminho = os.path.join(DADOS, "capivara_golpes_rig.json")
     with open(caminho, "w", encoding="utf-8") as fh:
         json.dump({"nota": "Gerado por art/src/personagens/golpes_arena.py rig (não editar à mão): a pose de cada tick "

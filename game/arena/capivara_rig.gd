@@ -23,6 +23,7 @@ const SUB := 4                     # passos da mola por tick (mola dura fica est
 const CHAVES := ["lean", "dx", "dy", "sq", "head", "tx", "ty", "ta", "b_x", "b_y", "b_a", "f_x", "f_y", "f_a", "hx", "hy",
 	"bend", "ear", "om_x", "om_y", "pe_x", "pe_y", "hdy", "tsx"]
 const INK := Color("#2a1a2e")
+const CREME := Color("#fffaf0")
 const RISCO_VIDA := 7
 
 var cor_idx := 0
@@ -31,7 +32,9 @@ var v := {}                         # velocidade de cada número
 var flags := {"face": "normal", "swap": false, "tool_back": false, "free": ""}
 var spin := 0.0
 var fase_corre := 0.0
-var rastro: Array = []              # pontas da marreta nos últimos ticks do golpe
+var borrao: Array = []              # a marreta nos ticks do golpe que deixam borrão (_borra; o mais novo no fim)
+var _ult_am := {}                   # a marreta do tick anterior (o começo do borrão)
+var _frente: Node2D                 # na frente do corpo: o borrão da marreta
 var _no_chao := true
 var _vy := 0.0
 var _salto := 99
@@ -112,6 +115,9 @@ func configura(n: int) -> void:
 	_corpo = Node2D.new()
 	_corpo.draw.connect(_desenha)
 	_grupo.add_child(_corpo)
+	_frente = Node2D.new()
+	_frente.draw.connect(_desenha_borrao)
+	add_child(_frente)
 	_poe(_alvo_pose("parado"), true)
 
 # ---------------------------------------------------------------- a pose-alvo de cada tick
@@ -204,12 +210,16 @@ func atualiza(f: ArenaLutador) -> void:
 	var sl: Dictionary = c["salto"]
 	var correndo := false
 	var spin_alvo := 0.0
-	var em_golpe := false
 	# logo depois da esquiva o resto do deslize não é virada nem freada de corrida (fica parado ou já corre)
 	var pos_esq := f.esq_t <= 0 and f.tick - _esq_tick <= int(c["esquiva"]["depois_ticks"])
 	var g := f.golpe_atual() if (f.golpe != "" or not f.esp.is_empty()) else ""
-	var ks: Array = _gk.get(g, []) if (g != "" and f.esp.is_empty() and g in c.get("por_tick", [])) else []
+	var gk := g
+	if g != "" and _gk.has(g + "_" + f.golpe_vem):      # a Emenda sai de onde o golpe anterior deixou a marreta
+		gk = g + "_" + f.golpe_vem
+	var ks: Array = _gk.get(gk, []) if (g != "" and f.esp.is_empty() and g in c.get("por_tick", [])) else []
 	var crit := false
+	var borra := false
+	var reto := false
 	var exato := false
 	_spin_c_on = false
 	if not ks.is_empty():
@@ -218,9 +228,10 @@ func atualiza(f: ArenaLutador) -> void:
 		var i := clampi(f.gt - 1, 0, ks.size() - 1)
 		var kk: Dictionary = ks[i]
 		a = _pose_tick(kk)
-		_pose_nome = "%s_%d" % [g, i]
+		_pose_nome = "%s_%d" % [gk, i]
+		borra = bool(kk.get("borra", false)) and f.fase_atual() in ["prep", "ativo"]
+		reto = bool(kk.get("reto", false))
 		m = molas["tick"]
-		em_golpe = f.fase_atual() in ["ativo", "segura"]
 		if absf(float(kk["spin"])) > 0.01:
 			spin_alvo = float(kk["spin"])
 		_spin_c = Vector2(float(kk["spin_c"][0]), float(kk["spin_c"][1]))
@@ -239,7 +250,7 @@ func atualiza(f: ArenaLutador) -> void:
 		elif fs == "ativo" or fs == "segura":
 			a = _alvo_pose(par[1])
 			m = molas["ativo"]
-			em_golpe = true
+			borra = fs == "ativo"
 		elif _progresso(f) < float(c.get("volta_segura", 0.4)):     # o peso: a pancada fica um pouco antes de voltar
 			a = _alvo_pose(par[1])
 			m = molas["volta"]
@@ -368,17 +379,107 @@ func atualiza(f: ArenaLutador) -> void:
 	for r in _riscos:
 		r[2] = int(r[2]) + 1
 	_riscos = _riscos.filter(func(r: Array) -> bool: return int(r[2]) < RISCO_VIDA)
-	# rastro da marreta no golpe
-	var rr: Dictionary = c["rastro"]
-	if em_golpe:
-		rastro.push_front(_ponta())
-		while rastro.size() > int(rr["ticks"]):
-			rastro.pop_back()
-	elif not rastro.is_empty():
-		rastro.pop_back()
+	_borra(f, borra, reto, c["borrao"])
 	_corpo.queue_redraw()
 	_fundo.queue_redraw()
+	_frente.queue_redraw()
 	_grava(f)
+
+## Borrão da marreta (coreografia encadeada, aprovada em 2026-12-17; combo_capivara.py: lua): nos ticks marcados
+## "borra" a cabeça da marreta deixa um borrão do caminho que fez desde o tick anterior. Guarda a marreta mostrada
+## (pegada, ângulo, encurtamento, com o giro) e onde o corpo estava; some do rabo para a ponta em 'vida' ticks.
+func _borra(f: ArenaLutador, borra: bool, reto: bool, cb: Dictionary) -> void:
+	var am := {"g": _gira(Vector2(float(p["tx"]), float(p["ty"]))), "a": float(p["ta"]) + spin, "s": float(p["tsx"]),
+		"xf": global_transform, "t": f.tick, "n": f.golpe_n, "reto": reto}
+	if borra:
+		if (borrao.is_empty() or int(borrao[-1]["n"]) != f.golpe_n) and not _ult_am.is_empty() and \
+				int(_ult_am["n"]) == f.golpe_n:
+			borrao.append(_ult_am)
+		borrao.append(am)
+	_ult_am = am
+	var vida := int(cb["vida"])
+	borrao = borrao.filter(func(q: Dictionary) -> bool: return f.tick - int(q["t"]) < vida)
+	_agora_t = f.tick
+
+var _agora_t := 0
+
+## A cabeça da marreta (centro, eixo do cabo e meio-tamanhos) no ponto u entre duas amostras, no mundo.
+func _cabeca(q0: Dictionary, q1: Dictionary, u: float, sc: float) -> Array:
+	var r := 37.0 + 11.0 * (1.0 - sc)                 # a borda de fora fica no lugar (a parte que bate)
+	var xf: Transform2D = (q0["xf"] as Transform2D).interpolate_with(q1["xf"], u)
+	var s := lerpf(float(q0["s"]), float(q1["s"]), u)
+	var ang := deg_to_rad(lerpf(float(q0["a"]), float(q1["a"]), u))
+	var c: Vector2
+	if bool(q1["reto"]):                              # varrida de lado: a cabeça vai em linha reta
+		var c0: Vector2 = q0["g"] + Vector2(r * float(q0["s"]), 0).rotated(deg_to_rad(float(q0["a"])))
+		var c1: Vector2 = q1["g"] + Vector2(r * float(q1["s"]), 0).rotated(deg_to_rad(float(q1["a"])))
+		c = c0.lerp(c1, u)
+		ang = deg_to_rad(float(q1["a"]))
+	else:
+		c = (q0["g"] as Vector2).lerp(q1["g"], u) + Vector2(r * s, 0).rotated(ang)
+	var eixo := xf.basis_xform(Vector2.from_angle(ang)).normalized()
+	return [xf * c, eixo, 11.0 * sc * maxf(absf(s), 0.35), 16.5 * sc]
+
+## O ponto da cabeça mais longe na direção d (um lado do borrão).
+static func _apoio(cab: Array, d: Vector2, k: float) -> Vector2:
+	var e: Vector2 = cab[1]
+	var w := Vector2(-e.y, e.x)
+	return (cab[0] as Vector2) + e * signf(e.dot(d)) * float(cab[2]) * k + w * signf(w.dot(d)) * float(cab[3]) * k
+
+func _desenha_borrao() -> void:
+	if borrao.size() < 2:
+		return
+	var cb: Dictionary = cfg()["borrao"]
+	var sub := int(cb["sub"])
+	var vida := float(cb["vida"])
+	var cor: Color = Data.COLORS[cor_idx % Data.COLORS.size()]
+	var inv := _frente.get_global_transform().affine_inverse()
+	# as amostras de cada golpe (n) viram um caminho só, com 'sub' pedaços entre um tick e outro
+	var trilhas := []
+	var atual := []
+	for i in borrao.size():
+		if i > 0 and int(borrao[i]["n"]) != int(borrao[i - 1]["n"]):
+			trilhas.append(atual)
+			atual = []
+		atual.append(borrao[i])
+	trilhas.append(atual)
+	for tr in trilhas:
+		if tr.size() < 2:
+			continue
+		var pts := []                                 # [q0, q1, u, idade]
+		for i in range(1, tr.size()):
+			for j in sub:
+				var u := float(j) / sub
+				pts.append([tr[i - 1], tr[i], u, lerpf(float(_agora_t - int(tr[i - 1]["t"])), float(_agora_t - int(tr[i]["t"])), u)])
+		pts.append([tr[-2], tr[-1], 1.0, float(_agora_t - int(tr[-1]["t"]))])
+		var n := pts.size() - int(cb["folga_sub"])     # a ponta para antes da cabeça (ela continua à vista)
+		if n < 3:
+			continue
+		var cabs := []
+		var ops := []
+		for i in n:
+			var uu := float(i) / float(n - 1)
+			var sc := float(cb["rabo"]) + (1.0 - float(cb["rabo"])) * pow(uu, 0.8)
+			cabs.append(_cabeca(pts[i][0], pts[i][1], float(pts[i][2]), sc))
+			var vivo := clampf(1.0 - float(pts[i][3]) / vida, 0.0, 1.0)
+			ops.append(lerpf(float(cb["op_rabo"]), 1.0, uu) * vivo)
+		for camada in [[cor, float(cb["borda"])], [CREME, float(cb["miolo"])]]:
+			var lados := []
+			for i in n:
+				var a: Vector2 = cabs[maxi(i - 1, 0)][0]
+				var b: Vector2 = cabs[mini(i + 1, n - 1)][0]
+				var m := (b - a).normalized()
+				var nn := Vector2(-m.y, m.x)
+				lados.append([inv * _apoio(cabs[i], nn, camada[1]), inv * _apoio(cabs[i], -nn, camada[1])])
+			for i in range(1, n):
+				var c0 := Color(camada[0], ops[i - 1])
+				var c1 := Color(camada[0], ops[i])
+				var q0: Vector2 = lados[i - 1][0]
+				var q1: Vector2 = lados[i][0]
+				var q2: Vector2 = lados[i][1]
+				var q3: Vector2 = lados[i - 1][1]
+				_frente.draw_primitive(PackedVector2Array([q0, q1, q2]), PackedColorArray([c0, c1, c1]), PackedVector2Array())
+				_frente.draw_primitive(PackedVector2Array([q0, q2, q3]), PackedColorArray([c0, c1, c0]), PackedVector2Array())
 
 ## Onda da respiração: 0 = ar solto (embaixo), 1 = peito cheio. Enche mais depressa do que solta (enche em 'enche'
 ## da volta), com começo e fim macios.
@@ -953,13 +1054,4 @@ func _desenha_rastro() -> void:
 			var q1 := _fundo.to_local(Vector2(x0 - dir * l, y))
 			_fundo.draw_line(q0 + Vector2(1.0, 1.2), q1 + Vector2(1.0, 1.2), Color(INK, 0.22 * a), 3.6, true)
 			_fundo.draw_line(q0, q1, Color("#fffaf0", 0.9 * a), 2.6, true)
-	if rastro.size() < 2:
-		return
-	var rr: Dictionary = cfg()["rastro"]
-	var w := float(rr["largura"])
-	var cor := Color("#fffaf0")
-	for i in rastro.size() - 1:
-		var k := 1.0 - float(i) / rastro.size()
-		cor.a = float(rr["opacidade"]) * k
-		_fundo.draw_line(rastro[i], rastro[i + 1], cor, w * k)
-		_fundo.draw_circle(rastro[i], w * k / 2.0, cor)
+

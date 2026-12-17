@@ -252,6 +252,41 @@ def _golpes():
             "pesado_leve3": volta(pesado("leve3"), "emenda")}
 
 
+# ---------------------------------------------------------------- para o jogo (golpes_arena.py: rig e capivara)
+JOGO = {"cutucao": "leve1", "batida": "leve2", "reves": "leve3", "emenda": "pesado_leve2",
+        "emenda_cutucao": "pesado_leve1", "emenda_batida": "pesado_leve2", "emenda_reves": "pesado_leve3"}
+RETO = {"leve2": (3,)}            # ticks em que a marreta chega em linha reta (varrida de lado, na frente do corpo)
+BORRA = {"leve1": (3, 4), "leve2": (3, 4), "leve3": (3, 4, 5, 6)}   # ticks em que a cabeça deixa o borrão
+BORRA_PESADO = (7, 8, 9, 10, 11)
+
+
+def borra(nome):
+    return BORRA.get(nome, BORRA_PESADO if nome.startswith("pesado") else ())
+
+
+def no_jogo():
+    """{golpe do jogo: [pose de cada tick]} (Emenda: uma por golpe anterior; 'emenda' = depois da Batida)."""
+    G = golpes()
+    return {k: G[v] for k, v in JOGO.items()}
+
+
+def caixas(nome_jogo, ks):
+    """Caixas de acerto de cada tick (coreografia.py: hitbox da cabeça de ferro no tick e no meio do caminho desde o
+    anterior; na varrida de lado o meio do caminho é em linha reta)."""
+    fr = [dict(CO.DEFP, **q) for q in ks] + [dict(CO.DEFP, **GUARDA)]
+    hb = CO.hitboxes(nome_jogo.split("_")[0], fr)
+    reto = RETO.get(JOGO[nome_jogo], ())
+    for t in reto:
+        if hb[t]:
+            a, b = fr[t - 1], fr[t]
+            pa, pb = ponta(a), ponta(b)
+            m = ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
+            r = math.radians(b["tool"][2])
+            meio = dict(b, tool=(m[0] - CABO * math.cos(r), m[1] - CABO * math.sin(r), b["tool"][2]))
+            hb[t][0] = CO.hitbox(meio)
+    return hb[:len(ks)]
+
+
 # ---------------------------------------------------------------- prancha para aprovação
 AZUL, VERDE = C.PLAYER[0], C.PLAYER[1]
 CONTATO = {"leve1": NUM["cutucao"]["prep"], "leve2": NUM["batida"]["prep"], "leve3": NUM["reves"]["prep"],

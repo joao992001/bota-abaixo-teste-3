@@ -784,11 +784,13 @@ func tenta_matriz(botao: String, dir: String) -> bool:
 	return true
 
 var golpe_n := 0             # conta os golpes começados (o rastro de cada golpe é separado)
+var golpe_vem := ""          # o golpe de onde este saiu encadeado ("" = começou parado): a Emenda sai de onde ele parou
 var golpe_no_ar := false     # o golpe atual começou no ar (D7: acaba ao pousar)
 
 func comeca(g: String) -> void:
 	_cd_snap = [cd_pesado, cd.duplicate()]
 	golpe_n += 1
+	golpe_vem = golpe
 	golpe = g
 	golpe_no_ar = not no_chao
 	gt = 0
