@@ -251,6 +251,58 @@ def golpes():
     return gs
 
 
+# ---------------------------------------------------------------- para o jogo (golpes_arena.py: rig e capivara)
+JOGO = {"cutucao": "leve1", "batida": "leve2", "reves": "leve3", "emenda": "pesado_leve2",
+        "emenda_cutucao": "pesado_leve1", "emenda_batida": "pesado_leve2", "emenda_reves": "pesado_leve3"}
+RETO = {"leve2": (3,)}            # varrida de lado: a marreta chega em linha reta
+BORRA = {"leve1": (2, 3, 4), "leve2": (3, 4), "leve3": (2, 3, 4, 5, 6)}
+BORRA_PESADO = (7, 8, 9, 10)
+
+
+def borra(nome):
+    return BORRA.get(nome, BORRA_PESADO if nome.startswith("pesado") else ())
+
+
+def no_jogo():
+    """{golpe do jogo: [pose de cada tick]} (Emenda: uma por golpe anterior; 'emenda' = depois da Batida)."""
+    G = golpes()
+    return {k: G[v] for k, v in JOGO.items()}
+
+
+def passos(ks):
+    """O passo da raiz em cada tick (px para a frente): o jogo anda isto no tick em que mostra a pose."""
+    out, r = [], 0.0
+    for p in ks:
+        out.append(round(p["_r"] - r, 2))
+        r = p["_r"]
+    return out
+
+
+def caixas(nome_jogo, ks):
+    """Caixas de acerto de cada tick (a cabeça de ferro no tick e no meio do caminho desde o anterior; na varrida de
+    lado o meio é em linha reta). De costas (giro) não acerta; o tick que volta de costas não tem o meio."""
+    fr = [dict(CO.DEFP, **{k: v for k, v in q.items() if not k.startswith("_")}) for q in ks] + [dict(CO.DEFP, **GUARDA)]
+    hb = CO.hitboxes(nome_jogo.split("_")[0], fr)
+    reto = RETO.get(JOGO[nome_jogo], ())
+    for t in range(len(ks)):
+        if not hb[t]:
+            continue
+        if fr[t].get("flip", 1.0) < 0:
+            hb[t] = []
+            continue
+        if t > 0 and fr[t - 1].get("flip", 1.0) < 0:
+            hb[t] = [CO.hitbox(fr[t])]
+            continue
+        if t in reto:
+            a, b = fr[t - 1], fr[t]
+            pa, pb = CC.ponta(a), CC.ponta(b)
+            m = ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
+            r = math.radians(b["tool"][2])
+            meio = dict(b, tool=(m[0] - CC.CABO * math.cos(r), m[1] - CC.CABO * math.sin(r), b["tool"][2]))
+            hb[t][0] = CO.hitbox(meio)
+    return hb[:len(ks)]
+
+
 # ---------------------------------------------------------------- folha de conferência (tick a tick, no mundo)
 def fig(p, x, y, k, op=1.0, col=CC.AZUL):
     o = f' opacity="{op:.2f}"' if op < 1 else ""

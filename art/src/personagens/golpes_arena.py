@@ -47,15 +47,16 @@ def capivara():
     pousar, pula para o quadro da onda (as caixas da onda acertam com os números da onda)."""
     import animatic as AN
     import coreografia as CO
-    import combo_capivara as CC
+    import corpo_capivara as CC
     G = AN.G
     poses, golpes = {}, {}
     jogo = CC.no_jogo()
 
     def linha(nome, erro=False):
         fr, hb, (rdx, rdy) = AN.golpe_dados(nome, erro)
-        if nome in CC.JOGO and not erro:              # coreografia encadeada (2026-12-17): caixas do desenho novo
+        if nome in CC.JOGO and not erro:              # corpo inteiro (2026-12-17): caixas e passo do desenho novo
             hb = CC.caixas(nome, jogo[nome])
+            rdx = CC.passos(jogo[nome])
         g = G[nome]
         n = CO.total(nome, erro)
         ticks = []
@@ -536,9 +537,9 @@ def rig():
         for erro in ((False, True) if nome == "marretada" else (False,)):
             fr = AN.golpe_dados(nome, erro)[0][:CO.total(nome, erro)]
             out[nome + ("_erro" if erro else "")] = [tick(q) for q in fr]
-    # coreografia encadeada (combo_capivara.py, aprovada em 2026-12-17): leves e Emenda (uma por golpe anterior).
+    # coreografia de corpo inteiro (corpo_capivara.py, aprovada em 2026-12-17): leves e Emenda (uma por golpe anterior).
     # borra = a cabeça da marreta deixa o borrão chegando neste tick; reto = chega em linha reta (varrida de lado)
-    import combo_capivara as CC
+    import corpo_capivara as CC
     for nome, ks in CC.no_jogo().items():
         base = CC.JOGO[nome]
         lst = [tick(q) for q in ks]

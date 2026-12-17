@@ -4,22 +4,22 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo e esquiva 2 "salto na marreta" APROVADOS, com vídeo; 3 leves feitos, esperando aprovação)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro no jogo, vídeo enviado, esperando o sim para a ação 6)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
 
-**▶▶ ONDE PARAMOS (2026-12-17, corpo inteiro): RITMO C APROVADO ("O ritmo é esse": golpes da capivara 2× mais longos;
-`controller.json › ritmo_golpes.por_bicho` — ainda 1 no jogo, liga junto com a coreografia nova porque com 2× caem 7
-verificações da arena: cenas antigas dos vídeos, D6 Marretada errada 95 t > 48, D8 pesado × leve; refazer na mesma
-etapa). Depois o usuário disse que a COREOGRAFIA ainda não está certa: no ataque o boneco fica parado e só mexe braço e
-marreta; quer o corpo inteiro (anda para a frente, pé, cabeça, giro, pulo, cair no chão; cartoon "bagunçadinho,
-organizado"; estudar Brawl Stars — vídeo do YouTube não abre daqui). Prancha ENVIADA: `art/out/arena/corpo_prancha.png`
-(`art/src/personagens/corpo_capivara.py`; `… folha` = todos os ticks no mundo): leve 1 PISA E BATE · leve 2 TORCE E
-VARRE · leve 3 GIRO (de costas no meio) · pesado PULA E CAI; nota com o que muda (golpes andam ~20–25 px; Marretada
-errada continua ≤ 0,8 s). ESPERANDO O SIM. Com o sim: levar ao jogo como a coreografia anterior (JOGO/caixas/borra
-apontando para corpo_capivara; passo da raiz → dx da linha do tempo; pulos → vy), ligar capivara 2.0, refazer as 7
-verificações, demo combo + vídeo com botões e ANTES.**
+**▶▶ ONDE PARAMOS (2026-12-17, corpo inteiro NO JOGO): o usuário aprovou a prancha `art/out/arena/corpo_prancha.png`
+("Aprovo, leva pro jogo e grava o vídeo"). FEITO: Cutucão/Batida/Revés/Emenda da capivara em partes usam o corpo inteiro
+(`corpo_capivara.py` → `golpes_arena.py capivara --sem-imagens` e `… rig`; `JOGO`, `caixas` e `passos` = dx da raiz por
+tick, o golpe anda 19–22 px; `air` = altura só no desenho; `flip` −1 = de costas no giro, o rig não mistura poses na
+troca de lado e a cabeça do rastro nunca passa do chão). RITMO C LIGADO: `controller.json › ritmo_golpes.por_bicho.capivara
+= 2.0`, com a Marretada de fora (`fora`), porque o erro dela continua ≤ 0,8 s (D6) até a ação 7; as rotas/cenas antigas
+da arena rodam em ritmo 1 (os vídeos delas foram gravados em 1×). Duas verificações novas (2× e "anda ≥ 15 px").
+Demo `--arena-demo=combo` reencenada (P4 em −560; o 3º combo vira para a esquerda). Vídeos ENVIADOS:
+`art/out/arena/corpo_botoes.mp4` (botões + "ANTES (só braço e marreta)") e `corpo_lento.mp4` (½, só os 3 combos).
+PRÓXIMO, com o sim: ação 6, apanhar e voar (`--arena-demo=apanha` já existe; tarefa parada). Os outros bichos seguem em
+ritmo 1 até passarem pelo mesmo processo.**
 
 **▶▶ ONDE PARAMOS (2026-12-17, coreografia no jogo): o usuário aprovou a prancha `art/out/arena/combo_prancha.png` e a
 regra nova ("Aprovo, leva pro jogo e grava o vídeo"). FEITO: Cutucão/Batida/Revés/Emenda da capivara em partes usam a

@@ -74,11 +74,18 @@ static func _movimento(arena: Node, todos: Array[ArenaLutador]) -> void:
 	# (perfil "atual") e as cenas apertam os botões nos ticks do vídeo. A conferência com o vídeo usa a congelada dele.
 	var pf0 := ArenaGolpes.perfil
 	ArenaGolpes.perfil = "atual"
+	# Ritmo C (2026-12-17): os vídeos foram gravados com os golpes no ritmo da bíblia (1×); a conferência com o vídeo
+	# usa o ritmo dele (como a congelada acima). O ritmo 2× tem as suas verificações próprias (_ritmo_c).
+	var rt0 := ArenaGolpes.ritmo
+	ArenaGolpes.ritmo = 1.0
+	ArenaGolpes.recarrega()
 	# golpes (etapa 4): as rotas garantidas e as cenas de cada vídeo aprovado (D1: quem acerta quem, ordem e %)
 	for id in ["capivara", "tatu", "ariranha"]:
 		_rotas(arena, todos[0], todos[1], id)
 		_cenas(arena, todos, id)
 	ArenaGolpes.perfil = pf0
+	ArenaGolpes.ritmo = rt0
+	ArenaGolpes.recarrega()
 
 static func _roda(arena: Node, n: int, e: Array, ate := Callable()) -> int:
 	var ent: Array[Dictionary] = []
@@ -618,6 +625,26 @@ static func _pacote(arena: Node, a: ArenaLutador, b: ArenaLutador, x0: float) ->
 	a.configura("capivara", 0, arena.ctrl)
 	ok(int(a.golpes["marretada"]["recarga"]) == 40 and a.recarga_pesado() == 40, "D6: recarga do pesado da capivara 40 t",
 		"Marretada %s · regra %d" % [a.golpes["marretada"]["recarga"], a.recarga_pesado()])
+	# Ritmo C + corpo inteiro (2026-12-17): os golpes da capivara 2× mais longos (menos a Marretada, que fica como está
+	# e mantém o erro ≤ 48 t acima); o golpe anda para a frente com o corpo (corpo_capivara.py)
+	var bruto: Dictionary = ArenaDados.ler("data/arena_teste/golpes_capivara.json")["golpes"]
+	var lin: Dictionary = ArenaGolpes.linhas("capivara")["golpes"]
+	var kr := ArenaGolpes.ritmo_de("capivara")
+	a.renasce(Vector2(x0, -2))
+	_roda(arena, 12, [{}])
+	var px0 := a.position.x
+	_roda(arena, 1, [{"leve": true}])
+	var t_caixa := 1 + _roda(arena, 40, [{}], func(): return not a.caixas_mundo().is_empty())
+	_roda(arena, 80, [{}], func(): return a.livre_total())
+	var andou := (a.position.x - px0) * float(a.face)
+	ok(absf(kr - 2.0) < 0.001 and (lin["cutucao"]["ticks"] as Array).size() == 2 * (bruto["cutucao"]["ticks"] as Array).size()
+		and (lin["marretada"]["ticks"] as Array).size() == (bruto["marretada"]["ticks"] as Array).size()
+		and t_caixa >= 6 and t_caixa <= 8,
+		"Ritmo C: golpes da capivara 2× (Cutucão do botão à caixa ~6 t); a Marretada não estica",
+		"ritmo %.1f · Cutucão %d → %d ticks · Marretada %d → %d · caixa em %d t" % [kr,
+		(bruto["cutucao"]["ticks"] as Array).size(), (lin["cutucao"]["ticks"] as Array).size(),
+		(bruto["marretada"]["ticks"] as Array).size(), (lin["marretada"]["ticks"] as Array).size(), t_caixa])
+	ok(andou >= 15.0, "Corpo inteiro: o Cutucão anda para a frente com o corpo (≥ 15 px)", "%.1f px" % andou)
 	# D7: pulo comum pousa sem trava e pula de novo no tick do pouso; golpe aéreo acaba ao pousar com trava curta
 	for id in ids:
 		a.configura(id, 0, arena.ctrl)

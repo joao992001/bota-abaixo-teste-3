@@ -228,15 +228,23 @@ func atualiza(f: ArenaLutador) -> void:
 		# ritmo dos golpes (teste, ArenaGolpes.ritmo): o tick do jogo cai entre duas poses desenhadas; mistura as duas,
 		# menos nos ticks da caixa de acerto (a marreta fica exata onde bate)
 		var ge := maxi(f.gt - 1, 0)
-		var u := float(ge) / ArenaGolpes.ritmo_de("capivara")
+		var u := float(ge) / ArenaGolpes.ritmo_de("capivara", g)
 		var i := clampi(int(u), 0, ks.size() - 1)
 		var kk: Dictionary = ks[i]
 		var gl: Array = f._gl
 		crit = (ge < gl.size() and not (gl[ge].get("hb", []) as Array).is_empty()) or \
 			(ge + 1 < gl.size() and not (gl[ge + 1].get("hb", []) as Array).is_empty())
 		a = _pose_tick(kk)
-		if not crit and i + 1 < ks.size() and u - float(i) > 0.001:
-			a = _mistura(a, _pose_tick(ks[i + 1]), u - float(i))
+		var kn: Dictionary = ks[i + 1] if i + 1 < ks.size() else kk
+		if not crit and u - float(i) > 0.001 and float(kn.get("flip", 1.0)) == float(kk.get("flip", 1.0)):
+			a = _mistura(a, _pose_tick(kn), u - float(i))
+			a["_air"] = lerpf(float(kk.get("air", 0.0)), float(kn.get("air", 0.0)), u - float(i))
+		# corpo inteiro (2026-12-17): no pulinho do giro e no pulo do pesado o corpo todo sobe (só o desenho; o
+		# lutador fica no chão e a caixa de acerto já conta a altura)
+		var air := float(a.get("_air", 0.0))
+		if air != 0.0:
+			for ch in ["dy", "b_y", "f_y", "ty", "hy"]:
+				a[ch] = float(a[ch]) + air
 		_pose_nome = "%s_%d" % [gk, i]
 		borra = bool(kk.get("borra", false)) and f.fase_atual() in ["prep", "ativo"]
 		reto = bool(kk.get("reto", false))
@@ -411,8 +419,20 @@ var _agora_t := 0
 
 ## A cabeça da marreta (centro, eixo do cabo e meio-tamanhos) no ponto u entre duas amostras, no mundo.
 func _cabeca(q0: Dictionary, q1: Dictionary, u: float, sc: float) -> Array:
+	var x0: Transform2D = q0["xf"]
+	var x1: Transform2D = q1["xf"]
+	var chao := lerpf(x0.origin.y, x1.origin.y, u) - 10.0
+	if signf(x0.determinant()) != signf(x1.determinant()):
+		# giro (o corpo vira de costas): a cabeça passa em volta do corpo, em linha no mundo, com a curva da volta
+		# (mexer a transformação espelhada com a normal daria uma volta por baixo do chão)
+		var a0 := _cabeca(q0, q0, 0.0, sc)
+		var a1 := _cabeca(q1, q1, 0.0, sc)
+		var cw: Vector2 = (a0[0] as Vector2).lerp(a1[0], u) + Vector2(0.0, 10.0 * sin(PI * u))
+		var e: Vector2 = (a0[1] as Vector2).lerp(a1[1], u)
+		e = e.normalized() if e.length() > 0.05 else (a1[1] as Vector2)
+		return [Vector2(cw.x, minf(cw.y, chao)), e, lerpf(float(a0[2]), float(a1[2]), u), 16.5 * sc]
 	var r := 37.0 + 11.0 * (1.0 - sc)                 # a borda de fora fica no lugar (a parte que bate)
-	var xf: Transform2D = (q0["xf"] as Transform2D).interpolate_with(q1["xf"], u)
+	var xf: Transform2D = x0.interpolate_with(x1, u)
 	var s := lerpf(float(q0["s"]), float(q1["s"]), u)
 	var ang := deg_to_rad(lerpf(float(q0["a"]), float(q1["a"]), u))
 	var c: Vector2
@@ -424,7 +444,8 @@ func _cabeca(q0: Dictionary, q1: Dictionary, u: float, sc: float) -> Array:
 	else:
 		c = (q0["g"] as Vector2).lerp(q1["g"], u) + Vector2(r * s, 0).rotated(ang)
 	var eixo := xf.basis_xform(Vector2.from_angle(ang)).normalized()
-	return [xf * c, eixo, 11.0 * sc * maxf(absf(s), 0.35), 16.5 * sc]
+	var w := xf * c
+	return [Vector2(w.x, minf(w.y, chao)), eixo, 11.0 * sc * maxf(absf(s), 0.35), 16.5 * sc]
 
 ## O ponto da cabeça mais longe na direção d (um lado do borrão).
 static func _apoio(cab: Array, d: Vector2, k: float) -> Vector2:
@@ -682,7 +703,7 @@ func _pose_tick(k: Dictionary) -> Dictionary:
 		"om_x": float(k["om"][0]), "om_y": float(k["om"][1]), "pe_x": float(k["pe"][0]), "pe_y": float(k["pe"][1]),
 		"hdy": float(k["hdy"]), "tsx": float(k["tsx"]),
 		"_face": String(k["face"]), "_swap": bool(k.get("swap", false)), "_tool_back": bool(k.get("tool_back", false)),
-		"_free": String(k.get("free", "")), "_gira": 0, "_gira_longe": 0}
+		"_free": String(k.get("free", "")), "_gira": 0, "_gira_longe": 0, "_air": float(k.get("air", 0.0))}
 
 ## Esquiva "salto na marreta" (2026-12-17): a pose do tick vem de capivara_esquiva_rig.json (esquiva_arena.py).
 ## O tipo é escolhido no 1º tick: no chão frente / tras / lugar pela direção; no ar ar_frente / ar_tras (o giro vai
