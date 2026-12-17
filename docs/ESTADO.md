@@ -4,10 +4,21 @@ Leia isto primeiro ao retomar o projeto numa sessão nova. Histórico de decisõ
 Repositórios (GitHub privado, ramo `main`): `joao992001/bota-abaixo` = versão estável (não mexer) ·
 `joao992001/bota-abaixo-teste-2` = cópia anterior (congelada) · **`joao992001/bota-abaixo-teste-3` = cópia para as mudanças estruturais grandes (trabalhe aqui).**
 
-## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro no jogo, vídeo enviado, esperando o sim para a ação 6)
+## ▶ Retomar aqui (sessão nova) — atualizado 2026-12-17 (ARENA DE TESTE: parado, corrida, pulo, esquiva 2, leves, coreografia e ritmo 2× APROVADOS; corpo inteiro APROVADO; rastro do golpe: 3 propostas na prancha, esperando a escolha)
 **Ramo de trabalho: `claude/brave-planck-brqeyk`** (espelhado em `claude/dreamy-franklin-lu4is0`). O `main` só recebe com
 permissão do usuário, a cada vez. Se este texto não fala de "F5 recarrega", você está no ramo errado:
 `git fetch origin && git checkout claude/brave-planck-brqeyk`.
+
+**▶▶ ONDE PARAMOS (2026-12-17, rastro do golpe): o usuário APROVOU o corpo inteiro ("as movimentações estão muito
+boas, a coreografia está muito boa, o ritmo está muito bom"), mas não gostou dos EFEITOS: "esse traço azul meio
+disforme não está bonito" e "toda vez que ataca fica um quadrado azul em cima do martelo" — "ou tira ou muda, mais
+cartoon". Feitas 3 propostas no jogo (`capivara_rig.json › borrao.estilo`; `capivara_rig.gd: _desenha_rastro_golpe`,
+`_arco`, `_riscos_golpe`, `_redemoinho`): A "arco" (meia-lua de giz branco), B "riscos" (3 riscos de giz, os da
+esquiva), C "nada" (só o balão); "faixa" = a antiga. Os novos ficam ATRÁS do corpo e do lado de fora da volta da
+marreta (nunca na cara nem em cima do martelo), param antes da cabeça da marreta, só aparecem se ela andou de verdade;
+no Giro viram um redemoinho oval em volta do bicho. Prancha ENVIADA: `art/out/arena/rastro_prancha.png` (quadros do
+jogo, mesmo tick nas 4 linhas). No jogo está "arco" (o recomendado) até a escolha. Com a escolha: deixar só o estilo
+escolhido (tirar os outros e a faixa do código), vídeo com botões + ANTES e depois a ação 6, apanhar e voar.**
 
 **▶▶ ONDE PARAMOS (2026-12-17, corpo inteiro NO JOGO): o usuário aprovou a prancha `art/out/arena/corpo_prancha.png`
 ("Aprovo, leva pro jogo e grava o vídeo"). FEITO: Cutucão/Batida/Revés/Emenda da capivara em partes usam o corpo inteiro
