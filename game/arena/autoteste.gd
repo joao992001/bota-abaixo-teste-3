@@ -276,8 +276,12 @@ static func _confere(reg: Array, video: Array, chave := "") -> String:
 	var v := _ordem(video)
 	if JSON.stringify(g) == JSON.stringify(v):
 		return "igual"
+	# 2026-12-18 (usuário): o Aríete (leve correndo) saiu da luta; a cena do vídeo que tinha ele não dá mais para repetir
+	for ev in v:
+		if "Aríete" in ev:
+			return "o Aríete saiu da luta (2026-12-18)"
 	var gab: Dictionary = ArenaDados.ler("data/arena_teste/gabarito_regras.json").get(chave, {})
-	if not gab.is_empty() and JSON.stringify(g) == JSON.stringify(gab["ordem"]):
+	if not gab.is_empty() and gab.has("ordem") and JSON.stringify(g) == JSON.stringify(gab["ordem"]):
 		return String(gab["decisao"])
 	# acertos antes do 1º golpe no vazio (um "comeca" sem "acerta" do mesmo lutador antes do próximo "comeca" dele)
 	var n := 0
@@ -451,6 +455,7 @@ static func _regras(arena: Node, todos: Array[ArenaLutador]) -> void:
 	_j3(arena, a, x0)
 	_d3(arena, a, x0)
 	_d4(arena, a, x0)
+	_fluidez(arena, a, x0)
 	_pacote(arena, a, b, x0)
 	arena.mapa.atravessaveis = atr
 
@@ -593,6 +598,44 @@ static func _d3(arena: Node, a: ArenaLutador, x0: float) -> void:
 
 ## D4 (aprovada): no chão, correndo para a direita, segurar para a esquerda + golpe vira e bate para a esquerda.
 ## No ar não vira. Com entrada.vira_no_aperto = false, bate para o lado de antes (como era).
+## Fluidez (2026-12-18, usuário: "o boneco fica travado, não consegue cancelar, pular, virar, sair de perto"; "tira o
+## Aríete"; "controle mais direto"). Golpe no vazio: a esquiva sai no preparo, o pulo na volta, segurar o lado contrário
+## na volta sai andando e vira; leve correndo = Cutucão; o botão de SUPER (L1/L2) solta o Marretão com a barra cheia.
+static func _fluidez(arena: Node, a: ArenaLutador, x0: float) -> void:
+	arena.lutadores = [a] as Array[ArenaLutador]
+	var ini := func() -> void:
+		a.configura("capivara", 0, arena.ctrl)
+		a.renasce(Vector2(x0, -2))
+		a.face = 1
+		_roda(arena, 12, [{}])
+	ini.call()
+	_roda(arena, 1, [{"leve": true}])
+	_roda(arena, 120, [{}], func(): return a.fase_atual() == "prep")
+	_roda(arena, 1, [{"esquiva": true, "x": -1}])
+	ok(a.golpe_atual() == "" and a.esq_t > 0, "Fluidez: Cutucão no vazio, a esquiva sai no preparo",
+		"golpe '%s' · esquiva %d" % [a.golpe_atual(), a.esq_t])
+	ini.call()
+	_roda(arena, 1, [{"leve": true}])
+	_roda(arena, 120, [{}], func(): return a.fase_atual() == "volta")
+	_roda(arena, 1, [{"pulo": true, "pulo_seg": true}])
+	ok(a.golpe_atual() == "" and a.vy < 0.0, "Fluidez: Cutucão no vazio, o pulo sai na volta", "golpe '%s' · vy %.0f" % [a.golpe_atual(), a.vy])
+	ini.call()
+	_roda(arena, 1, [{"leve": true}])
+	_roda(arena, 120, [{}], func(): return a.fase_atual() == "volta")
+	_roda(arena, 1, [{"x": 1}])
+	var segue := a.golpe_atual() != ""
+	_roda(arena, 1, [{"x": -1}])
+	ok(segue and a.golpe_atual() == "" and a.face == -1, "Fluidez: na volta, segurar para trás sai andando e vira (para a frente não corta)",
+		"para a frente seguiu: %s · golpe '%s' · face %d" % [segue, a.golpe_atual(), a.face])
+	ini.call()
+	_roda(arena, 40, [{"x": 1}])
+	_roda(arena, 1, [{"leve": true, "x": 1}])
+	ok(a.golpe_atual() == "cutucao", "Aríete fora: leve correndo = Cutucão", "golpe '%s'" % a.golpe_atual())
+	ini.call()
+	a.barra = 1.0
+	_roda(arena, 1, [{"super": true}])
+	ok(a.golpe_atual() == "marretao", "Controle: o botão de SUPER (L1/L2) solta o Marretão", "golpe '%s'" % a.golpe_atual())
+
 static func _d4(arena: Node, a: ArenaLutador, x0: float) -> void:
 	arena.lutadores = [a] as Array[ArenaLutador]
 	for id in ["capivara", "tatu", "ariranha"]:

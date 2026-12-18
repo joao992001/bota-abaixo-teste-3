@@ -160,3 +160,4 @@
 - 2026-12-18 · Sala de teste dentro do jogo (menu → ARENA DE TESTE): 4 capivaras via `data/arena_teste/sala.json` (cache, lido 1×); o executável separado saiu.
 - 2026-12-18 · Arena: redesenho uma vez por quadro (`ArenaDados.redesenha` + `arena._process`), não a cada passo da física — era o travamento da sala de teste.
 - 2026-12-18 · Capivara em partes: cada camada de braço/perna num comando de triângulos só (eram 21 comandos por camada, 168 por capivara). Mesmo desenho, conferido lado a lado.
+- 2026-12-18 · Usuário (primeiras sensações jogando): controle direto na arena (✕ pula · □ leve · △ pesado · ○ especial + direção · R1/R2 esquiva · L1/L2 SUPER · SELECT sai); Aríete fora da luta (leve correndo = Cutucão); fluidez: esquiva sai do golpe fora do ativo, pulo na segura/volta, segurar para trás na volta sai andando e vira — acertando ou não (pesado errado: só na volta).

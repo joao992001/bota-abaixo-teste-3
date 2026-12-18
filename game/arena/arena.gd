@@ -222,7 +222,7 @@ func _physics_process(_dt: float) -> void:
 						Audio.play("menu_ok")
 						break
 		else:
-			if PlayerInput.dev_pressed(dev, "back"):
+			if quer_sair(dev):
 				Audio.play("menu_voltar")
 				get_tree().change_scene_to_file(MENU)
 				return
@@ -324,6 +324,7 @@ func _de(dev: String) -> ArenaLutador:
 			return f
 	return null
 
+var _bt_ant := {}     # botões do controle na arena (borda: apertou agora)
 var _y_ant := {}     # cima/baixo de cada controle no tick anterior (o ▼ "apertado" sai da mudança)
 
 func entrada_de(dev: String) -> Dictionary:
@@ -333,14 +334,33 @@ func entrada_de(dev: String) -> Dictionary:
 	var y := eixo_y(dev)
 	var baixo := y > 0 and int(_y_ant.get(dev, 0)) <= 0
 	_y_ant[dev] = y
-	return {"x": x, "y": y, "pulo": PlayerInput.dev_pressed(dev, "jump"), "pulo_seg": PlayerInput.dev_held(dev, "jump"),
+	var e := {"x": x, "y": y, "pulo": PlayerInput.dev_pressed(dev, "jump"), "pulo_seg": PlayerInput.dev_held(dev, "jump"),
 		"esquiva": PlayerInput.dev_pressed(dev, "dodge"), "baixo": baixo,
 		"leve": PlayerInput.dev_pressed(dev, "hammer"), "pesado": PlayerInput.dev_pressed(dev, "heavy"),
 		"especial": PlayerInput.dev_pressed(dev, "item"), "especial_seg": PlayerInput.dev_held(dev, "item")}
+	if dev.begins_with("joy"):
+		# controle na arena (2026-12-18, usuário: "mais direto"): ✕ pula · □ leve · △ pesado · ○ especial (+ direção)
+		# R1/R2 esquiva · L1/L2 SUPER · SELECT sai. O ○ não sai mais da arena.
+		var j := int(dev.substr(3))
+		var bo := PlayerInput.jbtn(j, JOY_BUTTON_B)
+		var su := PlayerInput.jbtn(j, JOY_BUTTON_LEFT_SHOULDER) or PlayerInput.jaxis(j, JOY_AXIS_TRIGGER_LEFT) > 0.5
+		e["especial"] = bo and not bool(_bt_ant.get(dev + "o", false))
+		e["especial_seg"] = bo
+		e["super"] = su and not bool(_bt_ant.get(dev + "L", false))
+		_bt_ant[dev + "o"] = bo
+		_bt_ant[dev + "L"] = su
+	return e
 
-## J3: cima/baixo do jogador. No analógico só contam até controller.json → entrada.angulo_vertical da vertical
-## (correr na diagonal não vira golpe para cima); direcional e teclado contam como sempre. Só a arena: o PlayerInput
-## (jogo antigo) não muda.
+## SAIR da arena: no controle só o SELECT (o ○ é o especial); no teclado o VOLTAR de sempre.
+func quer_sair(dev: String) -> bool:
+	if not dev.begins_with("joy"):
+		return PlayerInput.dev_pressed(dev, "back")
+	var j := int(dev.substr(3))
+	var se := PlayerInput.jbtn(j, JOY_BUTTON_BACK)
+	var antes := bool(_bt_ant.get(dev + "S", false))
+	_bt_ant[dev + "S"] = se
+	return se and not antes
+
 func eixo_y(dev: String) -> int:
 	var y := int(PlayerInput.dev_held(dev, "down")) - int(PlayerInput.dev_held(dev, "up"))
 	if y == 0 or not dev.begins_with("joy"):

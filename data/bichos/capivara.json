@@ -391,17 +391,18 @@
       "padrao": {
         "esquiva": {
           "fases": [
+            "prep",
             "segura",
             "volta"
           ],
-          "so_acerto": true
+          "nota": "Fluidez (2026-12-18, usuário: 'o boneco fica travado, não consegue cancelar, pular, virar, sair de perto'): a esquiva sai do golpe a qualquer hora, menos no instante da pancada (ativo), acertando ou não."
         },
         "pulo": {
           "fases": [
             "segura",
             "volta"
           ],
-          "so_acerto": true
+          "nota": "Fluidez (2026-12-18): o pulo sai do golpe depois da pancada, acertando ou não."
         },
         "leve": {
           "fases": [
@@ -416,13 +417,20 @@
             "volta"
           ],
           "so_acerto": true
+        },
+        "anda": {
+          "fases": [
+            "volta"
+          ],
+          "nota": "Fluidez (2026-12-18): na volta do golpe, segurar o lado CONTRÁRIO sai andando e vira, acertando ou não (segurar para o rival não corta: os encadeamentos continuam)."
         }
       },
       "por_botao": {
         "pesado": {
           "esquiva": {
             "no_erro": [
-              "prep"
+              "prep",
+              "volta"
             ],
             "fases": [
               "segura",
@@ -430,7 +438,7 @@
             ],
             "so_acerto": true,
             "paga_recarga": 0.5,
-            "nota": "J5 finta (bíblia §3): a esquiva no preparo do pesado cancela e paga metade da recarga (só no preparo). Ação 7 (2026-12-17): acertou, sai por esquiva na segura e na volta (não fica vulnerável); errou, não sai."
+            "nota": "J5 finta (bíblia §3): a esquiva no preparo do pesado cancela e paga metade da recarga (só no preparo). Ação 7 (2026-12-17): acertou, sai por esquiva na segura e na volta (não fica vulnerável); errou, não sai. Fluidez (2026-12-18): errando, a esquiva também sai na volta (a segura do erro continua punível)."
           },
           "pulo": {
             "fases": [
@@ -438,11 +446,19 @@
               "volta"
             ],
             "so_acerto": true,
-            "nota": "Ação 7 (2026-12-17): acertou, sai pelo pulo na segura e na volta."
+            "nota": "Ação 7 (2026-12-17): acertou, sai pelo pulo na segura e na volta. Fluidez (2026-12-18): errando, o pulo também sai na volta.",
+            "no_erro": [
+              "volta"
+            ]
           },
           "leve": false,
           "pesado": false,
-          "nota": "Ação 7 (2026-12-17, usuário): o pesado prepara e libera; acertando não fica vulnerável (esquiva/pulo), mas o próximo golpe prepara de novo (leve/pesado não encadeiam); errando fica preso."
+          "nota": "Ação 7 (2026-12-17, usuário): o pesado prepara e libera; acertando não fica vulnerável (esquiva/pulo), mas o próximo golpe prepara de novo (leve/pesado não encadeiam); errando fica preso.",
+          "anda": {
+            "fases": [
+              "volta"
+            ]
+          }
         },
         "leve": {
           "leve": {
@@ -473,14 +489,14 @@
           "esquiva": false,
           "pulo": false,
           "leve": false,
-          "pesado": false
+          "pesado": false,
+          "anda": false
         }
       },
       "golpes": {}
     },
     "termina_ao_pousar": true,
     "recarga_pesado": 40,
-    "correndo": "ariete",
     "nota": "animatic.py: quando dá para sair de um golpe está em janelas (J2)",
     "motor": "capivara",
     "esp": {
@@ -586,7 +602,8 @@
       ],
       "parede": 88,
       "nota": "kit_anim.py: números do kit da capivara (a lógica está em game/arena/bicho_capivara.gd)"
-    }
+    },
+    "nota_ariete": "2026-12-18 (usuário): o Aríete saiu da luta — 90% do tempo o analógico está para o lado do rival, e o leve correndo virava Aríete. ▲ + leve = Gancho, ▼ + leve = Rasteira, para o lado = Cutucão."
   },
   "ritmo_arena": {
     "nota": "D6 (2026-12-16): pesados mais curtos — ajuste da arena que golpes_arena.py respeita ao gerar. prep = ticks do preparo; volta_erro = ticks da volta quando erra (a linha do erro inteira = prep + ativo + segura + volta_erro; até poder agir = +1 t). Os mesmos desenhos, menos ticks. recarga_pesado = recarga dos pesados.",

@@ -253,6 +253,9 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		pend.append(["pesado", dir, buffer(), false, false, tick, ex])
 	if e.get("especial", false):
 		pend.append(["especial", dir, buffer(), false, false, tick, ex])
+	if e.get("super", false):                      # botão próprio do SUPER (controle: L1/L2) — 2026-12-18
+		apertos += 1
+		pend.push_front(["super", "", buffer(), false, false, tick, 0])
 	_super_folga()
 	seg_especial = e.get("especial_seg", true)
 	# ---- botões (tenta): cada aperto fica buffer() ticks tentando, um independente do outro (roteiro dos vídeos)
@@ -342,6 +345,12 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 			pulo_hold = int(round(float(c["var_jump_time"]) * 60.0))
 			coyote = 0          # no_chao só muda ao andar (_move): neste tick ainda acelera como no chão (animatic.py)
 			buf_pulo = 0
+	# fluidez (2026-12-18): na volta do golpe, segurar o lado CONTRÁRIO sai andando e vira (janela "anda");
+	# segurar para o rival não corta o golpe (os encadeamentos continuam)
+	if ex != 0 and ex == -face and golpe != "" and esp.is_empty() and pode and pode_cancelar("anda"):
+		para_golpe()
+		estado = "livre"
+		face = ex
 	# ---- o tick (atualiza)
 	for k in cd:
 		cd[k] = maxi(0, int(cd[k]) - 1)
