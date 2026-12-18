@@ -1515,6 +1515,8 @@ func _peca_corte(nome: String, pos: Vector2, ang: float, y_agua: float) -> void:
 
 ## Membro em curva (capivara.py: tube_pts), em pedaços convexos: volume de papel = sombra inteira e, por cima, o tom
 ## claro um pouco mais fino, puxado para a luz.
+const DISCO := 16   # lados dos discos das juntas dos membros
+
 func _tubo(p0: Vector2, p1: Vector2, p2: Vector2, w0: float, w1: float, cor: Color, sombra: Color) -> void:
 	var cc := 2.0 * p1 - (p0 + p2) / 2.0
 	var pts: Array = []
@@ -1522,19 +1524,36 @@ func _tubo(p0: Vector2, p1: Vector2, p2: Vector2, w0: float, w1: float, cor: Col
 	for i in n + 1:
 		var t := float(i) / n
 		pts.append([(1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * cc + t * t * p2, lerpf(w0, w1, t) / 2.0])
+	# cada camada num comando só (triângulos dos pedaços + discos nas juntas): antes eram 21 comandos por camada,
+	# 168 por capivara só nos membros — o que mais pesava no desenho (2026-12-18). A forma é a mesma.
 	for camada in 2:
 		var col := sombra if camada == 0 else cor
 		var enc := 1.0 if camada == 0 else 0.78
 		var des := Vector2.ZERO if camada == 0 else Vector2(1.1, -1.0) * 0.55
+		var vs := PackedVector2Array()
+		var ix := PackedInt32Array()
 		for i in n:
 			var a: Vector2 = pts[i][0] + des
 			var b: Vector2 = pts[i + 1][0] + des
 			var wa: float = pts[i][1] * enc
 			var wb: float = pts[i + 1][1] * enc
 			var nrm := (b - a).orthogonal().normalized()
-			_tela.draw_colored_polygon(PackedVector2Array([a + nrm * wa, b + nrm * wb, b - nrm * wb, a - nrm * wa]), col)
+			var k := vs.size()
+			vs.append_array([a + nrm * wa, b + nrm * wb, b - nrm * wb, a - nrm * wa])
+			ix.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
 		for i in n + 1:
-			_tela.draw_circle(pts[i][0] + des, pts[i][1] * enc, col)
+			var c: Vector2 = pts[i][0] + des
+			var r: float = pts[i][1] * enc
+			var k := vs.size()
+			vs.append(c)
+			for j in DISCO:
+				vs.append(c + Vector2(r, 0.0).rotated(TAU * j / DISCO))
+			for j in DISCO:
+				ix.append_array([k, k + 1 + j, k + 1 + (j + 1) % DISCO])
+		var cs := PackedColorArray()
+		cs.resize(vs.size())
+		cs.fill(col)
+		RenderingServer.canvas_item_add_triangle_array(_tela.get_canvas_item(), ix, vs, cs)
 
 func _sombra_no_tronco(pts: PackedVector2Array, des: Vector2, op: float, tronco: PackedVector2Array) -> void:
 	var moved := PackedVector2Array()

@@ -159,3 +159,4 @@
 - 2026-12-17 · Executável de teste só com capivaras (`tools/exportar.sh capivaras`, config em `data/arena_teste/executavel_capivaras.json`): abre direto na arena, 4 capivaras em partes, bonecos lutam entre si e preferem alvo no mesmo andar.
 - 2026-12-18 · Sala de teste dentro do jogo (menu → ARENA DE TESTE): 4 capivaras via `data/arena_teste/sala.json` (cache, lido 1×); o executável separado saiu.
 - 2026-12-18 · Arena: redesenho uma vez por quadro (`ArenaDados.redesenha` + `arena._process`), não a cada passo da física — era o travamento da sala de teste.
+- 2026-12-18 · Capivara em partes: cada camada de braço/perna num comando de triângulos só (eram 21 comandos por camada, 168 por capivara). Mesmo desenho, conferido lado a lado.
