@@ -40,7 +40,14 @@ var _ult_am := {}                   # a marreta do tick anterior (o começo do b
 var _no_chao := true
 var _vy := 0.0
 var _salto := 99
-var _grupo: CanvasGroup
+var _grupo: Node2D        # material = corpo (peca.gdshader, modo 0); filhos: sombra, borda, corpo
+var _sombra_n: Node2D     # silhueta da sombra do adesivo (modo 1)
+var _borda_n: Node2D      # silhueta da borda creme (modo 1)
+var _mat_sombra: ShaderMaterial
+var _mat_borda: ShaderMaterial
+var _rec: Array = []      # as peças do quadro, montadas uma vez e desenhadas 3× (sombra, borda, corpo)
+var _rec_quadro := -1
+const PECA_SH := preload("res://arena/peca.gdshader")
 var _corpo: Node2D
 var _fundo: Node2D
 var _rng := RandomNumberGenerator.new()
@@ -126,23 +133,20 @@ func configura(n: int) -> void:
 	_fundo.draw.connect(_desenha_rastro)
 	add_child(_fundo)
 	for i in int(cfg()["esquiva"]["eco"]["max"]):     # ecos da esquiva: atrás do corpo, cada um uma silhueta na cor
-		var cg := CanvasGroup.new()
-		cg.fit_margin = 16.0
-		cg.clear_margin = 16.0
+		var cg := Node2D.new()                         # antes CanvasGroup (copiava a tela): agora o eco é a silhueta na cor
 		var me := ShaderMaterial.new()
-		me.shader = preload("res://arena/adesivo.gdshader")
+		me.shader = PECA_SH
 		cg.material = me
 		var nd := Node2D.new()
+		nd.use_parent_material = true
 		nd.draw.connect(_desenha_eco.bind(i))
 		cg.add_child(nd)
 		cg.visible = false
 		add_child(cg)
 		_ecos.append([cg, nd])
-	_grupo = CanvasGroup.new()
-	_grupo.fit_margin = 16.0
-	_grupo.clear_margin = 16.0
+	_grupo = Node2D.new()
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://arena/adesivo.gdshader")
+	mat.shader = PECA_SH
 	_grupo.material = mat
 	add_child(_grupo)
 	_corpo = Node2D.new()
@@ -150,6 +154,23 @@ func configura(n: int) -> void:
 	# o giro do corpo é posto na hora do desenho (_desenha): sem a suavização de física ele não chega 1 tick atrasado
 	# (no Tchibum o 1º tick do nado saía com o giro do mergulho: o capacete de ponta-cabeça fora d'água)
 	_corpo.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_corpo.use_parent_material = true
+	_mat_sombra = ShaderMaterial.new()
+	_mat_sombra.shader = PECA_SH
+	_mat_sombra.set_shader_parameter("modo", 1)
+	_mat_borda = ShaderMaterial.new()
+	_mat_borda.shader = PECA_SH
+	_mat_borda.set_shader_parameter("modo", 1)
+	_sombra_n = Node2D.new()
+	_sombra_n.material = _mat_sombra
+	_sombra_n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_sombra_n.draw.connect(_desenha_sombra)
+	_grupo.add_child(_sombra_n)
+	_borda_n = Node2D.new()
+	_borda_n.material = _mat_borda
+	_borda_n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_borda_n.draw.connect(_desenha_borda)
+	_grupo.add_child(_borda_n)
 	_grupo.add_child(_corpo)
 	_topo = Node2D.new()
 	_topo.draw.connect(_desenha_topo)
@@ -247,7 +268,7 @@ func atualiza(f: ArenaLutador) -> void:
 		if f.silhueta() or f.travado > 0:
 			var tp := float(imp.get("treme_px", 3.0)) * (1.0 if f.tick % 2 == 0 else -1.0)
 			position = Vector2(tp * float(f.face), 0.0) if f.no_chao else Vector2(0.0, tp)
-		ArenaDados.redesenha(_corpo)
+		_redesenha_corpo()
 		ArenaDados.redesenha(_fundo)
 		ArenaDados.redesenha(_topo)
 		_grava(f)
@@ -524,7 +545,7 @@ func atualiza(f: ArenaLutador) -> void:
 	_riscos = _riscos.filter(func(r: Array) -> bool: return int(r[2]) < RISCO_VIDA)
 	_borra(f, borra, reto, c["borrao"], cima)
 	_racha_tick(f, presa)
-	ArenaDados.redesenha(_corpo)
+	_redesenha_corpo()
 	ArenaDados.redesenha(_fundo)
 	ArenaDados.redesenha(_topo)
 	_grava(f)
@@ -1305,7 +1326,7 @@ func _ecos_tick(f: ArenaLutador, es: Dictionary, mat: ShaderMaterial) -> void:
 	var inv := global_transform.affine_inverse()
 	for i in _ecos.size():
 		var j := _ecos.size() - 1 - i
-		var cg: CanvasGroup = _ecos[i][0]
+		var cg: Node2D = _ecos[i][0]
 		cg.visible = j < _eco_snap.size()
 		if not cg.visible:
 			continue
@@ -1496,9 +1517,7 @@ func _tex(nome: String) -> Texture2D:
 func _peca(nome: String, pos: Vector2, ang: float, esc := Vector2.ONE) -> void:
 	var e := float(_pc["escala"])
 	var org: Array = _pc["origem"][nome]
-	_tela.draw_set_transform(pos, ang, esc / e)
-	_tela.draw_texture(_tex(nome), Vector2(float(org[0]), float(org[1])) * e)
-	_tela.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_rec.append([0, _tex(nome), Transform2D(ang, esc / e, 0.0, pos), Vector2(float(org[0]), float(org[1])) * e])
 
 ## Peça cortada na linha da água (y_agua, no corpo): só as linhas da imagem acima dela (a cabeça quase não gira).
 func _peca_corte(nome: String, pos: Vector2, ang: float, y_agua: float) -> void:
@@ -1508,10 +1527,8 @@ func _peca_corte(nome: String, pos: Vector2, ang: float, y_agua: float) -> void:
 	var h := clampf((y_agua - pos.y - float(org[1])) * e, 0.0, float(tex.get_height()))
 	if h <= 0.0:
 		return
-	_tela.draw_set_transform(pos, ang, Vector2.ONE / e)
-	_tela.draw_texture_rect_region(tex, Rect2(Vector2(float(org[0]), float(org[1])) * e, Vector2(tex.get_width(), h)),
-		Rect2(0.0, 0.0, tex.get_width(), h))
-	_tela.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_rec.append([1, tex, Transform2D(ang, Vector2.ONE / e, 0.0, pos), Rect2(Vector2(float(org[0]), float(org[1])) * e,
+		Vector2(tex.get_width(), h)), Rect2(0.0, 0.0, tex.get_width(), h)])
 
 ## Membro em curva (capivara.py: tube_pts), em pedaços convexos: volume de papel = sombra inteira e, por cima, o tom
 ## claro um pouco mais fino, puxado para a luz.
@@ -1553,7 +1570,8 @@ func _tubo(p0: Vector2, p1: Vector2, p2: Vector2, w0: float, w1: float, cor: Col
 		var cs := PackedColorArray()
 		cs.resize(vs.size())
 		cs.fill(col)
-		RenderingServer.canvas_item_add_triangle_array(_tela.get_canvas_item(), ix, vs, cs)
+		_rec.append([2, ix, vs, cs])
+	_rec.append([4, pts])            # o contorno do membro (camada de fora) para a borda e a sombra
 
 func _sombra_no_tronco(pts: PackedVector2Array, des: Vector2, op: float, tronco: PackedVector2Array) -> void:
 	var moved := PackedVector2Array()
@@ -1563,24 +1581,127 @@ func _sombra_no_tronco(pts: PackedVector2Array, des: Vector2, op: float, tronco:
 	cor.a = op
 	for poly in Geometry2D.intersect_polygons(moved, tronco):
 		if Geometry2D.triangulate_polygon(poly).size() > 0:
-			_tela.draw_colored_polygon(poly, cor)
+			_rec.append([3, poly, cor])
 
-func _desenha() -> void:
+## Pede o desenho das 3 camadas, na ordem em que elas desenham (a 1ª monta as peças do quadro).
+func _redesenha_corpo() -> void:
+	ArenaDados.redesenha(_sombra_n)
+	ArenaDados.redesenha(_borda_n)
+	ArenaDados.redesenha(_corpo)
+
+## Monta as peças deste quadro uma vez (_rec) e acerta a posição das 3 camadas; quem desenhar primeiro monta.
+func _garante_rec() -> bool:
 	if _pc.is_empty() or p.is_empty():
-		return
+		return false
+	var q := Engine.get_process_frames()
+	if _rec_quadro == q:
+		return true
+	_rec_quadro = q
 	var x := _corpo_xf()
-	_corpo.position = x.origin
-	_corpo.rotation = x.get_rotation()
-	_corpo.scale = _esc
-	_tela = _corpo
-	# Tchibum: o corpo some da linha d'água para baixo (adesivo.gdshader › corte, em fração da tela)
+	for n in [_sombra_n, _borda_n, _corpo]:
+		n.position = x.origin
+		n.rotation = x.get_rotation()
+		n.scale = _esc
 	var mat := _grupo.material as ShaderMaterial
 	var cu := 2.0
 	if _corte != INF:
 		var tela := get_viewport().get_final_transform() * get_global_transform_with_canvas()
 		cu = (tela * Vector2(0.0, _corte)).y / float(get_window().size.y)
 	mat.set_shader_parameter("corte", cu)
+	var ad: Dictionary = cfg().get("adesivo", {})
+	var op := float(mat.get_shader_parameter("opac"))
+	_mat_borda.set_shader_parameter("cor_sil", Color(1.0, 0.98, 0.94, 1.0))
+	_mat_sombra.set_shader_parameter("cor_sil", Color(0.1647, 0.102, 0.1804, float(ad.get("sombra_opacidade", 0.25)) * 0.45))
+	for m in [_mat_borda, _mat_sombra]:
+		m.set_shader_parameter("corte", cu)
+		m.set_shader_parameter("opac", op)
+	_rec = []
 	_pinta(_monta(), flags, _tronco_nome())
+	return true
+
+## Desenha as peças gravadas em n. sil: só o contorno (r = quanto a silhueta engorda, em px do corpo; desl = deslocamento).
+func _replay(n: CanvasItem, rec: Array, sil: bool, r := 0.0, desl := Vector2.ZERO) -> void:
+	var offs: Array = [desl]
+	if sil and r > 0.0:
+		offs = []
+		for k in 8:
+			offs.append(desl + Vector2(r, 0.0).rotated(TAU * k / 8.0))
+	var ci := n.get_canvas_item()
+	for cmd in rec:
+		match int(cmd[0]):
+			0:
+				for o in offs:                      # o mesmo desenho em seguida: a Godot junta num só
+					n.draw_set_transform_matrix((cmd[2] as Transform2D).translated(o))
+					n.draw_texture(cmd[1], cmd[3])
+			1:
+				for o in offs:
+					n.draw_set_transform_matrix((cmd[2] as Transform2D).translated(o))
+					n.draw_texture_rect_region(cmd[1], cmd[3], cmd[4])
+			2:
+				if not sil:
+					n.draw_set_transform_matrix(Transform2D.IDENTITY)
+					RenderingServer.canvas_item_add_triangle_array(ci, cmd[1], cmd[2], cmd[3])
+			3:
+				if not sil:
+					n.draw_set_transform_matrix(Transform2D.IDENTITY)
+					n.draw_colored_polygon(cmd[1], cmd[2])
+			4:
+				if sil:                             # membro: engorda a curva de verdade (1 desenho, não 8)
+					n.draw_set_transform_matrix(Transform2D.IDENTITY)
+					_tubo_sil(ci, cmd[1], r, desl)
+	n.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _tubo_sil(ci: RID, pts: Array, r: float, desl: Vector2) -> void:
+	var vs := PackedVector2Array()
+	var ix := PackedInt32Array()
+	var n := pts.size() - 1
+	for i in n:
+		var a: Vector2 = pts[i][0] + desl
+		var b: Vector2 = pts[i + 1][0] + desl
+		var wa: float = pts[i][1] + r
+		var wb: float = pts[i + 1][1] + r
+		var nrm := (b - a).orthogonal().normalized()
+		var k := vs.size()
+		vs.append_array([a + nrm * wa, b + nrm * wb, b - nrm * wb, a - nrm * wa])
+		ix.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
+	for i in n + 1:
+		var c0: Vector2 = pts[i][0] + desl
+		var rr: float = pts[i][1] + r
+		var k := vs.size()
+		vs.append(c0)
+		for j in DISCO:
+			vs.append(c0 + Vector2(rr, 0.0).rotated(TAU * j / DISCO))
+		for j in DISCO:
+			ix.append_array([k, k + 1 + j, k + 1 + (j + 1) % DISCO])
+	var cs := PackedColorArray()
+	cs.resize(vs.size())
+	cs.fill(Color.WHITE)
+	RenderingServer.canvas_item_add_triangle_array(ci, ix, vs, cs)
+
+## Raio da borda e deslocamento da sombra, de px de tela (data: adesivo) para px do corpo.
+func _px_corpo(v: float) -> float:
+	var k := absf(_corpo.get_global_transform_with_canvas().get_scale().x) * get_viewport().get_final_transform().get_scale().x
+	return v / maxf(k, 0.001)
+
+func _desenha_sombra() -> void:
+	if not _garante_rec():
+		return
+	var ad: Dictionary = cfg().get("adesivo", {})
+	var so: Array = ad.get("sombra", [0.5, 1.6])
+	var r := float(ad.get("raio", 2.0))
+	# sombra em volta e para baixo (antes: a borda deslocada, numa camada só); a cópia de tela saiu
+	var d := _corpo.get_global_transform().affine_inverse().basis_xform(Vector2(float(so[0]) * float(_face_vis), float(so[1])))
+	_replay(_sombra_n, _rec, true, r, d)
+
+func _desenha_borda() -> void:
+	if not _garante_rec():
+		return
+	_replay(_borda_n, _rec, true, float(cfg().get("adesivo", {}).get("raio", 2.0)))
+
+func _desenha() -> void:
+	if not _garante_rec():
+		return
+	_replay(_corpo, _rec, false)
 
 ## Giro do corpo (cambalhota) em volta do centro de giro.
 func _corpo_xf() -> Transform2D:
@@ -1593,9 +1714,12 @@ func _desenha_eco(i: int) -> void:
 	if j >= _eco_snap.size() or _pc.is_empty():
 		return
 	var s: Dictionary = _eco_snap[j]
-	_tela = _ecos[i][1]
+	var guarda := _rec
+	_rec = []
 	_pinta(s["o"], s["fl"], s["tr"])
-	_tela = _corpo
+	var er := _rec
+	_rec = guarda
+	_replay(_ecos[i][1], er, false)
 
 ## Desenha as peças montadas (o) em _tela, com os sinais fl (cara, marreta atrás...) e o tronco tr.
 func _pinta(o: Dictionary, fl: Dictionary, tr: String) -> void:

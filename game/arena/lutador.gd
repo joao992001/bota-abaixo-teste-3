@@ -1054,6 +1054,9 @@ func _anima() -> void:
 	elif congela == 0:
 		_v = {"nome": nome, "o": o, "esc": esc, "cat": cat, "fase": fase_v, "n": 1 if nome != _v["nome"] else int(_v["n"]) + 1}
 	quadro = nome
+	if not q["quadros"].has(nome):   # quadro de outro bicho (troca de bicho no meio do golpe)
+		nome = "parado_0" if q["quadros"].has("parado_0") else String(q["quadros"].keys()[0])
+		o = []
 	if o.is_empty():
 		o = q["quadros"][nome]
 	sprite.texture = Data.tex(pasta + nome)
