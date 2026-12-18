@@ -154,7 +154,7 @@ func configura(id: String, n: int, ctrl: Dictionary) -> void:
 	if sprite != null:
 		(sprite.material as ShaderMaterial).set_shader_parameter("cor", Data.COLORS[num % Data.COLORS.size()])
 	_anima()
-	queue_redraw()
+	ArenaDados.redesenha(self)
 
 func corrida() -> float:
 	return float(corpo.get("corrida_max", c["max_run"]))
@@ -359,12 +359,12 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 			if no_chao:
 				pulos_ar = int(corpo.get("pulos_no_ar", 1))
 		_anima()
-		queue_redraw()
+		ArenaDados.redesenha(self)
 		return
 	if congela > 0:                       # congelada: nada anda (nem os contadores)
 		congela -= 1
 		_anima()
-		queue_redraw()
+		ArenaDados.redesenha(self)
 		return
 	for a in ["preso", "semctrl", "travado", "esq_cd", "cd_pesado", "pouso"]:
 		set(a, maxi(0, int(get(a)) - 1))
@@ -465,7 +465,7 @@ func passo(e: Dictionary, mapa: ArenaMapa) -> void:
 		elif travado == 0 and not silhueta() and lancado and not no_chao and Vector2(vx, vy).length() > 300.0:
 			giro = fmod(giro + float(giros[2]), 360.0)
 	_anima()
-	queue_redraw()
+	ArenaDados.redesenha(self)
 
 func _move(mapa: ArenaMapa) -> void:
 	var estava := no_chao
@@ -939,7 +939,7 @@ func fx_choque(meio: Vector2, pesado: bool) -> void:
 
 func anima_agora() -> void:
 	_anima()
-	queue_redraw()
+	ArenaDados.redesenha(self)
 
 func fora(mapa: ArenaMapa) -> bool:
 	return not mapa.ko.has_point(position)

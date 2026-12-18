@@ -72,7 +72,7 @@ func passo() -> void:
 			it["t_fim"] = it["t"]
 			it["dur"] = it["t"] + int(it.get("some_em", {"poca": 10, "lamina": 20, "jato": 12, "giro": 4, "zona": 1, "racha": 10}.get(it["tipo"], 8)))
 	itens = itens.filter(func(it): return it["t"] < it["dur"])
-	queue_redraw()
+	ArenaDados.redesenha(self)
 
 func texto(p: Vector2, txt: String, cor: Color, chave := "") -> void:
 	if chave != "":            # um texto por chave (o % de cada alvo): o novo substitui o anterior
@@ -386,8 +386,8 @@ func _agua_papel(it: Dictionary) -> bool:
 				var sh := PackedVector2Array()
 				for v in quad:
 					sh.append(v + Vector2(0.0, 2.5))
-				draw_colored_polygon(sh, Color(INK, 0.2 * q1 * op))
-				draw_colored_polygon(quad, Color(CREME, (0.3 + 0.68 * q1) * op))
+				_quad(sh, Color(INK, 0.2 * q1 * op))          # em 2 triângulos: o pedaço pode sair torcido na curva
+				_quad(quad, Color(CREME, (0.3 + 0.68 * q1) * op))
 			return true
 		"tontura":                                 # tonta depois do giro: espiral de giz em cima da cabeça
 			var f: Node2D = it["dono"]
@@ -747,3 +747,8 @@ func _draw() -> void:
 				for s in [-1, 1]:
 					var x: float = p.x + s * (30.0 + 160.0 * k)
 					draw_circle(Vector2(x, p.y - 10.0), 18.0 * (1.0 - k * 0.5), Color(0.75, 0.68, 0.58, a * 0.8))
+
+## Quadrilátero em 2 triângulos (draw_primitive não triangula: um pedaço torcido não vira erro nem some).
+func _quad(q: PackedVector2Array, c: Color) -> void:
+	draw_primitive(PackedVector2Array([q[0], q[1], q[2]]), PackedColorArray([c, c, c]), PackedVector2Array())
+	draw_primitive(PackedVector2Array([q[0], q[2], q[3]]), PackedColorArray([c, c, c]), PackedVector2Array())

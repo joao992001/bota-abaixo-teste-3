@@ -152,6 +152,9 @@ func _ready() -> void:
 	for i in mini(devs.size(), lutadores.size()):
 		lutadores[i].dono = devs[i]
 
+func _process(_dt: float) -> void:
+	ArenaDados.redesenha_agora()
+
 func _physics_process(_dt: float) -> void:
 	if autoteste:
 		return
@@ -242,7 +245,7 @@ func _physics_process(_dt: float) -> void:
 			_acum[i] = e
 	_frame += 1
 	if _frame % lento != 0:
-		hud.queue_redraw()
+		ArenaDados.redesenha(hud)
 		return
 	tick(_acum)
 	_acum = []
@@ -272,7 +275,7 @@ func _demo_cenas() -> void:
 		_demo_folga = 40
 		titulo = "%s · %s" % [NOME_BICHO.get(id, id), c["nome"]]
 		_camera(true)
-		hud.queue_redraw()
+		ArenaDados.redesenha(hud)
 	if not _demo.acabou():
 		_demo.passo(self)
 	else:
@@ -291,7 +294,7 @@ func _tecla(k: Key) -> bool:
 func _avisa(txt: String) -> void:
 	aviso = txt
 	aviso_t = 120
-	hud.queue_redraw()
+	ArenaDados.redesenha(hud)
 
 ## F5: relê data/ (controller, golpes, bichos, mapa de golpes) e reconfigura cada bicho sem reiniciar:
 ## mesmo lugar, mesmo dano, mesmo dono. Para ajustar números com o jogo aberto.
@@ -374,7 +377,7 @@ func tick(entradas: Array[Dictionary]) -> void:
 			f.renasce(Vector2(f.nasce.x, ArenaLutador.VOLTA_Y))
 			f.protege = ArenaLutador.PROTEGE_VOLTA
 	_camera()
-	hud.queue_redraw()
+	ArenaDados.redesenha(hud)
 
 ## D2 (2026-12-16): os corpos se atravessam (controller.json → corpo). Só no chão, com os dois parados (sem golpe,
 ## esquiva, congelada ou lançado, |vx| < parado_vel) e um em cima do outro, eles se afastam separa_parado px por tick

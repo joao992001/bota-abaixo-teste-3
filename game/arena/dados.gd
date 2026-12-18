@@ -13,6 +13,19 @@ const CORES := [Color("#2f8ff0"), Color("#5fd35f"), Color("#ff6fb5"), Color("#ff
 
 static var primeiro_dev := ""
 
+## Redesenho uma vez por QUADRO mostrado (arena._process), não a cada passo da física: queue_redraw no passo
+## desenhava de novo a cada passo, e com o jogo lento (vários passos por quadro) virava uma bola de neve (2026-12-18).
+static var _redesenhar := {}
+static func redesenha(n: CanvasItem) -> void:
+	_redesenhar[n.get_instance_id()] = n
+
+static func redesenha_agora() -> void:
+	for k in _redesenhar:
+		var n = _redesenhar[k]
+		if is_instance_valid(n):
+			(n as CanvasItem).queue_redraw()
+	_redesenhar.clear()
+
 ## Sala de teste (menu → ARENA DE TESTE): data/arena_teste/sala.json, lido UMA vez (cache) — nunca a cada tick.
 ## Desligada nos testes e nas demos (ligada = false): eles usam os 4 bichos.
 static var ligada := true

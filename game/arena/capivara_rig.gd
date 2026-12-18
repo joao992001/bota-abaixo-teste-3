@@ -247,9 +247,9 @@ func atualiza(f: ArenaLutador) -> void:
 		if f.silhueta() or f.travado > 0:
 			var tp := float(imp.get("treme_px", 3.0)) * (1.0 if f.tick % 2 == 0 else -1.0)
 			position = Vector2(tp * float(f.face), 0.0) if f.no_chao else Vector2(0.0, tp)
-		_corpo.queue_redraw()
-		_fundo.queue_redraw()
-		_topo.queue_redraw()
+		ArenaDados.redesenha(_corpo)
+		ArenaDados.redesenha(_fundo)
+		ArenaDados.redesenha(_topo)
 		_grava(f)
 		return
 	if _ap_hit == f.hit_t and _ap_ini < 0:
@@ -524,9 +524,9 @@ func atualiza(f: ArenaLutador) -> void:
 	_riscos = _riscos.filter(func(r: Array) -> bool: return int(r[2]) < RISCO_VIDA)
 	_borra(f, borra, reto, c["borrao"], cima)
 	_racha_tick(f, presa)
-	_corpo.queue_redraw()
-	_fundo.queue_redraw()
-	_topo.queue_redraw()
+	ArenaDados.redesenha(_corpo)
+	ArenaDados.redesenha(_fundo)
+	ArenaDados.redesenha(_topo)
 	_grava(f)
 
 # ---------------------------------------------------------------- apanhar e voar (ação 6, aprovada em 2026-12-17)
@@ -1316,7 +1316,7 @@ func _ecos_tick(f: ArenaLutador, es: Dictionary, mat: ShaderMaterial) -> void:
 		me.set_shader_parameter("opac", float(ec["opacidade"]) * (1.0 - float(s["idade"]) / float(ec["vida"])))
 		me.set_shader_parameter("raio", mat.get_shader_parameter("raio"))
 		me.set_shader_parameter("sombra_op", 0.0)
-		(_ecos[i][1] as Node2D).queue_redraw()
+		ArenaDados.redesenha(_ecos[i][1] as Node2D)
 
 func _no_ar(vy: float, sl: Dictionary) -> Dictionary:
 	var ks: Array = sl["chaves_ar"]
