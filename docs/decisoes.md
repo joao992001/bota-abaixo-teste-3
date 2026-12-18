@@ -161,3 +161,4 @@
 - 2026-12-18 · Arena: redesenho uma vez por quadro (`ArenaDados.redesenha` + `arena._process`), não a cada passo da física — era o travamento da sala de teste.
 - 2026-12-18 · Capivara em partes: cada camada de braço/perna num comando de triângulos só (eram 21 comandos por camada, 168 por capivara). Mesmo desenho, conferido lado a lado.
 - 2026-12-18 · Usuário (primeiras sensações jogando): controle direto na arena (✕ pula · □ leve · △ pesado · ○ especial + direção · R1/R2 esquiva · L1/L2 SUPER · SELECT sai); Aríete fora da luta (leve correndo = Cutucão); fluidez: esquiva sai do golpe fora do ativo, pulo na segura/volta, segurar para trás na volta sai andando e vira — acertando ou não (pesado errado: só na volta).
+- 2026-12-18 · Arena: capivara sem CanvasGroup (cópia de tela por capivara era o peso na placa de vídeo); bonecos pensam a cada 0,4 s; Redemoinho cai da beirada e não deixa água no ar; Gêiser no ar sem poça.

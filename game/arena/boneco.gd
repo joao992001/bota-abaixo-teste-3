@@ -9,10 +9,13 @@ extends RefCounted
 ##   luta    · vai atrás do jogador mais perto e mistura tudo (leve, pesado, pulo, esquiva, especial)
 ## Os números de ritmo moram em data/arena_teste/mapa.json → "boneco" (com estes valores de reserva).
 
-const PADRAO := {"anda_ticks": 90, "pula_cada": 60, "bate_cada": 45, "pesado_cada": 4, "perto": 150.0, "luta_perto": 120.0}
+const PADRAO := {"anda_ticks": 90, "pula_cada": 60, "bate_cada": 45, "pesado_cada": 4, "perto": 150.0, "luta_perto": 120.0, "luta_pensa_cada": 24, "luta_chances": {"leve": 30, "pesado": 12, "especial": 6, "esquiva": 10}}
 
 static func _n(arena: Node, k: String) -> float:
 	return float(arena.mapa.dados.get("boneco", {}).get(k, PADRAO[k])) if "dados" in arena.mapa else float(PADRAO[k])
+
+static func _d(arena: Node, k: String) -> Dictionary:
+	return arena.mapa.dados.get("boneco", {}).get(k, PADRAO[k]) if "dados" in arena.mapa else PADRAO[k]
 
 static func _alvo(arena: Node, f: ArenaLutador) -> ArenaLutador:
 	var melhor: ArenaLutador = null
@@ -58,18 +61,25 @@ static func entrada(arena: Node, f: ArenaLutador, modo: String) -> Dictionary:
 			if f.face * dx < 0.0 and absf(dx) > 30.0:
 				e["x"] = 1 if dx > 0 else -1               # vira para o jogador
 			var r := (t * 7919 + f.num * 104729) % 97    # sorteio que se repete (sem aleatório de verdade)
-			if absf(dx) < _n(arena, "luta_perto") and absf(a.position.y - f.position.y) < 80.0:
-				if r < 10:
+			# pensa só de tempos em tempos (luta_pensa_cada ticks), como gente: antes decidia a cada tick e batia sem parar
+			var pensa := int(_n(arena, "luta_pensa_cada"))
+			var hora := (t + f.num * 7) % pensa == 0
+			var ch: Dictionary = _d(arena, "luta_chances")
+			if hora and absf(dx) < _n(arena, "luta_perto") and absf(a.position.y - f.position.y) < 80.0:
+				var p := r * 100 / 97
+				var l := int(ch.get("leve", 30)); var pe := l + int(ch.get("pesado", 12))
+				var es := pe + int(ch.get("especial", 6)); var eq := es + int(ch.get("esquiva", 10))
+				if p < l:
 					e["leve"] = true
-				elif r < 13:
+				elif p < pe:
 					e["pesado"] = true
-				elif r < 15:
+				elif p < es:
 					e["especial"] = true
 					e["y"] = [1, 0, -1][r % 3]
-				elif r < 17:
+				elif p < eq:
 					e["esquiva"] = true
 					e["x"] = -e["x"] if e["x"] != 0 else (-1 if dx > 0 else 1)
-			if a.position.y < f.position.y - 120.0 and r < 6:
+			if hora and a.position.y < f.position.y - 120.0 and r < 40:
 				e["pulo"] = true
 				e["pulo_seg"] = true
 			return e

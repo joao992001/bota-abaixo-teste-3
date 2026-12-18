@@ -84,6 +84,9 @@
     "bate_cada": 45,
     "pesado_cada": 4,
     "perto": 150.0,
-    "luta_perto": 120.0
+    "luta_perto": 120.0,
+    "nota_luta": "modo luta: o boneco decide a cada luta_pensa_cada ticks (24 = 0,4 s); luta_chances em % de cada decisão (o resto: só anda)",
+    "luta_pensa_cada": 24,
+    "luta_chances": {"leve": 30, "pesado": 12, "especial": 6, "esquiva": 10}
   }
 }

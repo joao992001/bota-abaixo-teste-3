@@ -635,6 +635,44 @@ static func _fluidez(arena: Node, a: ArenaLutador, x0: float) -> void:
 	a.barra = 1.0
 	_roda(arena, 1, [{"super": true}])
 	ok(a.golpe_atual() == "marretao", "Controle: o botão de SUPER (L1/L2) solta o Marretão", "golpe '%s'" % a.golpe_atual())
+	# Redemoinho no andaime: passa da beirada → o giro acaba e ela cai; sem lâmina d'água no ar
+	var atr_salvo: Array[Dictionary] = arena.mapa.atravessaveis
+	var com_andaimes: Array[Dictionary] = []     # com os andaimes de verdade (os testes de cima tiram as plataformas)
+	for p in arena.mapa.dados.get("atravessaveis", []):
+		com_andaimes.append({"x0": float(p["x0"]), "x1": float(p["x1"]), "y": float(p["y"]), "tipo": str(p["tipo"])})
+	arena.mapa.atravessaveis = com_andaimes
+	a.configura("capivara", 0, arena.ctrl)
+	a.renasce(Vector2(560, -300))
+	a.face = 1
+	_roda(arena, 40, [{}])
+	var y_and := a.position.y
+	_roda(arena, 1, [{"especial": true, "x": 1}])
+	var saiu := a.golpe_atual() == "redemoinho"
+	_roda(arena, 90, [{}], func(): return a.golpe_atual() == "")
+	_roda(arena, 20, [{}])
+	ok(saiu and absf(y_and + 192.0) < 3.0 and a.golpe_atual() == "" and a.position.y > y_and + 20.0, "Redemoinho: no andaime, passa da beirada e cai",
+		"saiu %s · golpe '%s' · y %.0f (andaime %.0f)" % [saiu, a.golpe_atual(), a.position.y, y_and])
+	arena.mapa.atravessaveis = atr_salvo
+	a.configura("capivara", 0, arena.ctrl)
+	a.renasce(Vector2(0, -2))
+	a.face = 1
+	_roda(arena, 12, [{}])
+	_roda(arena, 1, [{"pulo": true, "pulo_seg": true}])
+	_roda(arena, 10, [{"pulo_seg": true}])
+	_roda(arena, 1, [{"especial": true, "x": 1}])
+	var no_ar := a.golpe_atual() == "redemoinho"
+	_roda(arena, 6, [{}])
+	ok(no_ar and not a.esp.has("lam"), "Redemoinho no ar: sai, sem lâmina d'água", "saiu %s · lâmina %s" % [no_ar, a.esp.has("lam")])
+	a.configura("capivara", 0, arena.ctrl)
+	a.renasce(Vector2(0, -2))
+	_roda(arena, 12, [{}])
+	_roda(arena, 1, [{"pulo": true, "pulo_seg": true}])
+	_roda(arena, 10, [{"pulo_seg": true}])
+	_roda(arena, 1, [{"especial": true, "y": 1}])
+	ok(a.golpe_atual() != "tchibum", "Tchibum: não sai no ar", "golpe '%s'" % a.golpe_atual())
+	_roda(arena, 1, [{"especial": true, "y": -1}])
+	ok(a.golpe_atual() == "geiser" and a.esp.get("poca", {}).get("tipo", "") == "", "Gêiser: sai no ar, sem poça",
+		"golpe '%s'" % a.golpe_atual())
 
 static func _d4(arena: Node, a: ArenaLutador, x0: float) -> void:
 	arena.lutadores = [a] as Array[ArenaLutador]

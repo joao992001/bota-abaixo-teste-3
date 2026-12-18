@@ -75,6 +75,16 @@ func _draw() -> void:
 				draw_colored_polygon(PackedVector2Array([Vector2(xs, s.end.y - 14.0), Vector2(xs + 14.0, s.end.y - 14.0),
 					Vector2(xs + 6.0, s.end.y), Vector2(xs - 8.0, s.end.y)]), Color("#3a2a3e"))
 
+## Há chão (laje ou plataforma) sob o ponto x na altura y (± tol)? Usado pelo Redemoinho para cair da beirada.
+func tem_chao(x: float, y: float, tol := 3.0) -> bool:
+	for s in solidos:
+		if x >= s.position.x and x <= s.end.x and absf(s.position.y - y) <= tol:
+			return true
+	for p in atravessaveis:
+		if x >= p["x0"] and x <= p["x1"] and absf(float(p["y"]) - y) <= tol:
+			return true
+	return false
+
 func _chao_abaixo(x: float, y: float) -> float:
 	var best := y + 400.0
 	for s in solidos:

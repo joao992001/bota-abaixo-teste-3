@@ -62,7 +62,7 @@ static func cancela(f: ArenaLutador) -> void:
 static func comeca(f: ArenaLutador, nome: String) -> void:
 	# ninguém empurra quem está no kit (kit_anim.py: CenaKit.empurra); o Marretão empurra os outros (parede)
 	f.comeca_esp(nome, {"x0": f.position.x, "y0": f.position.y, "atravessa": true, "solta": false, "encheu": false,
-		"intangivel": false, "fase_k": "prep"})
+		"intangivel": false, "fase_k": "prep", "ar": not f.no_chao})   # ar: saiu no ar (sem água no chão)
 	f.vx = 0.0
 	if nome != "marretao":
 		f.cd[nome] = int(N(f)["recarga"][nome])
@@ -160,7 +160,7 @@ static func _redemoinho(f: ArenaLutador, e: Dictionary) -> void:
 	if t < prep:
 		e["fase"] = "prep"
 		f.mostra("red_prep", t)
-		if t == 2:            # prancha aprovada (redemoinho_capivara.py): lâmina d'água de papel, atrás dos lutadores
+		if t == 2 and not e["ar"]:   # prancha aprovada (redemoinho_capivara.py): lâmina d'água de papel, atrás dos lutadores
 			e["lam"] = _fx(f, {"tipo": "lamina", "t": 0, "dur": 100000, "x0": f.position.x - f.face * 20.0,
 				"x1": f.position.x + f.face * 20.0, "y": y0, "papel": true, "atras": true})
 			_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x, y0), "n": 8, "seed": t, "papel": true})
@@ -173,13 +173,15 @@ static func _redemoinho(f: ArenaLutador, e: Dictionary) -> void:
 			e["giro_a"] = _fx(f, {"tipo": "giro", "t": 0, "dur": 100000, "dono": f, "papel": true, "metade": -1,
 				"atras": true})
 		f.position.x += f.face * vel
+		if _sem_chao(f, e, vel):
+			return
 		if e.has("lam"):
 			e["lam"]["x1"] = f.position.x + f.face * 20.0
 		f.mostra("red_gira", u)                       # um desenho por tick do giro (3 voltas diferentes)
 		for k in ["giro", "giro_a"]:
 			e[k]["fi"] = 45.0 * (u % 8)               # a cabeça do rastro vai com a marreta (0 = na frente)
 			e[k]["u"] = u
-		if u % 4 == 2:                                # pingos que saem dos pés deslizando, para trás
+		if u % 4 == 2 and not e["ar"]:                # pingos que saem dos pés deslizando, para trás
 			_fx(f, {"tipo": "espirra", "t": 0, "dur": 18, "p": Vector2(f.position.x - f.face * 14.0, y0 - 2.0), "n": 4,
 				"seed": 70 + u, "frente": -int(f.face), "papel": true, "atras": true})
 		var bat: Array = r["batidas"]
@@ -198,16 +200,32 @@ static func _redemoinho(f: ArenaLutador, e: Dictionary) -> void:
 		e["giro"]["acaba"] = true
 		e["giro_a"]["acaba"] = true
 	f.position.x += f.face * vel * maxf(0.0, 1.0 - u / float(N(f)["red_freia"]))
+	if _sem_chao(f, e, vel * maxf(0.0, 1.0 - u / float(N(f)["red_freia"]))):
+		return
 	if e.has("lam"):
 		e["lam"]["x1"] = f.position.x + f.face * 20.0
 	f.mostra("red_volta", u)
-	if u == 0:
+	if u == 0 and not e["ar"]:
 		_fx(f, {"tipo": "espirra", "t": 0, "dur": 22, "p": Vector2(f.position.x + f.face * 24.0, y0), "n": 10, "seed": t,
 			"frente": f.face, "papel": true})
 	if u == 3:                                        # tonta de tanto girar: espiral de giz em cima da cabeça
 		_fx(f, {"tipo": "tontura", "t": 0, "dur": 10, "dono": f, "papel": true})
 	if u >= int(r["volta"]) - 1:
 		_fim(f)
+
+## Redemoinho no chão que passa da beirada (andaime, viga): o chão acabou, então o giro acaba e ela cai com o embalo.
+## A lâmina d'água fica só até a beirada (os efeitos terminam junto).
+static func _sem_chao(f: ArenaLutador, e: Dictionary, vel: float) -> bool:
+	if e["ar"] or f.arena_ref == null:
+		return false
+	var y0: float = e["y0"]
+	if f.arena_ref.mapa.tem_chao(f.position.x, y0):
+		return false
+	f.vx = f.face * vel * 60.0
+	_fim(f, true)
+	f.no_chao = false
+	f.vy = 0.0
+	return true
 
 ## ▲ Gêiser: o jato lança quem está do lado e leva a capivara para o alto.
 static func _geiser(f: ArenaLutador, e: Dictionary) -> void:
@@ -219,7 +237,9 @@ static func _geiser(f: ArenaLutador, e: Dictionary) -> void:
 	if t < prep:
 		e["fase"] = "prep"
 		f.mostra("gei_prep", t)
-		if t == 0:            # prancha aprovada (geiser_capivara.py): a poça de papel que abre e ferve, atrás dela
+		if t == 0 and e["ar"]:   # no ar: sem poça (não há chão embaixo); o jato sai dos pés
+			e["poca"] = {}
+		elif t == 0:          # prancha aprovada (geiser_capivara.py): a poça de papel que abre e ferve, atrás dela
 			e["poca"] = _fx(f, {"tipo": "poca", "t": 0, "dur": 100000, "x": f.position.x, "y": y0, "cor": f.num,
 				"papel": true, "atras": true})
 		if t == 1:            # CRAVA a marreta na frente: pingos
