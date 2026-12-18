@@ -13,13 +13,18 @@ const CORES := [Color("#2f8ff0"), Color("#5fd35f"), Color("#ff6fb5"), Color("#ff
 
 static var primeiro_dev := ""
 
-## Executável de teste (tools/exportar.sh capivaras): data/arena_teste/executavel.json só existe na cópia do build.
+## Sala de teste (menu → ARENA DE TESTE): data/arena_teste/sala.json, lido UMA vez (cache) — nunca a cada tick.
+## Desligada nos testes e nas demos (ligada = false): eles usam os 4 bichos.
+static var ligada := true
+static var _sala = null
 static func exe() -> Dictionary:
-	if not FileAccess.file_exists("res://data/arena_teste/executavel.json"):
+	if not ligada:
 		return {}
-	return ler("data/arena_teste/executavel.json")
+	if _sala == null:
+		_sala = ler("data/arena_teste/sala.json")
+	return _sala
 
-## Quem entra em campo: os 4 bichos, ou o elenco do executável (ex.: 4 capivaras).
+## Quem entra em campo: o elenco da sala de teste (ex.: 4 capivaras) ou os 4 bichos.
 static func elenco() -> Array:
 	var e: Array = exe().get("elenco", [])
 	return e if e.size() == BICHOS.size() else BICHOS   # quem confirmou no menu (vira o jogador 1)

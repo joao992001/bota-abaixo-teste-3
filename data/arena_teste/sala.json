@@ -1,0 +1,8 @@
+{
+  "_doc": "Sala de teste (menu principal → ARENA DE TESTE): quem entra em campo (elenco), o que os lugares sem jogador fazem (boneco: luta), capivara em partes (F7) ligada, START troca de bicho ou não, e se os bonecos brigam entre si. Os testes e as demos usam os 4 bichos e ignoram este arquivo.",
+  "elenco": ["capivara", "capivara", "capivara", "capivara"],
+  "boneco": "luta",
+  "partes": true,
+  "troca_bicho": false,
+  "bonecos_lutam_entre_si": true
+}

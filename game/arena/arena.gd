@@ -36,6 +36,9 @@ var aviso := ""
 var aviso_t := 0
 
 func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	ArenaDados.ligada = not ("--arena-teste" in args or "--arena-demo-log" in args or "--arena-demo" in args
+		or Array(args).any(func(a: String) -> bool: return a.begins_with("--arena-demo=") or a.begins_with("--arena-foto=")))
 	ctrl = ArenaDados.ctrl()
 	mapa = ArenaMapa.new()
 	add_child(mapa)
@@ -216,7 +219,7 @@ func _physics_process(_dt: float) -> void:
 						Audio.play("menu_ok")
 						break
 		else:
-			if PlayerInput.dev_pressed(dev, "back") and ArenaDados.exe().is_empty():
+			if PlayerInput.dev_pressed(dev, "back"):
 				Audio.play("menu_voltar")
 				get_tree().change_scene_to_file(MENU)
 				return

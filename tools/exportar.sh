@@ -3,8 +3,6 @@
 # out/build/linux/Bota-Abaixo.x86_64 e o instalador out/Instalar-Bota-Abaixo.exe (NSIS).
 # Use a MESMA versão da Godot do editor (4.5+: controles via SDL3; DualShock/DualSense funcionam):
 #   GODOT=/caminho/do/godot-4.7.1 tools/exportar.sh
-#   tools/exportar.sh capivaras   → build de teste: abre direto na Arena de teste com 4 capivaras
-#                                   (data/arena_teste/executavel_capivaras.json), sem instalador
 # Exporta numa cópia temporária do projeto (a Godot não reescreve os arquivos do repositório).
 set -e
 GODOT="${GODOT:-godot}"
@@ -17,11 +15,6 @@ tar --exclude=./game/.godot --exclude=./game/override.cfg --exclude=./out --excl
 cp -r data "$TMP/game/data"
 cp -r levels "$TMP/game/levels"
 NOME="Bota-Abaixo"
-if [ "$1" = "capivaras" ]; then
-	cp data/arena_teste/executavel_capivaras.json "$TMP/game/data/arena_teste/executavel.json"
-	sed -i 's|^run/main_scene=.*|run/main_scene="res://arena/arena.tscn"|' "$TMP/game/project.godot"
-	NOME="Bota-Abaixo-Capivaras"
-fi
 mkdir -p out/build/windows out/build/linux
 "$GODOT" --headless --path "$TMP/game" --import > /dev/null 2>&1 || true
 "$GODOT" --headless --path "$TMP/game" --import > /dev/null 2>&1 || true
