@@ -152,8 +152,28 @@ func _ready() -> void:
 	for i in mini(devs.size(), lutadores.size()):
 		lutadores[i].dono = devs[i]
 
+## Diagnóstico de fluidez (linha de baixo da tela): pior quadro do último segundo e engasgos (quadros > 25 ms) nos
+## últimos 10 s. Engasgo = o computador demorou; sem engasgo e "parado" = é a congelada do golpe (F6).
+var diag_pior := 0.0
+var diag_eng := 0
+var _dq: Array[float] = []       # duração dos quadros do último segundo (ms)
+var _deng: Array[int] = []       # quando (ms) houve engasgo
+var _dult := 0
 func _process(_dt: float) -> void:
 	ArenaDados.redesenha_agora()
+	var agora := Time.get_ticks_msec()
+	if _dult > 0:
+		var d := float(agora - _dult)
+		_dq.append(d)
+		if _dq.size() > 60:
+			_dq.pop_front()
+		if d > 25.0:
+			_deng.append(agora)
+	_dult = agora
+	while not _deng.is_empty() and agora - _deng[0] > 10000:
+		_deng.pop_front()
+	diag_pior = _dq.max() if not _dq.is_empty() else 0.0
+	diag_eng = _deng.size()
 
 func _physics_process(_dt: float) -> void:
 	if autoteste:
@@ -206,6 +226,9 @@ func _physics_process(_dt: float) -> void:
 	if _tecla(KEY_F8):
 		botoes.visible = not botoes.visible
 		_avisa("botões na tela: " + ("ligados" if botoes.visible else "desligados"))
+	if _tecla(KEY_F9):
+		ArenaCapivaraRig.adesivo = not ArenaCapivaraRig.adesivo
+		_avisa("borda e sombra das capivaras: " + ("ligadas" if ArenaCapivaraRig.adesivo else "DESLIGADAS (teste)"))
 	if _tecla(KEY_F7):
 		ArenaCapivaraRig.ligado = not ArenaCapivaraRig.ligado
 		_avisa("capivara: " + ("EM PARTES (teste)" if ArenaCapivaraRig.ligado else "quadros"))

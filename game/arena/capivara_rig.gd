@@ -11,6 +11,7 @@ extends Node2D
 ## grava as partes a cada tick para a conferência (tools/folha_movimento.py).
 
 static var ligado := false
+static var adesivo := true          # F9 na arena: liga/desliga borda e sombra (diagnóstico de desempenho)
 static var _cfg := {}
 static var _pc := {}
 static var _gk := {}                # pose de cada tick de cada golpe (capivara_golpes_rig.json, da coreografia aprovada)
@@ -1684,7 +1685,7 @@ func _px_corpo(v: float) -> float:
 	return v / maxf(k, 0.001)
 
 func _desenha_sombra() -> void:
-	if not _garante_rec():
+	if not adesivo or not _garante_rec():
 		return
 	var ad: Dictionary = cfg().get("adesivo", {})
 	var so: Array = ad.get("sombra", [0.5, 1.6])
@@ -1694,7 +1695,7 @@ func _desenha_sombra() -> void:
 	_replay(_sombra_n, _rec, true, r, d)
 
 func _desenha_borda() -> void:
-	if not _garante_rec():
+	if not adesivo or not _garante_rec():
 		return
 	_replay(_borda_n, _rec, true, float(cfg().get("adesivo", {}).get("raio", 2.0)))
 

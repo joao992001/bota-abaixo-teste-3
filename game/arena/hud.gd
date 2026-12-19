@@ -52,9 +52,10 @@ func _draw() -> void:
 		+ "L1/L2 SUPER · SELECT sai   |   TECLADO: espaço · F · R · G · shift · F+R · esc"
 	Kit.text(self, Vector2(0, 1030), ajuda, 20, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 7)
 	var pf: Dictionary = ArenaGolpes.perfis().get(ArenaGolpes.perfil_atual(), {})
-	var ferr := "F1 caixas · F2 câmera lenta (1/%d) · F3 boneco: %s · F4 zera · F5 recarrega os números · F6 congelada: %s · F7 capivara: %s · F8 botões · %d quadros/s" % [
+	var ferr := "F1 caixas · F2 câmera lenta (1/%d) · F3 boneco: %s · F4 zera · F5 recarrega os números · F6 congelada: %s · F7 capivara: %s · F8 botões · F9 borda: %s · %d quadros/s · pior %d ms · engasgos %d" % [
 		arena.lento, arena.boneco, String(pf.get("nome", ArenaGolpes.perfil_atual())),
-		"em partes" if ArenaCapivaraRig.ligado else "quadros", Engine.get_frames_per_second()]
+		"em partes" if ArenaCapivaraRig.ligado else "quadros", "sim" if ArenaCapivaraRig.adesivo else "não",
+		Engine.get_frames_per_second(), int(arena.diag_pior), arena.diag_eng]
 	Kit.text(self, Vector2(0, 1060), ferr, 18, Color("#ffe9a8"), HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 6)
 	if arena.titulo != "":
 		Kit.text(self, Vector2(0, 160), arena.titulo, 40, Color("#ffe9a8"), HORIZONTAL_ALIGNMENT_CENTER, 1920.0, 9)
